@@ -1,5 +1,5 @@
 import { useState } from "react";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 // import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
@@ -14,7 +14,7 @@ type FormValues = {
 const Login: React.FC = () => {
   const [show, setShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  // const navigate = useNavigate(); // React Router's navigate function
+  const navigate = useNavigate(); 
 
   const {
     register,
@@ -30,19 +30,8 @@ const Login: React.FC = () => {
       if(res.success){
         localStorage.setItem('authToken', res.token)
         localStorage.setItem('user', JSON.stringify(res.user))
-      
+        navigate('/dashboard')
       }
-      // const res = await ApiCall({ endpoint: "auth/login", payload: data, method: "POST" });
-
-      // if (res.success) {
-      //   // Cookies.set("authToken", res?.data?.token, { expires: 7 });
-      //   let user = await ApiCall({ endpoint: "auth/login", method: "GET" });
-
-      //   if (user?.success && user?.data) {
-      //     // Cookies.set("user", JSON.stringify(user.data), { expires: 1, path: "/" });
-      //     navigate("/dashboard"); // Redirect to dashboard
-      //   }
-      // }
     } catch (error) {
       toast.error("Invalid credentials. Please try again.");
     } finally {
