@@ -25,6 +25,8 @@ import Me from "./services/authServices";
 import Auth from "./Guards/AuthGuards";
 import Blank from "./pages/Blank";
 import { useEffect } from "react";
+import Campaign from "./pages/Campaigns/CampaignTable";
+
 
 export default function App() {
   const dispatch = useDispatch()
@@ -61,6 +63,7 @@ export default function App() {
           
           <Route index path="/dashboard" element={<Auth><Home /></Auth>} />
           <Route index path="/login-history" element={<Auth><LoginHistory /></Auth>} />
+          <Route index path="/campaign" element={<Auth><Campaign /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

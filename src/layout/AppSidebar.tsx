@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LuHistory } from "react-icons/lu";
+import { MdCampaign } from "react-icons/md";
 
 
 // Assume these icons are imported from an icon library
@@ -67,6 +68,16 @@ const navItems: NavItem[] = [
     ),
     label: "Login History",
     route: "/login-history",
+  },
+
+  {
+    icon: (
+      <MdCampaign
+        className="w-5 h-5"
+      />
+    ),
+    label: "Campaign",
+    route: "/campaign",
   }
 
 ]
