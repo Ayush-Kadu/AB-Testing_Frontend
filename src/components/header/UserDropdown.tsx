@@ -4,6 +4,7 @@ import { Dropdown } from "../ui/dropdown/Dropdown";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { FaUser } from "react-icons/fa";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,8 +19,8 @@ export default function UserDropdown() {
     setIsOpen(false);
   }
 
-  const handleLogOut = (event: React.MouseEvent<HTMLAnchorElement>)=>{
-    event.preventDefault(); 
+  const handleLogOut = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
     localStorage.clear()
     navigate("/");
   }
@@ -30,15 +31,15 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="flex items-center text-gray-700 dropdown-toggle dark:text-gray-400"
       >
-        <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
-          <img src="/images/user/owner.jpg" alt="User" />
+        <span className="mr-3 overflow-hidden rounded-full h-11 w-11 flex items-center justify-center bg-gray-200">
+          <FaUser className="text-white text-xl" />
         </span>
+
 
         <span className="block mr-1 font-medium text-theme-sm">{user?.firstName}</span>
         <svg
-          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+            }`}
           width="18"
           height="20"
           viewBox="0 0 18 20"

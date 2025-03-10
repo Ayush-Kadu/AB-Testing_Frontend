@@ -5,6 +5,8 @@ import Input from "../form/input/InputField";
 import Label from "../form/Label";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { FaUser } from "react-icons/fa";
+
 
 export default function UserMetaCard() {
   const { isOpen, openModal, closeModal } = useModal();
@@ -19,9 +21,10 @@ export default function UserMetaCard() {
       <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col items-center w-full gap-6 xl:flex-row">
-            <div className="w-20 h-20 overflow-hidden border border-gray-200 rounded-full dark:border-gray-800">
-              <img src="/images/user/owner.jpg" alt="user" />
-            </div>
+            <span className="mr-3 overflow-hidden rounded-full h-11 w-11 flex items-center justify-center bg-gray-200">
+              <FaUser className="text-white text-xl" />
+            </span>
+
             <div className="order-3 xl:order-2">
               <h4 className="mb-2 text-lg font-semibold text-center text-gray-800 dark:text-white/90 xl:text-left">
                 {user?.firstName} {user?.lastName}
