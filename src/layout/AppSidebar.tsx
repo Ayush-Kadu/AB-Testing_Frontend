@@ -303,19 +303,19 @@ const AppSidebar: React.FC = () => {
           !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
         }`}
       >
-        <Link to="/">
+        <Link to="/dashboard">
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <img
                 className="dark:hidden"
-                src="/images/logo/logo.svg"
+                src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg"
                 alt="Logo"
                 width={150}
                 height={40}
               />
               <img
                 className="hidden dark:block"
-                src="/images/logo/logo-dark.svg"
+                src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg"
                 alt="Logo"
                 width={150}
                 height={40}
@@ -323,7 +323,7 @@ const AppSidebar: React.FC = () => {
             </>
           ) : (
             <img
-              src="/images/logo/logo-icon.svg"
+              src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg"
               alt="Logo"
               width={32}
               height={32}
