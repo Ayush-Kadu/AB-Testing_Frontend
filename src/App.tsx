@@ -23,6 +23,8 @@ import Me from "./services/authServices";
 import Auth from "./Guards/AuthGuards";
 
 import { useNavigate } from "react-router-dom"; // react-router-dom import
+// import LoginHistoryTable from "./components/loginHistory/LoginHistory";
+import LoginHistory from "./pages/LoginHistory/LoginHistory";
 
 export default function App() {
   const navigate = useNavigate();
@@ -31,9 +33,11 @@ export default function App() {
 
   const getCurrUser = async () => {
     try {
+      const pathName = window.location.pathname
       const user: any = await Me();
       if (user?.user) {
-        navigate('/dashboard');
+        const newPathName = pathName === '/' ? '/dashboard' : pathName
+        navigate(newPathName);
       }
     } catch (error) {
       console.log('error: ', error);
@@ -54,6 +58,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           
           <Route index path="/dashboard" element={<Auth><Home /></Auth>} />
+          <Route index path="/login-history" element={<Auth><LoginHistory /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
