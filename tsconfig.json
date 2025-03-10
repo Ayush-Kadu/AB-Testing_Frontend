@@ -1,4 +1,9 @@
 {
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "strict": false,
+    "noImplicitAny": false,
+  },
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

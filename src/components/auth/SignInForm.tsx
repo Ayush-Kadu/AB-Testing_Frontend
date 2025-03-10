@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import ApiCall from "../../utils/apiInterceptor";
+// import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
 import { CiRead } from "react-icons/ci";
+import apiCall from "../../utils/apiInterceptor";
 
 type FormValues = {
   email: string;
@@ -13,7 +14,7 @@ type FormValues = {
 const Login: React.FC = () => {
   const [show, setShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const navigate = useNavigate(); // React Router's navigate function
+  // const navigate = useNavigate(); // React Router's navigate function
 
   const {
     register,
@@ -24,17 +25,24 @@ const Login: React.FC = () => {
   const onSubmit = async (data: FormValues) => {
     try {
       setLoading(true);
-      const res = await ApiCall({ endpoint: "auth/login", payload: data, method: "POST" });
-
-      if (res.success) {
-        // Cookies.set("authToken", res?.data?.token, { expires: 7 });
-        let user = await ApiCall({ endpoint: "auth/login", method: "GET" });
-
-        if (user?.success && user?.data) {
-          // Cookies.set("user", JSON.stringify(user.data), { expires: 1, path: "/" });
-          navigate("/dashboard"); // Redirect to dashboard
-        }
+      const res: any = await apiCall.post('auth/login', data)
+      console.log('res: ', res);
+      if(res.success){
+        localStorage.setItem('authToken', res.token)
+        localStorage.setItem('user', JSON.stringify(res.user))
+      
       }
+      // const res = await ApiCall({ endpoint: "auth/login", payload: data, method: "POST" });
+
+      // if (res.success) {
+      //   // Cookies.set("authToken", res?.data?.token, { expires: 7 });
+      //   let user = await ApiCall({ endpoint: "auth/login", method: "GET" });
+
+      //   if (user?.success && user?.data) {
+      //     // Cookies.set("user", JSON.stringify(user.data), { expires: 1, path: "/" });
+      //     navigate("/dashboard"); // Redirect to dashboard
+      //   }
+      // }
     } catch (error) {
       toast.error("Invalid credentials. Please try again.");
     } finally {
