@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --mode development",
-    "build": "git checkout main && git pull --rebase && rm -rf dist && vite build --mode production && git add dist && git commit -m \"Build live\" && git push",
+    "build": "vite build",
+    "build:prod": "git checkout main && git pull --rebase && rm -rf dist && vite build --mode production && git add dist && git commit -m \"Build live\" && git push",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview --mode production",
     "dev:prod": "vite --mode production"
