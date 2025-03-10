@@ -1,32 +1,33 @@
-import { Routes, Route } from "react-router-dom";
-import SignIn from "./pages/AuthPages/SignIn";
-import SignUp from "./pages/AuthPages/SignUp";
+import { ScrollToTop } from "./components/common/ScrollToTop";
+import LoginHistory from "./pages/LoginHistory/LoginHistory";
+import FormElements from "./pages/Forms/FormElements";
+import BasicTables from "./pages/Tables/BasicTables";
 import NotFound from "./pages/OtherPage/NotFound";
 import UserProfiles from "./pages/UserProfiles";
+import { Routes, Route } from "react-router-dom";
+import Avatars from "./pages/UiElements/Avatars";
+import LineChart from "./pages/Charts/LineChart";
+import Buttons from "./pages/UiElements/Buttons";
 import Videos from "./pages/UiElements/Videos";
 import Images from "./pages/UiElements/Images";
 import Alerts from "./pages/UiElements/Alerts";
 import Badges from "./pages/UiElements/Badges";
-import Avatars from "./pages/UiElements/Avatars";
-import Buttons from "./pages/UiElements/Buttons";
-import LineChart from "./pages/Charts/LineChart";
 import BarChart from "./pages/Charts/BarChart";
-import Calendar from "./pages/Calendar";
-import BasicTables from "./pages/Tables/BasicTables";
-import FormElements from "./pages/Forms/FormElements";
-import Blank from "./pages/Blank";
+import { useNavigate } from "react-router-dom";
+import SignUp from "./pages/AuthPages/SignUp";
+import SignIn from "./pages/AuthPages/SignIn";
+import { setUser } from "./slices/userSlice";
 import AppLayout from "./layout/AppLayout";
-import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
-import { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import Calendar from "./pages/Calendar";
 import Me from "./services/authServices";
 import Auth from "./Guards/AuthGuards";
-
-import { useNavigate } from "react-router-dom"; // react-router-dom import
-// import LoginHistoryTable from "./components/loginHistory/LoginHistory";
-import LoginHistory from "./pages/LoginHistory/LoginHistory";
+import Blank from "./pages/Blank";
+import { useEffect } from "react";
 
 export default function App() {
+  const dispatch = useDispatch()
   const navigate = useNavigate();
 
   const authToken = localStorage.getItem('authToken');
@@ -36,6 +37,7 @@ export default function App() {
       const pathName = window.location.pathname
       const user: any = await Me();
       if (user?.user) {
+        dispatch(setUser(user?.user))
         const newPathName = pathName === '/' ? '/dashboard' : pathName
         navigate(newPathName);
       }
