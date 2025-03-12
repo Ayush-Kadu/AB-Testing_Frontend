@@ -1,0 +1,60 @@
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
+import toast from "react-hot-toast";
+
+export const ScriptActions: React.FC = () => {
+    const user = useSelector((state: RootState) => state.user.user);
+
+    const scriptData = async () => {
+        const clientId = user?._id;
+        console.log('clientId: ', clientId);
+        const url = `https://urlptapi.technians.in/api/v2/script?clientId=${clientId}`;
+        console.log("scripturl ", url);
+    
+        // Copy the URL to the clipboard
+        navigator.clipboard
+          .writeText(
+            `<script src='${url}'></script><script src="https://urlptapi.technians.in/api/v2/script?clientId=postScript"></script>`
+          )
+          .then(() => {
+            console.log("URL copied to clipboard:", url);
+            // Optionally, you can show a notification or perform other actions
+          })
+          .catch((error) => {
+            console.error("Failed to copy URL to clipboard:", error);
+          });
+      };
+
+
+
+    const copyScript = async() => {
+        await scriptData();
+    toast.success("Script copy Successfully");
+    };
+
+
+    const testScript = () => {
+        const url =
+          "https://dev.technians.com/shared/project-1_landing-page/?utm_medium=em_mktg&utm_source=SFMC&utm_campaign=20&satendra=technians#hero";
+        window.open(url, "_blank"); // Opens the URL in a new tab
+        // For navigating within the same window, use history.push(url);
+      };
+  
+    return (
+      <div className="flex space-x-4">
+        <button
+          onClick={copyScript}
+          className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 h-11 "
+        >
+          Copy Script
+        </button>
+        <button
+          onClick={testScript}
+          className="px-4 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 h-11 "
+        >
+          Test Script
+        </button>
+      </div>
+    );
+  };
+  
