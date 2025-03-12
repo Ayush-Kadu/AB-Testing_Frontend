@@ -1,0 +1,323 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { optionsData } from "../../utils/DefaultOptions";
+import { CampaignAction } from "./CampaignActions";
+import toast from "react-hot-toast";
+import EmailAction from "./SendAction/EmailActions";
+import SmsAction from "./SendAction/SmsAction";
+import WhatsAppMessageGenerator from "./SendAction/WhatsAppMessageGenerators";
+import { PublishCode, updateCampaign } from "./CampaignScript/Publishs";
+import OnsiteActionComponents from "./OnsiteActionComponents";
+
+// Define types for state variables
+type CampaignData = {
+  campaign: {
+    heading: any;
+    popupContent: any;
+    imageURL: any;
+    selectedOption: any;
+    triggerType: any;
+    campaigndesignerName: any;
+    onsiteAction: any;
+    pageTime: any;
+    scrollPercentage: any;
+    region: any;
+    trafficSource: any;
+  };
+};
+
+export const Campaigndesigner: React.FC = () => {
+  const [heading, setHeading] = useState<any>("");
+  const [popupContent, setPopupContent] = useState<any>("");
+  const [imageURL, setImageURL] = useState<any>("");
+  const [selectedOption, setSelectedOption] = useState<any>("");
+  const [triggerType, setTriggerType] = useState<any>("");
+  const [onsiteAction, setOnsiteAction] = useState<any>("");
+  const [pageTime, setPageTime] = useState<any>("");
+  const [campaigndesignerName, setCampaignName] = useState<any>("");
+  const [scrollPercentage, setScrollPercentage] = useState<any>("");
+  const [showCloseBtn, setShowCloseBtn] = useState<boolean>(true);
+  const [hours, setHours] = useState<number>(1);
+  const [minutes, setMinutes] = useState<number>(0);
+  const [seconds, setSeconds] = useState<number>(0);
+  const [days, setDays] = useState<number>(0);
+  const [timerStarted, setTimerStarted] = useState<boolean>(false);
+  const [url, setUrl] = useState<any>("https://www.pexels.com/");
+  const [iframeUrl, setIframeUrl] = useState<any>("https://www.pexels.com/");
+  const [sendAction, setSendAction] = useState<any>("");
+
+  const user = JSON.parse(localStorage.getItem("user") || "null") || JSON.parse(localStorage.getItem("AutoRedirectUser") || "null");
+  const { id } = useParams<{ id: any }>();
+  const [startDate, setStartDate] = useState<any>('');
+  const [endDate, setEndDate] = useState<any>('');
+  const [trafficSource, setTrafficSource] = useState<any>("");
+  const [region, setRegion] = useState<any>('');
+  const navigate = useNavigate();
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setUrl(event.target.value);
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    setIframeUrl(url);
+    toast.success("Website Load Successfully");
+  };
+
+  useEffect(() => {
+    if (selectedOption && onsiteAction) {
+      const optionData = optionsData[selectedOption]?.[onsiteAction];
+      if (optionData) {
+        setHeading(optionData.heading);
+        setPopupContent(optionData.popupContent);
+        setImageURL(optionData.imageURL);
+      }
+    }
+  }, [selectedOption, onsiteAction, optionsData]);
+
+  useEffect(() => {
+    if (id) {
+      const fetchData = async () => {
+        try {
+          const response = await fetch(
+            `https://urlptapi.technians.in/api/v2/campaign/${id}`
+          );
+
+          if (response.ok) {
+            const campaignData: CampaignData = await response.json();
+            setTimeout(() => {
+              setHeading(campaignData.campaign.heading);
+            }, 500);
+
+            setTimeout(() => {
+              setPopupContent(campaignData.campaign.popupContent);
+            }, 500);
+            setTimeout(() => {
+              setImageURL(campaignData.campaign.imageURL);
+            }, 500);
+            setSelectedOption(campaignData.campaign.selectedOption);
+            setTriggerType(campaignData.campaign.triggerType);
+            setCampaignName(campaignData.campaign.campaigndesignerName);
+            setOnsiteAction(campaignData.campaign.onsiteAction);
+            setPageTime(campaignData.campaign.pageTime);
+            setScrollPercentage(campaignData.campaign.scrollPercentage);
+            setRegion(campaignData.campaign.region);
+            setTrafficSource(campaignData.campaign.trafficSource);
+          } else {
+            console.error("Failed to fetch campaign data");
+          }
+        } catch (error) {
+          console.error("Error fetching campaign data:", error);
+        }
+      };
+
+      fetchData();
+    }
+  }, [id]);
+
+  const handleCampaignUpdate = async () => {
+    try {
+      await updateCampaign(
+        id,
+        user,
+        pageTime,
+        selectedOption,
+        triggerType,
+        onsiteAction,
+        campaigndesignerName,
+        scrollPercentage,
+        imageURL,
+        heading,
+        popupContent,
+        days,
+        hours,
+        minutes,
+        seconds,
+        startDate,
+        endDate,
+        region,
+        trafficSource
+      );
+
+      toast.success("Campaign Update Successfully");
+      navigate(`/dashboard`);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleClose = () => {
+    setShowCloseBtn(false);
+  };
+
+  const handlePublish = async () => {
+    await PublishCode(
+      user,
+      pageTime,
+      selectedOption,
+      triggerType,
+      onsiteAction,
+      campaigndesignerName,
+      scrollPercentage,
+      imageURL,
+      heading,
+      popupContent,
+      days,
+      hours,
+      minutes,
+      seconds,
+      startDate,
+      endDate,
+      region,
+      trafficSource
+    );
+    toast.success("Campaign Save Successfully");
+    navigate(`/dashboard`);
+  };
+
+  return (
+    <>
+      {/* <Header /> */}
+      <div className="w-full flex h-screen bg-white">
+        <div className="w-1/2 h-full flex flex-col items-center p-5">
+          <h1 className="text-2xl mb-5">Campaign Design</h1>
+          <input
+            type="text"
+            value={campaigndesignerName}
+            onChange={(e) => setCampaignName(e.target.value)}
+            placeholder="Campaign Name"
+            className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+          />
+          <CampaignAction
+            trafficSource={trafficSource}
+            setTrafficSource={setTrafficSource}
+            region={region}
+            setRegion={setRegion}
+            selectedOption={selectedOption}
+            onsiteAction={onsiteAction}
+            triggerType={triggerType}
+            setTriggerType={setTriggerType}
+            setOnsiteAction={setOnsiteAction}
+            scrollPercentage={scrollPercentage}
+            setScrollPercentage={setScrollPercentage}
+            setPageTime={setPageTime}
+            pageTime={pageTime}
+            setSelectedOption={setSelectedOption}
+            setShowCloseBtn={setShowCloseBtn}
+            setHours={setHours}
+            setMinutes={setMinutes}
+            setSeconds={setSeconds}
+            setDays={setDays}
+            setTimerStarted={setTimerStarted}
+            sendAction={sendAction}
+            setSendAction={setSendAction}
+            startDate={startDate}
+            setStartDate={setStartDate}
+            endDate={endDate}
+            setEndDate={setEndDate}
+          />
+          <form className="flex ml-16 mt-1.5" onSubmit={handleSubmit}>
+            <input
+              type="text"
+              value={url}
+              onChange={handleInputChange}
+              placeholder="Enter URL"
+              className="w-full p-2.5 border border-gray-300 rounded-md text-base"
+            />
+            <button type="submit" className="bg-blue-600 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700 ml-2.5 mb-5">
+              Load
+            </button>
+          </form>
+          <div className="m-2.5 w-full">
+            <input
+              type="text"
+              value={heading}
+              onChange={(e) => setHeading(e.target.value)}
+              placeholder="Enter heading text"
+              className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+            />
+          </div>
+
+          <div className="m-2.5 w-full">
+            <textarea
+              maxLength={onsiteAction === "Light Box Popup" ? 80 : 200}
+              value={popupContent}
+              onChange={(e) => setPopupContent(e.target.value)}
+              placeholder="Enter popup content"
+              className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+            />
+          </div>
+
+          <div className="m-2.5 w-full">
+            <input
+              type="text"
+              value={imageURL}
+              onChange={(e) => setImageURL(e.target.value)}
+              placeholder="Enter image URL"
+              className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+            />
+          </div>
+        </div>
+        <div className="w-1/2 h-full text-center">
+          <div className="h-4/5 border-2 border-black w-full">
+            <div className="h-full w-full">
+              <div className="h-full w-full" style={{ backgroundRepeat: "no-repeat", backgroundSize: "100% 100%" }}>
+                {selectedOption !== "Send Action" && (
+                  <iframe
+                    src={iframeUrl}
+                    height="100%"
+                    width="100%"
+                    title="Iframe Example"
+                  ></iframe>
+                )}
+
+                {selectedOption === "Send Action" &&
+                  sendAction === "email" &&
+                  showCloseBtn && <EmailAction />}
+                {selectedOption === "Send Action" &&
+                  sendAction === "sms" &&
+                  showCloseBtn && <SmsAction />}
+
+                {selectedOption === "Send Action" &&
+                  sendAction === "whatsapp" &&
+                  showCloseBtn && <WhatsAppMessageGenerator />}
+
+                {selectedOption === "Onsite Action" && showCloseBtn && (
+                  <OnsiteActionComponents
+                    // sendAction={sendAction}
+                     imageURL={imageURL}
+                    heading={heading}
+                    popupContent={popupContent}
+                    handleClose={handleClose}
+                    showCloseBtn={showCloseBtn}
+                    onsiteAction={onsiteAction}
+                    selectedOption={selectedOption}
+                    days={days}
+                    hours={hours}
+                    minutes={minutes}
+                    seconds={seconds}
+                    setHours={setHours}
+                    setMinutes={setMinutes}
+                    setSeconds={setSeconds}
+                    setDays={setDays}
+                    timerStarted={timerStarted}
+                    setTimerStarted={setTimerStarted}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          {selectedOption !== "Send Action" && (
+            <button
+              className="bg-blue-600 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700 mt-2.5"
+              onClick={id ? handleCampaignUpdate : handlePublish}
+            >
+              {id ? "Update" : "Save"}
+            </button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+};

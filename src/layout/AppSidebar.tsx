@@ -86,7 +86,7 @@ const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const location = useLocation();
   const isActive = useCallback(
-    (path: string) => location.pathname === path,
+    (path: string) => location.pathname.includes(path),
     [location.pathname]
   );
 

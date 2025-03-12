@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Button, Box } from "@mui/material";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -10,6 +11,7 @@ import TableRow from "@mui/material/TableRow";
 import CircularProgress from "@mui/material/CircularProgress";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
+import { useNavigate } from "react-router-dom";
 
 interface Column {
     id: "srNum" | "client" | "heading" | "time" | "popupContent";
@@ -49,6 +51,7 @@ const CampaignTable = () => {
     const [campaignData, setCampaignData] = useState<Campaign[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
+    const navigate = useNavigate()
 
     useEffect(() => {
         fetchCampaignData(page + 1, rowsPerPage);
@@ -61,7 +64,7 @@ const CampaignTable = () => {
                 page: pageNumber,
                 limit: limit
             };
-            const response: any = await apiCall.get(`campaign/get-campaign-admin`, { params: queryParams })
+            const response: any = await apiCall.get(`campaign/get-campaign-admin`, { params: queryParams });
 
             if (response.success) {
                 setTimeout(() => {
@@ -85,8 +88,24 @@ const CampaignTable = () => {
         setPage(0);
     };
 
+    const handleCrateCampaign = ()=>{
+        navigate('/campaign-design')
+    }
+
     return (
         <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <h2>Campaigns</h2>
+                <Button 
+                    onClick={handleCrateCampaign}
+                    sx={{
+                        backgroundColor: "#5856d6",
+                        "&:hover": { backgroundColor: "#4844b3" } // Slightly darker on hover
+                    }}
+                    variant="contained" color="primary">
+                    Create Campaign
+                </Button>
+            </Box>
             {loading ? (
                 <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                     <CircularProgress />
