@@ -103,7 +103,6 @@ const PackagesTable = () => {
 
     return (
         <>
-        <button onClick={()=> toast.success('this is for the ststi')}>show toast</button>
             <Toaster
                 position="top-right"
                 reverseOrder={false}
