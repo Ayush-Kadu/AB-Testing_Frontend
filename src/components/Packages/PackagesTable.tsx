@@ -17,6 +17,8 @@ import { MoreVert } from "@mui/icons-material";
 import apiCall from "../../utils/apiInterceptor";
 import toast, { Toaster } from "react-hot-toast";
 
+import { useNavigate } from "react-router-dom";
+
 interface PricingPlan {
     _id: string;
     name: string;
@@ -31,6 +33,7 @@ interface PricingPlan {
 }
 
 const PackagesTable = () => {
+    const navigate = useNavigate()
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [pricingData, setPricingData] = useState<PricingPlan[]>([]);
@@ -75,7 +78,7 @@ const PackagesTable = () => {
     };
 
     const handleEdit = (id: string) => {
-        console.log("Edit:", id);
+        navigate(`/add-package?id=${id}`);
         handleMenuClose(id);
     };
 
