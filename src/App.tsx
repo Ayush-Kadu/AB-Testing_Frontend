@@ -28,6 +28,7 @@ import { useEffect } from "react";
 import Campaign from "./pages/Campaigns/CampaignTable";
 import CampaignDesign from "./pages/Campaigns/CampaignDesign";
 import Packages from "./pages/Packages/PackageTable";
+import AddPackage from "./pages/Packages/CreatePackage";
 
 
 export default function App() {
@@ -68,6 +69,7 @@ export default function App() {
           <Route index path="/campaign" element={<Auth><Campaign /></Auth>} />
           <Route index path="/campaign-design" element={<Auth><CampaignDesign /></Auth>} />
           <Route index path="/packages" element={<Auth><Packages /></Auth>} />
+          <Route index path="/add-package" element={<Auth><AddPackage /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
