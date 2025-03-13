@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LuHistory } from "react-icons/lu";
 import { MdCampaign } from "react-icons/md";
-
+import { RxBackpack } from "react-icons/rx";
 
 // Assume these icons are imported from an icon library
 // import {
@@ -78,6 +78,15 @@ const navItems: NavItem[] = [
     ),
     label: "Campaign",
     route: "/campaign",
+  },
+  {
+    icon: (
+      <RxBackpack
+        className="w-5 h-5"
+      />
+    ),
+    label: "Package",
+    route: "/packages",
   }
 
 ]
