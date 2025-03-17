@@ -93,13 +93,13 @@ const SignUp: React.FC = () => {
                               {errors.firstName && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.firstName.message}</p>}
 
                             </div>
-                            <div className="flex-col pb-5 relative">
+                            {/* <div className="flex-col pb-5 relative">
                               <input {...register("middleName")}
                                 type="text" placeholder="Middle name"
                                 className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               <span></span>
-                            </div>
+                            </div> */}
                             <div className="flex-col pb-5 relative">
                               <input {...register("lastName", { required: "Last name is required" })}
                                 type="text" placeholder="Last name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
