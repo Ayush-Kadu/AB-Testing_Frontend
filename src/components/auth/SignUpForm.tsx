@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { CiRead } from "react-icons/ci";
 import { ToastContainer, toast } from 'react-toastify';
+import apiCall from "../../utils/apiInterceptor";
 
 interface FormData {
   firstName: string;
@@ -29,15 +30,28 @@ const SignUp: React.FC = () => {
   const onSubmit = async (data: FormData) => {
     try {
       setLoading(true);
-      console.log("form data", data);
+      console.log("form data before appending defaults", data);
+       
+      const defaultFields = {
+        websiteUrl: "https://example.com",
+        address1: "123 Default Street",
+        address2: "123 Default Street",
+        city: "Gurgaon",
+        state: "Haryana",
+        country: "India",
+        pincode: "123456",
+      };
 
-      const response = await fetch("https://urlptapi.technians.in/api/v2/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      const finalData = { ...data, ...defaultFields };
+      console.log("Final form data", finalData);
+      // const response = await fetch("https://urlptapi.technians.in/api/v2/register", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify(data),
+      // });
+      const responseData: any = await apiCall.post("auth/sign-up", finalData);
 
-      const responseData = await response.json();
+      // const responseData = await response.json();
       console.log("Data after json", responseData);
 
       if (responseData.Success) {
@@ -76,61 +90,61 @@ const SignUp: React.FC = () => {
                         <h2 className="text-xl md:text-2xl font-extrabold text-black text-left">Sign Up</h2>
                         <p className="text-[15px] text-black text-left mb-6 py-2">To Access URL Pt Home</p>
                         <form onSubmit={handleSubmit(onSubmit)}>
-                          <div className="mt-2 flex gap-1.5">
-                            <div className="flex-col">
-                            <input {...register("firstName", { required: "First name is required"})}
-                              type="text" placeholder="First name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                              {errors.firstName && <span className="error-message text-sm text-red-600">{errors.firstName.message}</span>}
+                          {/* <div className="mt-2 flex gap-1.5"> */}
+                            <div className="flex-col pb-5 relative">
+                              <input {...register("firstName", { required: "First name is required" })}
+                                type="text" placeholder="First name*" className="  border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              {errors.firstName && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.firstName.message}</p>}
 
                             </div>
-                            <div className="flex-col">
-                            <input {...register("middleName")}
-                              type="text" placeholder="Middle name"
-                              className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                            <span></span>
+                            <div className="flex-col pb-5 relative">
+                              <input {...register("middleName")}
+                                type="text" placeholder="Middle name"
+                                className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              <span></span>
                             </div>
-                           <div className="flex-col">
-                           <input {...register("lastName", { required: "Last name is required"})}
-                              type="text" placeholder="Last name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                              {errors.lastName && <span className="error-message text-sm text-red-600">{errors.lastName.message}</span>}
+                            <div className="flex-col pb-5 relative">
+                              <input {...register("lastName", { required: "Last name is required" })}
+                                type="text" placeholder="Last name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              {errors.lastName && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.lastName.message}</p>}
 
-                           </div>
+                            </div>
 
 
-                          </div>
+                          {/* </div> */}
 
-                          <div className="mt-2 flex-col">
+                          <div className="pb-5 flex-col relative">
                             {/* <input {...register("websiteUrl", { required: true })} type="text" placeholder="Website Url*"
                               className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                             /> */}
-                            <input {...register("mobileNumber", { required: "Mobile no. is required"})}
+                            <input {...register("mobileNumber", { required: "Mobile no. is required" })}
                               type="tel" placeholder="Mobile no.*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                             />
-                            {errors.mobileNumber && <span className="error-message text-sm text-red-600">{errors.mobileNumber.message}</span>}
+                            {errors.mobileNumber && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.mobileNumber.message}</p>}
 
                           </div>
-                          <div className="mt-2 flex gap-1.5">
-                            <div className="flex-col"> 
-                            <input {...register("email",{ required: "Email is required"})}
-                              type="email" placeholder="Email*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                              {errors.email && <span className="error-message text-sm text-red-600">{errors.email.message}</span>}
+                          {/* <div className="mt-2 flex gap-1.5"> */}
+                            <div className="flex-col pb-5 relative">
+                              <input {...register("email", { required: "Email is required" })}
+                                type="email" placeholder="Email*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              {errors.email && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>}
 
                             </div>
-                            <div className="relative">
+                            <div className="relative pb-5  ">
                               <input {...register("password", { required: true })}
                                 type={show ? "text" : "password"} placeholder="Password*"
                                 className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               <span onClick={() => setShow(!show)}
-                                className="absolute flex items-center m-auto right-3 top-0 bottom-0 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500">
+                                className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500">
                                 <CiRead />
                               </span>
                             </div>
-                          </div>
+                          {/* </div> */}
                           <div className="mt-2 py-1">
                             <button
                               type="submit"
@@ -138,7 +152,7 @@ const SignUp: React.FC = () => {
                               className={`bg-cyan-500 text-white text-sm font-medium w-full p-5 md:p-6 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"
                                 } transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
                             >
-                              {loading ? "Sign in..." : "Sign In"}
+                              {loading ? "Sign up..." : "Sign Up"}
                             </button>
                           </div>
                         </form>
