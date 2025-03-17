@@ -87,6 +87,15 @@ const navItems: NavItem[] = [
     ),
     label: "Package",
     route: "/packages",
+  },
+  {
+    icon: (
+      <RxBackpack
+        className="w-5 h-5"
+      />
+    ),
+    label: "Visitors",
+    route: "/visitors",
   }
 
 ]
