@@ -44,7 +44,7 @@ const Login: React.FC = () => {
       <ToastContainer />
       <div style={{ backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/bg.png')` }}>
         <div className="container md:container md:h-screen flex flex-col md:flex-row items-center justify-center mx-auto">
-          <div className="w-full lg:w-10/12 md:flex bg-white c-pad items-center justify-between mx-auto shadow-lg">
+          <div className="w-full lg:w-10/12 md:flex bg-white py-4 c-pad items-center justify-between mx-auto shadow-lg ">
             <div className="w-full md:flex bg-white items-center justify-between mx-auto">
               {/* Left Section */}
               <div className="left w-full lg:w-5/12 border-r">
@@ -57,7 +57,7 @@ const Login: React.FC = () => {
                     AUTOMATE ACROSS YOUR TEAMS
                   </h2>
                   <p className="text-black px-3 mb-4 text-xs lg:text-xs">
-                    Sync Space Empowers Everyone In Your Business To Securely Automate
+                    URL pt Empowers Everyone In Your Business To Securely Automate
                     Their Work In Minutes, Not Months. No Coding Required.
                   </p>
                   <button className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]">
@@ -80,14 +80,14 @@ const Login: React.FC = () => {
                           Log In
                         </h2>
                         <p className="text-[15px] text-black text-left mb-6 py-2">
-                          To Access Sync Space Home
+                          To Access URL pt Home
                         </p>
                         <form onSubmit={handleSubmit(onSubmit)}>
                           <div className="mt-2">
                             <input
                               type="text"
                               placeholder="Enter email"
-                              className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-6 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px]   md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               {...register('email', {
                                 required: 'Email is required',
                                 pattern: {
@@ -103,7 +103,7 @@ const Login: React.FC = () => {
                             <input
                               type={show ? "text" : 'password'}
                               placeholder="Enter password"
-                              className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-6 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px]   md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               {...register('password', {
                                 required: 'Password is required',
                                 minLength: {
@@ -136,7 +136,7 @@ const Login: React.FC = () => {
                             <button
                               type="submit"
                               disabled={loading}
-                              className={`bg-cyan-500 text-white text-sm font-medium w-full p-5 md:p-6 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"
+                              className={`bg-cyan-500 text-white text-sm font-medium w-full   md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"
                                 } transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
                             >
                               {loading ? "Logging in..." : "Login"}
@@ -155,7 +155,7 @@ const Login: React.FC = () => {
                       <button
                         onClick={()=>'handle log in with google'}
 
-                        className="items-center w-full p-5 border flex gap-2 border-[#C1D5F6] text-center text-black bg-[#F2F2F2] rounded-md hover:border-slate-400 hover:shadow transition duration-150">
+                        className="items-center w-full p-3 border flex gap-2 border-[#C1D5F6] text-center text-black bg-[#F2F2F2] rounded-md hover:border-slate-400 hover:shadow transition duration-150">
                         <img
                           className="w-7 h-7"
                           src="https://www.svgrepo.com/show/475656/google-color.svg"
@@ -170,7 +170,7 @@ const Login: React.FC = () => {
                   </div>
                   <div className="mt-4 text-center">
                     <p className="text-sm text-black font-normal text-[13px]">
-                     Don't have a Sync space account yet?
+                     Don't have a URL pt account yet?
                      <Link to="/signup">
                      <a
                         onClick={()=> console.log('sign up page')}

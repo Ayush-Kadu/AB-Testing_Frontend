@@ -90,7 +90,7 @@ const SignUp: React.FC = () => {
                         <h2 className="text-xl md:text-2xl font-extrabold text-black text-left">Sign Up</h2>
                         <p className="text-[15px] text-black text-left mb-6 py-2">To Access URL Pt Home</p>
                         <form onSubmit={handleSubmit(onSubmit)}>
-                          {/* <div className="mt-2 flex gap-1.5"> */}
+                          <div className="mt-2 flex gap-1.5">
                             <div className="flex-col pb-5 relative">
                               <input {...register("firstName", { required: "First name is required" })}
                                 type="text" placeholder="First name*" className="  border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
@@ -114,7 +114,7 @@ const SignUp: React.FC = () => {
                             </div>
 
 
-                          {/* </div> */}
+                          </div>
 
                           <div className="pb-5 flex-col relative">
                             {/* <input {...register("websiteUrl", { required: true })} type="text" placeholder="Website Url*"
@@ -149,7 +149,7 @@ const SignUp: React.FC = () => {
                             <button
                               type="submit"
                               disabled={loading}
-                              className={`bg-cyan-500 text-white text-sm font-medium w-full p-5 md:p-6 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"
+                              className={`bg-cyan-500 text-white text-sm font-medium w-full   md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"
                                 } transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
                             >
                               {loading ? "Sign up..." : "Sign Up"}
@@ -157,6 +157,11 @@ const SignUp: React.FC = () => {
                           </div>
                         </form>
                       </div>
+                    </div>
+                    <div className="flex flex-row items-center my-3 px-4">
+                      <hr className="flex-grow border-gray-400" />
+                      <span className="px-3 text-gray-500">Or</span>
+                      <hr className="flex-grow border-gray-400" />
                     </div>
                     <div className="mt-4 text-center">
                       <p className="text-sm text-black font-normal text-[13px]">Already have a URL Pt account?
