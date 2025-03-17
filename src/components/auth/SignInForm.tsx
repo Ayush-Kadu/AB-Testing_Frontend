@@ -83,7 +83,7 @@ const Login: React.FC = () => {
                           To Access URLPT Home
                         </p>
                         <form onSubmit={handleSubmit(onSubmit)}>
-                          <div className="mt-2">
+                          <div className="pb-5 relative flex-col">
                             <input
                               type="text"
                               placeholder="Enter email"
@@ -96,10 +96,10 @@ const Login: React.FC = () => {
                                 },
                               })}
                             />
-                            {errors.email && <span className="error-message">{errors.email.message}</span>}
+                            {errors.email && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>}
                           </div>
 
-                          <div className="relative mt-2">
+                          <div className="relative pb-5">
                             <input
                               type={show ? "text" : 'password'}
                               placeholder="Enter password"
@@ -114,11 +114,11 @@ const Login: React.FC = () => {
                             />
                             <span
                               onClick={() => setShow(!show)}
-                              className="absolute flex items-center m-auto right-3 top-0 bottom-0 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500"
+                              className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500"
                             >
                               <CiRead />
                             </span>
-                            {errors.password && <span className="error-message">{errors.password.message}</span>}
+                            {errors.password && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.password.message}</p>}
                           </div>
 
                           <div className="mt-2 mb-2 text-left">

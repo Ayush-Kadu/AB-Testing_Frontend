@@ -93,7 +93,7 @@ const SignUp: React.FC = () => {
                           <div className="mt-2 flex gap-1.5">
                             <div className="flex-col pb-5 relative">
                               <input {...register("firstName", { required: "First name is required" })}
-                                type="text" placeholder="First name*" className="  border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                                type="text" placeholder="First name*" className="  border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               {errors.firstName && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.firstName.message}</p>}
 
@@ -101,13 +101,13 @@ const SignUp: React.FC = () => {
                             <div className="flex-col pb-5 relative">
                               <input {...register("middleName")}
                                 type="text" placeholder="Middle name"
-                                className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                                className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               <span></span>
                             </div>
                             <div className="flex-col pb-5 relative">
                               <input {...register("lastName", { required: "Last name is required" })}
-                                type="text" placeholder="Last name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                                type="text" placeholder="Last name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               {errors.lastName && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.lastName.message}</p>}
 
@@ -121,7 +121,7 @@ const SignUp: React.FC = () => {
                               className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                             /> */}
                             <input {...register("mobileNumber", { required: "Mobile no. is required" })}
-                              type="tel" placeholder="Mobile no.*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              type="tel" placeholder="Mobile no.*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                             />
                             {errors.mobileNumber && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.mobileNumber.message}</p>}
 
@@ -129,7 +129,7 @@ const SignUp: React.FC = () => {
                           {/* <div className="mt-2 flex gap-1.5"> */}
                             <div className="flex-col pb-5 relative">
                               <input {...register("email", { required: "Email is required" })}
-                                type="email" placeholder="Email*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                                type="email" placeholder="Email*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               {errors.email && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>}
 
@@ -137,7 +137,7 @@ const SignUp: React.FC = () => {
                             <div className="relative pb-5  ">
                               <input {...register("password", { required: true })}
                                 type={show ? "text" : "password"} placeholder="Password*"
-                                className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-2 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                                className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
                               <span onClick={() => setShow(!show)}
                                 className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500">
