@@ -3,6 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { LuHistory } from "react-icons/lu";
 import { MdCampaign } from "react-icons/md";
 import { RxBackpack } from "react-icons/rx";
+import { CgUserList } from "react-icons/cg";
+
 
 // Assume these icons are imported from an icon library
 // import {
@@ -90,7 +92,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: (
-      <RxBackpack
+      <CgUserList
         className="w-5 h-5"
       />
     ),
