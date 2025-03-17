@@ -47,9 +47,9 @@ const SignUp: React.FC = () => {
         console.log("User Successfully Registered");
         console.log("Response data",responseData.success);
         
-        localStorage.setItem("AutoRedirectToken", responseData.token);
-        localStorage.setItem("AutoRedirectUser", JSON.stringify(responseData.user));
-        navigate("/");
+        localStorage.setItem("authToken", responseData.token);
+        localStorage.setItem("user", JSON.stringify(responseData.user));
+        navigate("/dashboard");
         toast.success(responseData.message);
       } else {
         toast.error(responseData?.message || "Registration failed. Please try again.");
