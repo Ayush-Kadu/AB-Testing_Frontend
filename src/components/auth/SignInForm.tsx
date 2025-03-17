@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 // import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
@@ -171,12 +171,15 @@ const Login: React.FC = () => {
                   <div className="mt-4 text-center">
                     <p className="text-sm text-black font-normal text-[13px]">
                      Don't have a Sync space account yet?
-                      <a
+                     <Link to="/signup">
+                     <a
                         onClick={()=> console.log('sign up page')}
                         className="text-cyan-500 hover:underline cursor-pointer"
                       >
                        Sign Up
                       </a>
+                     </Link>
+                     
                     </p>
                   </div>
                 </div>
