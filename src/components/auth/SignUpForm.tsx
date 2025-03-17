@@ -30,8 +30,6 @@ const SignUp: React.FC = () => {
   const onSubmit = async (data: FormData) => {
     try {
       setLoading(true);
-      console.log("form data before appending defaults", data);
-       
       const defaultFields = {
         websiteUrl: "https://example.com",
         address1: "123 Default Street",
@@ -41,29 +39,26 @@ const SignUp: React.FC = () => {
         country: "India",
         pincode: "123456",
       };
-
       const finalData = { ...data, ...defaultFields };
-      console.log("Final form data", finalData);
-      // const response = await fetch("https://urlptapi.technians.in/api/v2/register", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(data),
-      // });
       const responseData: any = await apiCall.post("auth/sign-up", finalData);
-
-      // const responseData = await response.json();
-      console.log("Data after json", responseData);
-
-      if (responseData.Success) {
-        localStorage.setItem("AutoRedirectToken", responseData.token);
-        localStorage.setItem("AutoRedirectUser", JSON.stringify(responseData.user));
-        navigate("/");
+      console.log(responseData);
+      
+      if (responseData && responseData.success === true) {
+        console.log("User Successfully Registered");
+        console.log("Response data",responseData.success);
+        
+        localStorage.setItem("authToken", responseData.token);
+        localStorage.setItem("user", JSON.stringify(responseData.user));
+        navigate("/dashboard");
         toast.success(responseData.message);
       } else {
-        toast.error(responseData.message);
+        toast.error(responseData?.message || "Registration failed. Please try again.");
       }
     } catch (error: any) {
-      toast.error(error.message);
+      console.log("Error during signup: ",error);
+      toast.error(error?.response?.data?.message ||  "Something went wrong");
+    }finally{
+      setLoading(false);
     }
   };
 
