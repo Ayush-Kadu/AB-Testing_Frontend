@@ -11,7 +11,9 @@ import {
     CircularProgress,
     IconButton,
     Menu,
-    MenuItem
+    MenuItem,
+    Box,
+    Button
 } from "@mui/material";
 import { MoreVert } from "@mui/icons-material";
 import apiCall from "../../utils/apiInterceptor";
@@ -104,6 +106,11 @@ const PackagesTable = () => {
         }
     };
 
+
+    const handleAddPackage = ()=>{
+        navigate('/add-package')
+    }
+
     return (
         <>
             <Toaster
@@ -111,6 +118,18 @@ const PackagesTable = () => {
                 reverseOrder={false}
             />
             <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <h2>Campaigns</h2>
+                <Button 
+                    onClick={handleAddPackage}
+                    sx={{
+                        backgroundColor: "#5856d6",
+                        "&:hover": { backgroundColor: "#4844b3" } // Slightly darker on hover
+                    }}
+                    variant="contained" color="primary">
+                    Add Package
+                </Button>
+            </Box>
                 {loading ? (
                     <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                         <CircularProgress />
