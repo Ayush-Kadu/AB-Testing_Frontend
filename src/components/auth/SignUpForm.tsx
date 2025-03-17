@@ -78,7 +78,7 @@ const SignUp: React.FC = () => {
                 <div className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0" style={{ minHeight: "500px" }}>
                   <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/girl.gif" className="w-full" alt="Animation" />
                   <h2 className="text-base font-normal text-black mb-2 lg:text-[18px] sm:text-sm p-2">AUTOMATE ACROSS YOUR TEAMS</h2>
-                  <p className="text-black px-3 mb-4 text-xs lg:text-xs">URL Pt Empowers Everyone In Your Business To Securely Automate Their Work In Minutes, Not Months. No Coding Required.</p>
+                  <p className="text-black px-3 mb-4 text-xs lg:text-xs">URLPT Empowers Everyone In Your Business To Securely Automate Their Work In Minutes, Not Months. No Coding Required.</p>
                   <button className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]">Learn More</button>
                 </div>
               </div>
@@ -88,7 +88,7 @@ const SignUp: React.FC = () => {
                     <div className="flex justify-center items-center pt-4 px-4 md:px-0 .c-pad">
                       <div className="w-full rounded-lg md:px-6">
                         <h2 className="text-xl md:text-2xl font-extrabold text-black text-left">Sign Up</h2>
-                        <p className="text-[15px] text-black text-left mb-6 py-2">To Access URL Pt Home</p>
+                        <p className="text-[15px] text-black text-left mb-6 py-2">To Access URLPT Home</p>
                         <form onSubmit={handleSubmit(onSubmit)}>
                           <div className="mt-2 flex gap-1.5">
                             <div className="flex-col pb-5 relative">
@@ -164,7 +164,7 @@ const SignUp: React.FC = () => {
                       <hr className="flex-grow border-gray-400" />
                     </div>
                     <div className="mt-4 text-center">
-                      <p className="text-sm text-black font-normal text-[13px]">Already have a URL Pt account?
+                      <p className="text-sm text-black font-normal text-[13px]">Already have a URLPT account?
                         <Link to="/" className="text-cyan-500 hover:underline cursor-pointer">Login</Link>
                       </p>
                     </div>

@@ -57,7 +57,7 @@ const Login: React.FC = () => {
                     AUTOMATE ACROSS YOUR TEAMS
                   </h2>
                   <p className="text-black px-3 mb-4 text-xs lg:text-xs">
-                    URL pt Empowers Everyone In Your Business To Securely Automate
+                    URLPT Empowers Everyone In Your Business To Securely Automate
                     Their Work In Minutes, Not Months. No Coding Required.
                   </p>
                   <button className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]">
@@ -80,7 +80,7 @@ const Login: React.FC = () => {
                           Log In
                         </h2>
                         <p className="text-[15px] text-black text-left mb-6 py-2">
-                          To Access URL pt Home
+                          To Access URLPT Home
                         </p>
                         <form onSubmit={handleSubmit(onSubmit)}>
                           <div className="mt-2">
@@ -170,7 +170,7 @@ const Login: React.FC = () => {
                   </div>
                   <div className="mt-4 text-center">
                     <p className="text-sm text-black font-normal text-[13px]">
-                     Don't have a URL pt account yet?
+                     Don't have a URLPT account yet?
                      <Link to="/signup">
                      <a
                         onClick={()=> console.log('sign up page')}
