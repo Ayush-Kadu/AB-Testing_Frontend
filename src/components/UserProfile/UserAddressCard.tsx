@@ -3,9 +3,12 @@ import { Modal } from "../ui/modal";
 import Button from "../ui/button/Button";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
 export default function UserAddressCard() {
   const { isOpen, openModal, closeModal } = useModal();
+  const user = useSelector((state: RootState) => state.user.user);
   const handleSave = () => {
     // Handle save logic here
     console.log("Saving changes...");
@@ -26,7 +29,7 @@ export default function UserAddressCard() {
                   Country
                 </p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  United States.
+                  {user?.country}
                 </p>
               </div>
 
@@ -35,7 +38,7 @@ export default function UserAddressCard() {
                   City/State
                 </p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  Phoenix, Arizona, United States.
+                  {user?.state}, {user?.city}, {user?.address1}.
                 </p>
               </div>
 
@@ -44,18 +47,11 @@ export default function UserAddressCard() {
                   Postal Code
                 </p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  ERT 2489
+                  {user?.pincode}
                 </p>
               </div>
 
-              <div>
-                <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  TAX ID
-                </p>
-                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  AS4568384
-                </p>
-              </div>
+             
             </div>
           </div>
 

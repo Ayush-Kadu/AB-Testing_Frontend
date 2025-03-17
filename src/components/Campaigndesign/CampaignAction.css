@@ -1,0 +1,21 @@
+.filter-conatiner-option{
+    display: flex;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;}
+    .select-filter{
+        height: 40px;
+    }
+    .filter-btn{
+        height: 40px;
+    }
+    .input-filter-value{
+        height: 40px;
+    }
+    .increament-btn{
+        height: 40px !important;
+        margin-left: 5px;
+    }
+
+    .Narrowbtn{
+        margin-top: 7px;
+    margin-bottom: 7px;
+    }

@@ -3,6 +3,8 @@
     "skipLibCheck": true,
     "strict": false,
     "noImplicitAny": false,
+    "allowJs": true,
+    "jsx": "react"
   },
   "files": [],
   "references": [

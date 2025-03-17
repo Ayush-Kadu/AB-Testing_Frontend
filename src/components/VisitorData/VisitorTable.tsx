@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import { Button, Box } from "@mui/material";
+import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import { TableCell, Tooltip } from "@mui/material";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TablePagination from "@mui/material/TablePagination";
+import TableRow from "@mui/material/TableRow";
+import CircularProgress from "@mui/material/CircularProgress";
+import { formatDistanceToNow, parseISO, format } from "date-fns";
+import { useNavigate } from "react-router-dom";
+
+interface Column {
+    id: string;
+    label: string;
+    minWidth?: number;
+    align?: "right";
+}
+
+const columns: readonly Column[] = [
+    { id: "Id", label: "ID", minWidth: 150 },
+    { id: "domain", label: "Domain", minWidth: 150 },
+    { id: "firstTrafficSource", label: "First Traffic Source", minWidth: 150 },
+    { id: "organicSource", label: "Organic Source", minWidth: 150 },
+    { id: "utmMedium", label: "Utm Medium", minWidth: 150 },
+    { id: "utmSource", label: "Utm Source", minWidth: 150 },
+    { id: "utmCampaign", label: "Utm Campaign", minWidth: 150 },
+    { id: "originalRef", label: "Original Ref", minWidth: 200 },
+    { id: "ref", label: "Ref", minWidth: 200 },
+    { id: "regionName", label: "Region Name", minWidth: 150 },
+    { id: "trafficSource", label: "Traffic Source", minWidth: 150 },
+    { id: "url", label: "URL", minWidth: 250 },
+    { id: "countryName", label: "Country Name", minWidth: 150 },
+    { id: "urlBase", label: "Url Base", minWidth: 250 },
+    { id: "userAgent", label: "User Agent", minWidth: 250 },
+    { id: "userIp", label: "User IP", minWidth: 150 },
+    { id: "deviceType", label: "Device Type", minWidth: 150 },
+    { id: "extraData", label: "Extra Data", minWidth: 150 },
+];
+
+interface Visitor {
+    _id: string;
+    Id: string;
+    userIp: string;
+    originalRef: string;
+    organicSource: string;
+    ref: string;
+    landingPage: string;
+    domain: string;
+    urlBase: string;
+    trafficSource: string;
+    firstTrafficSource: string;
+    url: string;
+    userAgent: string;
+    deviceInfo: {
+        deviceType: string;
+    };
+    createdAt: string;
+}
+
+const VisitorsTable = () => {
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [visitorData, setVisitorData] = useState<Visitor[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const navigate = useNavigate();
+
+    const fetchVisitors = async () => {
+        setLoading(true);
+        try {
+            const response = await fetch("https://urlptapi.technians.in/api/v2/visitors/getvisitor");
+            if (!response.ok) throw new Error("Failed to fetch visitor data");
+            const data = await response.json();
+            setVisitorData(data.users);
+        } catch (error) {
+            console.error("Error fetching visitors:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchVisitors();
+    }, []);
+
+    return (
+        <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <h2>Visitors</h2>
+            </Box>
+            {loading ? (
+                <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
+                    <CircularProgress />
+                </div>
+            ) : (
+                <>
+                    <TableContainer sx={{ maxHeight: 440 }}>
+                        <Table stickyHeader aria-label="visitor table">
+                            <TableHead>
+                                <TableRow>
+                                    {columns.map((column) => (
+                                        <TableCell
+                                            key={column.id}
+                                            align={column.align}
+                                            style={{ minWidth: column.minWidth, fontWeight: "bold" }}
+                                        >
+                                            {column.label}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {visitorData.length > 0 ? (
+                                    visitorData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row) => (
+                                        <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
+                                            {columns.map((column) => {
+                                                const value = (row as any)[column.id] ?? "-";
+                                                return (
+                                                    <TableCell key={column.id} align={column.align}>
+                                                        {column.id === "createdAt" ? (
+                                                            <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
+                                                                <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
+                                                            </Tooltip>
+                                                        ) : column.id === "deviceType" ? (
+                                                            row.deviceInfo?.deviceType ?? "-"
+                                                        ) : (
+                                                            value
+                                                        )}
+                                                    </TableCell>
+                                                );
+                                            })}
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} align="center">
+                                            No data available
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+
+                        </Table>
+                    </TableContainer>
+                    <TablePagination
+                        rowsPerPageOptions={[10, 25, 50]}
+                        component="div"
+                        count={visitorData.length}
+                        rowsPerPage={rowsPerPage}
+                        page={Math.min(page, Math.ceil(visitorData.length / rowsPerPage) - 1)} // Ensure valid page number
+                        onPageChange={(_, newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(event) => {
+                            setRowsPerPage(parseInt(event.target.value, 10));
+                            setPage(0); // Reset to first page when rows per page changes
+                        }}
+                    />
+                </>
+            )}
+        </Paper>
+    );
+};
+
+export default VisitorsTable;

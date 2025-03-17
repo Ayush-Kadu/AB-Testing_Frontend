@@ -1,39 +1,51 @@
-import { Routes, Route } from "react-router-dom";
-import SignIn from "./pages/AuthPages/SignIn";
-import SignUp from "./pages/AuthPages/SignUp";
+import { ScrollToTop } from "./components/common/ScrollToTop";
+import LoginHistory from "./pages/LoginHistory/LoginHistory";
+import FormElements from "./pages/Forms/FormElements";
+import BasicTables from "./pages/Tables/BasicTables";
 import NotFound from "./pages/OtherPage/NotFound";
 import UserProfiles from "./pages/UserProfiles";
+import { Routes, Route } from "react-router-dom";
+import Avatars from "./pages/UiElements/Avatars";
+import LineChart from "./pages/Charts/LineChart";
+import Buttons from "./pages/UiElements/Buttons";
 import Videos from "./pages/UiElements/Videos";
 import Images from "./pages/UiElements/Images";
 import Alerts from "./pages/UiElements/Alerts";
 import Badges from "./pages/UiElements/Badges";
-import Avatars from "./pages/UiElements/Avatars";
-import Buttons from "./pages/UiElements/Buttons";
-import LineChart from "./pages/Charts/LineChart";
 import BarChart from "./pages/Charts/BarChart";
-import Calendar from "./pages/Calendar";
-import BasicTables from "./pages/Tables/BasicTables";
-import FormElements from "./pages/Forms/FormElements";
-import Blank from "./pages/Blank";
+import { useNavigate } from "react-router-dom";
+import SignUp from "./pages/AuthPages/SignUp";
+import SignIn from "./pages/AuthPages/SignIn";
+import { setUser } from "./slices/userSlice";
 import AppLayout from "./layout/AppLayout";
-import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
-import { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import Calendar from "./pages/Calendar";
 import Me from "./services/authServices";
 import Auth from "./Guards/AuthGuards";
+import Blank from "./pages/Blank";
+import { useEffect } from "react";
+import Campaign from "./pages/Campaigns/CampaignTable";
+import CampaignDesign from "./pages/Campaigns/CampaignDesign";
+import Packages from "./pages/Packages/PackageTable";
+import AddPackage from "./pages/Packages/CreatePackage";
+import VisitorTable from "./pages/VisitorData/VisitorTable";
 
-import { useNavigate } from "react-router-dom"; // react-router-dom import
 
 export default function App() {
+  const dispatch = useDispatch()
   const navigate = useNavigate();
 
   const authToken = localStorage.getItem('authToken');
 
   const getCurrUser = async () => {
     try {
+      const pathName = window.location.pathname
       const user: any = await Me();
       if (user?.user) {
-        navigate('/dashboard');
+        dispatch(setUser(user?.user))
+        const newPathName = pathName === '/' ? '/dashboard' : pathName
+        navigate(newPathName);
       }
     } catch (error) {
       console.log('error: ', error);
@@ -54,6 +66,12 @@ export default function App() {
         <Route element={<AppLayout />}>
           
           <Route index path="/dashboard" element={<Auth><Home /></Auth>} />
+          <Route index path="/login-history" element={<Auth><LoginHistory /></Auth>} />
+          <Route index path="/campaign" element={<Auth><Campaign /></Auth>} />
+          <Route index path="/campaign-design" element={<Auth><CampaignDesign /></Auth>} />
+          <Route index path="/packages" element={<Auth><Packages /></Auth>} />
+          <Route index path="/add-package" element={<Auth><AddPackage /></Auth>} />
+          <Route index path="/visitors" element={<Auth><VisitorTable /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
@@ -63,7 +81,6 @@ export default function App() {
           {/* Forms */}
           <Route path="/form-elements" element={<FormElements />} />
 
-          {/* Tables */}
           <Route path="/basic-tables" element={<BasicTables />} />
 
           {/* Ui Elements */}

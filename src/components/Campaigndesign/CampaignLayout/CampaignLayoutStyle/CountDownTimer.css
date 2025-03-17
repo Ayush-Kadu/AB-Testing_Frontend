@@ -1,0 +1,35 @@
+
+.time-box-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    top: 44%;
+    left: 20%;
+    width: 64%;
+    /* transform: translate(-50%, -50%); */
+  }
+  .time-box-wrapper {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background-color: #f5f5f5;
+    /* padding: 20px; */
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .single-box {
+    text-align: center;
+  }
+  
+  .single-box h1 {
+    font-size: 3rem;
+    margin: 0;
+  }
+  
+  .single-box p {
+    margin: 5px 0;
+    color: #666;
+    font-size: 1rem;
+  }

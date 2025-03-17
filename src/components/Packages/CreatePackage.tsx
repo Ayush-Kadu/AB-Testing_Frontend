@@ -1,0 +1,218 @@
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import apiCall from '../../utils/apiInterceptor';
+import { useNavigate, useLocation } from 'react-router';
+import { ToastContainer, toast } from 'react-toastify';
+
+const AddPackage = () => {
+    const navigate = useNavigate();
+    const { search } = useLocation();
+    const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
+    const [featureInputs, setFeatureInputs] = useState<string[]>(['']);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const queryParams = new URLSearchParams(search);
+    const [packageId, setPackageId] = useState<any>(queryParams.get('id'))
+
+
+    useEffect(() => {
+        if (packageId) {
+            setIsUpdating(true);
+            fetchPackageDetails(packageId);
+        }
+    }, [packageId]);
+
+    const fetchPackageDetails = async (id: string) => {
+        try {
+            const res: any = await apiCall.get(`pricing/get-package/${id}`);
+            if (res.success) {
+                const packageData = res.data;
+                setPackageId(packageData._id)
+                setValue('name', packageData.name);
+                setValue('price', packageData.price);
+                setValue('billingCycle', packageData.billingCycle);
+                setValue('category', packageData.category);
+                setValue('userLimit', packageData.userLimit);
+                setFeatureInputs(packageData.features);
+            } else {
+                toast.error('Failed to fetch package details.');
+            }
+        } catch (error) {
+            toast.error('Error fetching package details.');
+        }
+    };
+
+    const onSubmit = async (data: any) => {
+        if (!featureInputs.length) {
+            toast.warning('Feature is required.');
+            return;
+        }
+
+        const payload = { ...data, features: featureInputs };
+        try {
+            let res: any;
+            if (isUpdating) {
+                res = await apiCall.put(`pricing/edit-package/${packageId}`, payload);
+            } else {
+                res = await apiCall.post('pricing/add-package', payload);
+            }
+
+            if (res.success) {
+                toast.success(isUpdating ? 'Package updated successfully.' : 'Package added successfully.');
+                setTimeout(() => {
+                    navigate('/packages');
+                }, 1500);
+            } else {
+                toast.error(res.message || 'Something went wrong.');
+            }
+        } catch (error) {
+            toast.error('Error submitting package.');
+        }
+    };
+
+    const handleFeatureInputChange = (index: number, value: string) => {
+        const newInputs = [...featureInputs];
+        newInputs[index] = value;
+        setFeatureInputs(newInputs);
+    };
+
+    const handleAddFeatureInput = () => {
+        setFeatureInputs([...featureInputs, '']);
+    };
+
+    const handleRemoveFeatureInput = (index: number) => {
+        if (featureInputs.length > 1) {
+            const newInputs = featureInputs.filter((_, i) => i !== index);
+            setFeatureInputs(newInputs);
+        }
+    };
+
+    return (
+        <>
+            <ToastContainer />
+            <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
+                <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
+                    {isUpdating ? 'Update Package' : 'Add Package'} Details
+                </h2>
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Package Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            {...register("name", { required: "Package Name is required" })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Enter Package Name"
+                        />
+                        {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Price <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            {...register("price", { required: "Price is required", valueAsNumber: true, min: 0 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
+                                appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="Enter Price"
+                            min="0"
+                            onInput={(e) => {
+                                const target = e.target as HTMLInputElement;
+                                if (Number(target.value) < 0) target.value = "0";
+                            }}
+                        />
+                        {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Billing Cycle <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                            {...register("billingCycle", { required: "Billing Cycle is required" })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Billing Cycle</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                        {errors.billingCycle && <p className="text-red-500 text-sm mt-1">{errors.billingCycle.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Category <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                            {...register("category", { required: "Category is required" })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Select Category</option>
+                            <option value="business">Business</option>
+                            <option value="individual">Individual</option>
+                        </select>
+                        {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            User Limit <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            {...register("userLimit", { required: "User Limit is required", valueAsNumber: true, min: 0 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
+                                appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="Enter User Limit"
+                            min="0"
+                            onInput={(e) => {
+                                const target = e.target as HTMLInputElement;
+                                if (Number(target.value) < 0) target.value = "0";
+                            }}
+                        />
+                        {errors.userLimit && <p className="text-red-500 text-sm mt-1">{errors.userLimit.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Features <span className="text-red-500">*</span>
+                        </label>
+                        {featureInputs.map((input, index) => (
+                            <div key={index} className="flex gap-2 mt-2">
+                                <input
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => handleFeatureInputChange(index, e.target.value)}
+                                    className="block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                                    placeholder="Enter Feature"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => handleRemoveFeatureInput(index)}
+                                    className="bg-red-600 text-white px-2 py-0.5 text-sm rounded-md hover:bg-red-700 transition"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        ))}
+                        <button
+                            type="button"
+                            onClick={handleAddFeatureInput}
+                            className="mt-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
+                        >
+                            Add New
+                        </button>
+                    </div>
+
+                    <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">
+                        {isUpdating ? 'Update' : 'Submit'}
+                    </button>
+                </form>
+            </div>
+        </>
+    );
+};
+
+export default AddPackage;
