@@ -79,7 +79,6 @@ export default function App() {
           {/* Forms */}
           <Route path="/form-elements" element={<FormElements />} />
 
-          {/* Tables */}
           <Route path="/basic-tables" element={<BasicTables />} />
 
           {/* Ui Elements */}
