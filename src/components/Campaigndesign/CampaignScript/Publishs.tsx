@@ -1,3 +1,6 @@
+import { useSelector } from "react-redux";
+import { RootState } from "../../../store/store";
+
 export const PublishCode = async (
   user: any,
   pageTime: any,
@@ -39,6 +42,7 @@ export const PublishCode = async (
     trafficSource
   };
   let contentPopup = "";
+  const userData = useSelector((state: RootState) => state.user.user);
   if (selectedOption === "Onsite Action") {
     if (onsiteAction === "Light Box Popup") {
       contentPopup = `
@@ -2823,6 +2827,11 @@ export const PublishCode = async (
       `;
     }
   }
+
+  popupContent = `$var clientId = ${userData?._id};
+  console.log('Printing user id', clientId);
+  ${popupContent}
+  `
   const obj = {
     campaignData: newCampaignData,
     popupContent: contentPopup,
