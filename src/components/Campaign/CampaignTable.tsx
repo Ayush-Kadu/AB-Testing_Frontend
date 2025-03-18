@@ -14,14 +14,14 @@ import apiCall from "../../utils/apiInterceptor";
 import { useNavigate } from "react-router-dom";
 
 interface Column {
-    id: "srNum" | "client" | "heading" | "time" | "popupContent";
+    id: "srNum" | "campaigndesignerName" | "heading" | "time" | "popupContent";
     label: string;
     minWidth?: number;
     align?: "right";
 }
 
 const columns: readonly Column[] = [
-    { id: "client", label: "User Name", minWidth: 150 },
+    { id: "campaigndesignerName", label: "Campaign Name", minWidth: 150 },
     { id: "heading", label: "Heading", minWidth: 200 },
     { id: "popupContent", label: "Popup Content", minWidth: 200 },
     { id: "time", label: "Time", minWidth: 100, align: "right" },
@@ -31,6 +31,7 @@ interface Campaign {
     _id: string;
     clientId: string;
     heading: string;
+    campaigndesignerName: string;
     imageURL: string;
     popupContent: string;
     selectedOption: string;
@@ -129,7 +130,7 @@ const CampaignTable = () => {
                                 {campaignData.map((row) => (
                                     <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
                                         <TableCell>
-                                            {row.client?.firstName} {row.client?.lastName}
+                                            {row.campaigndesignerName}
                                         </TableCell>
                                         <TableCell>{row.heading}</TableCell>
                                         <TableCell>{row.popupContent}</TableCell>

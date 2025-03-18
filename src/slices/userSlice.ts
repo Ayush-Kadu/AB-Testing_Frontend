@@ -5,7 +5,7 @@ interface User {
   firstName: string;
   middleName: string;
   lastName: string;
-  websiteUrl: string;
+  websites: string[];
   email: string;
   mobileNumber: string;
   address1: string;

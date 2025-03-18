@@ -8,6 +8,8 @@ import SmsAction from "./SendAction/SmsAction";
 import WhatsAppMessageGenerator from "./SendAction/WhatsAppMessageGenerators";
 import { PublishCode, updateCampaign } from "./CampaignScript/Publishs";
 import OnsiteActionComponents from "./OnsiteActionComponents";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
 // Define types for state variables
 type CampaignData = {
@@ -27,6 +29,7 @@ type CampaignData = {
 };
 
 export const Campaigndesigner: React.FC = () => {
+  const user = useSelector((state: RootState) => state.user.user);
   const [heading, setHeading] = useState<any>("");
   const [popupContent, setPopupContent] = useState<any>("");
   const [imageURL, setImageURL] = useState<any>("");
@@ -46,7 +49,6 @@ export const Campaigndesigner: React.FC = () => {
   const [iframeUrl, setIframeUrl] = useState<any>("https://www.pexels.com/");
   const [sendAction, setSendAction] = useState<any>("");
 
-  const user = JSON.parse(localStorage.getItem("user") || "null") || JSON.parse(localStorage.getItem("AutoRedirectUser") || "null");
   const { id } = useParams<{ id: any }>();
   const [startDate, setStartDate] = useState<any>('');
   const [endDate, setEndDate] = useState<any>('');
@@ -57,6 +59,14 @@ export const Campaigndesigner: React.FC = () => {
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUrl(event.target.value);
   };
+
+
+  useEffect(()=>{
+    if(user && user.websites && user.websites.length){
+      setUrl(user.websites?.[0])
+      setIframeUrl(user.websites?.[0]);
+    }
+  }, [user])
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
