@@ -26,7 +26,8 @@ interface PricingPlan {
     name: string;
     price: number;
     billingCycle: string;
-    userLimit: number;
+    noOfVisitors: number;
+    noOfCampaign: number;
     category: string;
     features: string[];
     isPopular: boolean;
@@ -143,7 +144,7 @@ const PackagesTable = () => {
                                     <TableRow>
                                         <TableCell>#</TableCell>
                                         <TableCell>Name</TableCell>
-                                        <TableCell>Price ($)</TableCell>
+                                        <TableCell>Price</TableCell>
                                         <TableCell>Billing Cycle</TableCell>
                                         <TableCell>User Limit</TableCell>
                                         <TableCell>Category</TableCell>
@@ -156,9 +157,9 @@ const PackagesTable = () => {
                                         <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.name}</TableCell>
-                                            <TableCell>${row.price.toFixed(2)}</TableCell>
+                                            <TableCell>₹ {row.price.toFixed(2)}</TableCell>
                                             <TableCell>{row.billingCycle}</TableCell>
-                                            <TableCell>{row.userLimit}</TableCell>
+                                            <TableCell>{row.noOfVisitors}</TableCell>
                                             <TableCell>{row.category}</TableCell>
                                             <TableCell>
                                                 <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>

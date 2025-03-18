@@ -31,7 +31,9 @@ const AddPackage = () => {
                 setValue('price', packageData.price);
                 setValue('billingCycle', packageData.billingCycle);
                 setValue('category', packageData.category);
-                setValue('userLimit', packageData.userLimit);
+                setValue('subCategory', packageData.subCategory);
+                setValue('noOfCampaign', packageData.noOfCampaign);
+                setValue('noOfVisitors', packageData.noOfVisitors);
                 setFeatureInputs(packageData.features);
             } else {
                 toast.error('Failed to fetch package details.');
@@ -42,8 +44,8 @@ const AddPackage = () => {
     };
 
     const onSubmit = async (data: any) => {
-        if (!featureInputs.length) {
-            toast.warning('Feature is required.');
+        if (!featureInputs.length || featureInputs[0].length < 1) {
+            toast.warning('Please add at least one feature.');
             return;
         }
 
@@ -64,8 +66,8 @@ const AddPackage = () => {
             } else {
                 toast.error(res.message || 'Something went wrong.');
             }
-        } catch (error) {
-            toast.error('Error submitting package.');
+        } catch (error: any) {
+            toast.error(error.response.data.message || "Something went wrong.");
         }
     };
 
@@ -88,7 +90,7 @@ const AddPackage = () => {
 
     return (
         <>
-            <ToastContainer />
+            <ToastContainer style={{ zIndex: 9999 }}/>
             <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
                     {isUpdating ? 'Update Package' : 'Add Package'} Details
@@ -155,24 +157,57 @@ const AddPackage = () => {
                         </select>
                         {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category.message as string}</p>}
                     </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Sub Category <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                            {...register("subCategory", { required: "Subcategory is required" })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Select Sub Category</option>
+                            <option value="finance">Finance</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="technology">Technology</option>
+                        </select>
+                        {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
+                    </div>
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            User Limit <span className="text-red-500">*</span>
+                            Number of Campaign <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="number"
-                            {...register("userLimit", { required: "User Limit is required", valueAsNumber: true, min: 0 })}
+                            {...register("noOfCampaign", { required: "Number of campaign is required.", valueAsNumber: true, min: 0 })}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
                                 appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                            placeholder="Enter User Limit"
+                            placeholder="Enter Number of Campaign"
                             min="0"
                             onInput={(e) => {
                                 const target = e.target as HTMLInputElement;
                                 if (Number(target.value) < 0) target.value = "0";
                             }}
                         />
-                        {errors.userLimit && <p className="text-red-500 text-sm mt-1">{errors.userLimit.message as string}</p>}
+                        {errors.noOfCampaign && <p className="text-red-500 text-sm mt-1">{errors.noOfCampaign.message as string}</p>}
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Number of visitors <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            {...register("noOfVisitors", { required: "Number of visitors is required", valueAsNumber: true, min: 0 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
+                                appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="Enter Number of visitors"
+                            min="0"
+                            onInput={(e) => {
+                                const target = e.target as HTMLInputElement;
+                                if (Number(target.value) < 0) target.value = "0";
+                            }}
+                        />
+                        {errors.noOfVisitors && <p className="text-red-500 text-sm mt-1">{errors.noOfVisitors.message as string}</p>}
                     </div>
 
                     <div>
