@@ -47,6 +47,8 @@ export const PublishCode = async (
   if (selectedOption === "Onsite Action") {
     if (onsiteAction === "Light Box Popup") {
       contentPopup = `
+          const newClientId = ${user?._id};
+          console.log('newClientId: ', newClientId);
           let campaignName = "${campaigndesignerName}";
           let onsiteAction = "${onsiteAction}";
           let selectedOption = "${selectedOption}";
@@ -2829,11 +2831,11 @@ export const PublishCode = async (
     }
   }
 
-  contentPopup = `
-    const newClientId = ${user?._id};
-    console.log('newClientId: ', newClientId);
-    ${popupContent}
-  `
+  // contentPopup = `
+  //   const newClientId = ${user?._id};
+  //   console.log('newClientId: ', newClientId);
+  //   ${popupContent}
+  // `
   const obj = {
     campaignData: newCampaignData,
     popupContent: contentPopup,
