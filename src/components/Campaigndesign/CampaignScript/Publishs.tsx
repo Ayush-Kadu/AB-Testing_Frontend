@@ -1,6 +1,3 @@
-import { useSelector } from "react-redux";
-import { RootState } from "../../../store/store";
-
 export const PublishCode = async (
   user: any,
   pageTime: any,
@@ -42,7 +39,6 @@ export const PublishCode = async (
     trafficSource
   };
   let contentPopup = "";
-  const userData = useSelector((state: RootState) => state.user.user);
   if (selectedOption === "Onsite Action") {
     if (onsiteAction === "Light Box Popup") {
       contentPopup = `
@@ -73,9 +69,6 @@ export const PublishCode = async (
         
         const regionType = regionName === "${region}";
         const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-        const newUserId = ${userData?._id}
-        console.log('newUserId: ', newUserId);
         
         console.log('------>userInfo', regionName, trafficSourceName , regionType , trafficSourceType);
         console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -340,9 +333,6 @@ export const PublishCode = async (
           
           const regionType = regionName === "${region}";
           const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-          const newUserId = ${userData?._id}
-          console.log('newUserId: ', newUserId);
           
           console.log('------>userInfo', regionName, trafficSourceName);
           console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -716,10 +706,6 @@ export const PublishCode = async (
           
           const regionType = regionName === "${region}";
           const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-          const newUserId = ${userData?._id}
-          console.log('newUserId: ', newUserId);
           
           console.log('------>userInfo', regionName, trafficSourceName);
           console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -1064,10 +1050,6 @@ export const PublishCode = async (
           
           const regionType = regionName === "${region}";
           const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-          const newUserId = ${userData?._id}
-          console.log('newUserId: ', newUserId);
           
           console.log('------>userInfo', regionName, trafficSourceName);
           console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -1509,9 +1491,6 @@ export const PublishCode = async (
       
       const regionType = regionName === "${region}";
       const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-      const newUserId = ${userData?._id}
-      console.log('newUserId: ', newUserId);
       
       console.log('------>userInfo', regionName, trafficSourceName);
       console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -1940,9 +1919,6 @@ export const PublishCode = async (
     
     const regionType = regionName === "${region}";
     const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-    const newUserId = ${userData?._id}
-    console.log('newUserId: ', newUserId);
     
     console.log('------>userInfo', regionName, trafficSourceName);
     console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -2443,9 +2419,6 @@ export const PublishCode = async (
         
         const regionType = regionName === "${region}";
         const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-        const newUserId = ${userData?._id}
-        console.log('newUserId: ', newUserId);
         
         console.log('------>userInfo', regionName, trafficSourceName);
         console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -2850,11 +2823,6 @@ export const PublishCode = async (
       `;
     }
   }
-
-  popupContent = `$var clientId = ${userData?._id};
-  console.log('Printing user id', clientId);
-  ${popupContent}
-  `
   const obj = {
     campaignData: newCampaignData,
     popupContent: contentPopup,
@@ -2891,8 +2859,6 @@ export const updateCampaign = async (
   region: any,
   trafficSource: any
 ) => {
-    const userData = useSelector((state: RootState) => state.user.user);
-  
   let updateCampaignData = {
     clientId: user._id,
     pageTime,
@@ -2965,9 +2931,6 @@ export const updateCampaign = async (
     
     const regionType = regionName === "${region}";
     const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-    const newUserId = ${userData?._id}
-    console.log('newUserId: ', newUserId);
     
     console.log('------>userInfo', regionName, trafficSourceName);
     console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -3229,9 +3192,6 @@ export const updateCampaign = async (
           
           const regionType = regionName === "${region}";
           const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-          const newUserId = ${userData?._id}
-          console.log('newUserId: ', newUserId);
           
           console.log('------>userInfo', regionName, trafficSourceName);
           console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -3604,10 +3564,6 @@ export const updateCampaign = async (
           
           const regionType = regionName === "${region}";
           const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-          const newUserId = ${userData?._id}
-          console.log('newUserId: ', newUserId);
           
           console.log('------>userInfo', regionName, trafficSourceName);
           console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -3951,10 +3907,6 @@ export const updateCampaign = async (
         
         const regionType = regionName === "${region}";
         const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-        const newUserId = ${userData?._id}
-        console.log('newUserId: ', newUserId);
         
         console.log('------>userInfo', regionName, trafficSourceName);
         console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -4397,10 +4349,6 @@ export const updateCampaign = async (
       
       const regionType = regionName === "${region}";
       const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-      const newUserId = ${userData?._id}
-      console.log('newUserId: ', newUserId);
       
       console.log('------>userInfo', regionName, trafficSourceName);
       console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -4828,10 +4776,6 @@ export const updateCampaign = async (
     
     const regionType = regionName === "${region}";
     const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-    const newUserId = ${userData?._id}
-    console.log('newUserId: ', newUserId);
     
     console.log('------>userInfo', regionName, trafficSourceName);
     console.log('---->you selected ', "${region}", "${trafficSource}");
@@ -5332,10 +5276,6 @@ export const updateCampaign = async (
         
         const regionType = regionName === "${region}";
         const trafficSourceType = trafficSourceName === "${trafficSource}";
-
-
-        const newUserId = ${userData?._id}
-        console.log('newUserId: ', newUserId);
         
         console.log('------>userInfo', regionName, trafficSourceName);
         console.log('---->you selected ', "${region}", "${trafficSource}");
