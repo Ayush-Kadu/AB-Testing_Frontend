@@ -4,12 +4,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { CiRead } from "react-icons/ci";
 import { ToastContainer, toast } from 'react-toastify';
 import apiCall from "../../utils/apiInterceptor";
+import Me from "../../services/authServices";
+import { setUser } from "../../slices/userSlice";
+import { useDispatch } from "react-redux";
 
 interface FormData {
   firstName: string;
   middleName: string;
   lastName: string;
-  // websiteUrl: string;
+  website: string;
   email: string;
   mobileNumber: string;
   password: string;
@@ -26,38 +29,29 @@ const SignUp: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState<boolean>(false);
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>();
+  const dispatch = useDispatch()
+
 
   const onSubmit = async (data: FormData) => {
     try {
       setLoading(true);
-      const defaultFields = {
-        websiteUrl: "https://example.com",
-        address1: "123 Default Street",
-        address2: "123 Default Street",
-        city: "Gurgaon",
-        state: "Haryana",
-        country: "India",
-        pincode: "123456",
-      };
-      const finalData = { ...data, ...defaultFields };
+      const finalData = { ...data };
       const responseData: any = await apiCall.post("auth/sign-up", finalData);
-      console.log(responseData);
-      
       if (responseData && responseData.success === true) {
-        console.log("User Successfully Registered");
-        console.log("Response data",responseData.success);
-        
         localStorage.setItem("authToken", responseData.token);
         localStorage.setItem("user", JSON.stringify(responseData.user));
+        const user: any = await Me();
+        if (user?.user) {
+          dispatch(setUser(user?.user))
+        }
         navigate("/dashboard");
         toast.success(responseData.message);
       } else {
         toast.error(responseData?.message || "Registration failed. Please try again.");
       }
     } catch (error: any) {
-      console.log("Error during signup: ",error);
-      toast.error(error?.response?.data?.message ||  "Something went wrong");
-    }finally{
+      toast.error(error?.response?.data?.message || "Something went wrong");
+    } finally {
       setLoading(false);
     }
   };
@@ -121,24 +115,33 @@ const SignUp: React.FC = () => {
                             {errors.mobileNumber && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.mobileNumber.message}</p>}
 
                           </div>
-                          {/* <div className="mt-2 flex gap-1.5"> */}
-                            <div className="flex-col pb-5 relative">
-                              <input {...register("email", { required: "Email is required" })}
-                                type="email" placeholder="Email*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                              />
-                              {errors.email && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>}
+                          <div className="flex-col pb-5 relative">
+                            <input {...register("website", { required: "Website is required" })}
+                              type="text" placeholder="Website*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            <p className="error-message text-sm text-black-600 absolute bottom-[0px]">You can add more websites later</p>
+                            {errors.website && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.website.message}</p>}
 
-                            </div>
-                            <div className="relative pb-5  ">
-                              <input {...register("password", { required: true })}
-                                type={show ? "text" : "password"} placeholder="Password*"
-                                className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                              />
-                              <span onClick={() => setShow(!show)}
-                                className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500">
-                                <CiRead />
-                              </span>
-                            </div>
+                          </div>
+                          {/* <div className="mt-2 flex gap-1.5"> */}
+                          <div className="flex-col pb-5 relative">
+                            <input {...register("email", { required: "Email is required" })}
+                              type="email" placeholder="Email*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            {errors.email && <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>}
+
+                          </div>
+
+                          <div className="relative pb-5  ">
+                            <input {...register("password", { required: true })}
+                              type={show ? "text" : "password"} placeholder="Password*"
+                              className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            <span onClick={() => setShow(!show)}
+                              className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500">
+                              <CiRead />
+                            </span>
+                          </div>
                           {/* </div> */}
                           <div className="mt-2 py-1">
                             <button

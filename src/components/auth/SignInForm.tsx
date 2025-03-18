@@ -5,6 +5,10 @@ import { useForm } from "react-hook-form";
 import { ToastContainer, toast } from "react-toastify";
 import { CiRead } from "react-icons/ci";
 import apiCall from "../../utils/apiInterceptor";
+import Me from "../../services/authServices";
+import { setUser } from "../../slices/userSlice";
+import { useDispatch } from "react-redux";
+
 
 type FormValues = {
   email: string;
@@ -15,6 +19,8 @@ const Login: React.FC = () => {
   const [show, setShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate(); 
+  const dispatch = useDispatch()
+
 
   const {
     register,
@@ -26,10 +32,13 @@ const Login: React.FC = () => {
     try {
       setLoading(true);
       const res: any = await apiCall.post('auth/login', data)
-      console.log('res: ', res);
       if(res.success){
         localStorage.setItem('authToken', res.token)
         localStorage.setItem('user', JSON.stringify(res.user))
+        const user: any = await Me();
+        if (user?.user) {
+          dispatch(setUser(user?.user))
+        }
         navigate('/dashboard')
       }
     } catch (error) {
