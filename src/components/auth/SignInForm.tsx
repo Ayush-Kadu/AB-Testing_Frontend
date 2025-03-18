@@ -170,13 +170,13 @@ const Login: React.FC = () => {
                   </div>
                   <div className="mt-4 text-center">
                     <p className="text-sm text-black font-normal text-[13px]">
-                     Don't have a URLPT account yet?
+                    <span className="mr-1">Don't have a URLPT account yet?</span> 
                      <Link to="/signup">
                      <a
                         onClick={()=> console.log('sign up page')}
                         className="text-cyan-500 hover:underline cursor-pointer"
-                      >
-                       Sign Up
+                      > 
+                        Sign Up
                       </a>
                      </Link>
                      
