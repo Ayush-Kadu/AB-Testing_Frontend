@@ -64,13 +64,11 @@ const CampaignTable = () => {
                 page: pageNumber,
                 limit: limit
             };
-            const response: any = await apiCall.get(`campaign/get-campaign-admin`, { params: queryParams });
+            const response: any = await apiCall.get(`campaign/get-campaign`, { params: queryParams });
 
             if (response.success) {
-                setTimeout(() => {
-                    setCampaignData(response.data);
-                    setTotalRecords(response.totalCampaigns);
-                }, 1500);
+                setCampaignData(response.data);
+                setTotalRecords(response.totalCampaigns);
             }
         } catch (error) {
             console.error("Error fetching campaign data:", error);
