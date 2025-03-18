@@ -2836,6 +2836,10 @@ export const PublishCode = async (
   //   console.log('newClientId: ', newClientId);
   //   ${popupContent}
   // `
+  if(!campaigndesignerName){
+    newCampaignData['campaigndesignerName'] = `${selectedOption}_${onsiteAction}_${triggerType}`
+  }
+
   const obj = {
     campaignData: newCampaignData,
     popupContent: contentPopup,

@@ -182,7 +182,7 @@ export const Campaigndesigner: React.FC = () => {
       trafficSource
     );
     toast.success("Campaign Save Successfully");
-    navigate(`/dashboard`);
+    navigate(`/campaign`);
   };
 
   return (
