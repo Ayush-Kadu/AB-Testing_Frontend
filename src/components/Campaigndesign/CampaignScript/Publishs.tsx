@@ -2919,7 +2919,7 @@ export const updateCampaign = async (
     }
     
     const userIpCookie = getCookie('userCookie');
-    let userIp, regionName, trafficSourceName;
+    var userIp, regionName, trafficSourceName;
     
     try {
         userIp = JSON.parse(userIpCookie);
