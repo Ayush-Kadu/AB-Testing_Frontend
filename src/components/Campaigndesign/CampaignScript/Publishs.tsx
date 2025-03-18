@@ -47,7 +47,7 @@ export const PublishCode = async (
   if (selectedOption === "Onsite Action") {
     if (onsiteAction === "Light Box Popup") {
       contentPopup = `
-          const newClientId = ${user?._id};
+          const newClientId = "${user?._id}";
           console.log('newClientId: ', newClientId);
           let campaignName = "${campaigndesignerName}";
           let onsiteAction = "${onsiteAction}";
