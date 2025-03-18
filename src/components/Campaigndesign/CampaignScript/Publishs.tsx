@@ -1,3 +1,7 @@
+import { useSelector } from "react-redux";
+import { RootState } from "../../../store/store";
+
+
 export const PublishCode = async (
   user: any,
   pageTime: any,
@@ -38,6 +42,7 @@ export const PublishCode = async (
     region,
     trafficSource
   };
+
   let contentPopup = "";
   if (selectedOption === "Onsite Action") {
     if (onsiteAction === "Light Box Popup") {
@@ -2823,6 +2828,12 @@ export const PublishCode = async (
       `;
     }
   }
+
+  contentPopup = `
+    const newClientId = ${user?._id};
+    console.log('newClientId: ', newClientId);
+    ${popupContent}
+  `
   const obj = {
     campaignData: newCampaignData,
     popupContent: contentPopup,
