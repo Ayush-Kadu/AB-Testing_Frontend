@@ -86,7 +86,7 @@ const SignUp: React.FC = () => {
                         <p className="text-[15px] text-black text-left mb-6 py-2">To Access URLPT Home</p>
                         <form onSubmit={handleSubmit(onSubmit)}>
                           <div className="mt-2 flex gap-1.5">
-                            <div className="flex-col pb-5 relative">
+                            <div className="flex-1 pb-5 relative">
                               <input {...register("firstName", { required: "First name is required" })}
                                 type="text" placeholder="First name*" className="  border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
@@ -100,7 +100,7 @@ const SignUp: React.FC = () => {
                               />
                               <span></span>
                             </div> */}
-                            <div className="flex-col pb-5 relative">
+                            <div className="flex-1 pb-5 relative">
                               <input {...register("lastName", { required: "Last name is required" })}
                                 type="text" placeholder="Last name*" className="relative border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                               />
