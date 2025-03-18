@@ -65,12 +65,18 @@ const VisitorsTable = () => {
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [visitorData, setVisitorData] = useState<Visitor[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    const navigate = useNavigate();
 
     const fetchVisitors = async () => {
         setLoading(true);
         try {
-            const response = await fetch("https://urlptapi.technians.in/api/v2/visitors/getvisitor");
+            const authToken = localStorage.getItem('authToken')
+            const response = await fetch("https://urlptapi.technians.in/api/v2/visitors/getvisitor", {
+                method: "GET",
+                headers: {
+                  "Authorization": `Bearer ${authToken}`,
+                  "Content-Type": "application/json"
+                }
+              });
             if (!response.ok) throw new Error("Failed to fetch visitor data");
             const data = await response.json();
             setVisitorData(data.users);
