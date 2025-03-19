@@ -18,9 +18,8 @@ type FormValues = {
 const Login: React.FC = () => {
   const [show, setShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const navigate = useNavigate(); 
-  const dispatch = useDispatch()
-
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const {
     register,
@@ -31,15 +30,15 @@ const Login: React.FC = () => {
   const onSubmit = async (data: FormValues) => {
     try {
       setLoading(true);
-      const res: any = await apiCall.post('auth/login', data)
-      if(res.success){
-        localStorage.setItem('authToken', res.token)
-        localStorage.setItem('user', JSON.stringify(res.user))
+      const res: any = await apiCall.post('auth/login', data);
+      if (res.success) {
+        localStorage.setItem('authToken', res.token);
+        localStorage.setItem('user', JSON.stringify(res.user));
         const user: any = await Me();
         if (user?.user) {
-          dispatch(setUser(user?.user))
+          dispatch(setUser(user?.user));
         }
-        navigate('/dashboard')
+        navigate('/dashboard');
       }
     } catch (error) {
       toast.error("Invalid credentials. Please try again.");
@@ -48,10 +47,14 @@ const Login: React.FC = () => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    window.location.href = "http://localhost:5008/api/auth/auth/google";
+  };
+
   return (
     <>
       <ToastContainer />
-      <div style={{ backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/bg.png')` }}>
+      <div style={{ backgroundImage: 'url(https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/bg.png)' }}>
         <div className="container md:container md:h-screen flex flex-col md:flex-row items-center justify-center mx-auto">
           <div className="w-full lg:w-10/12 md:flex bg-white py-4 c-pad items-center justify-between mx-auto shadow-lg ">
             <div className="w-full md:flex bg-white items-center justify-between mx-auto">
@@ -59,7 +62,7 @@ const Login: React.FC = () => {
               <div className="left w-full lg:w-5/12 border-r">
                 <div
                   className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0"
-                  style={{ minHeight: "500px" }} // Fix the height to prevent layout shifts
+                  style={{ minHeight: "500px" }}
                 >
                   <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/girl.gif" className="w-full" alt="Animation" />
                   <h2 className="text-base font-normal text-black mb-2 lg:text-[18px] sm:text-sm p-2">
@@ -76,12 +79,8 @@ const Login: React.FC = () => {
               </div>
 
               {/* Right Section */}
-              <div
-                className="w-full lg:w-7/12"
-                style={{ minHeight: "500px" }} // Add min-height here to prevent shifting
-              >
+              <div className="w-full lg:w-7/12" style={{ minHeight: "500px" }}>
                 <div className="flex flex-col justify-between h-full">
-                  {/* Flex parent to ensure alignment */}
                   <div>
                     <div className="flex justify-center items-center pt-4 px-4 md:px-0 .c-pad">
                       <div className="w-full rounded-lg md:px-6">
@@ -134,7 +133,7 @@ const Login: React.FC = () => {
                             <span className="text-cyan-500 text-sm md:text-sm cursor-pointer hover:underline">
                               <button
                                 type="button"
-                                onClick={()=> console.log('Push forgot password route')}
+                                onClick={() => console.log('Push forgot password route')}
                               >
                                 Forgot password?
                               </button>
@@ -145,8 +144,7 @@ const Login: React.FC = () => {
                             <button
                               type="submit"
                               disabled={loading}
-                              className={`bg-cyan-500 text-white text-sm font-medium w-full   md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"
-                                } transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
+                              className={`bg-cyan-500 text-white text-sm font-medium w-full md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"} transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
                             >
                               {loading ? "Logging in..." : "Login"}
                             </button>
@@ -162,9 +160,9 @@ const Login: React.FC = () => {
 
                     <div className="flex flex-col md:flex-row items-center justify-center md:px-6 px-4">
                       <button
-                        onClick={()=>'handle log in with google'}
-
-                        className="items-center w-full p-3 border flex gap-2 border-[#C1D5F6] text-center text-black bg-[#F2F2F2] rounded-md hover:border-slate-400 hover:shadow transition duration-150">
+                        onClick={handleGoogleLogin}
+                        className="items-center w-full p-3 border flex gap-2 border-[#C1D5F6] text-center text-black bg-[#F2F2F2] rounded-md hover:border-slate-400 hover:shadow transition duration-150"
+                      >
                         <img
                           className="w-7 h-7"
                           src="https://www.svgrepo.com/show/475656/google-color.svg"
@@ -179,16 +177,15 @@ const Login: React.FC = () => {
                   </div>
                   <div className="mt-4 text-center">
                     <p className="text-sm text-black font-normal text-[13px]">
-                    <span className="mr-1">Don't have a URLPT account yet?</span> 
-                     <Link to="/signup">
-                     <a
-                        onClick={()=> console.log('sign up page')}
-                        className="text-cyan-500 hover:underline cursor-pointer"
-                      > 
-                        Sign Up
-                      </a>
-                     </Link>
-                     
+                      <span className="mr-1">Don't have a URLPT account yet?</span>
+                      <Link to="/signup">
+                        <a
+                          onClick={() => console.log('sign up page')}
+                          className="text-cyan-500 hover:underline cursor-pointer"
+                        >
+                          Sign Up
+                        </a>
+                      </Link>
                     </p>
                   </div>
                 </div>
