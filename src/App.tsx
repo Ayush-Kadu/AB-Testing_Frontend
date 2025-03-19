@@ -4,7 +4,7 @@ import FormElements from "./pages/Forms/FormElements";
 import BasicTables from "./pages/Tables/BasicTables";
 import NotFound from "./pages/OtherPage/NotFound";
 import UserProfiles from "./pages/UserProfiles";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Avatars from "./pages/UiElements/Avatars";
 import LineChart from "./pages/Charts/LineChart";
 import Buttons from "./pages/UiElements/Buttons";
@@ -36,6 +36,15 @@ export default function App() {
   const dispatch = useDispatch()
   const navigate = useNavigate();
 
+
+  const location = useLocation()
+
+
+  const queryParams = new URLSearchParams(location.search);
+  const token = queryParams.get('token');
+
+ 
+
   const authToken = localStorage.getItem('authToken');
 
   const getCurrUser = async () => {
@@ -57,6 +66,13 @@ export default function App() {
       getCurrUser();
     }
   }, [authToken]);
+
+  useEffect(()=>{
+    if(token){
+      localStorage.setItem('authToken', token)
+      getCurrUser()
+    }
+  }, [token])
 
   return (
     <>
