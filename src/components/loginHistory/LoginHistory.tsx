@@ -55,12 +55,8 @@ const LoginHistoryTable = () => {
             };
             const response: any = await apiCall.get(`auth/login-history`, { params: queryParams })
 
-            if (response.success) {
-                setTimeout(() => {
-                    setLoginData(response.data);
-                    setTotalRecords(response.total);
-                }, 1500);
-            }
+            setLoginData(response.data);
+            setTotalRecords(response.total);
         } catch (error) {
             console.error("Error fetching login history:", error);
         } finally {
