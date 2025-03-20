@@ -3,6 +3,8 @@ import axios from "axios";
 
 const baseURL = import.meta.env.VITE_API_URL 
 
+const authToken = localStorage.getItem('authToken');
+
 interface User {
   _id: string;
   firstName: string;
@@ -50,6 +52,7 @@ export const updateUserProfile = createAsyncThunk(
         {
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
           },
         }
       );
