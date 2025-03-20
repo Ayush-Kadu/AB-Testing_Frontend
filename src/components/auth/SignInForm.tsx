@@ -8,6 +8,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
+const baseURL = import.meta.env.VITE_API_URL
 
 
 type FormValues = {
@@ -20,7 +21,6 @@ const Login: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
   const {
     register,
     handleSubmit,
@@ -48,7 +48,7 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLogin = async () => {
-    window.location.href = "http://localhost:5008/api/auth/auth/google";
+    window.location.href = `${baseURL}/api/auth/auth/google`;
   };
 
   return (
