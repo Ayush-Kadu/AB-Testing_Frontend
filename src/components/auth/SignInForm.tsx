@@ -48,7 +48,7 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLogin = async () => {
-    window.location.href = `${baseURL}/auth/auth/google`;
+    window.location.href = `${baseURL}/api/auth/auth/google`;
   };
 
   return (
