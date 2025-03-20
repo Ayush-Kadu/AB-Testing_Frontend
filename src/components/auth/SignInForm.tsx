@@ -8,7 +8,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
-// const baseURL = import.meta.env.VITE_API_URL
+const baseURL = import.meta.env.VITE_API_URL
 
 
 type FormValues = {
@@ -48,7 +48,7 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLogin = async () => {
-    window.location.href = `https://urlpt-console-git-main-technians-projects.vercel.app/api/auth/auth/google`;
+    window.location.href = `${baseURL}/auth/auth/google`;
   };
 
   return (
