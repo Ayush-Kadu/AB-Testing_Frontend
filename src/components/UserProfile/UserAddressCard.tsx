@@ -6,7 +6,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../store/store";
 import { setUser } from "../../slices/userSlice";
 import apiCall from "../../utils/apiInterceptor";
-import { toast } from "react-toastify";
+import { ToastContainer, toast } from 'react-toastify';
 import Me from "../../services/authServices";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -61,6 +61,7 @@ const UserAddressCard: React.FC = () => {
 
   return (
     <>
+      <ToastContainer />
       <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
