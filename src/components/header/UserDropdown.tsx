@@ -32,7 +32,7 @@ export default function UserDropdown() {
       >
         <span className="mr-3 overflow-hidden rounded-full h-11 w-11 flex items-center justify-center bg-gray-200">
           <img
-            src='public/images/user/avtar.jpg'
+            src='https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/avtar.jpg'
             alt="User Avatar"
             className="h-full w-full object-cover"
           />
