@@ -87,13 +87,13 @@ const UserInfoCard: React.FC = () => {
             <div>
               <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">First Name</p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {user?.firstName}
+                {user?.firstName.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
               </p>
             </div>
             <div>
               <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Last Name</p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {user?.lastName}
+                {user?.lastName.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
               </p>
             </div>
             <div>
@@ -113,7 +113,7 @@ const UserInfoCard: React.FC = () => {
             <div>
               <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Role</p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {user?.role}
+                {user?.role.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
               </p>
             </div>
           </div>

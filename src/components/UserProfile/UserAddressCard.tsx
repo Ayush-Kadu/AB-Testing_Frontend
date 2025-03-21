@@ -69,13 +69,13 @@ const UserAddressCard: React.FC = () => {
               <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">City/State</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {user?.address1}, {user?.city}, {user?.state}
+                  {user?.address1?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}, {user?.city?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}, {user?.state?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
                 </p>
               </div>
               <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Country</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {user?.country}
+                  {user?.country?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
                 </p>
               </div>
               <div>
