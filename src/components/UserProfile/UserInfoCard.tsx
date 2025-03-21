@@ -8,6 +8,7 @@ import Label from "../form/Label";
 import apiCall from "../../utils/apiInterceptor";
 import { toast } from "react-toastify";
 import Me from "../../services/authServices";
+import Input from "../form/input/InputField";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 
@@ -72,7 +73,7 @@ const UserInfoCard: React.FC = () => {
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90 lg:mb-6">
             Personal Information
           </h4>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32">
+          {/* <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32">
             {["firstName", "lastName", "email", "mobileNumber", "role"].map((field, index) => (
               <div key={index}>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{field.replace(/([A-Z])/g, ' $1')}</p>
@@ -81,6 +82,40 @@ const UserInfoCard: React.FC = () => {
                 </p>
               </div>
             ))}
+          </div> */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32">
+            <div>
+              <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">First Name</p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {user?.firstName}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Last Name</p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {user?.lastName}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Email</p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {user?.email}
+              </p>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Mobile Number</p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {user?.mobileNumber}
+              </p>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Role</p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {user?.role}
+              </p>
+            </div>
           </div>
         </div>
         <button
@@ -107,18 +142,38 @@ const UserInfoCard: React.FC = () => {
               <Form className="flex flex-col">
                 <div className="px-2">
                   <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                    {["firstName", "lastName", "email", "mobileNumber", "role"].map((field, index) => (
-                      <div key={index}>
-                        <Label>{field.replace(/([A-Z])/g, " $1")}</Label>
-                        <Field
-                          type={field === "email" ? "email" : "text"}
-                          name={field}
-                          className="w-full border px-3 py-2 rounded-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                          disabled={field === "role"}
-                        />
-                        <ErrorMessage name={field} component="p" className="text-red-500 text-sm" />
-                      </div>
-                    ))}
+
+                    <div>
+                      <Label>First Name</Label>
+                      <Field type="text" name="firstName" as={Input} />
+                      <ErrorMessage name="firstName" component="div" className="text-red-500 text-xs mt-1" />
+                    </div>
+
+                    <div>
+                      <Label>Last Name</Label>
+                      <Field type="text" name="lastName" as={Input} />
+                      <ErrorMessage name="lastName" component="div" className="text-red-500 text-xs mt-1" />
+                    </div>
+
+                    <div>
+                      <Label>Email</Label>
+                      <Field type="text" name="email" as={Input} />
+                      <ErrorMessage name="email" component="div" className="text-red-500 text-xs mt-1" />
+                    </div>
+
+                    <div>
+                      <Label>Mobile Number</Label>
+                      <Field type="text" name="mobileNumber" as={Input} />
+                      <ErrorMessage name="mobileNumber" component="div" className="text-red-500 text-xs mt-1" />
+                    </div>
+
+                    <div>
+                      <Label>Role</Label>
+                      <Field type="text" name="role" as={Input} disabled />
+                      <ErrorMessage name="role" component="div" className="text-red-500 text-xs mt-1" />
+                    </div>
+
+
                   </div>
                 </div>
                 <div className="mt-6 px-2">
