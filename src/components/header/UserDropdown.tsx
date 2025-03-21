@@ -4,7 +4,6 @@ import { Dropdown } from "../ui/dropdown/Dropdown";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import { FaUser } from "react-icons/fa";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -32,7 +31,11 @@ export default function UserDropdown() {
         className="flex items-center text-gray-700 dropdown-toggle dark:text-gray-400"
       >
         <span className="mr-3 overflow-hidden rounded-full h-11 w-11 flex items-center justify-center bg-gray-200">
-          <FaUser className="text-white text-xl" />
+          <img
+            src='public/images/user/avtar.jpg'
+            alt="User Avatar"
+            className="h-full w-full object-cover"
+          />
         </span>
 
 
@@ -97,7 +100,7 @@ export default function UserDropdown() {
             </DropdownItem>
           </li>
           <li>
-            <DropdownItem
+            {/* <DropdownItem
               onItemClick={closeDropdown}
               tag="a"
               to="/profile"
@@ -119,7 +122,7 @@ export default function UserDropdown() {
                 />
               </svg>
               Account settings
-            </DropdownItem>
+            </DropdownItem> */}
           </li>
           <li>
             <DropdownItem
