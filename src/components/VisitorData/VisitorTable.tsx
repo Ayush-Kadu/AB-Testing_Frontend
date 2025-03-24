@@ -23,8 +23,8 @@ const columns: readonly Column[] = [
     { id: "visitId", label: "ID", minWidth: 150 },
     { id: "urlpt_ip", label: "User IP", minWidth: 150 },
     { id: "domain", label: "Domain", minWidth: 150 },
-    { id: "utm_medium", label: "Utm Medium", minWidth: 150 },
     { id: "utm_source", label: "Utm Source", minWidth: 150 },
+    { id: "utm_medium", label: "Utm Medium", minWidth: 150 },
     { id: "utm_campaign", label: "Utm Campaign", minWidth: 150 },
     { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150 },
     { id: "organic_source", label: "Organic Source", minWidth: 150 },
@@ -36,9 +36,9 @@ const columns: readonly Column[] = [
     { id: "state", label: "State", minWidth: 150 },
     { id: "city", label: "City", minWidth: 150 },
     { id: "urlpt_url_base", label: "Url Base", minWidth: 250 },
-    { id: "userAgent", label: "User Agent", minWidth: 250 },
+    { id: "user_agent", label: "User Agent", minWidth: 250 },
     { id: "utm_device", label: "Device Type", minWidth: 150 },
-    { id: "extraData", label: "Extra Data", minWidth: 150 },
+    // { id: "extraData", label: "Extra Data", minWidth: 150 },
 ];
 
 interface Visitor {

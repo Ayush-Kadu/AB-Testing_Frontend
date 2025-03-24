@@ -34,8 +34,8 @@ export const ScriptActions: React.FC = () => {
 
 
     const testScript = () => {
-        const url =
-          "https://dev.technians.com/shared/project-1_landing-page/?utm_medium=em_mktg&utm_source=SFMC&utm_campaign=20&satendra=technians#hero";
+      const website = user?.websites?.[0]
+        const url = website+"?utm_medium=em_mktg&utm_source=SFMC&utm_campaign=20&utm_content=holi_offer";
         window.open(url, "_blank"); // Opens the URL in a new tab
         // For navigating within the same window, use history.push(url);
       };
