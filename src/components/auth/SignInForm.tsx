@@ -131,12 +131,14 @@ const Login: React.FC = () => {
 
                           <div className="mt-2 mb-2 text-left">
                             <span className="text-cyan-500 text-sm md:text-sm cursor-pointer hover:underline">
-                              <button
-                                type="button"
-                                onClick={() => console.log('Push forgot password route')}
-                              >
-                                Forgot password?
-                              </button>
+                              <Link to="/forgot-password">
+                                <a
+                                  onClick={() => console.log('forgot page')}
+                                  className="text-cyan-500 hover:underline cursor-pointer"
+                                >
+                                  Forgot Password?
+                                </a>
+                              </Link>
                             </span>
                           </div>
 

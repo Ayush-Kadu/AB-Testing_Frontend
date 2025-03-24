@@ -30,6 +30,8 @@ import CampaignDesign from "./pages/Campaigns/CampaignDesign";
 import Packages from "./pages/Packages/PackageTable";
 import AddPackage from "./pages/Packages/CreatePackage";
 import VisitorTable from "./pages/VisitorData/VisitorTable";
+import ForgotPassword from "./pages/AuthPages/ForgotPassowd";
+import ResetPassword from "./pages/AuthPages/ResetPassword";
 
 
 export default function App() {
@@ -42,9 +44,6 @@ export default function App() {
 
   const queryParams = new URLSearchParams(location.search);
   const token = queryParams.get('token');
-
- 
-
   const authToken = localStorage.getItem('authToken');
 
   const getCurrUser = async () => {
@@ -67,8 +66,8 @@ export default function App() {
     }
   }, [authToken]);
 
-  useEffect(()=>{
-    if(token){
+  useEffect(() => {
+    if (token) {
       localStorage.setItem('authToken', token)
       getCurrUser()
     }
@@ -80,7 +79,7 @@ export default function App() {
       <Routes>
         {/* Dashboard Layout */}
         <Route element={<AppLayout />}>
-          
+
           <Route index path="/dashboard" element={<Auth><Home /></Auth>} />
           <Route index path="/login-history" element={<Auth><LoginHistory /></Auth>} />
           <Route index path="/campaign" element={<Auth><Campaign /></Auth>} />
@@ -110,12 +109,14 @@ export default function App() {
           {/* Charts */}
           <Route path="/line-chart" element={<LineChart />} />
           <Route path="/bar-chart" element={<BarChart />} />
-        
+
         </Route>
 
         {/* Auth Layout */}
         <Route path="/" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Fallback Route */}
         <Route path="*" element={<NotFound />} />
