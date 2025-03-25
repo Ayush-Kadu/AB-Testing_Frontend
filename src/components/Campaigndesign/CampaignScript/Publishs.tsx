@@ -2334,7 +2334,6 @@ export const PublishCode = async (
       contentPopup = `
        const newClientId = "${user?._id}";
        let campaignName = "${campaigndesignerName}";
-       let campaignName = "${campaigndesignerName}";
        let campaignAction = "${campaignAction}";
        let campaignType = "${campaignType}";
        let timeOnPage = "${pageTime}";
