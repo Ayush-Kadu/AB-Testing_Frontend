@@ -17,7 +17,7 @@ type CampaignData = {
     heading: any;
     popupContent: any;
     imageURL: any;
-    selectedOption: any;
+    campaignType: any;
     triggerType: any;
     campaigndesignerName: any;
     onsiteAction: any;
@@ -33,7 +33,7 @@ export const Campaigndesigner: React.FC = () => {
   const [heading, setHeading] = useState<any>("");
   const [popupContent, setPopupContent] = useState<any>("");
   const [imageURL, setImageURL] = useState<any>("");
-  const [selectedOption, setSelectedOption] = useState<any>("");
+  const [campaignType, setCampaignType] = useState<any>("");
   const [triggerType, setTriggerType] = useState<any>("");
   const [onsiteAction, setOnsiteAction] = useState<any>("");
   const [pageTime, setPageTime] = useState<any>("");
@@ -75,15 +75,16 @@ export const Campaigndesigner: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedOption && onsiteAction) {
-      const optionData = optionsData[selectedOption]?.[onsiteAction];
+    if (campaignType && onsiteAction) {
+     
+      const optionData = optionsData[campaignType]?.[onsiteAction];
       if (optionData) {
         setHeading(optionData.heading);
         setPopupContent(optionData.popupContent);
         setImageURL(optionData.imageURL);
       }
     }
-  }, [selectedOption, onsiteAction, optionsData]);
+  }, [campaignType, onsiteAction, optionsData]);
 
   useEffect(() => {
     if (id) {
@@ -105,7 +106,7 @@ export const Campaigndesigner: React.FC = () => {
             setTimeout(() => {
               setImageURL(campaignData.campaign.imageURL);
             }, 500);
-            setSelectedOption(campaignData.campaign.selectedOption);
+            setCampaignType(campaignData.campaign.campaignType);
             setTriggerType(campaignData.campaign.triggerType);
             setCampaignName(campaignData.campaign.campaigndesignerName);
             setOnsiteAction(campaignData.campaign.onsiteAction);
@@ -131,7 +132,7 @@ export const Campaigndesigner: React.FC = () => {
         id,
         user,
         pageTime,
-        selectedOption,
+        campaignType,
         triggerType,
         onsiteAction,
         campaigndesignerName,
@@ -165,7 +166,7 @@ export const Campaigndesigner: React.FC = () => {
     await PublishCode(
       user,
       pageTime,
-      selectedOption,
+      campaignType,
       triggerType,
       onsiteAction,
       campaigndesignerName,
@@ -204,7 +205,7 @@ export const Campaigndesigner: React.FC = () => {
             setTrafficSource={setTrafficSource}
             region={region}
             setRegion={setRegion}
-            selectedOption={selectedOption}
+            campaignType={campaignType}
             onsiteAction={onsiteAction}
             triggerType={triggerType}
             setTriggerType={setTriggerType}
@@ -213,7 +214,7 @@ export const Campaigndesigner: React.FC = () => {
             setScrollPercentage={setScrollPercentage}
             setPageTime={setPageTime}
             pageTime={pageTime}
-            setSelectedOption={setSelectedOption}
+            setCampaignType={setCampaignType}
             setShowCloseBtn={setShowCloseBtn}
             setHours={setHours}
             setMinutes={setMinutes}
@@ -274,7 +275,7 @@ export const Campaigndesigner: React.FC = () => {
           <div className="h-4/5 border-2 border-black w-full">
             <div className="h-full w-full">
               <div className="h-full w-full" style={{ backgroundRepeat: "no-repeat", backgroundSize: "100% 100%" }}>
-                {selectedOption !== "Send Action" && (
+                {campaignType !== "Send Action" && (
                   <iframe
                     src={iframeUrl}
                     height="100%"
@@ -283,18 +284,18 @@ export const Campaigndesigner: React.FC = () => {
                   ></iframe>
                 )}
 
-                {selectedOption === "Send Action" &&
+                {campaignType === "Send Action" &&
                   sendAction === "email" &&
                   showCloseBtn && <EmailAction />}
-                {selectedOption === "Send Action" &&
+                {campaignType === "Send Action" &&
                   sendAction === "sms" &&
                   showCloseBtn && <SmsAction />}
 
-                {selectedOption === "Send Action" &&
+                {campaignType === "Send Action" &&
                   sendAction === "whatsapp" &&
                   showCloseBtn && <WhatsAppMessageGenerator />}
 
-                {selectedOption === "Onsite Action" && showCloseBtn && (
+                {(campaignType === "Onsite Action" || "Inline Action") && showCloseBtn && (
                   <OnsiteActionComponents
                     // sendAction={sendAction}
                      imageURL={imageURL}
@@ -303,7 +304,7 @@ export const Campaigndesigner: React.FC = () => {
                     handleClose={handleClose}
                     showCloseBtn={showCloseBtn}
                     onsiteAction={onsiteAction}
-                    selectedOption={selectedOption}
+                    campaignType={campaignType}
                     days={days}
                     hours={hours}
                     minutes={minutes}
@@ -320,7 +321,7 @@ export const Campaigndesigner: React.FC = () => {
             </div>
           </div>
 
-          {selectedOption !== "Send Action" && (
+          {campaignType !== "Send Action" && (
             <button
               className="bg-blue-600 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700 mt-2.5"
               onClick={id ? handleCampaignUpdate : handlePublish}

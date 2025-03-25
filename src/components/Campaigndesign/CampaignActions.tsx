@@ -1,10 +1,12 @@
 import React, { useEffect, useState, ChangeEvent } from "react";
 import "./CampaignAction.css";
+import apiCall from "../../utils/apiInterceptor";
+import { toast } from "react-toastify";
 
 // Defining types for props
 interface CampaignActionProps {
   onsiteAction: any;
-  selectedOption: any;
+  campaignType: any;
   triggerType: any;
   setTriggerType: any;
   setOnsiteAction: any;
@@ -12,7 +14,7 @@ interface CampaignActionProps {
   setScrollPercentage: any;
   pageTime: any;
   setPageTime: any;
-  setSelectedOption: any;
+  setCampaignType: any;
   setShowCloseBtn: any;
   setHours: any;
   setMinutes: any;
@@ -45,7 +47,7 @@ interface Box {
 
 export const CampaignAction: React.FC<CampaignActionProps> = ({
   onsiteAction,
-  selectedOption,
+  campaignType,
   triggerType,
   setTriggerType,
   setOnsiteAction,
@@ -53,7 +55,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   setScrollPercentage,
   pageTime,
   setPageTime,
-  setSelectedOption,
+  setCampaignType,
   setShowCloseBtn,
   setHours,
   setMinutes,
@@ -69,11 +71,37 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   region,
   setRegion,
 }) => {
-  const firstSelectOptions = [
-    { value: "Inline Action", label: "Inline Action" },
-    { value: "Onsite Action", label: "Onsite Action" },
-    { value: "Send Action", label: "Send Action" },
-  ];
+  const [campaignTypes, setFirstSelectOptions] = useState<any>([])
+  const [campaignActions, setCampaignActions] = useState<any>([])
+  const [filteredActions, setFilteredActions] = useState<any>([]);
+
+  const getType = async () => {
+    try {
+      const campaignType: any = await apiCall.get('/campaign/get-campaign-type')
+      if (campaignType.success) {
+        setFirstSelectOptions(campaignType.data || [])
+      }
+    } catch (error) {
+      toast.error('Error fetching package details.');
+    }
+  }
+
+  const getTAction = async () => {
+    try {
+      const campaignType: any = await apiCall.get('/campaign/get-campaign-action')
+      if (campaignType.success) {
+        setCampaignActions(campaignType.data || [])
+      }
+      console.log('campaignType: ', campaignType);
+    } catch (error) {
+      toast.error('Error fetching package details.');
+    }
+  }
+
+  useEffect(() => {
+    getType()
+    getTAction()
+  }, [])
 
   const [show, setShow] = useState<boolean>(false);
 
@@ -86,23 +114,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     { value: "Date And Time", label: "Date And Time" },
   ];
 
-  const optionsForOption2 = [
-    { value: "Light Box Popup", label: "Light Box Popup" },
-    { value: "Full Screen Welcome Mat", label: "Full Screen Welcome Ma" },
-    { value: "Content Unlock", label: "Content Unlock" },
-    { value: "Floating Bar", label: "Floating Bar" },
-    { value: "Side Bar", label: "Side Bar" },
-    { value: "Inline Form", label: "Inline Form" },
-    { value: "Side In scroll Bar", label: "Side In scroll Bar" },
-    { value: "CowntDown Timer", label: "CowntDown Timer" },
-    { value: "Spin and win Coupon wheel", label: "Spin and win Coupon wheel" },
-  ];
-
-  const optionsForOption3 = [
-    { value: "email", label: "Email" },
-    { value: "whatsapp", label: "Whatsapp" },
-    { value: "sms", label: "SMS" },
-  ];
+  
 
   const optionsForTrafficSource = [
     { value: "Direct Traffic", label: "Direct Traffic" },
@@ -123,9 +135,9 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     setEndDate(e.target.value);
   };
 
-  const handleFirstSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
+  const handleCampaignType = (event: ChangeEvent<HTMLSelectElement>) => {
     const selectedValue = event.target.value;
-    setSelectedOption(selectedValue);
+    setCampaignType(selectedValue);
     setShowCloseBtn(true);
   };
 
@@ -292,11 +304,25 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     }
   }, [box, initialBoxState]);
 
+
+  useEffect(() => {
+    if (campaignType) {
+      const filtered = campaignActions.filter((action: any) => action.campaignTypeName === campaignType);
+      setFilteredActions(filtered);
+    } else {
+      setFilteredActions([]);
+    }
+  }, [campaignType, campaignActions]);
+
   return (
     <div style={{ width: "100%" }}>
-      <select onChange={handleFirstSelectChange} value={selectedOption}>
+      <select
+        onChange={handleCampaignType}
+        value={campaignType}
+        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
         <option value="">Campaign Type</option>
-        {firstSelectOptions.map((option) => (
+        {campaignTypes.map((option: any) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
@@ -304,26 +330,20 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       </select>
       <br />
       <br />
-      {selectedOption === "Onsite Action" && (
-        <select onChange={handleOnsiteSelectChange} value={onsiteAction}>
-          <option value="">Select The Action</option>
-          {optionsForOption2.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      )}
-      {selectedOption === "Send Action" && (
-        <select onChange={handleSendSelectChange} value={sendAction}>
-          <option value="">Select The Send Action</option>
-          {optionsForOption3.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      )}
+
+      <select
+        onChange={handleOnsiteSelectChange}
+        value={onsiteAction}
+        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        <option value="">Select The Action</option>
+        {filteredActions.map((option: any) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
       <br />
       <br />
       <select onChange={handletriggerSelectChange} value={triggerType}>
@@ -462,7 +482,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       <br />
       <br />
 
-      {selectedOption === "Onsite Action" && (
+      {(campaignType === "Onsite Action" || "Inline Action") && (
         <div>
           <select
             value={trafficSource}
