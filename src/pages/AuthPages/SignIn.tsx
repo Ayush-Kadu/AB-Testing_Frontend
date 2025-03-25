@@ -6,7 +6,7 @@ const SignIn = () => {
   return (
     <>
       <PageMeta
-        title="React.js SignIn Dashboard | TailAdmin - React.js Admin Dashboard Template"
+        title="Sign In | URLPT"
         description="This is React.js SignIn page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
       />
       {/* <AuthLayout> */}
