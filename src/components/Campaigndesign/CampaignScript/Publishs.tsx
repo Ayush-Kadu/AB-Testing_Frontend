@@ -5,9 +5,9 @@ import { RootState } from "../../../store/store";
 export const PublishCode = async (
   user: any,
   pageTime: any,
-  selectedOption: any,
+  campaignType: any,
   triggerType: any,
-  onsiteAction: any,
+  campaignAction: any,
   campaigndesignerName: any,
   scrollPercentage: any,
   imageURL: any,
@@ -25,9 +25,9 @@ export const PublishCode = async (
   const newCampaignData = {
     clientId: user._id,
     pageTime,
-    selectedOption,
+    campaignType,
     triggerType,
-    onsiteAction,
+    campaignAction,
     campaigndesignerName,
     scrollPercentage,
     days,
@@ -44,14 +44,14 @@ export const PublishCode = async (
   };
 
   let contentPopup = "";
-  if (selectedOption === "Onsite Action") {
-    if (onsiteAction === "Light Box Popup") {
+  if (campaignType === "Onsite Action") {
+    if (campaignAction === "Light Box Popup") {
       contentPopup = `
           const newClientId = "${user?._id}";
           console.log('newClientId: ', newClientId);
           let campaignName = "${campaigndesignerName}";
-          let onsiteAction = "${onsiteAction}";
-          let selectedOption = "${selectedOption}";
+          let campaignAction = "${campaignAction}";
+          let campaignType = "${campaignType}";
           let timeOnPage = "${pageTime}";
           let triggerType = "${triggerType}";
           let scrollAmountToShow = "${scrollPercentage}";
@@ -81,8 +81,8 @@ export const PublishCode = async (
         console.log('---->you selected ', "${region}", "${trafficSource}");
 
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Light Box Popup" 
+            campaignType === "Onsite Action" &&
+            campaignAction === "Light Box Popup" 
           ) {
             if (triggerType === "Time On Page") {
               const popup = document.createElement("div");
@@ -201,8 +201,8 @@ export const PublishCode = async (
             console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
           
             if (
-              selectedOption === "Onsite Action" &&
-              onsiteAction === "Light Box Popup" &&
+              campaignType === "Onsite Action" &&
+              campaignAction === "Light Box Popup" &&
               currentDate >= startDate &&
               currentDate <= endDate
             ) {
@@ -309,12 +309,12 @@ export const PublishCode = async (
             });
           }
       `;
-    } else if (onsiteAction === "Full Screen Welcome Mat") {
+    } else if (campaignAction === "Full Screen Welcome Mat") {
       // Script for Full Screen Welcome Mat
       contentPopup = `
             let campaignName = "${campaigndesignerName}";
-            let onsiteAction = "${onsiteAction}";
-            let selectedOption = "${selectedOption}";
+            let campaignAction = "${campaignAction}";
+            let campaignType = "${campaignType}";
             let timeOnPage = "${pageTime}";
             let scrollAmountToShow = "${scrollPercentage}";
             let triggerType = "${triggerType}";
@@ -345,8 +345,8 @@ export const PublishCode = async (
           console.log('---->you selected ', "${region}", "${trafficSource}");
 
             if (
-              selectedOption === "Onsite Action" && 
-              onsiteAction === "Full Screen Welcome Mat" 
+              campaignType === "Onsite Action" && 
+              campaignAction === "Full Screen Welcome Mat" 
             ) {
               if (triggerType === "Time On Page"){
                 const popup = document.createElement("div");
@@ -520,8 +520,8 @@ export const PublishCode = async (
               console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
             
               if (
-                selectedOption === "Onsite Action" &&
-                onsiteAction === "Full Screen Welcome Mat" &&
+                campaignType === "Onsite Action" &&
+                campaignAction === "Full Screen Welcome Mat" &&
                 currentDate >= startDate &&
                 currentDate <= endDate
               ) {
@@ -682,11 +682,11 @@ export const PublishCode = async (
               });
             }
         `;
-    } else if (onsiteAction === "Content Unlock") {
+    } else if (campaignAction === "Content Unlock") {
       contentPopup = `
             let campaignName = "${campaigndesignerName}";
-            let onsiteAction = "${onsiteAction}";
-            let selectedOption = "${selectedOption}";
+            let campaignAction = "${campaignAction}";
+            let campaignType = "${campaignType}";
             let timeOnPage = "${pageTime}";
             let scrollAmountToShow = "${scrollPercentage}";
             let triggerType = "${triggerType}";
@@ -720,8 +720,8 @@ export const PublishCode = async (
 
 
             if (
-              selectedOption === "Onsite Action" &&
-              onsiteAction === "Content Unlock" 
+              campaignType === "Onsite Action" &&
+              campaignAction === "Content Unlock" 
             ) {
               if (triggerType === "Time On Page") {
                 // Create a div to cover the background content
@@ -826,8 +826,8 @@ export const PublishCode = async (
               console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
             
               if (
-                selectedOption === "Onsite Action" &&
-                onsiteAction === "Content Unlock" &&
+                campaignType === "Onsite Action" &&
+                campaignAction === "Content Unlock" &&
                 currentDate >= startDate &&
                 currentDate <= endDate
               ) {
@@ -1027,11 +1027,11 @@ export const PublishCode = async (
         });
       }
         `;
-    } else if (onsiteAction === "Side Bar") {
+    } else if (campaignAction === "Side Bar") {
       contentPopup = `
           let campaignName = "${campaigndesignerName}";
-          let onsiteAction = "${onsiteAction}";
-          let selectedOption = "${selectedOption}";
+          let campaignAction = "${campaignAction}";
+          let campaignType = "${campaignType}";
           let timeOnPage = "${pageTime}";
           let triggerType = "${triggerType}";
           let scrollAmountToShow = "${scrollPercentage}";
@@ -1062,8 +1062,8 @@ export const PublishCode = async (
           console.log('---->you selected ', "${region}", "${trafficSource}");
                   
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Side Bar" 
+            campaignType === "Onsite Action" &&
+            campaignAction === "Side Bar" 
           ) {
             if (triggerType === "Time On Page") {
               const popup = document.createElement("div");
@@ -1166,8 +1166,8 @@ export const PublishCode = async (
             console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
           
             if (
-              selectedOption === "Onsite Action" &&
-              onsiteAction === "Side Bar" &&
+              campaignType === "Onsite Action" &&
+              campaignAction === "Side Bar" &&
               currentDate >= startDate &&
               currentDate <= endDate
             ) {
@@ -1468,11 +1468,11 @@ export const PublishCode = async (
             });
           }
       `;
-    } else if (onsiteAction === "Floating Bar") {
+    } else if (campaignAction === "Floating Bar") {
       contentPopup = `
          let campaignName = "${campaigndesignerName}";
-         let onsiteAction = "${onsiteAction}";
-         let selectedOption = "${selectedOption}";
+         let campaignAction = "${campaignAction}";
+         let campaignType = "${campaignType}";
          let timeOnPage = "${pageTime}";
          let triggerType = "${triggerType}";
          let scrollAmountToShow = "${scrollPercentage}";
@@ -1502,8 +1502,8 @@ export const PublishCode = async (
       console.log('------>userInfo', regionName, trafficSourceName);
       console.log('---->you selected ', "${region}", "${trafficSource}");
          if (
-           selectedOption === "Onsite Action" &&
-           onsiteAction === "Floating Bar"  
+           campaignType === "Onsite Action" &&
+           campaignAction === "Floating Bar"  
          ) {
            if (triggerType === "Time On Page") {
             const popup = document.createElement("div");
@@ -1605,8 +1605,8 @@ export const PublishCode = async (
           console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
         
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Floating Bar" &&
+            campaignType === "Onsite Action" &&
+            campaignAction === "Floating Bar" &&
             currentDate >= startDate &&
             currentDate <= endDate
           ) {
@@ -1897,11 +1897,11 @@ export const PublishCode = async (
          }
      `;
 
-    } else if (onsiteAction === "Side In scroll Bar") {
+    } else if (campaignAction === "Side In scroll Bar") {
       contentPopup = `
           let campaignName = "${campaigndesignerName}";
-          let onsiteAction = "${onsiteAction}";
-          let selectedOption = "${selectedOption}";
+          let campaignAction = "${campaignAction}";
+          let campaignType = "${campaignType}";
           let triggerType = "${triggerType}";
           let scrollAmountToShow = "${scrollPercentage}";
           let startDate = new Date("${startDate}");
@@ -1931,8 +1931,8 @@ export const PublishCode = async (
         console.log('---->you selected ', "${region}", "${trafficSource}");
                   
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Side In scroll Bar" 
+            campaignType === "Onsite Action" &&
+            campaignAction === "Side In scroll Bar" 
           ) {
             if (triggerType === "scroll") {
               let popUpShown = false;
@@ -2032,11 +2032,11 @@ export const PublishCode = async (
             }
           }
       `;
-    } else if (onsiteAction === "CowntDown Timer") {
+    } else if (campaignAction === "CowntDown Timer") {
       contentPopup = `
       let campaignName = "${campaigndesignerName}";
-      let onsiteAction = "${onsiteAction}";
-      let selectedOption = "${selectedOption}";
+      let campaignAction = "${campaignAction}";
+      let campaignType = "${campaignType}";
       let timeOnPage = "${pageTime}";
       let triggerType = "${triggerType}";
       let scrollAmountToShow = "${scrollPercentage}";
@@ -2046,8 +2046,8 @@ export const PublishCode = async (
       let second = "${seconds}";
 
       if (
-        selectedOption === "Onsite Action" &&
-        onsiteAction === "CowntDown Timer"
+        campaignType === "Onsite Action" &&
+        campaignAction === "CowntDown Timer"
       ) {
         const popup = document.createElement("div");
         const headingElement = document.createElement("h1");
@@ -2196,17 +2196,17 @@ export const PublishCode = async (
       
       `;
     }
-    else if (onsiteAction === "Spin and win Coupon wheel") {
+    else if (campaignAction === "Spin and win Coupon wheel") {
       contentPopup = `
           let campaignName = "${campaigndesignerName}";
-          let onsiteAction = "${onsiteAction}";
-          let selectedOption = "${selectedOption}";
+          let campaignAction = "${campaignAction}";
+          let campaignType = "${campaignType}";
           let triggerType = "${triggerType}";
           let scrollAmountToShow = "${scrollPercentage}";
                   
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Spin and win Coupon wheel"
+            campaignType === "Onsite Action" &&
+            campaignAction === "Spin and win Coupon wheel"
           ) {
             document.addEventListener("DOMContentLoaded", function () {
               // Create canvas element
@@ -2329,15 +2329,14 @@ export const PublishCode = async (
           }
       `;
     }
-  } else if (selectedOption === "Inline Action") {
-    if (onsiteAction === "Inline Form") {
+  } else if (campaignType === "Inline Action") {
+    if (campaignAction === "Inline Form") {
       contentPopup = `
        const newClientId = "${user?._id}";
-       console.log('newClientId: ', newClientId);
        let campaignName = "${campaigndesignerName}";
        let campaignName = "${campaigndesignerName}";
-       let onsiteAction = "${onsiteAction}";
-       let selectedOption = "${selectedOption}";
+       let campaignAction = "${campaignAction}";
+       let campaignType = "${campaignType}";
        let timeOnPage = "${pageTime}";
        let triggerType = "${triggerType}";
        let scrollAmountToShow = "${scrollPercentage}";
@@ -2368,8 +2367,8 @@ export const PublishCode = async (
     console.log('---->you selected ', "${region}", "${trafficSource}");
                
        if (
-         selectedOption === "Onsite Action" &&
-         onsiteAction === "Inline Form" 
+         campaignType === "Onsite Action" &&
+         campaignAction === "Inline Form" 
        ) {
          if (triggerType === "Time On Page") {
           const popup = document.createElement("div");
@@ -2490,8 +2489,8 @@ export const PublishCode = async (
         console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
       
         if (
-          selectedOption === "Onsite Action" &&
-          onsiteAction === "Inline Form" &&
+          campaignType === "Onsite Action" &&
+          campaignAction === "Inline Form" &&
           currentDate >= startDate &&
           currentDate <= endDate
            ){
@@ -2864,7 +2863,7 @@ export const PublishCode = async (
   //   ${popupContent}
   // `
   if (!campaigndesignerName) {
-    newCampaignData['campaigndesignerName'] = `${selectedOption}_${onsiteAction}_${triggerType}`
+    newCampaignData['campaigndesignerName'] = `${campaignType}_${campaignAction}_${triggerType}`
   }
 
   const obj = {
@@ -2886,9 +2885,9 @@ export const updateCampaign = async (
   id: any,
   user: any,
   pageTime: any,
-  selectedOption: any,
+  campaignType: any,
   triggerType: any,
-  onsiteAction: any,
+  campaignAction: any,
   campaigndesignerName: any,
   scrollPercentage: any,
   imageURL: any,
@@ -2906,9 +2905,9 @@ export const updateCampaign = async (
   let updateCampaignData = {
     clientId: user._id,
     pageTime,
-    selectedOption,
+    campaignType,
     triggerType,
-    onsiteAction,
+    campaignAction,
     campaigndesignerName,
     scrollPercentage,
     days,
@@ -2944,12 +2943,12 @@ export const updateCampaign = async (
 
   console.log("update id", updateCampaignData);
   let contentPopup = "";
-  if (selectedOption === "Onsite Action") {
-    if (onsiteAction === "Light Box Popup") {
+  if (campaignType === "Onsite Action") {
+    if (campaignAction === "Light Box Popup") {
       contentPopup = `
       let campaignName = "${campaigndesignerName}";
-      let onsiteAction = "${onsiteAction}";
-      let selectedOption = "${selectedOption}";
+      let campaignAction = "${campaignAction}";
+      let campaignType = "${campaignType}";
       let timeOnPage = "${pageTime}";
       let triggerType = "${triggerType}";
       let scrollAmountToShow = "${scrollPercentage}";
@@ -2980,8 +2979,8 @@ export const updateCampaign = async (
     console.log('---->you selected ', "${region}", "${trafficSource}");
               
       if (
-        selectedOption === "Onsite Action" &&
-        onsiteAction === "Light Box Popup" 
+        campaignType === "Onsite Action" &&
+        campaignAction === "Light Box Popup" 
       ) {
         if (triggerType === "Time On Page") {
           const popup = document.createElement("div");
@@ -3041,8 +3040,8 @@ export const updateCampaign = async (
         console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
       
         if (
-          selectedOption === "Onsite Action" &&
-          onsiteAction === "Light Box Popup" &&
+          campaignType === "Onsite Action" &&
+          campaignAction === "Light Box Popup" &&
           currentDate >= startDate &&
           currentDate <= endDate
         ) {
@@ -3205,12 +3204,12 @@ export const updateCampaign = async (
         });
       }
   `;
-    } else if (onsiteAction === "Full Screen Welcome Mat") {
+    } else if (campaignAction === "Full Screen Welcome Mat") {
       // Script for Full Screen Welcome Mat
       contentPopup = `
             let campaignName = "${campaigndesignerName}";
-            let onsiteAction = "${onsiteAction}";
-            let selectedOption = "${selectedOption}";
+            let campaignAction = "${campaignAction}";
+            let campaignType = "${campaignType}";
             let timeOnPage = "${pageTime}";
             let scrollAmountToShow = "${scrollPercentage}";
             let triggerType = "${triggerType}";
@@ -3241,8 +3240,8 @@ export const updateCampaign = async (
           console.log('---->you selected ', "${region}", "${trafficSource}");
 
             if (
-              selectedOption === "Onsite Action" &&
-              onsiteAction === "Full Screen Welcome Mat"
+              campaignType === "Onsite Action" &&
+              campaignAction === "Full Screen Welcome Mat"
             ) {
               if (triggerType === "Time On Page"){
                 const popup = document.createElement("div");
@@ -3334,8 +3333,8 @@ export const updateCampaign = async (
               console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
             
               if (
-                selectedOption === "Onsite Action" &&
-                onsiteAction === "Full Screen Welcome Mat" &&
+                campaignType === "Onsite Action" &&
+                campaignAction === "Full Screen Welcome Mat" &&
                 currentDate >= startDate &&
                 currentDate <= endDate
               ) {
@@ -3579,11 +3578,11 @@ export const updateCampaign = async (
               });
             }
         `;
-    } else if (onsiteAction === "Content Unlock") {
+    } else if (campaignAction === "Content Unlock") {
       contentPopup = `
             let campaignName = "${campaigndesignerName}";
-            let onsiteAction = "${onsiteAction}";
-            let selectedOption = "${selectedOption}";
+            let campaignAction = "${campaignAction}";
+            let campaignType = "${campaignType}";
             let timeOnPage = "${pageTime}";
             let scrollAmountToShow = "${scrollPercentage}";
             let triggerType = "${triggerType}";
@@ -3614,8 +3613,8 @@ export const updateCampaign = async (
 
 
             if (
-              selectedOption === "Onsite Action" &&
-              onsiteAction === "Content Unlock"  
+              campaignType === "Onsite Action" &&
+              campaignAction === "Content Unlock"  
             ) {
               if (triggerType === "Time On Page") {
                 // Create a div to cover the background content
@@ -3721,8 +3720,8 @@ export const updateCampaign = async (
               console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
             
               if (
-                selectedOption === "Onsite Action" &&
-                onsiteAction === "Content Unlock" &&
+                campaignType === "Onsite Action" &&
+                campaignAction === "Content Unlock" &&
                 currentDate >= startDate &&
                 currentDate <= endDate
               ) {
@@ -3921,11 +3920,11 @@ export const updateCampaign = async (
         });
       }
         `;
-    } else if (onsiteAction === "Side Bar") {
+    } else if (campaignAction === "Side Bar") {
       contentPopup = `
           let campaignName = "${campaigndesignerName}";
-          let onsiteAction = "${onsiteAction}";
-          let selectedOption = "${selectedOption}";
+          let campaignAction = "${campaignAction}";
+          let campaignType = "${campaignType}";
           let timeOnPage = "${pageTime}";
           let triggerType = "${triggerType}";
           let scrollAmountToShow = "${scrollPercentage}";
@@ -3956,8 +3955,8 @@ export const updateCampaign = async (
         console.log('---->you selected ', "${region}", "${trafficSource}");
                   
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Side Bar"  
+            campaignType === "Onsite Action" &&
+            campaignAction === "Side Bar"  
           ) {
             if (triggerType === "Time On Page") {
               const popup = document.createElement("div");
@@ -4061,8 +4060,8 @@ export const updateCampaign = async (
             console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
           
             if (
-              selectedOption === "Onsite Action" &&
-              onsiteAction === "Side Bar" &&
+              campaignType === "Onsite Action" &&
+              campaignAction === "Side Bar" &&
               currentDate >= startDate &&
               currentDate <= endDate
             ) {
@@ -4362,11 +4361,11 @@ export const updateCampaign = async (
             });
           }
       `;
-    } else if (onsiteAction === "Floating Bar") {
+    } else if (campaignAction === "Floating Bar") {
       contentPopup = `
          let campaignName = "${campaigndesignerName}";
-         let onsiteAction = "${onsiteAction}";
-         let selectedOption = "${selectedOption}";
+         let campaignAction = "${campaignAction}";
+         let campaignType = "${campaignType}";
          let timeOnPage = "${pageTime}";
          let triggerType = "${triggerType}";
          let scrollAmountToShow = "${scrollPercentage}";
@@ -4397,8 +4396,8 @@ export const updateCampaign = async (
       console.log('------>userInfo', regionName, trafficSourceName);
       console.log('---->you selected ', "${region}", "${trafficSource}");
          if (
-           selectedOption === "Onsite Action" &&
-           onsiteAction === "Floating Bar" 
+           campaignType === "Onsite Action" &&
+           campaignAction === "Floating Bar" 
          ) {
            if (triggerType === "Time On Page") {
             const popup = document.createElement("div");
@@ -4499,8 +4498,8 @@ export const updateCampaign = async (
           console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
         
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Floating Bar" &&
+            campaignType === "Onsite Action" &&
+            campaignAction === "Floating Bar" &&
             currentDate >= startDate &&
             currentDate <= endDate
           ) {
@@ -4790,11 +4789,11 @@ export const updateCampaign = async (
            });
          }
      `;
-    } else if (onsiteAction === "Inline Form") {
+    } else if (campaignAction === "Inline Form") {
       contentPopup = `
        let campaignName = "${campaigndesignerName}";
-       let onsiteAction = "${onsiteAction}";
-       let selectedOption = "${selectedOption}";
+       let campaignAction = "${campaignAction}";
+       let campaignType = "${campaignType}";
        let timeOnPage = "${pageTime}";
        let triggerType = "${triggerType}";
        let scrollAmountToShow = "${scrollPercentage}";
@@ -4825,8 +4824,8 @@ export const updateCampaign = async (
     console.log('---->you selected ', "${region}", "${trafficSource}");
                
        if (
-         selectedOption === "Onsite Action" &&
-         onsiteAction === "Inline Form"
+         campaignType === "Onsite Action" &&
+         campaignAction === "Inline Form"
        ) {
          if (triggerType === "Time On Page") {
           const popup = document.createElement("div");
@@ -4946,8 +4945,8 @@ export const updateCampaign = async (
         console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
       
         if (
-          selectedOption === "Onsite Action" &&
-          onsiteAction === "Inline Form" &&
+          campaignType === "Onsite Action" &&
+          campaignAction === "Inline Form" &&
           currentDate >= startDate &&
           currentDate <= endDate
            ){
@@ -5291,11 +5290,11 @@ export const updateCampaign = async (
          });
        }
    `;
-    } else if (onsiteAction === "Side In scroll Bar") {
+    } else if (campaignAction === "Side In scroll Bar") {
       contentPopup = `
           let campaignName = "${campaigndesignerName}";
-          let onsiteAction = "${onsiteAction}";
-          let selectedOption = "${selectedOption}";
+          let campaignAction = "${campaignAction}";
+          let campaignType = "${campaignType}";
           let triggerType = "${triggerType}";
           let scrollAmountToShow = "${scrollPercentage}";
           let startDate = new Date("${startDate}");
@@ -5325,8 +5324,8 @@ export const updateCampaign = async (
         console.log('---->you selected ', "${region}", "${trafficSource}");
                   
           if (
-            selectedOption === "Onsite Action" &&
-            onsiteAction === "Side In scroll Bar"
+            campaignType === "Onsite Action" &&
+            campaignAction === "Side In scroll Bar"
           ) {
             if (triggerType === "scroll") {
               let popUpShown = false;
@@ -5426,11 +5425,11 @@ export const updateCampaign = async (
             }
           }
       `;
-    } else if (onsiteAction === "CowntDown Timer") {
+    } else if (campaignAction === "CowntDown Timer") {
       contentPopup = `
       let campaignName = "${campaigndesignerName}";
-      let onsiteAction = "${onsiteAction}";
-      let selectedOption = "${selectedOption}";
+      let campaignAction = "${campaignAction}";
+      let campaignType = "${campaignType}";
       let timeOnPage = "${pageTime}";
       let triggerType = "${triggerType}";
       let scrollAmountToShow = "${scrollPercentage}";
@@ -5440,8 +5439,8 @@ export const updateCampaign = async (
       let second = "${seconds}";
 
       if (
-        selectedOption === "Onsite Action" &&
-        onsiteAction === "CowntDown Timer"
+        campaignType === "Onsite Action" &&
+        campaignAction === "CowntDown Timer"
       ) {
         const popup = document.createElement("div");
         const headingElement = document.createElement("h1");
