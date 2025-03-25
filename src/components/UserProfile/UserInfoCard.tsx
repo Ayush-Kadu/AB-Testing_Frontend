@@ -9,8 +9,9 @@ import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from 'react-toastify';
 import Me from "../../services/authServices";
 import Input from "../form/input/InputField";
-import { Formik, Form, Field, ErrorMessage, FieldArray } from "formik";
+import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import Websites from "./Websites";
 
 const UserInfoCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
@@ -23,7 +24,6 @@ const UserInfoCard: React.FC = () => {
     email: "",
     mobileNumber: "",
     role: "",
-    websites: [""],
   });
 
   useEffect(() => {
@@ -34,7 +34,6 @@ const UserInfoCard: React.FC = () => {
         email: user.email || "",
         mobileNumber: user.mobileNumber || "",
         role: user.role || "",
-        websites: user.websites?.length ? user.websites : [""],
       });
     }
   }, [user]);
@@ -47,9 +46,6 @@ const UserInfoCard: React.FC = () => {
     mobileNumber: Yup.string()
       .matches(/^[0-9]{10}$/, "Mobile number must be 10 digits")
       .required("Mobile number is required"),
-    websites: Yup.array().of(
-      Yup.string().url("Invalid URL").required("Website URL is required")
-    ),
   });
 
   const handleUpdateProfile = async (values: any) => {
@@ -113,24 +109,6 @@ const UserInfoCard: React.FC = () => {
                   {user?.role.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
                 </p>
               </div>
-
-              <div>
-                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Website</p>
-                {user?.websites?.length ? (
-                  <ul className="text-sm font-medium text-gray-800 dark:text-white/90">
-                    {user.websites.map((site, index) => (
-                      <li key={index}>
-                        <a href={site} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
-                          {site}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm font-medium text-gray-800 dark:text-white/90">N/A</p>
-                )}
-
-              </div>
             </div>
           </div>
 
@@ -190,46 +168,6 @@ const UserInfoCard: React.FC = () => {
                         <ErrorMessage name="role" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
-                      <div>
-                        <Label>Websites</Label>
-                        <FieldArray name="websites">
-                          {({ push, remove }) => (
-                            <div className="flex flex-col gap-2">
-                              {values.websites.map((website, index) => (
-                                <div key={index} className="flex items-center gap-2">
-                                  <div className="flex-grow">
-                                    <Field
-                                      type="text"
-                                      name={`websites.${index}`}
-                                      as={Input}
-                                      className="w-full border rounded px-2 py-1"
-                                    />
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => remove(index)}
-                                    className="bg-white-500 text-white px-2 py-1 rounded hover:bg-gray-200"
-                                    disabled={values.websites.length === 1}
-                                  >
-                                    ❌
-                                  </button>
-                                  {index === values.websites.length - 1 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => push("")}
-                                      className="bg-white-500 text-white px-2 py-1 rounded hover:bg-gray-200"
-                                    >
-                                      ➕
-                                    </button>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </FieldArray>
-                        <ErrorMessage name="websites" component="div" className="text-red-500 text-xs mt-1" />
-                      </div>
-
 
                     </div>
                   </div>
@@ -245,6 +183,7 @@ const UserInfoCard: React.FC = () => {
           </div>
         </Modal>
       </div>
+      <Websites />
     </>
   );
 };
