@@ -34,8 +34,9 @@ export const ScriptActions: React.FC = () => {
 
 
     const testScript = () => {
-      const website = user?.websites?.[0]
-        const url = website+"?utm_medium=em_mktg&utm_source=SFMC&utm_campaign=20&utm_content=holi_offer";
+      const website = (user?.websites?.[0] as any)
+      console.log('website: ', website);
+        const url = website?.website+"?utm_medium=em_mktg&utm_source=SFMC&utm_campaign=20&utm_content=holi_offer";
         window.open(url, "_blank"); // Opens the URL in a new tab
         // For navigating within the same window, use history.push(url);
       };
