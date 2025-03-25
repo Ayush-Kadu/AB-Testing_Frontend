@@ -12,6 +12,51 @@ const AddPackage = () => {
     const [isUpdating, setIsUpdating] = useState(false);
     const queryParams = new URLSearchParams(search);
     const [packageId, setPackageId] = useState<any>(queryParams.get('id'))
+    const [campaignType, setCampaignType] = useState([])
+    const [campaignActions, setCampaignActions] = useState<any>([])
+
+    const [filteredActions, setFilteredActions] = useState<any>([]);
+    const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+    const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
+
+
+    const getType = async () => {
+        try {
+            const campaignType: any = await apiCall.get('/campaign/get-campaign-type')
+            if (campaignType.success) {
+                setCampaignType(campaignType.data || [])
+            }
+            console.log('campaignType: ', campaignType);
+        } catch (error) {
+            toast.error('Error fetching package details.');
+        }
+    }
+    const getTAction = async () => {
+        try {
+            const campaignType: any = await apiCall.get('/campaign/get-campaign-action')
+            if (campaignType.success) {
+                setCampaignActions(campaignType.data || [])
+            }
+            console.log('campaignType: ', campaignType);
+        } catch (error) {
+            toast.error('Error fetching package details.');
+        }
+    }
+
+    useEffect(() => {
+        if (selectedCategory) {
+            console.log('selectedCategory: ', selectedCategory);
+            const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
+            setFilteredActions(filtered);
+        } else {
+            setFilteredActions([]);
+        }
+    }, [selectedCategory, campaignActions]);
+
+    useEffect(() => {
+        getType()
+        getTAction()
+    }, [])
 
 
     useEffect(() => {
@@ -35,6 +80,9 @@ const AddPackage = () => {
                 setValue('noOfCampaign', packageData.noOfCampaign);
                 setValue('noOfVisitors', packageData.noOfVisitors);
                 setFeatureInputs(packageData.features);
+
+                setSelectedCategory(packageData.category);
+                setSelectedSubCategory(packageData.subCategory);
             } else {
                 toast.error('Failed to fetch package details.');
             }
@@ -90,7 +138,7 @@ const AddPackage = () => {
 
     return (
         <>
-            <ToastContainer style={{ zIndex: 9999 }}/>
+            <ToastContainer style={{ zIndex: 9999 }} />
             <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
                     {isUpdating ? 'Update Package' : 'Add Package'} Details
@@ -149,11 +197,16 @@ const AddPackage = () => {
                         </label>
                         <select
                             {...register("category", { required: "Category is required" })}
+                            onChange={(e) => setSelectedCategory(e.target.value)}
+                            value={selectedCategory || ""}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
                             <option value="">Select Category</option>
-                            <option value="business">Business</option>
-                            <option value="individual">Individual</option>
+                            {campaignType.map((category: any) => (
+                                <option key={category.value} value={category.value}>
+                                    {category.label}
+                                </option>
+                            ))}
                         </select>
                         {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category.message as string}</p>}
                     </div>
@@ -163,12 +216,16 @@ const AddPackage = () => {
                         </label>
                         <select
                             {...register("subCategory", { required: "Subcategory is required" })}
+                            value={selectedSubCategory || ""}
+                            onChange={(e) => setSelectedSubCategory(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
-                            <option value="">Select Sub Category</option>
-                            <option value="finance">Finance</option>
-                            <option value="marketing">Marketing</option>
-                            <option value="technology">Technology</option>
+                            <option value="">Sub Category</option>
+                            {filteredActions.map((subcategory: any) => (
+                                <option key={subcategory.value} value={subcategory.value}>
+                                    {subcategory.label}
+                                </option>
+                            ))}
                         </select>
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
                     </div>
