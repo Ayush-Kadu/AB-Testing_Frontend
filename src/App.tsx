@@ -32,6 +32,7 @@ import AddPackage from "./pages/Packages/CreatePackage";
 import VisitorTable from "./pages/VisitorData/VisitorTable";
 import ForgotPassword from "./pages/AuthPages/ForgotPassowd";
 import ResetPassword from "./pages/AuthPages/ResetPassword";
+import Websites from "./components/UserProfile/Websites";
 
 
 export default function App() {
@@ -97,6 +98,7 @@ export default function App() {
           <Route path="/form-elements" element={<FormElements />} />
 
           <Route path="/basic-tables" element={<BasicTables />} />
+          <Route path="/websites" element={<Websites />} />
 
           {/* Ui Elements */}
           <Route path="/alerts" element={<Alerts />} />
