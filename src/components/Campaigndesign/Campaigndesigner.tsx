@@ -61,12 +61,17 @@ export const Campaigndesigner: React.FC = () => {
   };
 
 
-  useEffect(()=>{
-    if(user && user.websites && user.websites.length){
-      setUrl(user.websites?.[0])
-      setIframeUrl(user.websites?.[0]);
+  useEffect(() => {
+    if (user?.websites?.length) {
+  
+      const primaryWebsite:any = user.websites.find((site:any) => site?.isPrimary === true) || user.websites[0];
+  
+      setUrl(primaryWebsite.website);
+      setIframeUrl(primaryWebsite.website);
     }
-  }, [user])
+  }, [user]);
+  
+  
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
