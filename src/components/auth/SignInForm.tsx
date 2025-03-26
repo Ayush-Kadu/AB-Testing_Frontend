@@ -30,7 +30,11 @@ const Login: React.FC = () => {
   const onSubmit = async (data: FormValues) => {
     try {
       setLoading(true);
-      const res: any = await apiCall.post('auth/login', data);
+      const ipData = await fetch('https://api.ipify.org?format=json');
+      const convertIp = await ipData.json();
+      const finalData = { ...(data || {}), IP: convertIp?.ip };
+      
+      const res: any = await apiCall.post('auth/login', finalData);
       if (res.success) {
         localStorage.setItem('authToken', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));
