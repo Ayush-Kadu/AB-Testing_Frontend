@@ -35,8 +35,12 @@ const SignUp: React.FC = () => {
   const onSubmit = async (data: FormData) => {
     try {
       setLoading(true);
-      const finalData = { ...data };
+      const ipData = await fetch('https://api.ipify.org?format=json');
+      const convertIp = await ipData.json();
+      const finalData = { ...(data || {}), IP: convertIp?.ip };
+
       const responseData: any = await apiCall.post("auth/sign-up", finalData);
+
       if (responseData && responseData.success === true) {
         localStorage.setItem("authToken", responseData.token);
         localStorage.setItem("user", JSON.stringify(responseData.user));

@@ -70,6 +70,11 @@ const AppSidebar: React.FC = () => {
             label: "Campaign",
             route: "/campaign",
           },
+          {
+            icon: <LuHistory className="w-5 h-5" />,
+            label: "Login History",
+            route: "/login-history",
+          },
         ]
       : []),
     {
