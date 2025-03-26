@@ -19,9 +19,11 @@ import { setUser } from "../../slices/userSlice";
 import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
+import { toast } from "react-toastify";
 
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);
+    console.log('user: ', user);
     const dispatch = useDispatch();
     const [websites, setWebsites] = useState(user?.websites || []);
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -100,8 +102,8 @@ const Websites = () => {
             await apiCall.post(`/auth/add/websites`, { website: newWebsite });
             fetchUserData();
             setNewWebsite("");
-        } catch (error) {
-            console.error("Error adding website:", error);
+        } catch (error: any) {
+            toast.warning(error?.response?.data?.message || "Something went wrong.")
         }
     };
 
