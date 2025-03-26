@@ -3,7 +3,7 @@ import "./CampaignLayoutStyle/CountDownTimer.css";
 
 interface CountDownTimerProps {
   imageURL: string;
-  onsiteAction: string;
+  campaignAction: string;
   handleClose: () => void;
   heading: string;
   popupContent: string;
@@ -22,7 +22,7 @@ interface CountDownTimerProps {
 
 export const CountDownTimer: React.FC<CountDownTimerProps> = ({
   imageURL,
-  onsiteAction,
+  campaignAction,
   handleClose,
   heading,
   popupContent,
@@ -62,7 +62,7 @@ export const CountDownTimer: React.FC<CountDownTimerProps> = ({
 
   return (
     <div>
-      {onsiteAction === "CountDown Timer" && showCloseBtn && (
+      {campaignAction === "CountDown Timer" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

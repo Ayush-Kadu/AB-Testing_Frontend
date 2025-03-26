@@ -1,7 +1,7 @@
 import React from "react";
 
 interface FullscreenProps {
-  onsiteAction: string;
+  campaignAction: string;
   username: string;
   setUsername: (value: string) => void;
   showCloseBtn: boolean;
@@ -12,7 +12,7 @@ interface FullscreenProps {
 }
 
 export const Fullscreen: React.FC<FullscreenProps> = ({
-  onsiteAction,
+  campaignAction,
   username,
   setUsername,
   showCloseBtn,
@@ -23,7 +23,7 @@ export const Fullscreen: React.FC<FullscreenProps> = ({
 }) => {
   return (
     <div>
-      {onsiteAction === "Full Screen Welcome Mat" && showCloseBtn && (
+      {campaignAction === "Full Screen Welcome Mat" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

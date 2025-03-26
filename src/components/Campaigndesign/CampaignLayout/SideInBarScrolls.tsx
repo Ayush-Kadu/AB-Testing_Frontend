@@ -3,7 +3,7 @@ import React from "react";
 interface SideInBarScrollProps {
   showCloseBtn: boolean;
   imageURL: string;
-  onsiteAction: string;
+  campaignAction: string;
   handleClose: () => void;
   heading: string;
   username: string;
@@ -14,7 +14,7 @@ interface SideInBarScrollProps {
 export const SideInBarScroll: React.FC<SideInBarScrollProps> = ({
   showCloseBtn,
   imageURL,
-  onsiteAction,
+  campaignAction,
   handleClose,
   heading,
   username,
@@ -23,7 +23,7 @@ export const SideInBarScroll: React.FC<SideInBarScrollProps> = ({
 }) => {
   return (
     <div>
-      {onsiteAction === "Side In scroll Bar" && showCloseBtn && (
+      {campaignAction === "Side In scroll Bar" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

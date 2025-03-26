@@ -5,11 +5,11 @@ import { toast } from "react-toastify";
 
 // Defining types for props
 interface CampaignActionProps {
-  onsiteAction: any;
+  campaignAction: any;
   campaignType: any;
   triggerType: any;
   setTriggerType: any;
-  setOnsiteAction: any;
+  setCampaignAction: any;
   scrollPercentage: any;
   setScrollPercentage: any;
   pageTime: any;
@@ -46,11 +46,11 @@ interface Box {
 }
 
 export const CampaignAction: React.FC<CampaignActionProps> = ({
-  onsiteAction,
+  campaignAction,
   campaignType,
   triggerType,
   setTriggerType,
-  setOnsiteAction,
+  setCampaignAction,
   scrollPercentage,
   setScrollPercentage,
   pageTime,
@@ -114,7 +114,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     { value: "Date And Time", label: "Date And Time" },
   ];
 
-  
+
 
   const optionsForTrafficSource = [
     { value: "Direct Traffic", label: "Direct Traffic" },
@@ -141,14 +141,14 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     setShowCloseBtn(true);
   };
 
-  const handletriggerSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
+  const handleTriggerChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const selectedValue = event.target.value;
     setTriggerType(selectedValue);
     setShowCloseBtn(true);
   };
 
   const handleOnsiteSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setOnsiteAction(event.target.value);
+    setCampaignAction(event.target.value);
     setShowCloseBtn(true);
   };
 
@@ -306,6 +306,13 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
 
   useEffect(() => {
+
+    console.log('campaignType: ', campaignType);
+    console.log('campaignAction: ', campaignAction);
+  }, [campaignType, campaignAction])
+
+
+  useEffect(() => {
     if (campaignType) {
       const filtered = campaignActions.filter((action: any) => action.campaignTypeName === campaignType);
       setFilteredActions(filtered);
@@ -333,7 +340,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
       <select
         onChange={handleOnsiteSelectChange}
-        value={onsiteAction}
+        value={campaignAction}
         className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="">Select The Action</option>
@@ -345,16 +352,20 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       </select>
 
       <br />
-      <br />
-      <select onChange={handletriggerSelectChange} value={triggerType}>
-        <option value="">Select Trigger Type</option>
-        {SelectriggerSelectOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <br />
+      {campaignType === 'Onsite Action' && (
+        <>
+          <br />
+          <select onChange={handleTriggerChange} value={triggerType}>
+            <option value="">Select Trigger Type</option>
+            {SelectriggerSelectOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <br />
+        </>
+      )}
       <br />
       {triggerType === "Time On Page" && (
         <input
@@ -396,7 +407,19 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
         </>
       )}
 
-      <button onClick={handleShow}>Add Filter</button>
+      <button
+        style={{
+          padding: '10px 20px',
+          backgroundColor: '#5856d6',
+          color: 'white',
+          border: 'none',
+          borderRadius: '5px',
+          cursor: 'pointer'
+        }}
+        onClick={handleShow}
+      >
+        Add Filter
+      </button>
 
       {show &&
         box.map((item, boxIndex) => (
@@ -471,13 +494,13 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
           </div>
         ))}
 
-      {show && (
+      {/* {show && (
         <>
           <button className="Narrowbtn" onClick={handleAddBox}>
             Narrow
           </button>
         </>
-      )}
+      )} */}
 
       <br />
       <br />

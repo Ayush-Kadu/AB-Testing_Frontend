@@ -16,7 +16,7 @@ interface OnsiteActionComponentsProps {
   popupContent: string;
   handleClose: () => void;
   showCloseBtn: boolean;
-  onsiteAction: string;
+  campaignAction: string;
   campaignType: string;
   days: number;
   hours: number;
@@ -36,7 +36,7 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
   popupContent,
   handleClose,
   showCloseBtn,
-  onsiteAction,
+  campaignAction,
   campaignType,
   days,
   hours,
@@ -53,33 +53,33 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
 
   return (
     <div>
-      {campaignType === "Onsite Action" && onsiteAction === "Light Box Popup" && showCloseBtn && (
-        <LightBoxPopup {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction }} />
+      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && showCloseBtn && (
+        <LightBoxPopup {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction }} />
       )}
-      {campaignType === "Onsite Action" && onsiteAction === "Full Screen Welcome Mat" && showCloseBtn && (
-        <Fullscreen {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, username, setUsername }} />
+      {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && showCloseBtn && (
+        <Fullscreen {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && onsiteAction === "Content Unlock" && showCloseBtn && (
-        <ContentUnlock {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, username, setUsername }} />
+      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && showCloseBtn && (
+        <ContentUnlock {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && onsiteAction === "Side Bar" && showCloseBtn && (
-        <SideBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, username, setUsername }} />
+      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && showCloseBtn && (
+        <SideBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && onsiteAction === "Side In scroll Bar" && showCloseBtn && (
-        <SideInBarScroll {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, username, setUsername }} />
+      {campaignType === "Onsite Action" && campaignAction === "Side In scroll Bar" && showCloseBtn && (
+        <SideInBarScroll {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && onsiteAction === "Floating Bar" && showCloseBtn && (
-        <FloatingBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, username, setUsername }} />
+      {campaignType === "Onsite Action" && campaignAction === "Floating Bar" && showCloseBtn && (
+        <FloatingBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Inline Action" && onsiteAction === "Inline Form" && showCloseBtn && (
-        <InlineForm {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, username, setUsername }} />
+      {campaignType === "Inline Action" && campaignAction === "Inline Form" && showCloseBtn && (
+        <InlineForm {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && onsiteAction === "CowntDown Timer" && showCloseBtn && (
-        <CountDownTimer {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
+      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && showCloseBtn && (
+        <CountDownTimer {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
       )}
-      {/* {campaignType === "Onsite Action" && onsiteAction === "Spin and win Coupon wheel" && showCloseBtn && (
+      {/* {campaignType === "Onsite Action" && campaignAction === "Spin and win Coupon wheel" && showCloseBtn && (
         <div className="dividecircle">
-          <DivideCircle {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, onsiteAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
+          <DivideCircle {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
         </div>
         
       )} */}

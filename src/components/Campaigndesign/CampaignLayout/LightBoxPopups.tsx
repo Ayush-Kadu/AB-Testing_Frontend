@@ -6,7 +6,7 @@ interface LightBoxPopupProps {
   handleClose: () => void;
   heading: string;
   popupContent: string;
-  onsiteAction: string;
+  campaignAction: string;
 }
 
 const LightBoxPopup: React.FC<LightBoxPopupProps> = ({
@@ -15,11 +15,11 @@ const LightBoxPopup: React.FC<LightBoxPopupProps> = ({
   handleClose,
   heading,
   popupContent,
-  onsiteAction,
+  campaignAction,
 }) => {
   return (
     <div>
-      {onsiteAction === "Light Box Popup" && showCloseBtn && (
+      {campaignAction === "Light Box Popup" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

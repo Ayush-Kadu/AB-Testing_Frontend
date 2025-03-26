@@ -3,7 +3,7 @@ import React from "react";
 interface FloatingBarProps {
   showCloseBtn: boolean;
   imageURL: string;
-  onsiteAction: string;
+  campaignAction: string;
   handleClose: () => void;
   heading: string;
   username: string;
@@ -14,7 +14,7 @@ interface FloatingBarProps {
 export const FloatingBar: React.FC<FloatingBarProps> = ({
   showCloseBtn,
   imageURL,
-  onsiteAction,
+  campaignAction,
   handleClose,
   heading,
   username,
@@ -23,7 +23,7 @@ export const FloatingBar: React.FC<FloatingBarProps> = ({
 }) => {
   return (
     <div>
-      {onsiteAction === "Floating Bar" && showCloseBtn && (
+      {campaignAction === "Floating Bar" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

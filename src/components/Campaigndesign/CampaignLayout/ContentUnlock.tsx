@@ -3,7 +3,7 @@ import React from "react";
 interface ContentUnlockProps {
   showCloseBtn: boolean;
   imageURL: string;
-  onsiteAction: string;
+  campaignAction: string;
   handleClose: () => void;
   heading: string;
   username: string;
@@ -14,7 +14,7 @@ interface ContentUnlockProps {
 export const ContentUnlock: React.FC<ContentUnlockProps> = ({
   showCloseBtn,
   imageURL,
-  onsiteAction,
+  campaignAction,
   handleClose,
   heading,
   username,
@@ -23,7 +23,7 @@ export const ContentUnlock: React.FC<ContentUnlockProps> = ({
 }) => {
   return (
     <div>
-      {onsiteAction === "Content Unlock" && showCloseBtn && (
+      {campaignAction === "Content Unlock" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

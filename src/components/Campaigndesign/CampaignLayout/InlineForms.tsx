@@ -3,7 +3,7 @@ import React from "react";
 interface InlineFormProps {
   showCloseBtn: boolean;
   imageURL: string;
-  onsiteAction: string;
+  campaignAction: string;
   handleClose: () => void;
   heading: string;
   username: string;
@@ -14,7 +14,7 @@ interface InlineFormProps {
 export const InlineForm: React.FC<InlineFormProps> = ({
   showCloseBtn,
   imageURL,
-  onsiteAction,
+  campaignAction,
   handleClose,
   heading,
   username,
@@ -23,7 +23,7 @@ export const InlineForm: React.FC<InlineFormProps> = ({
 }) => {
   return (
     <div>
-      {onsiteAction === "Inline Form" && showCloseBtn && (
+      {campaignAction === "Inline Form" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{

@@ -36,7 +36,7 @@ interface Campaign {
     popupContent: string;
     selectedOption: string;
     triggerType: string;
-    onsiteAction: string;
+    campaignAction: string;
     pageTime: string;
     createdAt: string;
     updatedAt: string;

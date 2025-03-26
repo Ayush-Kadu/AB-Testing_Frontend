@@ -20,7 +20,7 @@ type CampaignData = {
     campaignType: any;
     triggerType: any;
     campaigndesignerName: any;
-    onsiteAction: any;
+    campaignAction: any;
     pageTime: any;
     scrollPercentage: any;
     region: any;
@@ -35,7 +35,7 @@ export const Campaigndesigner: React.FC = () => {
   const [imageURL, setImageURL] = useState<any>("");
   const [campaignType, setCampaignType] = useState<any>("");
   const [triggerType, setTriggerType] = useState<any>("");
-  const [onsiteAction, setOnsiteAction] = useState<any>("");
+  const [campaignAction, setCampaignAction] = useState<any>("");
   const [pageTime, setPageTime] = useState<any>("");
   const [campaigndesignerName, setCampaignName] = useState<any>("");
   const [scrollPercentage, setScrollPercentage] = useState<any>("");
@@ -75,16 +75,16 @@ export const Campaigndesigner: React.FC = () => {
   };
 
   useEffect(() => {
-    if (campaignType && onsiteAction) {
+    if (campaignType && campaignAction) {
      
-      const optionData = optionsData[campaignType]?.[onsiteAction];
+      const optionData = optionsData[campaignType]?.[campaignAction];
       if (optionData) {
         setHeading(optionData.heading);
         setPopupContent(optionData.popupContent);
         setImageURL(optionData.imageURL);
       }
     }
-  }, [campaignType, onsiteAction, optionsData]);
+  }, [campaignType, campaignAction, optionsData]);
 
   useEffect(() => {
     if (id) {
@@ -109,7 +109,7 @@ export const Campaigndesigner: React.FC = () => {
             setCampaignType(campaignData.campaign.campaignType);
             setTriggerType(campaignData.campaign.triggerType);
             setCampaignName(campaignData.campaign.campaigndesignerName);
-            setOnsiteAction(campaignData.campaign.onsiteAction);
+            setCampaignAction(campaignData.campaign.campaignAction);
             setPageTime(campaignData.campaign.pageTime);
             setScrollPercentage(campaignData.campaign.scrollPercentage);
             setRegion(campaignData.campaign.region);
@@ -134,7 +134,7 @@ export const Campaigndesigner: React.FC = () => {
         pageTime,
         campaignType,
         triggerType,
-        onsiteAction,
+        campaignAction,
         campaigndesignerName,
         scrollPercentage,
         imageURL,
@@ -168,7 +168,7 @@ export const Campaigndesigner: React.FC = () => {
       pageTime,
       campaignType,
       triggerType,
-      onsiteAction,
+      campaignAction,
       campaigndesignerName,
       scrollPercentage,
       imageURL,
@@ -206,10 +206,10 @@ export const Campaigndesigner: React.FC = () => {
             region={region}
             setRegion={setRegion}
             campaignType={campaignType}
-            onsiteAction={onsiteAction}
+            campaignAction={campaignAction}
             triggerType={triggerType}
             setTriggerType={setTriggerType}
-            setOnsiteAction={setOnsiteAction}
+            setCampaignAction={setCampaignAction}
             scrollPercentage={scrollPercentage}
             setScrollPercentage={setScrollPercentage}
             setPageTime={setPageTime}
@@ -252,7 +252,7 @@ export const Campaigndesigner: React.FC = () => {
 
           <div className="m-2.5 w-full">
             <textarea
-              maxLength={onsiteAction === "Light Box Popup" ? 80 : 200}
+              maxLength={campaignAction === "Light Box Popup" ? 80 : 200}
               value={popupContent}
               onChange={(e) => setPopupContent(e.target.value)}
               placeholder="Enter popup content"
@@ -303,7 +303,7 @@ export const Campaigndesigner: React.FC = () => {
                     popupContent={popupContent}
                     handleClose={handleClose}
                     showCloseBtn={showCloseBtn}
-                    onsiteAction={onsiteAction}
+                    campaignAction={campaignAction}
                     campaignType={campaignType}
                     days={days}
                     hours={hours}

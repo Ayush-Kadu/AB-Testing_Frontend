@@ -3,7 +3,7 @@ import React from "react";
 interface SideBarProps {
   showCloseBtn: boolean;
   imageURL: string;
-  onsiteAction: string;
+  campaignAction: string;
   handleClose: () => void;
   heading: string;
   username: string;
@@ -14,7 +14,7 @@ interface SideBarProps {
 export const SideBar: React.FC<SideBarProps> = ({
   showCloseBtn,
   imageURL,
-  onsiteAction,
+  campaignAction,
   handleClose,
   heading,
   username,
@@ -23,7 +23,7 @@ export const SideBar: React.FC<SideBarProps> = ({
 }) => {
   return (
     <div>
-      {onsiteAction === "Side Bar" && showCloseBtn && (
+      {campaignAction === "Side Bar" && showCloseBtn && (
         <div
           className="Pop-box"
           style={{
