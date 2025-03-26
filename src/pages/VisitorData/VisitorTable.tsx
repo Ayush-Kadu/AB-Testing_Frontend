@@ -11,7 +11,6 @@ export default function VisitorTable() {
             />
             <PageBreadcrumb pageTitle="Campaigns" />
             <div className="space-y-6">
-                {/* <ComponentCard title="Basic Table 1"> */}
                     <VisitorsTables />
                 {/* </ComponentCard> */}
             </div>
