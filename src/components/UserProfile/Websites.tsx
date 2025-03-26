@@ -12,6 +12,8 @@ import {
     MenuItem,
     TextField,
     Button,
+    Checkbox,
+    FormControlLabel
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useDispatch, useSelector } from "react-redux";
@@ -27,8 +29,9 @@ const Websites = () => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedWebsite, setSelectedWebsite] = useState<any>(null);
     const [newWebsite, setNewWebsite] = useState("");
+    const [isPrimary, setIsPrimary] = useState(false);
+    const [isActive, setIsActive] = useState(false);
 
-    // Fetch updated user data
     const fetchUserData = async () => {
         try {
             const response: any = await apiCall.get(`/auth/websites`);
@@ -82,7 +85,6 @@ const Websites = () => {
         handleMenuClose();
     };
 
-    // Delete Website Function
     const handleDeleteWebsite = async () => {
         if (!selectedWebsite) return;
         try {
@@ -97,9 +99,15 @@ const Websites = () => {
     const handleAddWebsite = async () => {
         if (!newWebsite) return;
         try {
-            await apiCall.post(`/auth/add/websites`, { website: newWebsite });
+            await apiCall.post(`/auth/add/websites`, {
+                website: newWebsite,
+                isPrimary,
+                isActive
+            });
             fetchUserData();
             setNewWebsite("");
+            setIsPrimary(false);
+            setIsActive(false);
         } catch (error) {
             console.error("Error adding website:", error);
         }
@@ -154,18 +162,31 @@ const Websites = () => {
                 </Table>
             </TableContainer>
 
-            <div style={{ marginTop: "20px", display: "flex", gap: "10px" }}>
-                <TextField
-                    label="Add Website"
-                    variant="outlined"
-                    value={newWebsite}
-                    onChange={(e) => setNewWebsite(e.target.value)}
-                    fullWidth
-                />
-                <Button variant="contained" color="primary" onClick={handleAddWebsite}>
-                    Submit
-                </Button>
+            <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "10px", maxWidth: "700px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "30px" }}>
+                    <TextField
+                        label="Add Website"
+                        variant="outlined"
+                        value={newWebsite}
+                        onChange={(e) => setNewWebsite(e.target.value)}
+                        fullWidth
+                    />
+                    <FormControlLabel
+                        control={<Checkbox checked={isPrimary} onChange={(e) => setIsPrimary(e.target.checked)} />}
+                        label="Make Primary"
+                    />
+                    <FormControlLabel
+                        control={<Checkbox checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />}
+                        label="Active"
+                    />
+
+
+                    <Button variant="contained" color="primary" onClick={handleAddWebsite}>
+                        Submit
+                    </Button>
+                </div>
             </div>
+
         </div>
     );
 };
