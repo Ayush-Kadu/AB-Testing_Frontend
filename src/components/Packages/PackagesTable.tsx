@@ -18,7 +18,6 @@ import {
 import { MoreVert } from "@mui/icons-material";
 import apiCall from "../../utils/apiInterceptor";
 import toast, { Toaster } from "react-hot-toast";
-
 import { useNavigate } from "react-router-dom";
 
 interface PricingPlan {
@@ -31,12 +30,13 @@ interface PricingPlan {
     category: string;
     features: string[];
     isPopular: boolean;
+    isDefault: boolean;
     createdAt: string;
     updatedAt: string;
 }
 
 const PackagesTable = () => {
-    const navigate = useNavigate()
+    const navigate = useNavigate();
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [pricingData, setPricingData] = useState<PricingPlan[]>([]);
@@ -88,73 +88,91 @@ const PackagesTable = () => {
     const handleDelete = async (id: string) => {
         try {
             const isConfirmed = window.confirm("Are you sure you want to delete this package?");
-
-        if (isConfirmed) {
-            const response: any = await apiCall.delete(`pricing/delete-package/${id}`);
-            if(response.success){
-                console.log('response.success: ', response.success);
-                toast.success('Package Deleted successfully.')
-
+            if (isConfirmed) {
+                const response: any = await apiCall.delete(`pricing/delete-package/${id}`);
+                if (response.success) {
+                    toast.success("Package Deleted successfully.");
+                }
+                await fetchPricingPlans(page, rowsPerPage);
             }
-
-            await fetchPricingPlans(page, rowsPerPage)
-        }
-
-        handleMenuClose(id);
+            handleMenuClose(id);
         } catch (error) {
-            console.log('error: ', error);
-            
+            console.error("Error deleting package:", error);
+            toast.error("Failed to delete package.");
         }
     };
 
+    const handleMakeDefault = async (id: string) => {
+        try {
+            const response: any = await apiCall.post(`pricing/package/primary/${id}`);
+            if (response.success) {
+                toast.success("Package set as default successfully.");
+                await fetchPricingPlans(page, rowsPerPage);
+            } else {
+                toast.error("Failed to set package as default.");
+            }
+        } catch (error) {
+            console.error("Error setting package as default:", error);
+            toast.error("Error setting default package.");
+        }
+        handleMenuClose(id);
+    };
 
-    const handleAddPackage = ()=>{
-        navigate('/add-package')
-    }
+    const handleAddPackage = () => {
+        navigate("/add-package");
+    };
 
     return (
         <>
-            <Toaster
-                position="top-right"
-                reverseOrder={false}
-            />
+            <Toaster position="top-right" reverseOrder={false} />
             <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2>Campaigns</h2>
-                <Button 
-                    onClick={handleAddPackage}
-                    sx={{
-                        backgroundColor: "#5856d6",
-                        "&:hover": { backgroundColor: "#4844b3" } // Slightly darker on hover
-                    }}
-                    variant="contained" color="primary">
-                    Add Package
-                </Button>
-            </Box>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                    <h2>Campaigns</h2>
+                    <Button
+                        onClick={handleAddPackage}
+                        sx={{
+                            backgroundColor: "#5856d6",
+                            "&:hover": { backgroundColor: "#4844b3" },
+                        }}
+                        variant="contained"
+                        color="primary"
+                    >
+                        Add Package
+                    </Button>
+                </Box>
                 {loading ? (
                     <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                         <CircularProgress />
                     </div>
                 ) : (
                     <>
-
                         <TableContainer sx={{ maxHeight: 440 }}>
                             <Table stickyHeader aria-label="pricing table">
                                 <TableHead>
                                     <TableRow>
-                                        <TableCell>#</TableCell>
-                                        <TableCell>Name</TableCell>
-                                        <TableCell>Price</TableCell>
-                                        <TableCell>Billing Cycle</TableCell>
-                                        <TableCell>User Limit</TableCell>
-                                        <TableCell>Category</TableCell>
-                                        <TableCell>Actions</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>Name</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>Price</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>Billing Cycle</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>User Limit</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>Category</TableCell>
+                                        <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
                                     {pricingData.map((row, index) => (
-
-                                        <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
+                                        <TableRow
+                                            hover
+                                            role="checkbox"
+                                            tabIndex={-1}
+                                            key={row._id}
+                                            sx={{
+                                                backgroundColor: row.isDefault ? "#f0f8ff" : "inherit",
+                                                "&:hover": {
+                                                    backgroundColor: row.isDefault ? "#e0efff" : "#f5f5f5",
+                                                },
+                                            }}
+                                        >
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.name}</TableCell>
                                             <TableCell>₹ {row.price.toFixed(2)}</TableCell>
@@ -170,6 +188,11 @@ const PackagesTable = () => {
                                                     open={Boolean(anchorEl[row._id])}
                                                     onClose={() => handleMenuClose(row._id)}
                                                 >
+                                                    {!row.isDefault && (
+                                                        <MenuItem onClick={() => handleMakeDefault(row._id)}>
+                                                            Make Default
+                                                        </MenuItem>
+                                                    )}
                                                     <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
                                                     <MenuItem onClick={() => handleDelete(row._id)}>Delete</MenuItem>
                                                 </Menu>
@@ -177,6 +200,7 @@ const PackagesTable = () => {
                                         </TableRow>
                                     ))}
                                 </TableBody>
+
                             </Table>
                         </TableContainer>
                         <TablePagination
