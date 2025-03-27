@@ -1,41 +1,27 @@
 import { useEffect, useState } from "react";
-import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import { TableCell, Tooltip } from "@mui/material";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TablePagination from "@mui/material/TablePagination";
-import TableRow from "@mui/material/TableRow";
-import CircularProgress from "@mui/material/CircularProgress";
-import { formatDistanceToNow, parseISO, format } from "date-fns";
+import {
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TablePagination,
+    TableRow,
+    TextField,
+    Select,
+    MenuItem,
+    CircularProgress,
+} from "@mui/material";
+import { formatDistanceToNow, parseISO } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
-interface Column {
-    id: "srNum" | "name" | "ipAdd" | "time" | "city" | "state" | "country";
-    label: string;
-    minWidth?: number;
-    align?: "right";
-}
-
-const columns: readonly Column[] = [
-    { id: "srNum", label: "Sr. Num.", minWidth: 50 },
-    { id: "name", label: "User Name", minWidth: 150 },
-    { id: "ipAdd", label: "IP Address", minWidth: 150, align: "right" },
-    { id: "time", label: "Time", minWidth: 100, align: "right" },
-    { id: "city", label: "City", minWidth: 100, align: "right" },
-    { id: "state", label: "State", minWidth: 100, align: "right" },
-    { id: "country", label: "Country", minWidth: 100, align: "right" },
-];
-
 interface LoginHistory {
     _id: string;
-    userId: {
-        firstName: string;
-        lastName: string;
-    };
+    userId: { firstName: string; lastName: string; email: string };
+    authType: string | null;
     loginTime: string;
     ip: string;
     city?: string;
@@ -49,29 +35,51 @@ const LoginHistoryTable = () => {
     const [loginData, setLoginData] = useState<LoginHistory[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
-    const [role, setRole] = useState<string | null>(null);
-
+    const [searchQuery, setSearchQuery] = useState({
+        userId: "",
+        email: "",
+        ip: "",
+        authType: "",
+        location: "",
+    });
     const user = useSelector((state: RootState) => state.user.user);
+    const [role, setRole] = useState<string | null>(null);
+    const [tempSearch, setTempSearch] = useState(searchQuery);
 
     useEffect(() => {
-        if (user?.role) {
-            setRole(user.role);
-        }
+        if (user?.role) setRole(user.role);
     }, [user]);
+
+
+    useEffect(() => {
+        const debounceTimer = setTimeout(() => {
+            setSearchQuery(tempSearch);
+        }, 1000);
+
+        return () => clearTimeout(debounceTimer);
+    }, [tempSearch]);
 
     useEffect(() => {
         if (role) {
-            fetchLoginHistory(role, page + 1, rowsPerPage);
+            fetchLoginHistory();
         }
-    }, [role, page, rowsPerPage]);
+    }, [role, page, rowsPerPage, searchQuery]);
 
-    const fetchLoginHistory = async (role: string, pageNumber: number, limit: number) => {
+    const fetchLoginHistory = async () => {
         setLoading(true);
         try {
             const apiEndpoint = role === "admin" ? "auth/login-history" : "auth/login-history-with-id";
-
             const response: any = await apiCall.get(apiEndpoint, {
-                params: { page: pageNumber, limit: limit },
+                params: {
+                    page: page,
+                    limit: rowsPerPage,
+                    userId: searchQuery.userId,
+                    email: searchQuery.email,
+                    ip: searchQuery.ip,
+                    authType: searchQuery.authType,
+                    // location: searchQuery.location,
+                    city: searchQuery.location
+                },
             });
 
             setLoginData(response.data || []);
@@ -83,13 +91,8 @@ const LoginHistoryTable = () => {
         }
     };
 
-    const handleChangePage = (_event: unknown, newPage: number) => {
-        setPage(newPage);
-    };
-
-    const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
+    const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement | { value: unknown }>, field: string) => {
+        setTempSearch((prev) => ({ ...prev, [field]: event.target.value as string }));
     };
 
     return (
@@ -104,39 +107,70 @@ const LoginHistoryTable = () => {
                         <Table stickyHeader aria-label="login history table">
                             <TableHead>
                                 <TableRow>
-                                    {columns.map((column) => (
-                                        <TableCell
-                                            key={column.id}
-                                            align={column.align}
-                                            style={{ minWidth: column.minWidth, fontWeight: "bold" }}
+                                    <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>User Name</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        User Email
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Search"
+                                            value={tempSearch.email}
+                                            onChange={(e) => handleSearchChange(e, "email")}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        IP Address
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Search"
+                                            value={tempSearch.ip}
+                                            onChange={(e: any) => handleSearchChange(e, "ip")}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        Action
+                                        <Select
+                                            size="small"
+                                            fullWidth
+                                            value={tempSearch.authType}
+                                            onChange={(e: any) => handleSearchChange(e, "authType")}
                                         >
-                                            {column.label}
-                                        </TableCell>
-                                    ))}
+                                            <MenuItem value="">All</MenuItem>
+                                            <MenuItem value="Login">Login</MenuItem>
+                                            <MenuItem value="Signup">Signup</MenuItem>
+                                        </Select>
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        Location
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Search"
+                                            value={tempSearch.location}
+                                            onChange={(e: any) => handleSearchChange(e, "location")}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Time</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {loginData.length > 0 ? (
                                     loginData.map((row, index) => (
-                                        <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
+                                        <TableRow hover key={row._id}>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
-                                            <TableCell>{row.userId?.firstName} {row.userId?.lastName}</TableCell>
-                                            <TableCell align="right">{row.ip}</TableCell>
-                                            <TableCell align="right">
-                                                <Tooltip title={format(parseISO(row.loginTime), "dd-MM-yyyy, hh:mm a")} arrow>
-                                                    <span>{formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}</span>
-                                                </Tooltip>
-                                            </TableCell>
-                                            <TableCell align="right">{row.city ?? "N/A"}</TableCell>
-                                            <TableCell align="right">{row.state ?? "N/A"}</TableCell>
-                                            <TableCell align="right">{row.country ?? "N/A"}</TableCell>
+                                            <TableCell>{row.userId.firstName} {row.userId.lastName}</TableCell>
+                                            <TableCell>{row.userId.email}</TableCell>
+                                            <TableCell>{row.ip}</TableCell>
+                                            <TableCell>{row.authType || "N/A"}</TableCell>
+                                            <TableCell>{`${row.city ?? "N/A"}, ${row.state ?? "N/A"}, ${row.country ?? "N/A"}`}</TableCell>
+                                            <TableCell>{formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}</TableCell>
                                         </TableRow>
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={7} align="center">
-                                            No login history found
-                                        </TableCell>
+                                        <TableCell colSpan={7} align="center">No login history found</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
@@ -148,8 +182,8 @@ const LoginHistoryTable = () => {
                         count={totalRecords}
                         rowsPerPage={rowsPerPage}
                         page={page}
-                        onPageChange={handleChangePage}
-                        onRowsPerPageChange={handleChangeRowsPerPage}
+                        onPageChange={(_event, newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
                     />
                 </>
             )}
