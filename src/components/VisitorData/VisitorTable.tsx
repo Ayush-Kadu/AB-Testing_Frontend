@@ -10,7 +10,6 @@ import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import CircularProgress from "@mui/material/CircularProgress";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
-import { useNavigate } from "react-router-dom";
 
 interface Column {
     id: string;
@@ -20,16 +19,23 @@ interface Column {
 }
 
 const columns: readonly Column[] = [
+    // Visitor & Visit Information
     { id: "visitorId", label: "Visitor ID", minWidth: 150 },
     { id: "visitId", label: "Visit ID", minWidth: 150 },
     { id: "urlpt_ip", label: "User IP", minWidth: 150 },
     { id: "domain", label: "Domain", minWidth: 150 },
-    { id: "gaclientid", label: "Google ClientID", minWidth: 150 },
-    { id: "utm_source", label: "Utm Source", minWidth: 150 },
-    { id: "utm_medium", label: "Utm Medium", minWidth: 150 },
-    { id: "utm_campaign", label: "Utm Campaign", minWidth: 150 },
-    { id: "utm_content", label: "Utm Content", minWidth: 150 },
-    { id: "utm_term", label: "Utm Term", minWidth: 150 },
+
+    // Traffic Source & UTM Data
+    { id: "traffic_source", label: "Traffic Source", minWidth: 150 },
+    { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150 },
+    { id: "organic_source", label: "Organic Source", minWidth: 150 },
+    { id: "organic_source_str", label: "Organic Source Str", minWidth: 150 },
+    
+    { id: "utm_source", label: "UTM Source", minWidth: 150 },
+    { id: "utm_medium", label: "UTM Medium", minWidth: 150 },
+    { id: "utm_campaign", label: "UTM Campaign", minWidth: 150 },
+    { id: "utm_content", label: "UTM Content", minWidth: 150 },
+    { id: "utm_term", label: "UTM Term", minWidth: 150 },
 
     { id: "first_utm_source", label: "First UTM Source", minWidth: 150 },
     { id: "first_utm_medium", label: "First UTM Medium", minWidth: 150 },
@@ -37,41 +43,34 @@ const columns: readonly Column[] = [
     { id: "first_utm_term", label: "First UTM Term", minWidth: 150 },
     { id: "first_utm_content", label: "First UTM Content", minWidth: 150 },
 
-
+    // Click Identifiers & Cookies
+    { id: "gaclientid", label: "Google Client ID", minWidth: 150 },
     { id: "fbclid", label: "Facebook Click ID", minWidth: 150 },
     { id: "msclkid", label: "Microsoft Click ID", minWidth: 150 },
     { id: "gclid", label: "Google Click ID", minWidth: 150 },
+    { id: "_fbc", label: "Facebook Browser Cookie", minWidth: 150 },
+    { id: "_fbp", label: "Facebook Browser Pixel", minWidth: 150 },
 
-
-
-    { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150 },
-    { id: "organic_source", label: "Organic Source", minWidth: 150 },
-    // { id: "originalRef", label: "Original Ref", minWidth: 200 },
-    { id: "urlpt_ref", label: "Ref URL", minWidth: 200 },
-    { id: "urlpt_ref_domain", label: "Ref URL Domain", minWidth: 200 },
-    { id: "urlpt_url", label: "URL", minWidth: 200 },
+    // Referral & URL Details
+    { id: "urlpt_ref", label: "Referrer URL", minWidth: 200 },
+    { id: "urlpt_ref_domain", label: "Referrer Domain", minWidth: 200 },
+    { id: "urlpt_original_ref", label: "Original Referrer", minWidth: 200 },
+    { id: "urlpt_url", label: "Current URL", minWidth: 200 },
     { id: "urlpt_url_base", label: "URL Base", minWidth: 200 },
+    { id: "urlpt_landing_page", label: "Landing Page", minWidth: 200 },
+    { id: "urlpt_landing_page_base", label: "Landing Page Base", minWidth: 200 },
 
-
-    { id: "organic_source", label: "Organic Source", minWidth: 200 },
-    { id: "organic_source_str", label: "Organic Source Data", minWidth: 200 },
-
-
-    { id: "traffic_source", label: "Traffic Source", minWidth: 150 },
-    { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150 },
+    // Geolocation & Device Data
     { id: "country", label: "Country", minWidth: 150 },
     { id: "state", label: "State", minWidth: 150 },
     { id: "city", label: "City", minWidth: 150 },
-    { id: "urlpt_url_base", label: "Url Base", minWidth: 250 },
-    { id: "user_agent", label: "User Agent", minWidth: 250 },
     { id: "utm_device", label: "Device Type", minWidth: 150 },
     { id: "utm_devicemodel", label: "Device Model", minWidth: 150 },
 
-
-    { id: "_fbc", label: "Facebook Browser Cookie", minWidth: 150 },
-    { id: "_fbp", label: "Facebook Browser Pixel", minWidth: 150 },
-    // { id: "extraData", label: "Extra Data", minWidth: 150 },
+    // User Agent & Miscellaneous Data
+    { id: "user_agent", label: "User Agent", minWidth: 250 }
 ];
+
 
 interface Visitor {
     _id: string;
