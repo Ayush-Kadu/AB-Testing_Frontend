@@ -194,7 +194,6 @@ export const Campaigndesigner: React.FC = () => {
 
   return (
     <>
-      {/* <Header /> */}
       <div className="w-full flex h-screen bg-white">
         <div className="w-1/2 h-full flex flex-col items-center p-5">
           <h1 className="text-2xl mb-5">Campaign Design</h1>
