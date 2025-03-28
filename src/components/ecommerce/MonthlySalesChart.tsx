@@ -100,6 +100,7 @@ export default function MonthlySalesChart() {
   function closeDropdown() {
     setIsOpen(false);
   }
+  //Changes live
 
   const handleRef = () => {
     window.location.href = "http://localhost:5500/";
