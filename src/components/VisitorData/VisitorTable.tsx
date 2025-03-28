@@ -19,13 +19,17 @@ interface Column {
 }
 
 const columns: readonly Column[] = [
-    // Visitor & Visit Information
     { id: "visitorId", label: "Visitor ID", minWidth: 150 },
     { id: "visitId", label: "Visit ID", minWidth: 150 },
     { id: "urlpt_ip", label: "User IP", minWidth: 150 },
-    { id: "domain", label: "Domain", minWidth: 150 },
 
-    // Traffic Source & UTM Data
+
+    { id: "name", label: "User Name", minWidth: 150 },
+    { id: "email", label: "User Email", minWidth: 150 },
+    { id: "mobile", label: "User Mob.", minWidth: 150 },
+
+    
+
     { id: "traffic_source", label: "Traffic Source", minWidth: 150 },
     { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150 },
     { id: "organic_source", label: "Organic Source", minWidth: 150 },
@@ -43,7 +47,6 @@ const columns: readonly Column[] = [
     { id: "first_utm_term", label: "First UTM Term", minWidth: 150 },
     { id: "first_utm_content", label: "First UTM Content", minWidth: 150 },
 
-    // Click Identifiers & Cookies
     { id: "gaclientid", label: "Google Client ID", minWidth: 150 },
     { id: "fbclid", label: "Facebook Click ID", minWidth: 150 },
     { id: "msclkid", label: "Microsoft Click ID", minWidth: 150 },
@@ -51,7 +54,6 @@ const columns: readonly Column[] = [
     { id: "_fbc", label: "Facebook Browser Cookie", minWidth: 150 },
     { id: "_fbp", label: "Facebook Browser Pixel", minWidth: 150 },
 
-    // Referral & URL Details
     { id: "urlpt_ref", label: "Referrer URL", minWidth: 200 },
     { id: "urlpt_ref_domain", label: "Referrer Domain", minWidth: 200 },
     { id: "urlpt_original_ref", label: "Original Referrer", minWidth: 200 },
@@ -60,14 +62,12 @@ const columns: readonly Column[] = [
     { id: "urlpt_landing_page", label: "Landing Page", minWidth: 200 },
     { id: "urlpt_landing_page_base", label: "Landing Page Base", minWidth: 200 },
 
-    // Geolocation & Device Data
     { id: "country", label: "Country", minWidth: 150 },
     { id: "state", label: "State", minWidth: 150 },
     { id: "city", label: "City", minWidth: 150 },
     { id: "utm_device", label: "Device Type", minWidth: 150 },
     { id: "utm_devicemodel", label: "Device Model", minWidth: 150 },
 
-    // User Agent & Miscellaneous Data
     { id: "user_agent", label: "User Agent", minWidth: 250 }
 ];
 
