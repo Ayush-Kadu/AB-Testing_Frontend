@@ -5,6 +5,11 @@ import { useNavigate, useLocation } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
 import Select from 'react-select';
 
+const billingCycleOptions = [
+    { value: "monthly", label: "Monthly" },
+    { value: "yearly", label: "Yearly" },
+];
+
 const AddPackage = () => {
     const navigate = useNavigate();
     const { search } = useLocation();
@@ -19,6 +24,7 @@ const AddPackage = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>([]);
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>([]);
+    const [selectedBillingCycle, setSelectedBillingCycle] = useState(null);
 
 
     const getType = async () => {
@@ -101,7 +107,8 @@ const AddPackage = () => {
         const formattedData = {
             ...data,
             category: data.category.map((item: any) => item.value),
-            subCategory: data.subCategory.map((item: any) => item.value)
+            subCategory: data.subCategory.map((item: any) => item.value),
+            billingCycle: data.billingCycle.value
         };
 
         console.log("Formatted Data", formattedData);
@@ -195,14 +202,16 @@ const AddPackage = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Billing Cycle <span className="text-red-500">*</span>
                         </label>
-                        <select
-                            {...register("billingCycle", { required: "Billing Cycle is required" })}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Billing Cycle</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="yearly">Yearly</option>
-                        </select>
+                        <Select
+                            options={billingCycleOptions}
+                            value={selectedBillingCycle}
+                            onChange={(selected: any) => {
+                                setSelectedBillingCycle(selected);
+                                setValue("billingCycle", selected);
+                            }}
+                            placeholder="Billing Cycle"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
                         {errors.billingCycle && <p className="text-red-500 text-sm mt-1">{errors.billingCycle.message as string}</p>}
                     </div>
 
@@ -219,6 +228,7 @@ const AddPackage = () => {
                                 setSelectedCategory(selected);
                                 setValue("category", selected);
                             }}
+                            placeholder="Category"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -239,7 +249,8 @@ const AddPackage = () => {
                                 setSelectedSubCategory(selected);
                                 setValue("subCategory", selected);
                             }}
-                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Subcategory"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
