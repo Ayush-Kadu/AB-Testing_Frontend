@@ -57,7 +57,7 @@ const columns: readonly Column[] = [
     { id: "urlpt_ref", label: "Referrer URL", minWidth: 200 },
     { id: "urlpt_ref_domain", label: "Referrer Domain", minWidth: 200 },
     { id: "urlpt_original_ref", label: "Original Referrer", minWidth: 200 },
-    { id: "urlpt_url", label: "Current URL", minWidth: 200 },
+    { id: "urlpt_url", label: "URL", minWidth: 200 },
     { id: "urlpt_url_base", label: "URL Base", minWidth: 200 },
     { id: "urlpt_landing_page", label: "Landing Page", minWidth: 200 },
     { id: "urlpt_landing_page_base", label: "Landing Page Base", minWidth: 200 },
