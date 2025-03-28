@@ -161,6 +161,7 @@ const PackagesTable = () => {
                                 </TableHead>
                                 <TableBody>
                                     {pricingData.map((row, index) => (
+                                        
                                         <TableRow
                                             hover
                                             role="checkbox"
@@ -178,7 +179,7 @@ const PackagesTable = () => {
                                             <TableCell>₹ {row.price.toFixed(2)}</TableCell>
                                             <TableCell>{row.billingCycle}</TableCell>
                                             <TableCell>{row.noOfVisitors}</TableCell>
-                                            <TableCell>{row.category}</TableCell>
+                                            <TableCell>{Array.isArray(row.category) ? row.category.join(", ") : row.category}</TableCell>
                                             <TableCell>
                                                 <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
                                                     <MoreVert />

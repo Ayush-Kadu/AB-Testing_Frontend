@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
+import Select from 'react-select';
 
 const AddPackage = () => {
     const navigate = useNavigate();
@@ -16,8 +17,8 @@ const AddPackage = () => {
     const [campaignActions, setCampaignActions] = useState<any>([])
 
     const [filteredActions, setFilteredActions] = useState<any>([]);
-    const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-    const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState<any>([]);
+    const [selectedSubCategory, setSelectedSubCategory] = useState<any>([]);
 
 
     const getType = async () => {
@@ -44,14 +45,26 @@ const AddPackage = () => {
     }
 
     useEffect(() => {
-        if (selectedCategory) {
+        setSelectedSubCategory([]);
+    }, [selectedCategory]);
+
+
+    useEffect(() => {
+        if (Array.isArray(selectedCategory) && selectedCategory.length > 0) {
             console.log('selectedCategory: ', selectedCategory);
-            const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
+
+            const selectedValues = selectedCategory.map((category: any) => category.value);
+
+            const filtered = campaignActions.filter((action: any) =>
+                selectedValues.includes(action.campaignTypeName)
+            );
+
             setFilteredActions(filtered);
         } else {
             setFilteredActions([]);
         }
     }, [selectedCategory, campaignActions]);
+
 
     useEffect(() => {
         getType()
@@ -69,35 +82,37 @@ const AddPackage = () => {
     const fetchPackageDetails = async (id: string) => {
         try {
             const res: any = await apiCall.get(`pricing/get-package/${id}`);
-            if (res.success) {
-                const packageData = res.data;
-                setPackageId(packageData._id)
-                setValue('name', packageData.name);
-                setValue('price', packageData.price);
-                setValue('billingCycle', packageData.billingCycle);
-                setValue('category', packageData.category);
-                setValue('subCategory', packageData.subCategory);
-                setValue('noOfCampaign', packageData.noOfCampaign);
-                setValue('noOfVisitors', packageData.noOfVisitors);
-                setFeatureInputs(packageData.features);
+            if (!res.success) throw new Error('Failed to fetch package details.');
 
-                setSelectedCategory(packageData.category);
-                setSelectedSubCategory(packageData.subCategory);
-            } else {
-                toast.error('Failed to fetch package details.');
-            }
-        } catch (error) {
-            toast.error('Error fetching package details.');
+            const packageData = res.data;
+            setPackageId(packageData._id);
+            setValue('name', packageData.name);
+            setValue('price', packageData.price);
+            setValue('billingCycle', packageData.billingCycle);
+            setSelectedCategory(packageData.category.value);
+            setSelectedSubCategory(packageData.subCategory.value);
+        } catch (error: any) {
+            toast.error(error.message || 'Error fetching package details.');
         }
     };
 
+
     const onSubmit = async (data: any) => {
+        const formattedData = {
+            ...data,
+            category: data.category.map((item: any) => item.value),
+            subCategory: data.subCategory.map((item: any) => item.value)
+        };
+
+        console.log("Formatted Data", formattedData);
+
         if (!featureInputs.length || featureInputs[0].length < 1) {
             toast.warning('Please add at least one feature.');
             return;
         }
 
-        const payload = { ...data, features: featureInputs };
+        const payload = { ...formattedData, features: featureInputs };
+
         try {
             let res: any;
             if (isUpdating) {
@@ -115,7 +130,7 @@ const AddPackage = () => {
                 toast.error(res.message || 'Something went wrong.');
             }
         } catch (error: any) {
-            toast.error(error.response.data.message || "Something went wrong.");
+            toast.error(error.response?.data?.message || "Something went wrong.");
         }
     };
 
@@ -195,39 +210,52 @@ const AddPackage = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Category <span className="text-red-500">*</span>
                         </label>
-                        <select
+                        <Select
                             {...register("category", { required: "Category is required" })}
-                            onChange={(e) => setSelectedCategory(e.target.value)}
-                            value={selectedCategory || ""}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Select Category</option>
-                            {campaignType.map((category: any) => (
-                                <option key={category.value} value={category.value}>
-                                    {category.label}
-                                </option>
-                            ))}
-                        </select>
+                            isMulti
+                            options={campaignType}
+                            value={selectedCategory}
+                            onChange={(selected) => {
+                                setSelectedCategory(selected);
+                                setValue("category", selected);
+                            }}
+                        />
+
+
                         {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category.message as string}</p>}
                     </div>
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Sub Category <span className="text-red-500">*</span>
                         </label>
-                        <select
+                        <Select
                             {...register("subCategory", { required: "Subcategory is required" })}
-                            value={selectedSubCategory || ""}
-                            onChange={(e) => setSelectedSubCategory(e.target.value)}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Sub Category</option>
-                            {filteredActions.map((subcategory: any) => (
-                                <option key={subcategory.value} value={subcategory.value}>
-                                    {subcategory.label}
-                                </option>
-                            ))}
-                        </select>
+                            isMulti
+                            options={filteredActions}
+                            value={selectedSubCategory}
+                            onChange={(selected: any) => {
+                                setSelectedSubCategory(selected);
+                                setValue("subCategory", selected);
+                            }}
+                            className="mt-1"
+                        />
+
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Trigger Type <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            {...register("triggerType", { required: "Trigger Type is required" })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Enter Trigger Type"
+                        />
+
+                        {errors.triggerType && <p className="text-red-500 text-sm mt-1">{errors.triggerType.message as string}</p>}
                     </div>
 
                     <div>

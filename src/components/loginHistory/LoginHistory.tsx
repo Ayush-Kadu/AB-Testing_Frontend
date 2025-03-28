@@ -22,6 +22,7 @@ interface LoginHistory {
     _id: string;
     userId: { firstName: string; lastName: string; email: string };
     authType: string | null;
+    method: string;
     loginTime: string;
     ip: string;
     city?: string;
@@ -40,6 +41,7 @@ const LoginHistoryTable = () => {
         email: "",
         ip: "",
         authType: "",
+        method: "",
         location: "",
     });
     const user = useSelector((state: RootState) => state.user.user);
@@ -77,7 +79,7 @@ const LoginHistoryTable = () => {
                     email: searchQuery.email,
                     ip: searchQuery.ip,
                     authType: searchQuery.authType,
-                    // location: searchQuery.location,
+                    method: searchQuery.method,
                     city: searchQuery.location
                 },
             });
@@ -113,19 +115,9 @@ const LoginHistoryTable = () => {
                                         User Email
                                         <TextField
                                             variant="standard"
-                                            placeholder="Search"
+                                            placeholder="User Email"
                                             value={tempSearch.email}
                                             onChange={(e) => handleSearchChange(e, "email")}
-                                            fullWidth
-                                        />
-                                    </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>
-                                        IP Address
-                                        <TextField
-                                            variant="standard"
-                                            placeholder="Search"
-                                            value={tempSearch.ip}
-                                            onChange={(e: any) => handleSearchChange(e, "ip")}
                                             fullWidth
                                         />
                                     </TableCell>
@@ -139,14 +131,35 @@ const LoginHistoryTable = () => {
                                         >
                                             <MenuItem value="">All</MenuItem>
                                             <MenuItem value="Login">Login</MenuItem>
-                                            <MenuItem value="Signup">Signup</MenuItem>
+                                            {/* <MenuItem value="Signup">Signup</MenuItem> */}
+                                            <MenuItem value="Logout">Logout</MenuItem>
                                         </Select>
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        Method
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Method"
+                                            value={tempSearch.method}
+                                            onChange={(e: any) => handleSearchChange(e, "method")}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        IP Address
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="IP Address"
+                                            value={tempSearch.ip}
+                                            onChange={(e: any) => handleSearchChange(e, "ip")}
+                                            fullWidth
+                                        />
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
                                         Location
                                         <TextField
                                             variant="standard"
-                                            placeholder="Search"
+                                            placeholder="Location"
                                             value={tempSearch.location}
                                             onChange={(e: any) => handleSearchChange(e, "location")}
                                             fullWidth
@@ -162,8 +175,9 @@ const LoginHistoryTable = () => {
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.userId.firstName} {row.userId.lastName}</TableCell>
                                             <TableCell>{row.userId.email}</TableCell>
-                                            <TableCell>{row.ip}</TableCell>
                                             <TableCell>{row.authType || "N/A"}</TableCell>
+                                            <TableCell>{row.method || "N/A"}</TableCell>
+                                            <TableCell>{row.ip}</TableCell>
                                             <TableCell>{`${row.city ?? "N/A"}, ${row.state ?? "N/A"}, ${row.country ?? "N/A"}`}</TableCell>
                                             <TableCell>{formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}</TableCell>
                                         </TableRow>

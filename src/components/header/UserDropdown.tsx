@@ -4,6 +4,7 @@ import { Dropdown } from "../ui/dropdown/Dropdown";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import apiCall from "../../utils/apiInterceptor";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,10 +19,19 @@ export default function UserDropdown() {
     setIsOpen(false);
   }
 
-  const handleLogOut = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleLogOut = async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    localStorage.clear()
-    navigate("/");
+    const ipData = await fetch('https://api.ipify.org?format=json');
+    const convertIp = await ipData.json();
+    const data = { IP: convertIp?.ip };
+
+    const responseData: any = await apiCall.post("auth/logout/history", data);
+    if (responseData && responseData.success === true) {
+      localStorage.clear()
+      navigate("/");
+    } else {
+      console.log("error in logout history");
+    }
   }
 
   return (
