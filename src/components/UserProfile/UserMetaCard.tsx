@@ -11,7 +11,6 @@ export default function UserMetaCard() {
   const { isOpen, closeModal } = useModal();
   const user = useSelector((state: RootState) => state.user.user);
   const handleSave = () => {
-    // Handle save logic here
     console.log("Saving changes...");
     closeModal();
   };
