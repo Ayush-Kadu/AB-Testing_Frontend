@@ -118,6 +118,8 @@ const AddPackage = () => {
             return;
         }
 
+        console.log('asfdklasjf')
+
         const payload = { ...formattedData, features: featureInputs };
 
         try {
