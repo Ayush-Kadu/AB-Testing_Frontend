@@ -33,6 +33,8 @@ import VisitorTable from "./pages/VisitorData/VisitorTable";
 import ForgotPassword from "./pages/AuthPages/ForgotPassowd";
 import ResetPassword from "./pages/AuthPages/ResetPassword";
 import Websites from "./components/UserProfile/Websites";
+import AccountSettingPage from "./pages/AccountSettingPages/AccountSetting";
+import PricingPage from "./pages/PricingPages/Pricing";
 
 
 export default function App() {
@@ -88,6 +90,8 @@ export default function App() {
           <Route index path="/packages" element={<Auth><Packages /></Auth>} />
           <Route index path="/add-package" element={<Auth><AddPackage /></Auth>} />
           <Route index path="/visitors" element={<Auth><VisitorTable /></Auth>} />
+          <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
+          <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

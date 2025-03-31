@@ -205,6 +205,7 @@ const AddPackage = () => {
                             Billing Cycle <span className="text-red-500">*</span>
                         </label>
                         <Select
+                            {...register("billingCycle", { required: "Billing Cycle is required" })}
                             options={billingCycleOptions}
                             value={selectedBillingCycle}
                             onChange={(selected: any) => {
@@ -243,7 +244,7 @@ const AddPackage = () => {
                             Sub Category <span className="text-red-500">*</span>
                         </label>
                         <Select
-                            {...register("subCategory", { required: "Subcategory is required" })}
+                            {...register("subCategory", { required: "Sub Category is required" })}
                             isMulti
                             options={filteredActions}
                             value={selectedSubCategory}
