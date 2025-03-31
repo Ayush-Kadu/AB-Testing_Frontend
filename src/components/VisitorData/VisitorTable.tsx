@@ -134,6 +134,18 @@ const VisitorsTable = () => {
                 </div>
             ) : (
                 <>
+                    <TablePagination
+                        rowsPerPageOptions={[10, 25, 50]}
+                        component="div"
+                        count={visitorData.length}
+                        rowsPerPage={rowsPerPage}
+                        page={Math.min(page, Math.ceil(visitorData.length / rowsPerPage) - 1)} // Ensure valid page number
+                        onPageChange={(_, newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(event) => {
+                            setRowsPerPage(parseInt(event.target.value, 10));
+                            setPage(0); // Reset to first page when rows per page changes
+                        }}
+                    />
                     <TableContainer sx={{ maxHeight: 440 }}>
                         <Table stickyHeader aria-label="visitor table">
                             <TableHead>
