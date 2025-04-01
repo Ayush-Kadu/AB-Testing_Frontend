@@ -355,7 +355,10 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       {campaignType === 'Onsite Action' && (
         <>
           <br />
-          <select onChange={handleTriggerChange} value={triggerType}>
+          <select 
+              className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              onChange={handleTriggerChange} 
+              value={triggerType}>
             <option value="">Select Trigger Type</option>
             {SelectriggerSelectOptions.map((option) => (
               <option key={option.value} value={option.value}>

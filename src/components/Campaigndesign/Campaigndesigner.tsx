@@ -10,6 +10,9 @@ import { PublishCode, updateCampaign } from "./CampaignScript/Publishs";
 import OnsiteActionComponents from "./OnsiteActionComponents";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { useSidebar } from "../../context/SidebarContext";
+
+
 
 // Define types for state variables
 type CampaignData = {
@@ -29,6 +32,7 @@ type CampaignData = {
 };
 
 export const Campaigndesigner: React.FC = () => {
+  const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
   const [heading, setHeading] = useState<any>("");
   const [popupContent, setPopupContent] = useState<any>("");
@@ -59,6 +63,14 @@ export const Campaigndesigner: React.FC = () => {
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUrl(event.target.value);
   };
+
+  useEffect(()=>{
+    if (window.innerWidth >= 991) {
+      toggleSidebar();
+    } else {
+      toggleMobileSidebar();
+    }
+  }, [])
 
 
   useEffect(() => {
