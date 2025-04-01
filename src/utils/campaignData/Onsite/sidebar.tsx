@@ -16,6 +16,7 @@ export const sideBar = (user: any, imageURL: string, heading: string,  popupCont
             popup.style.overflow = "auto";
             popup.style.top = "30%";
             popup.style.right = "5%";
+            popup.style.zIndex = "9999";
             popup.style.width = "300px";
             popup.style.height = "50%";
             popup.style.border = "1px solid gray";
