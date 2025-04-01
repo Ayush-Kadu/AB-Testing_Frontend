@@ -20,6 +20,7 @@ const ForgotPassword: React.FC = () => {
         });
       }
     } catch (error: any) {
+      console.log('error: ', error);
       toast.error(error.response?.message || "Something went wrong");
     }
     setLoading(false);
