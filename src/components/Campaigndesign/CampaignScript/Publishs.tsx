@@ -1032,7 +1032,10 @@ export const PublishCode = async (
       const sideBarContent = sideBar(user, imageURL, heading, popupContent)
 
       if(triggerType === "Time On Page"){
-        contentPopup = `${sideBarContent}
+        contentPopup = `
+        const userId = "${user?._id}";
+        console.log('userId: ', userId);
+        ${sideBarContent}
           setTimeout(() => {
                 showPopup();
               }, Number("${pageTime}") * 1000);
