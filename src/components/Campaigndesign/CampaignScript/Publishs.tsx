@@ -2352,56 +2352,56 @@ export const PublishCode = async (
       
       
       function getCookie(name) {
-    const value = "; " + document.cookie;
-    const parts = value.split("; " + name + "=");
-    return parts.length === 2 ? parts.pop().split(";").shift() : null;
-}
+        const value = "; " + document.cookie;
+        const parts = value.split("; " + name + "=");
+        return parts.length === 2 ? parts.pop().split(";").shift() : null;
+      }
 
-const userIpCookie = getCookie('userCookie');
-var userIp, regionName, trafficSourceName;
+      const userIpCookie = getCookie('userCookie');
+      var userIp, regionName, trafficSourceName;
 
-try {
-    const decodedData = decodeURIComponent(userIpCookie);
-    let value = decodedData === "null" ? null : decodedData;
-    if (value) {
-        userIp = JSON.parse(decodedData);
-        regionName = userIp.region_name;
-        trafficSourceName = userIp.trafficSource;
-    }
-} catch (error) {
-    console.error('Error parsing JSON:', error);
-}
+      try {
+          const decodedData = decodeURIComponent(userIpCookie);
+          let value = decodedData === "null" ? null : decodedData;
+          if (value) {
+              userIp = JSON.parse(decodedData);
+              regionName = userIp.region_name;
+              trafficSourceName = userIp.trafficSource;
+          }
+      } catch (error) {
+          console.error('Error parsing JSON:', error);
+      }
 
-function getButtonColor() {
-    const button = document.querySelector("button");
-    if (button) {
-        const buttonColor = getComputedStyle(button).backgroundColor;
-        
-        if (buttonColor && buttonColor !== "transparent" && buttonColor !== "rgba(0, 0, 0, 0)") {
-            return buttonColor;
-        }
-    }
-    return "#5856d6";
-}
+      function getButtonColor() {
+          const button = document.querySelector("button");
+          if (button) {
+              const buttonColor = getComputedStyle(button).backgroundColor;
+              
+              if (buttonColor && buttonColor !== "transparent" && buttonColor !== "rgba(0, 0, 0, 0)") {
+                  return buttonColor;
+              }
+          }
+          return "#5856d6";
+      }
 
-function shadeColor(color, percent) {
-    let r, g, b;
-    if (color.startsWith("rgb")) {
-        const rgbValues = color.match(/\d+/g);
-        r = parseInt(rgbValues[0]);
-        g = parseInt(rgbValues[1]);
-        b = parseInt(rgbValues[2]);
-    } else {
-        let num = parseInt(color.replace("#", ""), 16);
-        r = (num >> 16);
-        g = (num >> 8) & 0x00ff;
-        b = (num & 0x0000ff);
-    }
-    r = Math.min(255, Math.max(0, r + Math.round((percent / 100) * 255)));
-    g = Math.min(255, Math.max(0, g + Math.round((percent / 100) * 255)));
-    b = Math.min(255, Math.max(0, b + Math.round((percent / 100) * 255)));
-    return \`rgb(\${r}, \${g}, \${b})\`;
-}
+          function shadeColor(color, percent) {
+              let r, g, b;
+              if (color.startsWith("rgb")) {
+                  const rgbValues = color.match(/\d+/g);
+                  r = parseInt(rgbValues[0]);
+                  g = parseInt(rgbValues[1]);
+                  b = parseInt(rgbValues[2]);
+              } else {
+                  let num = parseInt(color.replace("#", ""), 16);
+                  r = (num >> 16);
+                  g = (num >> 8) & 0x00ff;
+                  b = (num & 0x0000ff);
+              }
+              r = Math.min(255, Math.max(0, r + Math.round((percent / 100) * 255)));
+              g = Math.min(255, Math.max(0, g + Math.round((percent / 100) * 255)));
+              b = Math.min(255, Math.max(0, b + Math.round((percent / 100) * 255)));
+              return \`rgb(\${r}, \${g}, \${b})\`;
+          }
 
 
 
@@ -2456,7 +2456,7 @@ function shadeColor(color, percent) {
 
           const subscribeButton = document.createElement("button");
           subscribeButton.textContent = "Subscribe";
-          subscribeButton.style.width = "25%";
+          subscribeButton.style.width = "80%";
           subscribeButton.style.padding = "12px";
           subscribeButton.style.backgroundColor = buttonColor;
           subscribeButton.style.color = "#fff";
