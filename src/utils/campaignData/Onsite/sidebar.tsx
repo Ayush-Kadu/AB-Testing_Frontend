@@ -2,7 +2,9 @@ import { commonDetails, postVisitorData } from "../campaignUtils"
 
 export const sideBar = (user: any, imageURL: string, heading: string,  popupContent: string, )=>{
     const commonData = commonDetails(user)
-    const domReady = `document.addEventListener('DOMContentLoaded', function(){`
+    const domReady = `
+    const userId = "${user?._id}";
+    document.addEventListener('DOMContentLoaded', function(){`
     const popUpData = `
         function showPopup() {
             const popup = document.createElement("div");
