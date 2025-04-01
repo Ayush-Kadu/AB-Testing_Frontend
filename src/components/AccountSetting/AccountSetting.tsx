@@ -1,20 +1,26 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import apiCall from "../../utils/apiInterceptor";
+// import apiCall from "../../utils/apiInterceptor";
+import Me from "../../services/authServices";
 
 
 
 const AccountSettingUI: React.FC = () => {
     const navigate = useNavigate();
     const [activePlan, setActivePlan] = useState<any>(null);
+    const [camp, setcamp] = useState<any>(null);
 
 
     useEffect(() => {
 
         const fetchActivePlan = async () => {
             try {
-                const response: any = await apiCall.get(`/subscription/user-subscription`);
-                setActivePlan(response);
+                // const response: any = await apiCall.get(`/subscription/user-subscription`);
+                 const user: any = await Me();
+                 if (user?.user.subscription) {
+                setActivePlan(user?.user?.subscription);
+                setcamp(user?.user.packageDetails.noOfCampaign)
+                 }
             } catch (error) {
                 console.error("Error fetching active plan:", error);
             }

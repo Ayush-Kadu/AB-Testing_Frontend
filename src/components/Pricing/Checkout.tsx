@@ -1,14 +1,118 @@
-import React from 'react';
-import { ToastContainer } from 'react-toastify';
+import React, { useState } from 'react';
+import axios from "axios";
+import { ToastContainer, toast } from "react-toastify";
+import apiCall from "../../utils/apiInterceptor";
+import { useForm } from 'react-hook-form';
+import { useLocation } from "react-router-dom";
+import Me from "../../services/authServices";
+
+
+
+declare global {
+    interface Window {
+        Razorpay: any;
+    }
+}
 
 const CheckoutForm: React.FC = () => {
+    const [loading, setLoading] = useState(false);
+    const location = useLocation();
+    const checkoutData = location.state || {};
+
+    console.log("checkoutData", checkoutData);
+
+
+
+    const {
+        handleSubmit,
+    } = useForm<any>()
+
+    const handlePayment = async () => {
+
+    };
+
+
+    const onSubmit = async (data: FormData) => {
+        const user: any = await Me();
+        console.log("user", user?.user._id);
+
+        console.log('Form submitted:', data);
+        try {
+
+            const response: any = await apiCall.post("/payment/create-order", {
+                name: checkoutData.plan,
+                amount: checkoutData.price,
+                currency: "INR"
+            });
+
+            console.log("response1111", response);
+
+
+            var options = {
+                key: "rzp_test_V7qxkq5ILMLdAu",
+                amount: response.data.amount,
+                currency: response.data.currency,
+                name: "Technians Techsoft Private Limited",
+                description: "Test Transaction",
+                image:
+                    "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
+                order_id: response.data.id,
+                handler: async function (response: any) {
+                    const verificationPayload = {
+                        ...response,
+                        package_id: checkoutData.package_id,
+                        package_name: checkoutData.plan,
+                        duration: checkoutData.duration,
+                        userId: user?.user._id
+                    };
+
+
+                    await apiCall.post("/payment/payment-verification", verificationPayload);
+
+                    // await apiCall.post("/subscription/subscribe", {
+                    //     package_id: checkoutData.package_id,
+                    //     package_name: checkoutData.plan,
+                    //     duration: checkoutData.duration,
+                    // });
+
+                },
+                prefill: {
+                    name: "userData?.name",
+                    email: "userData?.email",
+                    contact: "9000090000"
+                },
+
+                theme: {
+                    color: "#3399cc",
+                },
+
+            };
+            var rzp1 = new Razorpay(options);
+
+
+            rzp1.open();
+            setLoading(true)
+
+        } catch (error: any) {
+
+            console.log("error");
+
+            toast.error(error?.response?.data?.message || "Something went wrong.")
+        } finally {
+            setLoading(false)
+        }
+    };
+
     return (
         <>
             <ToastContainer />
             <div className="container mx-auto p-4">
                 <div className="flex flex-col md:flex-row gap-8">
                     {/* Checkout Form */}
-                    <form className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg">
+                    <form
+                        onSubmit={handleSubmit(onSubmit)}
+                        className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
+                    >
                         <h2 className="text-2xl font-bold mb-4">Checkout Form</h2>
 
                         <div>
@@ -46,7 +150,9 @@ const CheckoutForm: React.FC = () => {
                             </select>
                         </div>
 
-                        <button type="submit" className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        <button type="submit"
+                            onClick={handlePayment}
+                            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                             Place Order
                         </button>
                     </form>

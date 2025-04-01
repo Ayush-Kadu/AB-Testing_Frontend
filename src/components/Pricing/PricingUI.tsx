@@ -37,17 +37,24 @@ const PricingUI: React.FC = () => {
         fetchActiveSubscription();
     }, []);
 
-    const handleSubscribe = async (packageId: Number, packageName: string) => {
+    const handleSubscribe = async (packageId: Number, packageName: string, price: Number) => {
         try {
-            await apiCall.post("/subscription/subscribe", {
-                package_id: packageId,
-                package_name: packageName,
-                duration: activeTab,
-            });
+            // await apiCall.post("/subscription/subscribe", {
+            //     package_id: packageId,
+            //     package_name: packageName,
+            //     duration: activeTab,
+            // });
 
-            setActiveSubscription(packageName);
-            toast.success("Subscription Successful!");
-            // navigate("/pricing/checkout");
+            // setActiveSubscription(packageName);
+            // toast.success("Subscription Successful!");
+            const checkoutData = {
+                plan: packageName,
+                price: price,
+                package_id: packageId,
+                duration: activeTab
+            };
+
+            navigate("/pricing/checkout", { state: checkoutData });
 
         } catch (error) {
             console.error("Error subscribing:", error);
@@ -97,7 +104,7 @@ const PricingUI: React.FC = () => {
                                         fullWidth
                                         className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
                                             } text-white`}
-                                        onClick={() => handleSubscribe(plan._id, plan.name)}
+                                        onClick={() => handleSubscribe(plan._id, plan.name, plan.price)}
                                         disabled={isActive}
                                     >
                                         {isActive ? "Current Plan" : "Choose Plan"}
