@@ -207,7 +207,7 @@ export const Campaigndesigner: React.FC = () => {
   return (
     <>
       <div className="w-full flex h-screen bg-white">
-        <div className="w-1/2 h-full flex flex-col items-center p-5">
+        <div className="w-1/2 h-full flex flex-col overflow-y-auto p-5">
           <h1 className="text-2xl mb-5">Campaign Design</h1>
           <input
             type="text"
@@ -244,39 +244,41 @@ export const Campaigndesigner: React.FC = () => {
             endDate={endDate}
             setEndDate={setEndDate}
           />
-          <form className="flex ml-16 mt-1.5" onSubmit={handleSubmit}>
-            <input
-              type="text"
-              value={url}
-              onChange={handleInputChange}
-              placeholder="Enter URL"
-              className="w-full p-2.5 border border-gray-300 rounded-md text-base"
-            />
-            <button type="submit" className="bg-blue-600 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700 ml-2.5 mb-5">
-              Load
-            </button>
-          </form>
-          <div className="m-2.5 w-full">
+          <form className="mt-1.5" onSubmit={handleSubmit}>
+            <div className="flex">
+              <input
+                type="text"
+                value={url}
+                onChange={handleInputChange}
+                placeholder="Enter URL"
+                className="w-full p-2.5 border border-gray-300 rounded-md text-base"
+              />
+              <button type="submit" className="bg-blue-600 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700 ml-2.5 ">
+                Load
+              </button>
+            </div>
+          
+          <div className="mt-3 w-full">
             <input
               type="text"
               value={heading}
               onChange={(e) => setHeading(e.target.value)}
               placeholder="Enter heading text"
-              className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+              className="w-full p-2.5 border border-gray-300 rounded-md text-base"
             />
           </div>
 
-          <div className="m-2.5 w-full">
+          <div className="mt-3 w-full">
             <textarea
               maxLength={campaignAction === "Light Box Popup" ? 80 : 200}
               value={popupContent}
               onChange={(e) => setPopupContent(e.target.value)}
               placeholder="Enter popup content"
-              className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+              className="w-full p-2.5 !mb-[0px] border border-gray-300 rounded-md text-base"
             />
           </div>
 
-          <div className="m-2.5 w-full">
+          <div className="mt-3 w-full">
             <input
               type="text"
               value={imageURL}
@@ -285,6 +287,7 @@ export const Campaigndesigner: React.FC = () => {
               className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
             />
           </div>
+          </form>
         </div>
         
         <div className="w-1/2 h-full text-center">
