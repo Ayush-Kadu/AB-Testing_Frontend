@@ -2090,9 +2090,12 @@ window.onload = function() {
     campaignData: newCampaignData,
     popupContent: contentPopup,
   };
-  console.log("obj", obj);
+  
+  const baseURL = import.meta.env.VITE_API_URL
 
-  await fetch(`http://localhost:5008/api/v2/campaign`, {
+
+
+  await fetch(`${baseURL}/api/v2/campaign`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
