@@ -1,9 +1,33 @@
-import { useNavigate } from "react-router-dom";;
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+// import apiCall from "../../utils/apiInterceptor";
+import Me from "../../services/authServices";
 
 
 
 const AccountSettingUI: React.FC = () => {
     const navigate = useNavigate();
+    const [activePlan, setActivePlan] = useState<any>(null);
+    const [camp, setcamp] = useState<any>(null);
+
+
+    useEffect(() => {
+
+        const fetchActivePlan = async () => {
+            try {
+                // const response: any = await apiCall.get(`/subscription/user-subscription`);
+                 const user: any = await Me();
+                 if (user?.user.subscription) {
+                setActivePlan(user?.user?.subscription);
+                setcamp(user?.user.packageDetails.noOfCampaign)
+                 }
+            } catch (error) {
+                console.error("Error fetching active plan:", error);
+            }
+        };
+
+        fetchActivePlan();
+    }, []);
 
 
     return (
@@ -55,52 +79,57 @@ const AccountSettingUI: React.FC = () => {
                 </div>
 
                 {/* Subscription Details - col-span-6 */}
-                <div className="col-span-12 md:col-span-6">
-                    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
-                        <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                            <h3 className="font-medium text-lg text-black dark:text-white">Subscription Details</h3>
-                        </div>
-                        <div className="p-7">
-                            <div className="mb-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-black dark:text-white">Current Plan</span>
-                                    <span className="inline-flex items-center justify-center rounded-full bg-primary bg-opacity-10 py-1 px-3 text-sm font-medium text-primary">
-                                        Active
-                                    </span>
-                                </div>
-                                <h4 className="text-xl font-semibold text-black dark:text-white">Premium Plan</h4>
-                                <p className="text-sm text-body mt-1">₹ 499 billed monthly</p>
+                {activePlan && (
+                    <div className="col-span-12 md:col-span-6">
+                        <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
+                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                                <h3 className="font-medium text-lg text-black dark:text-white">Subscription Details</h3>
                             </div>
+                            <div className="p-7">
+                                <div className="mb-6">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <span className="text-sm font-medium text-black dark:text-white">Current Plan</span>
+                                        <span className="inline-flex items-center justify-center rounded-full bg-primary bg-opacity-10 py-1 px-3 text-sm font-medium text-primary">
+                                            {activePlan?.status === "active" ? "Active" : "Deactive"}
+                                        </span>
+                                    </div>
+                                    <h4 className="text-xl font-semibold text-black dark:text-white">{activePlan?.subCriptionType}</h4>
+                                    <p className="text-sm text-body mt-1">₹ {activePlan?.price} {activePlan?.duration} billed</p>
+                                </div>
 
-                            <div className="mb-6">
+                                <div className="mb-6">
+                                    <div className="flex justify-between mb-2">
+                                        <h5 className="text-sm font-medium text-black dark:text-white">Next Billing Date</h5>
+                                        <span className="text-sm text-body">{new Date(activePlan?.endDate).toDateString()}</span>
+                                    </div>
+                                </div>
+
                                 <div className="flex justify-between mb-2">
-                                    <h5 className="text-sm font-medium text-black dark:text-white">Next Billing Date</h5>
-                                    <span className="text-sm text-body">October 15, 2025</span>
+                                    <h5 className="text-sm font-medium text-black dark:text-white">No Of Campaign</h5>
+                                    <span className="text-sm text-body">{activePlan?.packageDetails?.noOfCampaign}</span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <h5 className="text-sm font-medium text-black dark:text-white">Sync Limit</h5>
-                                    <span className="text-sm text-body">100</span>
-                                </div>
-                                <div className="flex justify-between">
-                                    <h5 className="text-sm font-medium text-black dark:text-white">Space Limit</h5>
-                                    <span className="text-sm text-body">500GB</span>
-                                </div>
-                            </div>
 
-                            <div className="flex flex-col gap-3">
-                                <button
-                                    onClick={() => navigate("/pricing")}
-                                    className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                >
-                                    Upgrade Plan
-                                </button>
-                                <button className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
-                                    Cancel Subscription
-                                </button>
+                                <div className="flex justify-between mb-2">
+                                    <h5 className="text-sm font-medium text-black dark:text-white">No Of Visitors</h5>
+                                    <span className="text-sm text-body">{activePlan?.packageDetails?.noOfVisitors}</span>
+                                </div>
+
+
+                                <div className="flex flex-col gap-3">
+                                    <button
+                                        onClick={() => navigate("/pricing")}
+                                        className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                                    >
+                                        Upgrade Plan
+                                    </button>
+                                    <button className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
+                                        Cancel Subscription
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                )}
 
                 {/* Delete Account - col-span-12 */}
                 <div className="col-span-12">

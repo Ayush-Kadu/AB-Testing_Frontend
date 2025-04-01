@@ -35,6 +35,7 @@ import ResetPassword from "./pages/AuthPages/ResetPassword";
 import Websites from "./components/UserProfile/Websites";
 import AccountSettingPage from "./pages/AccountSettingPages/AccountSetting";
 import PricingPage from "./pages/PricingPages/Pricing";
+import CheckoutForm from "./components/Pricing/Checkout";
 
 
 export default function App() {
@@ -92,6 +93,8 @@ export default function App() {
           <Route index path="/visitors" element={<Auth><VisitorTable /></Auth>} />
           <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
+          <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
+
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
