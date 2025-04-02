@@ -26,6 +26,11 @@ const AddPackage = () => {
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>([]);
     const [selectedBillingCycle, setSelectedBillingCycle] = useState(null);
 
+    console.log("filteredActions", filteredActions);
+    console.log("campaignType", campaignType);
+    console.log("selectedSubCategory", selectedSubCategory);
+
+
 
     const getType = async () => {
         try {
@@ -50,9 +55,9 @@ const AddPackage = () => {
         }
     }
 
-    useEffect(() => {
-        setSelectedSubCategory([]);
-    }, [selectedCategory]);
+    // useEffect(() => {
+    //     setSelectedSubCategory([]);
+    // }, [selectedCategory]);
 
 
     useEffect(() => {
@@ -92,15 +97,44 @@ const AddPackage = () => {
 
             const packageData = res.data;
             setPackageId(packageData._id);
+
+            // Prefill form fields
             setValue('name', packageData.name);
             setValue('price', packageData.price);
             setValue('billingCycle', packageData.billingCycle);
-            setSelectedCategory(packageData.category.value);
-            setSelectedSubCategory(packageData.subCategory.value);
+            setValue("triggerType", packageData.triggerType);
+            setValue("noOfCampaign", packageData.noOfCampaign);
+            setValue("noOfVisitors", packageData.noOfVisitors);
+
+            // Prefill feature inputs
+            setFeatureInputs(packageData.features.length > 0 ? packageData.features : ['']);
+
+            // Ensure subCategory is an array before mapping
+            const formattedCategory = Array.isArray(packageData.category)
+                ? packageData.category.map((cat: string) => ({ label: cat, value: cat }))
+                : [];
+
+            const formattedSubCategory = Array.isArray(packageData.subCategory)
+                ? packageData.subCategory.map((sub: string) => ({ label: sub, value: sub }))
+                : [];
+            console.log("formattedCategory", formattedCategory);
+            console.log("formattedSubCategory", formattedSubCategory);
+
+            setSelectedCategory(formattedCategory);
+            setSelectedSubCategory(formattedSubCategory);
+            setValue('category', formattedCategory);
+            setValue('subCategory', formattedSubCategory);
+
+            // Prefill Billing Cycle
+            const prefilledBillingCycle: any = billingCycleOptions.find(option => option.value === packageData.billingCycle);
+            setSelectedBillingCycle(prefilledBillingCycle);
+            setValue("billingCycle", prefilledBillingCycle);
+
         } catch (error: any) {
             toast.error(error.message || 'Error fetching package details.');
         }
     };
+
 
 
     const onSubmit = async (data: any) => {
@@ -211,8 +245,8 @@ const AddPackage = () => {
                                 setValue("billingCycle", selected);
                             }}
                             placeholder="Billing Cycle"
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
+
                         {errors.billingCycle && <p className="text-red-500 text-sm mt-1">{errors.billingCycle.message as string}</p>}
                     </div>
 
@@ -230,7 +264,6 @@ const AddPackage = () => {
                                 setValue("category", selected);
                             }}
                             placeholder="Category"
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
 
@@ -251,7 +284,6 @@ const AddPackage = () => {
                                 setValue("subCategory", selected);
                             }}
                             placeholder="Subcategory"
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
