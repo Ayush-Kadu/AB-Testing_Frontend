@@ -93,7 +93,6 @@ export const sideBar = (user: any, content: any, triggerData: any) => {
 
             closeButton.addEventListener("click", () => {
                 document.body.removeChild(popup);
-                popUpShown = false;
             });
 
             popup.appendChild(heading);
