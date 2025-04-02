@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button, Box } from "@mui/material";
+import { Button, Box, IconButton, Menu, MenuItem } from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -29,21 +30,10 @@ const columns: readonly Column[] = [
 
 interface Campaign {
     _id: string;
-    clientId: string;
     heading: string;
     campaigndesignerName: string;
-    imageURL: string;
     popupContent: string;
-    selectedOption: string;
-    triggerType: string;
-    campaignAction: string;
-    pageTime: string;
     createdAt: string;
-    updatedAt: string;
-    client: {
-        firstName: string;
-        lastName: string;
-    };
 }
 
 const CampaignTable = () => {
@@ -52,7 +42,8 @@ const CampaignTable = () => {
     const [campaignData, setCampaignData] = useState<Campaign[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
-    const navigate = useNavigate()
+    const navigate = useNavigate();
+    const [anchorEl, setAnchorEl] = useState<{ [key: string]: null | HTMLElement }>({});
 
     useEffect(() => {
         fetchCampaignData(page + 1, rowsPerPage);
@@ -61,11 +52,9 @@ const CampaignTable = () => {
     const fetchCampaignData = async (pageNumber: number, limit: number) => {
         setLoading(true);
         try {
-            const queryParams = {
-                page: pageNumber,
-                limit: limit
-            };
-            const response: any = await apiCall.get(`campaign/get-campaign`, { params: queryParams });
+            const response: any = await apiCall.get("campaign/get-campaign", {
+                params: { page: pageNumber, limit: limit }
+            });
 
             if (response.success) {
                 setCampaignData(response.data);
@@ -87,28 +76,38 @@ const CampaignTable = () => {
         setPage(0);
     };
 
-    const handleCrateCampaign = ()=>{
-        navigate('/campaign-design')
-    }
+    const handleCreateCampaign = () => {
+        navigate("/campaign-design");
+    };
+
+    const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, id: string) => {
+        setAnchorEl({ ...anchorEl, [id]: event.currentTarget });
+    };
+
+    const handleMenuClose = (id: string) => {
+        setAnchorEl({ ...anchorEl, [id]: null });
+    };
+
+    const handleEdit = (id: string) => {
+        navigate(`/campaign-design/${id}`);
+    };
 
     return (
         <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
                 <h2>Campaigns</h2>
                 <Button 
-                    onClick={handleCrateCampaign}
-                    sx={{
-                        backgroundColor: "#5856d6",
-                        "&:hover": { backgroundColor: "#4844b3" } // Slightly darker on hover
-                    }}
-                    variant="contained" color="primary">
+                    onClick={handleCreateCampaign}
+                    sx={{ backgroundColor: "#5856d6", "&:hover": { backgroundColor: "#4844b3" } }}
+                    variant="contained"
+                >
                     Create Campaign
                 </Button>
             </Box>
             {loading ? (
-                <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
+                <Box sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
                     <CircularProgress />
-                </div>
+                </Box>
             ) : (
                 <>
                     <TableContainer sx={{ maxHeight: 440 }}>
@@ -116,28 +115,35 @@ const CampaignTable = () => {
                             <TableHead>
                                 <TableRow>
                                     {columns.map((column) => (
-                                        <TableCell
-                                            key={column.id}
-                                            align={column.align}
-                                            style={{ minWidth: column.minWidth, fontWeight: "bold" }}
-                                        >
+                                        <TableCell key={column.id} align={column.align} style={{ minWidth: column.minWidth, fontWeight: "bold" }}>
                                             {column.label}
                                         </TableCell>
                                     ))}
+                                    <TableCell>Actions</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {campaignData.map((row) => (
                                     <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
-                                        <TableCell>
-                                            {row.campaigndesignerName}
-                                        </TableCell>
+                                        <TableCell>{row.campaigndesignerName}</TableCell>
                                         <TableCell>{row.heading}</TableCell>
                                         <TableCell>{row.popupContent}</TableCell>
                                         <TableCell align="right">
                                             <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
                                                 <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
                                             </Tooltip>
+                                        </TableCell>
+                                        <TableCell>
+                                            <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
+                                                <MoreVertIcon />
+                                            </IconButton>
+                                            <Menu
+                                                anchorEl={anchorEl[row._id]}
+                                                open={Boolean(anchorEl[row._id])}
+                                                onClose={() => handleMenuClose(row._id)}
+                                            >
+                                                <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
+                                            </Menu>
                                         </TableCell>
                                     </TableRow>
                                 ))}

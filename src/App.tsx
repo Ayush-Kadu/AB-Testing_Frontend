@@ -88,6 +88,7 @@ export default function App() {
           <Route index path="/login-history" element={<Auth><LoginHistory /></Auth>} />
           <Route index path="/campaign" element={<Auth><Campaign /></Auth>} />
           <Route index path="/campaign-design" element={<Auth><CampaignDesign /></Auth>} />
+          <Route index path="/campaign-design/:id" element={<Auth><CampaignDesign /></Auth>} />
           <Route index path="/packages" element={<Auth><Packages /></Auth>} />
           <Route index path="/add-package" element={<Auth><AddPackage /></Auth>} />
           <Route index path="/visitors" element={<Auth><VisitorTable /></Auth>} />
