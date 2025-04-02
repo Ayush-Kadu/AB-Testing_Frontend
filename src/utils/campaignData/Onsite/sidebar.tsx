@@ -1,6 +1,7 @@
 import { commonDetails, postVisitorData } from "../campaignUtils";
 
 export const sideBar = (user: any, content: any, triggerData: any) => {
+    console.log('triggerData: ', triggerData);
     const commonData = commonDetails(user);
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
@@ -14,6 +15,7 @@ export const sideBar = (user: any, content: any, triggerData: any) => {
             popUpShown = true; // Mark as shown
 
             let popup = document.createElement("div");
+            popup.setAttribute("data-popup", "true");
             const heading = document.createElement("h2");
             const Content = document.createElement("p");
             const nameInput = document.createElement("input");
@@ -143,6 +145,38 @@ export const sideBar = (user: any, content: any, triggerData: any) => {
             })
         `;
     }
+
+    if (triggerData.triggerType === "Date And Time") {
+        popUpData = `${popUpData}
+        function checkTimeForPopup() {
+            const startTime = new Date("${triggerData.startDate}").getTime();
+            const endTime = new Date("${triggerData.endDate}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        showPopup();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+        });
+        `;
+    }
+    
 
     return `
         ${domReady}

@@ -1042,7 +1042,11 @@ export const PublishCode = async (
       }
 
       const triggerData: any = {
-        triggerType, timeOnPage: pageTime, scrollPercentage: scrollPercentage
+        triggerType, 
+        timeOnPage: pageTime, 
+        scrollPercentage: scrollPercentage,
+        startDate,
+        endDate
       }
       const sideBarContent = sideBar(user, content, triggerData)
       contentPopup = `
