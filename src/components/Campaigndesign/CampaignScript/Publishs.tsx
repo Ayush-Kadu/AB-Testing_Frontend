@@ -46,6 +46,8 @@ export const PublishCode = async (
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
       contentPopup = `
+              const userId = "${user?._id}";
+
           const newClientId = "${user?._id}";
           console.log('newClientId: ', newClientId);
           let campaignName = "${campaigndesignerName}";
@@ -311,6 +313,8 @@ export const PublishCode = async (
     } else if (campaignAction === "Full Screen Welcome Mat") {
       // Script for Full Screen Welcome Mat
       contentPopup = `
+              const userId = "${user?._id}";
+
             const newClientId = "${user?._id}";
             let campaignName = "${campaigndesignerName}";
             let campaignAction = "${campaignAction}";
@@ -684,6 +688,8 @@ export const PublishCode = async (
         `;
     } else if (campaignAction === "Content Unlock") {
       contentPopup = `
+              const userId = "${user?._id}";
+
             const newClientId = "${user?._id}";
             let campaignName = "${campaigndesignerName}";
             let campaignAction = "${campaignAction}";
@@ -1043,6 +1049,7 @@ export const PublishCode = async (
               `
       } else {
         contentPopup = `
+        const userId = "${user?._id}";
         const newClientId = "${user?._id}";
         let campaignName = "${campaigndesignerName}";
         let campaignAction = "${campaignAction}";
@@ -1490,6 +1497,8 @@ export const PublishCode = async (
 
     } else if (campaignAction === "Floating Bar") {
       contentPopup = `
+                  const userId = "${user?._id}";
+
          const newClientId = "${user?._id}";
          let campaignName = "${campaigndesignerName}";
          let campaignAction = "${campaignAction}";
@@ -1920,6 +1929,8 @@ export const PublishCode = async (
 
     } else if (campaignAction === "Side In scroll Bar") {
       contentPopup = `
+              const userId = "${user?._id}";
+
           const newClientId = "${user?._id}";
           let campaignName = "${campaigndesignerName}";
           let campaignAction = "${campaignAction}";
@@ -2056,6 +2067,8 @@ export const PublishCode = async (
       `;
     } else if (campaignAction === "CowntDown Timer") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
       let campaignName = "${campaigndesignerName}";
       let campaignAction = "${campaignAction}";
@@ -2221,6 +2234,8 @@ export const PublishCode = async (
     }
     else if (campaignAction === "Spin and win Coupon wheel") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
           let campaignName = "${campaigndesignerName}";
           let campaignAction = "${campaignAction}";
@@ -2356,6 +2371,8 @@ export const PublishCode = async (
   } else if (campaignType === "Inline Action") {
     if (campaignAction === "Inline Form") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
       console.log('newClientId: ', newClientId);
       let campaignName = "${campaigndesignerName}";
@@ -2614,6 +2631,8 @@ export const updateCampaign = async (
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
       let campaignName = "${campaigndesignerName}";
       let campaignAction = "${campaignAction}";
@@ -2876,6 +2895,8 @@ export const updateCampaign = async (
     } else if (campaignAction === "Full Screen Welcome Mat") {
       // Script for Full Screen Welcome Mat
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
             let campaignName = "${campaigndesignerName}";
             let campaignAction = "${campaignAction}";
@@ -3250,6 +3271,8 @@ export const updateCampaign = async (
         `;
     } else if (campaignAction === "Content Unlock") {
       contentPopup = `
+              const userId = "${user?._id}";
+
         const newClientId = "${user?._id}";
             let campaignName = "${campaigndesignerName}";
             let campaignAction = "${campaignAction}";
@@ -3593,6 +3616,8 @@ export const updateCampaign = async (
         `;
     } else if (campaignAction === "Side Bar") {
       contentPopup = `
+              const userId = "${user?._id}";
+
           const newClientId = "${user?._id}";
           let campaignName = "${campaigndesignerName}";
           let campaignAction = "${campaignAction}";
@@ -4035,6 +4060,8 @@ export const updateCampaign = async (
       `;
     } else if (campaignAction === "Floating Bar") {
       contentPopup = `
+              const userId = "${user?._id}";
+
         const newClientId = "${user?._id}";
          let campaignName = "${campaigndesignerName}";
          let campaignAction = "${campaignAction}";
@@ -4464,6 +4491,8 @@ export const updateCampaign = async (
      `;
     } else if (campaignAction === "Inline Form") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
        let campaignName = "${campaigndesignerName}";
        let campaignAction = "${campaignAction}";
@@ -4966,6 +4995,8 @@ export const updateCampaign = async (
    `;
     } else if (campaignAction === "Side In scroll Bar") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
           let campaignName = "${campaigndesignerName}";
           let campaignAction = "${campaignAction}";
@@ -5102,6 +5133,8 @@ export const updateCampaign = async (
       `;
     } else if (campaignAction === "CowntDown Timer") {
       contentPopup = `
+              const userId = "${user?._id}";
+
       const newClientId = "${user?._id}";
       let campaignName = "${campaigndesignerName}";
       let campaignAction = "${campaignAction}";
