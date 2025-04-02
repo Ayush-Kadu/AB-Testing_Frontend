@@ -1,13 +1,19 @@
-import { commonDetails, postVisitorData } from "../campaignUtils"
+import { commonDetails, postVisitorData } from "../campaignUtils";
 
-export const sideBar = (user: any, imageURL: string, heading: string,  popupContent: string, )=>{
-    const commonData = commonDetails(user)
+export const sideBar = (user: any, content: any, triggerData: any) => {
+    const commonData = commonDetails(user);
     const domReady = `
+    document.addEventListener('DOMContentLoaded', function() {`;
     
-    document.addEventListener('DOMContentLoaded', function(){`
-    const popUpData = `
+    let popUpData = `
+        let popUpShown = false;
+        
         function showPopup() {
-            const popup = document.createElement("div");
+            if (popUpShown) return; // Prevent multiple popups
+            
+            popUpShown = true; // Mark as shown
+
+            let popup = document.createElement("div");
             const heading = document.createElement("h2");
             const Content = document.createElement("p");
             const nameInput = document.createElement("input");
@@ -22,16 +28,16 @@ export const sideBar = (user: any, imageURL: string, heading: string,  popupCont
             popup.style.width = "300px";
             popup.style.height = "50%";
             popup.style.border = "1px solid gray";
-            popup.style.backgroundSize = "300px 645px",
+            popup.style.backgroundSize = "300px 645px";
             popup.style.backgroundColor = "#fff";
-            popup.style.textAlign ="center"
+            popup.style.textAlign = "center";
 
-            Content.style.fontSize ="18px";
+            Content.style.fontSize = "18px";
 
-            heading.style.padding ="10px";
-            popup.style.backgroundImage = "url(${imageURL})";
-            heading.textContent = "${heading}";
-            Content.textContent = "${popupContent}";
+            heading.style.padding = "10px";
+            popup.style.backgroundImage = "url(${content.imageURL})";
+            heading.textContent = "${content.heading}";
+            Content.textContent = "${content.popupContent}";
 
             nameInput.type = "text";
             nameInput.placeholder = "Enter your name here...";
@@ -40,48 +46,43 @@ export const sideBar = (user: any, imageURL: string, heading: string,  popupCont
             nameInput.style.outline = "none";
             nameInput.style.border = "none";
             nameInput.style.borderRadius = "5px";
-            // nameInput.style.marginLeft="24px";
 
-        emailInput.type = "email";
-        emailInput.placeholder = "Enter your email here...";
-        emailInput.style.margin = "8px 0px";
-        emailInput.style.width = "70%";
-        emailInput.style.padding = "14px";
-        emailInput.style.outline = "none";
-        emailInput.style.border = "none";
-        emailInput.style.borderRadius = "5px";
+            emailInput.type = "email";
+            emailInput.placeholder = "Enter your email here...";
+            emailInput.style.margin = "8px 0px";
+            emailInput.style.width = "70%";
+            emailInput.style.padding = "14px";
+            emailInput.style.outline = "none";
+            emailInput.style.border = "none";
+            emailInput.style.borderRadius = "5px";
 
-        subscribeButton.textContent = "Subscribe";
-        subscribeButton.style.padding = "8px 0px";
-        subscribeButton.style.cursor = "pointer";
-        subscribeButton.style.backgroundColor = "#007bff"; // Blue color for the button
-        subscribeButton.style.color = "#fff";
-        subscribeButton.style.border = "none";
-        subscribeButton.style.borderRadius = "5px";
-        subscribeButton.style.fontSize = "16px";
-        // subscribeButton.style.margin = " 0px 26px";
-        subscribeButton.style.width = "80%";
+            subscribeButton.textContent = "Subscribe";
+            subscribeButton.style.padding = "8px 0px";
+            subscribeButton.style.cursor = "pointer";
+            subscribeButton.style.backgroundColor = "#007bff";
+            subscribeButton.style.color = "#fff";
+            subscribeButton.style.border = "none";
+            subscribeButton.style.borderRadius = "5px";
+            subscribeButton.style.fontSize = "16px";
+            subscribeButton.style.width = "80%";
 
+            subscribeButton.addEventListener("click", async () => {
+                const name = nameInput.value;
+                const email = emailInput.value;
 
-        subscribeButton.addEventListener("click", async() => {
-            const name = nameInput.value;
-            const email = emailInput.value;
+                if (!email) {
+                    alert("Please enter your email.");
+                    return;
+                }
 
-            if (!email) {
-                alert("Please enter your email.");
-                return;
-            }
+                const payload = { name, email, clientId: newClientId };
 
-            console.log("Subscribed email:", email);
-            const payload = { name, email, clientId: newClientId }
+                // Call postVisitorData and execute returned JavaScript
+                ${postVisitorData()};
 
-            // Call postVisitorData and execute returned JavaScript
-            ${postVisitorData()};
-
-            // Close the popup
-            document.body.removeChild(popup);
-        });
-
+                // Close the popup
+                document.body.removeChild(popup);
+            });
 
             const closeButton = document.createElement("button");
             closeButton.innerHTML = "X";
@@ -89,28 +90,64 @@ export const sideBar = (user: any, imageURL: string, heading: string,  popupCont
             closeButton.style.top = "10px";
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
-    
+
             closeButton.addEventListener("click", () => {
-                document.body.style.opacity = 1; // Restore opacity
                 document.body.removeChild(popup);
+                popUpShown = false;
             });
-    
+
             popup.appendChild(heading);
             popup.appendChild(Content);
             popup.appendChild(closeButton);
             popup.appendChild(nameInput);
-
             popup.appendChild(emailInput);
-            popup.appendChild(document.createElement("br")); // Line break for layout
-
+            popup.appendChild(document.createElement("br"));
             popup.appendChild(subscribeButton);
 
             document.body.appendChild(popup);
-        }`
+        }
+    `;
 
-        return `
-            ${domReady}
-            ${commonData}
-            ${popUpData}
-        `
-}
+    if (triggerData.triggerType === "Time On Page") {
+        popUpData = `${popUpData}
+        setTimeout(() => {
+            showPopup();
+        }, Number("${triggerData.timeOnPage}") * 1000);
+        });
+        `;
+    }
+
+    if (triggerData.triggerType === "scroll") {
+        popUpData = `${popUpData}
+        window.addEventListener("scroll", () => {
+            if (popUpShown) return;
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${triggerData.scrollPercentage}) {
+                showPopup();
+            }
+        });
+        });
+        `;
+    }
+
+
+    if (triggerData.triggerType === "Exit intent") {
+        popUpData = `${popUpData}
+        document.addEventListener("mouseout", function (evt) {
+                if (popUpShown) return;
+                if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                    showPopup();
+                }
+            });
+            })
+        `;
+    }
+
+    return `
+        ${domReady}
+        ${commonData}
+        ${popUpData}
+    `;
+};
