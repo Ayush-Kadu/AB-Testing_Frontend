@@ -1,7 +1,6 @@
 import { commonDetails, postVisitorData } from "../campaignUtils";
 
 export const sideBar = (user: any, content: any, triggerData: any) => {
-    console.log('triggerData: ', triggerData);
     const commonData = commonDetails(user);
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
