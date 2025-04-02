@@ -247,6 +247,7 @@ const AddPackage = () => {
                                 setValue("billingCycle", selected);
                             }}
                             placeholder="Billing Cycle"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
                         {errors.billingCycle && <p className="text-red-500 text-sm mt-1">{errors.billingCycle.message as string}</p>}
@@ -266,6 +267,7 @@ const AddPackage = () => {
                                 setValue("category", selected);
                             }}
                             placeholder="Category"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
 
@@ -286,6 +288,7 @@ const AddPackage = () => {
                                 setValue("subCategory", selected);
                             }}
                             placeholder="Subcategory"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
