@@ -28,6 +28,8 @@ type CampaignData = {
     scrollPercentage: any;
     region: any;
     trafficSource: any;
+    buttonText: string;
+    termsCondition: string;
   };
 };
 
@@ -133,6 +135,8 @@ export const Campaigndesigner: React.FC = () => {
             setScrollPercentage(campaignData.campaign.scrollPercentage);
             setRegion(campaignData.campaign.region);
             setTrafficSource(campaignData.campaign.trafficSource);
+            setButtonText(campaignData?.campaign.buttonText)
+            setTermsCondition(campaignData.campaign.termsCondition)
           } else {
             console.error("Failed to fetch campaign data");
           }
@@ -172,7 +176,7 @@ export const Campaigndesigner: React.FC = () => {
       );
 
       toast.success("Campaign Update Successfully");
-      navigate(`/dashboard`);
+      navigate(`/campaign`);
     } catch (error) {
       console.log(error);
     }

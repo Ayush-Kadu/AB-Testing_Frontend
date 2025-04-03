@@ -175,6 +175,14 @@ export const sideBar = (user: any, content: any, triggerData: any) => {
         });
         `;
     }
+
+    if (!["Time On Page", "scroll", "Exit intent", "Date And Time"].includes(triggerData.triggerType)) {
+        popUpData = `${popUpData}
+        setTimeout(() => {
+            showPopup();
+        }, 3000); // Show after 3 seconds by default
+        `;
+    }
     
 
     return `
