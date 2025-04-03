@@ -32,6 +32,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any) => {
             popup.style.justifyContent = "center";
             popup.style.alignItems = "center";
             popup.style.flexDirection = "column";
+            popup.style.zIndex = "999";
             contentElement.style.fontSize = "20px";
             popup.style.backgroundImage = "url(${content.imageURL})";
             headingElement.textContent = "${content.heading}";
