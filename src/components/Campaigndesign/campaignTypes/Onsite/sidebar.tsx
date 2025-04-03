@@ -181,6 +181,7 @@ export const sideBar = (user: any, content: any, triggerData: any) => {
         setTimeout(() => {
             showPopup();
         }, 3000); // Show after 3 seconds by default
+    })
         `;
     }
     
