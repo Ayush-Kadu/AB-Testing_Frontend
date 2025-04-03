@@ -21,7 +21,6 @@ interface FormData {
   // city: string;
   // state: string;
   // country: string;
-  // pincode: string;
 }
 
 const SignUp: React.FC = () => {
