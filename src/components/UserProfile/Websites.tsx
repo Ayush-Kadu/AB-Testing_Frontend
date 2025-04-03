@@ -21,7 +21,6 @@ import { setUser } from "../../slices/userSlice";
 import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
-import { toast } from "react-toastify";
 
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);
@@ -36,14 +35,14 @@ const Websites = () => {
 
     const fetchUserData = async () => {
         try {
-            const response: any = await apiCall.get(`/auth/websites`);
-            setWebsites(response.websites);
-            if (response?.success) {
-                const updatedUser: any = await Me();
-                if (updatedUser?.user) {
-                    dispatch(setUser(updatedUser?.user));
-                }
+            // const response: any = await apiCall.get(`/auth/websites`);
+            // setWebsites(response.websites);
+            // if (response?.success) {
+            const updatedUser: any = await Me();
+            if (updatedUser?.user) {
+                dispatch(setUser(updatedUser?.user));
             }
+            // }
         } catch (error) {
             console.error("Error fetching websites:", error);
         }
