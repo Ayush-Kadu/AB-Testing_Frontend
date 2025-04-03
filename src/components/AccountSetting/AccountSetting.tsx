@@ -13,7 +13,8 @@ interface ChangePasswordForm {
 
 const AccountSettingUI: React.FC = () => {
     const [loading, setLoading] = useState(false);
-    const [activePlan, setActivePlan] = useState<any>();
+    const [activePlan, setActivePlan] = useState<any>(null);
+    const [showModal, setShowModal] = useState(false);
     const navigate = useNavigate();
 
     const {
@@ -27,34 +28,51 @@ const AccountSettingUI: React.FC = () => {
     const newPassword = watch("newPassword");
 
     useEffect(() => {
-
-        const fetchActivePlan = async () => {
+        const checkSubscriptionStatus = async () => {
             try {
                 const user: any = await Me();
-                if (user?.user.subscription) {
+
+                if (user?.user?.subscription?.status === "active") {
                     setActivePlan(user?.user?.subscription);
+                } else {
+                    await handleCancelSubscription();
                 }
             } catch (error) {
-                console.error("Error fetching active plan:", error);
+                console.error("Error checking subscription status:", error);
             }
         };
 
-        fetchActivePlan();
+        checkSubscriptionStatus();
     }, []);
-
 
     const handleCancelSubscription = async () => {
         try {
             const response: any = await apiCall.get(`/subscription/user-subscription`);
-            console.log("response", response);
+            console.log("Cancel Response:", response);
 
-            if (response && typeof response === "object") {
-                setActivePlan(response);
+            if (Array.isArray(response) && response.length > 0) {
+                const newPlan = response[0];
+
+                const formattedPlan = {
+                    subCriptionType: newPlan.name,
+                    price: newPlan.price,
+                    duration: newPlan.billingCycle,
+                    packageDetails: {
+                        noOfCampaign: newPlan.noOfCampaign,
+                        noOfVisitors: newPlan.noOfVisitors,
+                    },
+                    status: "deactive",
+                };
+
+                setActivePlan(formattedPlan);
+                // toast.success("Subscription canceled successfully");
             } else {
                 console.error("Unexpected response format:", response);
+                toast.error("Failed to cancel subscription");
             }
         } catch (error) {
             console.error("Error canceling subscription:", error);
+            toast.error("Error canceling subscription");
         }
     };
 
@@ -74,6 +92,15 @@ const AccountSettingUI: React.FC = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleCancelClick = () => {
+        setShowModal(true);
+    };
+
+    const confirmCancelSubscription = async () => {
+        setShowModal(false);
+        await handleCancelSubscription();
     };
 
 
@@ -174,15 +201,15 @@ const AccountSettingUI: React.FC = () => {
                                     <div className="flex items-center justify-between mb-2">
                                         <span className="text-sm font-medium text-black dark:text-white">Current Plan</span>
                                         <span className={`inline-flex items-center justify-center rounded-full py-1 px-3 text-sm font-medium 
-                        ${activePlan ? "bg-gray-300 text-gray-500 " : "bg-gray-300 text-gray-500"}`}>
-                                            {activePlan?.status === "active" ? "Active" : activePlan ? "Deactive" : "No Plan"}
+                        ${activePlan ? "bg-gray-300 text-gray-500" : "bg-gray-300 text-gray-500"}`}>
+                                            {activePlan?.status === "active" ? "Active" : "No Plan"}
                                         </span>
                                     </div>
                                     <h4 className="text-xl font-semibold text-black dark:text-white">
-                                        {activePlan?.subCriptionType || "No Subscription"}
+                                        {activePlan?.subCriptionType}
                                     </h4>
                                     <p className="text-sm text-body mt-1">
-                                        ₹ {activePlan?.price || "0.00"} {activePlan?.duration || "Not Available"} billed
+                                        ₹ {activePlan?.price} {activePlan?.duration} billed
                                     </p>
                                 </div>
 
@@ -218,7 +245,7 @@ const AccountSettingUI: React.FC = () => {
                                     </button>
                                     {activePlan && (
                                         <button
-                                            onClick={handleCancelSubscription}
+                                            onClick={handleCancelClick}
                                             className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
                                             Cancel Subscription
                                         </button>
@@ -228,6 +255,31 @@ const AccountSettingUI: React.FC = () => {
                         </div>
                     </div>
 
+                    {/* Confirmation Modal */}
+                    {showModal && (
+                        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30">
+                            <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg">
+                                <h3 className="text-lg font-medium text-black dark:text-white">Cancel Subscription</h3>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+                                    Are you sure you want to cancel your subscription?
+                                </p>
+                                <div className="flex justify-end mt-4">
+                                    <button
+                                        onClick={() => setShowModal(false)}
+                                        className="mr-2 px-4 py-2 border rounded text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                                    >
+                                        No, Keep It
+                                    </button>
+                                    <button
+                                        onClick={confirmCancelSubscription}
+                                        className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                                    >
+                                        Yes, Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Delete Account - col-span-12 */}
                     <div className="col-span-12">
