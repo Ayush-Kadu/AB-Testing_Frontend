@@ -305,11 +305,6 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   }, [box, initialBoxState]);
 
 
-  useEffect(() => {
-
-    console.log('campaignType: ', campaignType);
-    console.log('campaignAction: ', campaignAction);
-  }, [campaignType, campaignAction])
 
 
   useEffect(() => {

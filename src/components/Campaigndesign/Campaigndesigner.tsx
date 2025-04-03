@@ -166,7 +166,9 @@ export const Campaigndesigner: React.FC = () => {
         startDate,
         endDate,
         region,
-        trafficSource
+        trafficSource,
+        buttonText,
+        termsCondition
       );
 
       toast.success("Campaign Update Successfully");

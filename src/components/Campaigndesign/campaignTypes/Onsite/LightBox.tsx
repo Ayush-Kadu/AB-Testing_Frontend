@@ -1,10 +1,12 @@
-import { commonDetails } from "../campaignUtils";
+import { commonDetails } from "../../CampaignUtils/campaignUtils";
+import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
+
 
 export const LightBox = (user: any, content: any, triggerData: any) => {
     const commonData = commonDetails(user);
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
-    
+
     let popUpData = `
         let popUpShown = false;
         
@@ -174,9 +176,9 @@ export const LightBox = (user: any, content: any, triggerData: any) => {
             }
             
             // Add small print if provided
-            if ("${content.smallPrint}") {
+            if ("${content.termsCondition}") {
                 const smallPrint = document.createElement("p");
-                smallPrint.innerHTML = "${content.smallPrint}";
+                smallPrint.innerHTML = "${content.termsCondition}";
                 smallPrint.style.fontSize = "12px";
                 smallPrint.style.color = themeColors.subtext;
                 smallPrint.style.marginTop = "15px";
@@ -223,76 +225,25 @@ export const LightBox = (user: any, content: any, triggerData: any) => {
         }
     `;
 
-    // Time On Page trigger
     if (triggerData.triggerType === "Time On Page") {
         popUpData = `${popUpData}
-        setTimeout(() => {
-            showPopup();
-        }, Number("${triggerData.timeOnPage}") * 1000);
-        });
-        `;
-    }
-
-    // Scroll trigger
-    if (triggerData.triggerType === "scroll") {
+    ${TimeOnPage(content.timeOnPage)}
+    `;
+    }else if (triggerData.triggerType === "scroll") {
         popUpData = `${popUpData}
-        window.addEventListener("scroll", () => {
-            if (popUpShown) return;
-            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
-
-            if (!popUpShown && scrollPercentage >= ${triggerData.scrollPercentage}) {
-                showPopup();
-            }
-        });
-        });
-        `;
-    }
-
-    // Exit intent trigger
-    if (triggerData.triggerType === "Exit intent") {
+        ${Scroll(triggerData.scrollPercentage)}`;
+    }else if (triggerData.triggerType === "Exit intent") {
         popUpData = `${popUpData}
-        document.addEventListener("mouseout", function (evt) {
-                if (popUpShown) return;
-                if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
-                    showPopup();
-                }
-            });
-            })
-        `;
+        ${ExitIntent()}`;
+    }else if (triggerData.triggerType === "Date And Time") {
+        popUpData = `${popUpData}
+        ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
+    }else {
+        popUpData = `${popUpData}
+            showPopup()
+        })`;
     }
 
-    // Date And Time trigger
-    if (triggerData.triggerType === "Date And Time") {
-        popUpData = `${popUpData}
-        function checkTimeForPopup() {
-            const startTime = new Date("${triggerData.startDate}").getTime();
-            const endTime = new Date("${triggerData.endDate}").getTime();
-    
-            function showOrHidePopup() {
-                const currentTime = new Date().getTime();
-                
-                if (currentTime >= startTime && currentTime <= endTime) {
-                    if (!popUpShown) {
-                        showPopup();
-                    }
-                } else if (currentTime > endTime && popUpShown) {
-                    const popup = document.querySelector('[data-popup="true"]');
-                    if (popup) {
-                        document.body.removeChild(popup);
-                        popUpShown = false;
-                    }
-                }
-            }
-    
-            // Run check every second
-            setInterval(showOrHidePopup, 1000);
-        }
-    
-        checkTimeForPopup();
-        });
-        `;
-    }
 
     return `
         ${domReady}
