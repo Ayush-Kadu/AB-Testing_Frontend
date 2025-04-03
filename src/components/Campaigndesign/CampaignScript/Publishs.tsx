@@ -1,5 +1,5 @@
-import { sideBar } from "../../../utils/campaignData/Onsite/sidebar";
-
+import { LightBox } from "../campaignTypes/Onsite/LightBox";
+import { sideBar } from "../campaignTypes/Onsite/sidebar";
 
 export const PublishCode = async (
   user: any,
@@ -19,7 +19,9 @@ export const PublishCode = async (
   startDate: any,
   endDate: any,
   region: any,
-  trafficSource: any
+  trafficSource: any,
+  buttonText: string,
+  termsCondition: string
 ) => {
   const newCampaignData = {
     clientId: user._id,
@@ -39,278 +41,32 @@ export const PublishCode = async (
     startDate,
     endDate,
     region,
-    trafficSource
+    trafficSource, 
+    buttonText,
+    termsCondition
   };
 
   let contentPopup = "";
 
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
+      const content: any = {
+        imageURL, heading, popupContent, buttonText, termsCondition
+      }
+
+      const triggerData: any = {
+        triggerType,
+        timeOnPage: pageTime,
+        scrollPercentage: scrollPercentage,
+        startDate,
+        endDate,
+        
+      }
+      const sideBarContent = LightBox(user, content, triggerData)
       contentPopup = `
-              const userId = "${user?._id}";
-
-          const newClientId = "${user?._id}";
-          console.log('newClientId: ', newClientId);
-          let campaignName = "${campaigndesignerName}";
-          let campaignAction = "${campaignAction}";
-          let campaignType = "${campaignType}";
-          let timeOnPage = "${pageTime}";
-          let triggerType = "${triggerType}";
-          let scrollAmountToShow = "${scrollPercentage}";
-          let startDate = new Date("${startDate}");
-          let endDate = new Date("${endDate}"); 
-          function getCookie(name) {
-            const value = "; " + document.cookie;
-            const parts = value.split("; " + name + "=");
-            return parts.length === 2 ? parts.pop().split(";").shift() : null;
-        }
-        
-        const userIpCookie = getCookie('userCookie');
-        var userIp, regionName, trafficSourceName;
-        
-        try {
-            userIp = JSON.parse(userIpCookie);
-            regionName = userIp.region_name;
-            trafficSourceName = userIp.trafficSource;
-        } catch (error) {
-            console.error('Error parsing JSON:', error);
-        }
-        
-        const regionType = regionName === "${region}";
-        const trafficSourceType = trafficSourceName === "${trafficSource}";
-        
-
-
-        
-          if (
-            campaignType === "Onsite Action" &&
-            campaignAction === "Light Box Popup" 
-          ) {
-            if (triggerType === "Time On Page") {
-              const popup = document.createElement("div");
-              const heading = document.createElement("h2");
-              const Content = document.createElement("p");
-
-              popup.style.position = "fixed";
-              popup.style.overflow = "auto";
-              popup.style.top = "50%";
-              popup.style.left = "50%";
-              popup.style.transform = "translate(-50%, -50%)";
-              popup.style.width = "300px";
-              popup.style.height = "200px";
-              popup.style.border = "1px solid gray";
-              popup.style.backgroundColor = "#fff";
-              popup.style.backgroundSize = "cover";
-              popup.style.padding ="20px";
-              popup.style.textAlign ="center";
-
-              // Content.style.padding ="10px";
-              Content.style.fontStyle ="normal";
-              Content.style.fontSize ="20px";
-              Content.style.color="white"
-
-              heading.style.padding ="10px";
-              popup.style.backgroundImage = "url(${imageURL})";
-              heading.textContent = "${heading}";
-              Content.textContent = "${popupContent}";
-  
-              const closeButton = document.createElement("button");
-              closeButton.innerHTML = "X";
-              closeButton.style.position = "absolute";
-              closeButton.style.top = "10px";
-              closeButton.style.right = "10px";
-              closeButton.style.cursor = "pointer";
-    
-              closeButton.addEventListener("click", () => {
-                document.body.style.opacity = 1; // Restore opacity
-                document.body.removeChild(popup);
-              });
-    
-              popup.appendChild(heading);
-              popup.appendChild(Content);
-              popup.appendChild(closeButton);
-              document.body.appendChild(popup);
-              // document.body.style.opacity = 0.5;
-              setTimeout(() => {
-                closeButton.click();
-              }, Number(timeOnPage) * 1000);
-            }
-          }
-    
-          if (triggerType === "Exit intent") {
-            let popUpShown = false;
-    
-            const createPopup = () => {
-              popup = document.createElement("div"); // Assign value to the popup variable
-              const headingElement = document.createElement("h2");
-              const contentElement = document.createElement("p");
-    
-              popup.style.position = "fixed";
-              popup.style.overflow = "auto";
-              popup.style.top = "50%";
-              popup.style.left = "50%";
-              popup.style.transform = "translate(-50%, -50%)";
-              popup.style.width = "300px";
-              popup.style.height = "200px";
-              popup.style.border = "1px solid gray";
-              popup.style.backgroundColor = "#fff";
-              popup.style.backgroundSize = "cover";
-              popup.style.padding ="20px";
-              popup.style.textAlign ="center";
-
-              // contentElement.style.padding ="10px";
-              contentElement.style.fontStyle ="normal";
-              contentElement.style.fontSize ="20px";
-              contentElement.style.color="white"
-
-              headingElement.style.padding ="10px";
-
-              popup.style.backgroundImage = "url(${imageURL})";
-              headingElement.textContent = "${heading}";
-              contentElement.textContent = "${popupContent}";
-  
-              const closeButton = document.createElement("button");
-              closeButton.innerHTML = "X";
-              closeButton.style.position = "absolute";
-              closeButton.style.top = "10px";
-              closeButton.style.right = "10px";
-              closeButton.style.cursor = "pointer";
-    
-              closeButton.addEventListener("click", () => {
-                document.body.style.opacity = 1;
-                document.body.removeChild(popup);
-                popUpShown = false;
-              });
-    
-              popup.appendChild(headingElement);
-              popup.appendChild(contentElement);
-              popup.appendChild(closeButton);
-              document.body.appendChild(popup);
-              // document.body.style.opacity = 0.5;
-              popUpShown = true;
-            };
-            document.addEventListener("mouseout", function (evt) {
-              if (evt.toElement == null && evt.relatedTarget == null) {
-                createPopup(); // Call createPopup when mouse leaves the window
-              }
-            });
-          }
-
-          if (triggerType === "Date And Time") {
-
-            const currentDate = new Date(); // Get the current date
-            const currentSecond = currentDate.getSeconds(); // Get the current seconds                 
-
-            
-            if (
-              campaignType === "Onsite Action" &&
-              campaignAction === "Light Box Popup" &&
-              currentDate >= startDate &&
-              currentDate <= endDate
-            ) {
-              const popup = document.createElement("div");
-              const heading = document.createElement("h2");
-              const Content = document.createElement("p");
-    
-              popup.style.position = "fixed";
-              popup.style.overflow = "auto";
-              popup.style.top = "50%";
-              popup.style.left = "50%";
-              popup.style.transform = "translate(-50%, -50%)";
-              popup.style.width = "300px";
-              popup.style.height = "200px";
-              popup.style.border = "1px solid gray";
-              popup.style.backgroundColor = "#fff";
-              popup.style.backgroundSize = "cover";
-              popup.style.padding = "20px";
-              popup.style.textAlign = "center";
-              Content.style.fontStyle ="normal";
-              Content.style.fontSize ="20px";
-              Content.style.color="white"
-              heading.style.padding = "10px";
-    
-              popup.style.backgroundImage ="url(${imageURL})";
-              heading.textContent = "${heading}";
-              Content.textContent ="${popupContent}";
-    
-              const closeButton = document.createElement("button");
-              closeButton.innerHTML = "X";
-              closeButton.style.position = "absolute";
-              closeButton.style.top = "10px";
-              closeButton.style.right = "10px";
-              closeButton.style.cursor = "pointer";
-    
-              closeButton.addEventListener("click", () => {
-                document.body.style.opacity = 1; // Restore opacity
-                document.body.removeChild(popup);
-              });
-    
-              popup.appendChild(heading);
-              popup.appendChild(Content);
-              popup.appendChild(closeButton);
-              popup.appendChild(document.createElement("br")); // Line break for layout
-              document.body.appendChild(popup);
-            }
-          }
-
-          if (triggerType === "scroll") {
-            let popUpShown = false;
-      
-            window.addEventListener("scroll", () => {
-              const scrollableHeight =
-                document.documentElement.scrollHeight - window.innerHeight;
-              const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
-      
-              if (!popUpShown && scrollPercentage >= scrollAmountToShow) {
-                const popup = document.createElement("div");
-                const heading = document.createElement("h2");
-                const Content = document.createElement("p");
-      
-                popup.style.position = "fixed";
-                popup.style.overflow = "auto";
-                popup.style.top = "50%";
-                popup.style.left = "50%";
-                popup.style.transform = "translate(-50%, -50%)";
-                popup.style.width = "300px";
-                popup.style.height = "200px";
-                popup.style.border = "1px solid gray";
-                popup.style.backgroundColor = "#fff";
-                popup.style.backgroundSize = "cover";
-                popup.style.padding = "20px";
-                popup.style.textAlign = "center";
-                Content.style.fontStyle ="normal";
-                Content.style.fontSize ="20px";
-                Content.style.color="white"
-                heading.style.padding = "10px";
-      
-                popup.style.backgroundImage ="url(${imageURL})";
-                heading.textContent = "${heading}";
-                Content.textContent ="${popupContent}";
-      
-                const closeButton = document.createElement("button");
-                closeButton.innerHTML = "X";
-                closeButton.style.position = "absolute";
-                closeButton.style.top = "10px";
-                closeButton.style.right = "10px";
-                closeButton.style.cursor = "pointer";
-      
-                closeButton.addEventListener("click", () => {
-                  document.body.style.opacity = 1; // Restore opacity
-                  document.body.removeChild(popup);
-                });
-      
-                popup.appendChild(heading);
-                popup.appendChild(Content);
-                popup.appendChild(closeButton);
-      
-                popup.appendChild(document.createElement("br")); // Line break for layout
-      
-                document.body.appendChild(popup);
-                popUpShown = true;
-              }
-            });
-          }
-      `;
+        const userId = "${user?._id}";
+        ${sideBarContent}`
+     
     } else if (campaignAction === "Full Screen Welcome Mat") {
       // Script for Full Screen Welcome Mat
       contentPopup = `
@@ -2143,7 +1899,9 @@ export const updateCampaign = async (
   startDate: any,
   endDate: any,
   region: any,
-  trafficSource: any
+  trafficSource: any,
+  buttonText: string,
+  termsCondition: string
 ) => {
   let updateCampaignData = {
     clientId: user._id,
@@ -2188,268 +1946,23 @@ export const updateCampaign = async (
   let contentPopup = "";
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
+      const content: any = {
+        imageURL, heading, popupContent, buttonText, termsCondition
+      }
+
+      const triggerData: any = {
+        triggerType,
+        timeOnPage: pageTime,
+        scrollPercentage: scrollPercentage,
+        startDate,
+        endDate,
+        
+      }
+      const sideBarContent = LightBox(user, content, triggerData)
       contentPopup = `
-              const userId = "${user?._id}";
-
-      const newClientId = "${user?._id}";
-      let campaignName = "${campaigndesignerName}";
-      let campaignAction = "${campaignAction}";
-      let campaignType = "${campaignType}";
-      let timeOnPage = "${pageTime}";
-      let triggerType = "${triggerType}";
-      let scrollAmountToShow = "${scrollPercentage}";
-      let startDate = new Date("${startDate}");
-      let endDate = new Date("${endDate}");
-
-      function getCookie(name) {
-        const value = "; " + document.cookie;
-        const parts = value.split("; " + name + "=");
-        return parts.length === 2 ? parts.pop().split(";").shift() : null;
-    }
-    
-    const userIpCookie = getCookie('userCookie');
-    var userIp, regionName, trafficSourceName;
-    
-    try {
-        userIp = JSON.parse(userIpCookie);
-        regionName = userIp.region_name;
-        trafficSourceName = userIp.trafficSource;
-    } catch (error) {
-        console.error('Error parsing JSON:', error);
-    }
-    
-    const regionType = regionName === "${region}";
-    const trafficSourceType = trafficSourceName === "${trafficSource}";
-    
-    console.log('------>userInfo', regionName, trafficSourceName);
-    console.log('---->you selected ', "${region}", "${trafficSource}");
-              
-      if (
-        campaignType === "Onsite Action" &&
-        campaignAction === "Light Box Popup" 
-      ) {
-        if (triggerType === "Time On Page") {
-          const popup = document.createElement("div");
-          const heading = document.createElement("h2");
-          const Content = document.createElement("p");
-
-          popup.style.position = "fixed";
-          popup.style.overflow = "auto";
-          popup.style.top = "50%";
-          popup.style.left = "50%";
-          popup.style.transform = "translate(-50%, -50%)";
-          popup.style.width = "300px";
-          popup.style.height = "200px";
-          popup.style.border = "1px solid gray";
-          popup.style.backgroundColor = "#fff";
-          popup.style.backgroundSize = "cover";
-          popup.style.padding ="20px";
-          popup.style.textAlign ="center";
-
-          // Content.style.padding ="10px";
-          Content.style.fontStyle ="normal";
-          Content.style.fontSize ="20px";
-          Content.style.color="white"
-
-          heading.style.padding ="10px";
-          popup.style.backgroundImage = "url(${imageURL})";
-          heading.textContent = "${heading}";
-          Content.textContent = "${popupContent}";
-
-          const closeButton = document.createElement("button");
-          closeButton.innerHTML = "X";
-          closeButton.style.position = "absolute";
-          closeButton.style.top = "10px";
-          closeButton.style.right = "10px";
-          closeButton.style.cursor = "pointer";
-
-          closeButton.addEventListener("click", () => {
-            document.body.style.opacity = 1; // Restore opacity
-            document.body.removeChild(popup);
-          });
-
-          popup.appendChild(heading);
-          popup.appendChild(Content);
-          popup.appendChild(closeButton);
-          document.body.appendChild(popup);
-          // document.body.style.opacity = 0.5;
-          setTimeout(() => {
-            closeButton.click();
-          }, Number(timeOnPage) * 1000);
-        }
-      }
-
-      if (triggerType === "Date And Time") {
-
-        const currentDate = new Date(); // Get the current date
-        const currentSecond = currentDate.getSeconds(); // Get the current seconds                 
-        console.log("startDate", startDate, "endDate", endDate, "currentDate", currentDate);
-      
-        if (
-          campaignType === "Onsite Action" &&
-          campaignAction === "Light Box Popup" &&
-          currentDate >= startDate &&
-          currentDate <= endDate
-        ) {
-          const popup = document.createElement("div");
-          const heading = document.createElement("h2");
-          const Content = document.createElement("p");
-
-          popup.style.position = "fixed";
-          popup.style.overflow = "auto";
-          popup.style.top = "50%";
-          popup.style.left = "50%";
-          popup.style.transform = "translate(-50%, -50%)";
-          popup.style.width = "300px";
-          popup.style.height = "200px";
-          popup.style.border = "1px solid gray";
-          popup.style.backgroundColor = "#fff";
-          popup.style.backgroundSize = "cover";
-          popup.style.padding = "20px";
-          popup.style.textAlign = "center";
-          Content.style.fontStyle ="normal";
-          Content.style.fontSize ="20px";
-          Content.style.color="white"
-          heading.style.padding = "10px";
-
-          popup.style.backgroundImage ="url(${imageURL})";
-          heading.textContent = "${heading}";
-          Content.textContent ="${popupContent}";
-
-          const closeButton = document.createElement("button");
-          closeButton.innerHTML = "X";
-          closeButton.style.position = "absolute";
-          closeButton.style.top = "10px";
-          closeButton.style.right = "10px";
-          closeButton.style.cursor = "pointer";
-
-          closeButton.addEventListener("click", () => {
-            document.body.style.opacity = 1; // Restore opacity
-            document.body.removeChild(popup);
-          });
-
-          popup.appendChild(heading);
-          popup.appendChild(Content);
-          popup.appendChild(closeButton);
-          popup.appendChild(document.createElement("br")); // Line break for layout
-          document.body.appendChild(popup);
-        }
-      }
-
-      if (triggerType === "Exit intent") {
-        let popUpShown = false;
-
-        const createPopup = () => {
-          popup = document.createElement("div"); // Assign value to the popup variable
-          const headingElement = document.createElement("h2");
-          const contentElement = document.createElement("p");
-
-          popup.style.position = "fixed";
-          popup.style.overflow = "auto";
-          popup.style.top = "50%";
-          popup.style.left = "50%";
-          popup.style.transform = "translate(-50%, -50%)";
-          popup.style.width = "300px";
-          popup.style.height = "200px";
-          popup.style.border = "1px solid gray";
-          popup.style.backgroundColor = "#fff";
-          popup.style.backgroundSize = "cover";
-          popup.style.padding ="20px";
-          popup.style.textAlign ="center";
-
-          // contentElement.style.padding ="10px";
-          contentElement.style.fontStyle ="normal";
-          contentElement.style.fontSize ="20px";
-          contentElement.style.color="white"
-
-          headingElement.style.padding ="10px";
-
-          popup.style.backgroundImage = "url(${imageURL})";
-          headingElement.textContent = "${heading}";
-          contentElement.textContent = "${popupContent}";
-
-          const closeButton = document.createElement("button");
-          closeButton.innerHTML = "X";
-          closeButton.style.position = "absolute";
-          closeButton.style.top = "10px";
-          closeButton.style.right = "10px";
-          closeButton.style.cursor = "pointer";
-
-          closeButton.addEventListener("click", () => {
-            document.body.style.opacity = 1;
-            document.body.removeChild(popup);
-            popUpShown = false;
-          });
-
-          popup.appendChild(headingElement);
-          popup.appendChild(contentElement);
-          popup.appendChild(closeButton);
-          document.body.appendChild(popup);
-          // document.body.style.opacity = 0.5;
-          popUpShown = true;
-        };
-        document.addEventListener("mouseout", function (evt) {
-          if (evt.toElement == null && evt.relatedTarget == null) {
-            createPopup(); // Call createPopup when mouse leaves the window
-          }
-        });
-      }
-      if (triggerType === "scroll") {
-        let popUpShown = false;
-  
-        window.addEventListener("scroll", () => {
-          const scrollableHeight =
-            document.documentElement.scrollHeight - window.innerHeight;
-          const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
-  
-          if (!popUpShown && scrollPercentage >= scrollAmountToShow) {
-            const popup = document.createElement("div");
-            const heading = document.createElement("h2");
-            const Content = document.createElement("p");
-  
-            popup.style.position = "fixed";
-            popup.style.overflow = "auto";
-            popup.style.top = "50%";
-            popup.style.left = "50%";
-            popup.style.transform = "translate(-50%, -50%)";
-            popup.style.width = "300px";
-            popup.style.height = "200px";
-            popup.style.border = "1px solid gray";
-            popup.style.backgroundColor = "#fff";
-            popup.style.backgroundSize = "cover";
-            popup.style.padding = "20px";
-            popup.style.textAlign = "center";
-            Content.style.fontSize = "18px";
-            heading.style.padding = "10px";
-  
-            popup.style.backgroundImage ="url(${imageURL})";
-            heading.textContent = "${heading}";
-            Content.textContent ="${popupContent}";
-  
-            const closeButton = document.createElement("button");
-            closeButton.innerHTML = "X";
-            closeButton.style.position = "absolute";
-            closeButton.style.top = "10px";
-            closeButton.style.right = "10px";
-            closeButton.style.cursor = "pointer";
-  
-            closeButton.addEventListener("click", () => {
-              document.body.style.opacity = 1; // Restore opacity
-              document.body.removeChild(popup);
-            });
-  
-            popup.appendChild(heading);
-            popup.appendChild(Content);
-            popup.appendChild(closeButton);
-  
-            popup.appendChild(document.createElement("br")); // Line break for layout
-  
-            document.body.appendChild(popup);
-            popUpShown = true;
-          }
-        });
-      }
-  `;
+        const userId = "${user?._id}";
+        ${sideBarContent}`
+     
     } else if (campaignAction === "Full Screen Welcome Mat") {
       // Script for Full Screen Welcome Mat
       contentPopup = `

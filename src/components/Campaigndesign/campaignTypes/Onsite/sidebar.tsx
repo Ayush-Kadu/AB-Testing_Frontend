@@ -1,4 +1,4 @@
-import { commonDetails, postVisitorData } from "../campaignUtils";
+import { commonDetails, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
 export const sideBar = (user: any, content: any, triggerData: any) => {
     const commonData = commonDetails(user);
