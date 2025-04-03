@@ -4,13 +4,13 @@ import { Card, CardContent, Typography, Box, Tabs, Tab, Button } from "@mui/mate
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
+import Me from "../../services/authServices";
 
 const PricingUI: React.FC = () => {
     const [activeTab, setActiveTab] = useState<"monthly" | "yearly">("monthly");
     const [pricingPlans, setPricingPlans] = useState([]);
     const [activeSubscription, setActiveSubscription] = useState<string | null>(null);
-
-    const navigate = useNavigate(); // Initialize navigate
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchPlans = async () => {
@@ -24,9 +24,9 @@ const PricingUI: React.FC = () => {
 
         const fetchActiveSubscription = async () => {
             try {
-                const response: any = await apiCall.get(`/subscription/user-subscription`);
-                if (response?.status === "active") {
-                    setActiveSubscription(response.subCriptionType);
+                const user: any = await Me();
+                if (user?.user?.subscription && user?.user?.subscription?.status == "active") {
+                    setActiveSubscription(user?.user?.subscription?.subCriptionType);
                 }
             } catch (error) {
                 console.error("Error fetching active subscription:", error);
@@ -39,14 +39,6 @@ const PricingUI: React.FC = () => {
 
     const handleSubscribe = async (packageId: Number, packageName: string, price: Number) => {
         try {
-            // await apiCall.post("/subscription/subscribe", {
-            //     package_id: packageId,
-            //     package_name: packageName,
-            //     duration: activeTab,
-            // });
-
-            // setActiveSubscription(packageName);
-            // toast.success("Subscription Successful!");
             const checkoutData = {
                 plan: packageName,
                 price: price,
