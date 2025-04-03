@@ -25,6 +25,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any) => {
             document.body.appendChild(backgroundLock);
 
             const popup = document.createElement("div");
+            popup.setAttribute('data-popup', 'true');
             const heading = document.createElement("h2");
             const content = document.createElement("p");
             const nameInput = document.createElement("input");
