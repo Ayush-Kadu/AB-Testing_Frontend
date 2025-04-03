@@ -33,8 +33,11 @@ const Login: React.FC = () => {
       const ipData = await fetch('https://api.ipify.org?format=json');
       const convertIp = await ipData.json();
       const finalData = { ...(data || {}), IP: convertIp?.ip };
-      
+
       const res: any = await apiCall.post('auth/login', finalData);
+      if (res.success == false) {
+        toast.error(res.message);
+      }
       if (res.success) {
         localStorage.setItem('authToken', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));
@@ -44,8 +47,9 @@ const Login: React.FC = () => {
         }
         navigate('/dashboard');
       }
-    } catch (error) {
-      toast.error("Invalid credentials. Please try again.");
+    } catch (error: any) {
+      // toast.error("Invalid credentials. Please try again.");
+      toast.error(error.response.data.message);
     } finally {
       setLoading(false);
     }

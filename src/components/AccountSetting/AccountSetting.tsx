@@ -15,6 +15,7 @@ const AccountSettingUI: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [activePlan, setActivePlan] = useState<any>(null);
     const [showModal, setShowModal] = useState(false);
+    const [deleteModal, setDeleteModal] = useState(false);
     const navigate = useNavigate();
 
     const {
@@ -101,6 +102,29 @@ const AccountSettingUI: React.FC = () => {
     const confirmCancelSubscription = async () => {
         setShowModal(false);
         await handleCancelSubscription();
+    };
+
+    const handleDeleteAccount = async () => {
+        try {
+            const response: any = await apiCall.post(`/auth/delete-account`);
+            if (response.success) {
+                toast.success("Account deleted successfully");
+                localStorage.clear()
+                navigate("/")
+            }
+        } catch (error) {
+            console.error("Error delete account", error);
+            toast.error("Error delete account");
+        }
+    }
+
+    const handleDeleteClick = () => {
+        setDeleteModal(true);
+    };
+
+    const confirmDeleteAccount = async () => {
+        setDeleteModal(false);
+        await handleDeleteAccount();
     };
 
 
@@ -293,12 +317,40 @@ const AccountSettingUI: React.FC = () => {
                                     permanently deleted. Before deleting your account, please download any
                                     data or information that you wish to retain
                                 </p>
-                                <button className="inline-flex items-center justify-center rounded-md bg-red-600 px-10 py-3 text-center font-medium text-white hover:bg-red-700">
-                                    Delete
+                                <button
+                                    onClick={handleDeleteClick}
+                                    className="inline-flex items-center justify-center rounded-md bg-red-600 px-10 py-3 text-center font-medium text-white hover:bg-red-700">
+                                    Delete Account
                                 </button>
                             </div>
                         </div>
                     </div>
+
+                    {deleteModal && (
+                        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30">
+                            <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg">
+                                <h3 className="text-lg font-medium text-black dark:text-white">Delete Account</h3>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+                                    Are you sure you want to cancel your subscription?
+                                </p>
+                                <div className="flex justify-end mt-4">
+                                    <button
+                                        onClick={() => setDeleteModal(false)}
+                                        className="mr-2 px-4 py-2 border rounded text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                                    >
+                                        No, Keep It
+                                    </button>
+                                    <button
+                                        onClick={confirmDeleteAccount}
+                                        className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                                    >
+                                        Yes, Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                 </div>
             </div>
         </>
