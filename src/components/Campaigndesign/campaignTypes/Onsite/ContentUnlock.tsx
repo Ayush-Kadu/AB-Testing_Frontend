@@ -14,7 +14,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any) => {
             popUpShown = true; // Mark as shown
 
             const backgroundLock = document.createElement("div");
-            overlay.setAttribute('data-popup', 'true');
+            backgroundLock.setAttribute('data-popup', 'true');
             backgroundLock.style.position = "fixed";
             backgroundLock.style.top = "0";
             backgroundLock.style.left = "0";
