@@ -62,7 +62,6 @@ export const WelcomeMat = (user: any, content: any, triggerData: any) => {
 
                 ${postVisitorData()};
                 document.body.removeChild(popup);
-                document.body.removeChild(backgroundLock);
             });
     
             const closeButton = document.createElement("button");
