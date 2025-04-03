@@ -49,7 +49,6 @@ export const DateAndTime = (start: any, end: any)=>{
                     }
                 } else if (currentTime > endTime && popUpShown) {
                     const popup = document.querySelector('[data-popup="true"]');
-                    console.log('popup: ', popup);
                     if (popup) {
                         document.body.removeChild(popup);
                         popUpShown = false;
