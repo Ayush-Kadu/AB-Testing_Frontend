@@ -32,7 +32,7 @@ type CampaignData = {
 };
 
 export const Campaigndesigner: React.FC = () => {
-  const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+  const { toggleSidebar, toggleMobileSidebar } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
   const [heading, setHeading] = useState<any>("");
   const [popupContent, setPopupContent] = useState<any>("");
@@ -59,12 +59,14 @@ export const Campaigndesigner: React.FC = () => {
   const [trafficSource, setTrafficSource] = useState<any>("");
   const [region, setRegion] = useState<any>('');
   const navigate = useNavigate();
+  const [buttonText, setButtonText] = useState<string>('Claim Offer')
+  const [termsCondition, setTermsCondition] = useState<string>('Terms and condition applied.')
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUrl(event.target.value);
   };
 
-  useEffect(()=>{
+  useEffect(() => {
     if (window.innerWidth >= 991) {
       toggleSidebar();
     } else {
@@ -75,15 +77,15 @@ export const Campaigndesigner: React.FC = () => {
 
   useEffect(() => {
     if (user?.websites?.length) {
-  
-      const primaryWebsite:any = user.websites.find((site:any) => site?.isPrimary === true) || user.websites[0];
-  
+
+      const primaryWebsite: any = user.websites.find((site: any) => site?.isPrimary === true) || user.websites[0];
+
       setUrl(primaryWebsite.website);
       setIframeUrl(primaryWebsite.website);
     }
   }, [user]);
-  
-  
+
+
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -93,7 +95,7 @@ export const Campaigndesigner: React.FC = () => {
 
   useEffect(() => {
     if (campaignType && campaignAction) {
-     
+
       const optionData = optionsData[campaignType]?.[campaignAction];
       if (optionData) {
         setHeading(optionData.heading);
@@ -198,7 +200,9 @@ export const Campaigndesigner: React.FC = () => {
       startDate,
       endDate,
       region,
-      trafficSource
+      trafficSource,
+      buttonText,
+      termsCondition
     );
     toast.success("Campaign Save Successfully");
     navigate(`/campaign`);
@@ -257,39 +261,63 @@ export const Campaigndesigner: React.FC = () => {
                 Load
               </button>
             </div>
-          
-          <div className="mt-3 w-full">
-            <input
-              type="text"
-              value={heading}
-              onChange={(e) => setHeading(e.target.value)}
-              placeholder="Enter heading text"
-              className="w-full p-2.5 border border-gray-300 rounded-md text-base"
-            />
-          </div>
 
-          <div className="mt-3 w-full">
-            <textarea
-              maxLength={campaignAction === "Light Box Popup" ? 80 : 200}
-              value={popupContent}
-              onChange={(e) => setPopupContent(e.target.value)}
-              placeholder="Enter popup content"
-              className="w-full p-2.5 !mb-[0px] border border-gray-300 rounded-md text-base"
-            />
-          </div>
+            <div className="mt-3 w-full">
+              <input
+                type="text"
+                value={heading}
+                onChange={(e) => setHeading(e.target.value)}
+                placeholder="Enter heading text"
+                className="w-full p-2.5 border border-gray-300 rounded-md text-base"
+              />
+            </div>
 
-          <div className="mt-3 w-full">
-            <input
-              type="text"
-              value={imageURL}
-              onChange={(e) => setImageURL(e.target.value)}
-              placeholder="Enter image URL"
-              className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
-            />
-          </div>
+            <div className="mt-3 w-full">
+              <textarea
+                maxLength={campaignAction === "Light Box Popup" ? 80 : 200}
+                value={popupContent}
+                onChange={(e) => setPopupContent(e.target.value)}
+                placeholder="Enter popup content"
+                className="w-full p-2.5 !mb-[0px] border border-gray-300 rounded-md text-base"
+              />
+            </div>
+
+            <div className="mt-3 w-full">
+              <input
+                type="text"
+                value={imageURL}
+                onChange={(e) => setImageURL(e.target.value)}
+                placeholder="Enter image URL"
+                className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+              />
+            </div>
+
+            {campaignAction === "Light Box Popup" && (
+              <>
+                <div className="mt-3 w-full">
+                <input
+                  type="text"
+                  value={buttonText}
+                  onChange={(e) => setButtonText(e.target.value)}
+                  placeholder="Enter button name"
+                  className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+                />
+              </div>
+              <div className="mt-3 w-full">
+                <input
+                  type="text"
+                  value={termsCondition}
+                  onChange={(e) => setTermsCondition(e.target.value)}
+                  placeholder="Terms and Condition"
+                  className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+                />
+              </div>
+              </>
+            )}
+
           </form>
         </div>
-        
+
         <div className="w-1/2 h-full text-center">
           <div className="h-4/5 border-2 border-black w-full">
             <div className="h-full w-full">
@@ -317,7 +345,7 @@ export const Campaigndesigner: React.FC = () => {
                 {(campaignType === "Onsite Action" || "Inline Action") && showCloseBtn && (
                   <OnsiteActionComponents
                     // sendAction={sendAction}
-                     imageURL={imageURL}
+                    imageURL={imageURL}
                     heading={heading}
                     popupContent={popupContent}
                     handleClose={handleClose}
