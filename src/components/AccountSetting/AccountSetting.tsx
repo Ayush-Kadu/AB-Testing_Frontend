@@ -1,19 +1,30 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-// import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import apiCall from "../../utils/apiInterceptor";
-import { useFormik } from "formik";
-import * as Yup from "yup";
 import { ToastContainer, toast } from "react-toastify";
+import { useForm } from "react-hook-form";
 
-
+interface ChangePasswordForm {
+    oldPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+}
 
 const AccountSettingUI: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [activePlan, setActivePlan] = useState<any>();
     const navigate = useNavigate();
 
+    const {
+        register,
+        handleSubmit,
+        watch,
+        reset,
+        formState: { errors },
+    } = useForm<ChangePasswordForm>();
+
+    const newPassword = watch("newPassword");
 
     useEffect(() => {
 
@@ -48,37 +59,22 @@ const AccountSettingUI: React.FC = () => {
     };
 
 
-    const formik = useFormik({
-        initialValues: {
-            oldPassword: "",
-            newPassword: "",
-            confirmPassword: "",
-        },
-        validationSchema: Yup.object({
-            oldPassword: Yup.string().required("Current password is required"),
-            newPassword: Yup.string()
-                .min(6, "Password must be at least 6 characters")
-                .required("New password is required"),
-            confirmPassword: Yup.string()
-                .oneOf([Yup.ref("newPassword")], "Passwords must match")
-                .required("Confirm password is required"),
-        }),
-        onSubmit: async (values) => {
-            try {
-                setLoading(true);
-                const response: any = await apiCall.post("/auth/change-password", {
-                    oldPassword: values.oldPassword,
-                    newPassword: values.newPassword,
-                });
+    const onSubmit = async (data: ChangePasswordForm) => {
+        try {
+            setLoading(true);
+            const response: any = await apiCall.post("/auth/change-password", {
+                oldPassword: data.oldPassword,
+                newPassword: data.newPassword,
+            });
 
-                toast.success(response.message);
-            } catch (error: any) {
-                toast.error(error.response?.data?.message || "Something went wrong");
-            } finally {
-                setLoading(false);
-            }
-        },
-    });
+            toast.success(response.message);
+            reset();
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Something went wrong");
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     return (
@@ -96,7 +92,8 @@ const AccountSettingUI: React.FC = () => {
                                         Change Password
                                     </h3>
                                 </div>
-                                <form onSubmit={formik.handleSubmit}>
+                                <form onSubmit={handleSubmit(onSubmit)}>
+                                    {/* Current Password */}
                                     <div className="mb-5.5">
                                         <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                                             Current Password
@@ -105,12 +102,12 @@ const AccountSettingUI: React.FC = () => {
                                             className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
                                             type="password"
                                             placeholder="Enter your current password"
-                                            {...formik.getFieldProps("oldPassword")}
+                                            {...register("oldPassword", { required: "Current password is required" })}
                                         />
-                                        {formik.touched.oldPassword && formik.errors.oldPassword && (
-                                            <p className="text-red-500 text-sm">{formik.errors.oldPassword}</p>
-                                        )}
+                                        {errors.oldPassword && <p className="text-red-500 text-sm">{errors.oldPassword.message}</p>}
                                     </div>
+
+                                    {/* New Password */}
                                     <div className="mb-4.5 mt-4">
                                         <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                                             New Password
@@ -119,12 +116,15 @@ const AccountSettingUI: React.FC = () => {
                                             type="password"
                                             placeholder="Enter your passcode"
                                             className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            {...formik.getFieldProps("newPassword")}
+                                            {...register("newPassword", {
+                                                required: "New password is required",
+                                                minLength: { value: 6, message: "Password must be at least 6 characters" },
+                                            })}
                                         />
-                                        {formik.touched.newPassword && formik.errors.newPassword && (
-                                            <p className="text-red-500 text-sm">{formik.errors.newPassword}</p>
-                                        )}
+                                        {errors.newPassword && <p className="text-red-500 text-sm">{errors.newPassword.message}</p>}
                                     </div>
+
+                                    {/* Confirm Password */}
                                     <div className="mb-5.5">
                                         <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                                             Confirm Password
@@ -133,16 +133,20 @@ const AccountSettingUI: React.FC = () => {
                                             type="password"
                                             placeholder="Re-enter password"
                                             className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            {...formik.getFieldProps("confirmPassword")}
+                                            {...register("confirmPassword", {
+                                                required: "Confirm password is required",
+                                                validate: (value) => value === newPassword || "Passwords must match",
+                                            })}
                                         />
-                                        {formik.touched.confirmPassword && formik.errors.confirmPassword && (
-                                            <p className="text-red-500 text-sm">{formik.errors.confirmPassword}</p>
-                                        )}
+                                        {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword.message}</p>}
                                     </div>
+
+                                    {/* Buttons */}
                                     <div className="flex justify-end gap-4.5">
                                         <button
                                             type="button"
                                             className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
+                                            onClick={() => reset()}
                                         >
                                             Cancel
                                         </button>
