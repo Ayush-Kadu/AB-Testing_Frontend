@@ -227,7 +227,7 @@ export const LightBox = (user: any, content: any, triggerData: any) => {
 
     if (triggerData.triggerType === "Time On Page") {
         popUpData = `${popUpData}
-    ${TimeOnPage(content.timeOnPage)}
+    ${TimeOnPage(triggerData.timeOnPage)}
     `;
     }else if (triggerData.triggerType === "scroll") {
         popUpData = `${popUpData}
