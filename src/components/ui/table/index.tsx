@@ -31,7 +31,6 @@ interface TableCellProps {
   className?: string; // Optional className for styling
 }
 
-// Table Component
 const Table: React.FC<TableProps> = ({ children, className }) => {
   return <table className={`min-w-full  ${className}`}>{children}</table>;
 };
