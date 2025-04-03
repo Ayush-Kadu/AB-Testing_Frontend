@@ -31,7 +31,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any) => {
             const emailInput = document.createElement("input");
             const subscribeButton = document.createElement("button");
     
-            popup.style.position = "absolute";
+            popup.style.position = "fixed";
             popup.style.top = "50%";
             popup.style.left = "50%";
             popup.style.transform = "translate(-50%, -50%)";
