@@ -49,8 +49,8 @@ const UserInfoCard: React.FC = () => {
   });
 
   const handleUpdateProfile = async (values: any) => {
-    try {//
-      const response: any = await apiCall.put(`/auth/update/profile/${user?._id}`, values);
+    try {
+      const response: any = await apiCall.put(`/auth/update/profile`, values);
       if (response?.success) {
         const updatedUser: any = await Me();
         if (updatedUser?.user) {

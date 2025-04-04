@@ -36,17 +36,29 @@ const LoginHistoryTable = () => {
     const [loginData, setLoginData] = useState<LoginHistory[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
-    const [searchQuery, setSearchQuery] = useState({
+    // const [searchQuery, setSearchQuery] = useState({
+    //     userId: "",
+    //     email: "",
+    //     ip: "",
+    //     authType: "",
+    //     method: "",
+    //     location: "",
+    // });
+
+    const defaultSearchState = {
         userId: "",
         email: "",
         ip: "",
         authType: "",
         method: "",
         location: "",
-    });
+    };
+
+    const [searchQuery, setSearchQuery] = useState(defaultSearchState);
+    const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const user = useSelector((state: RootState) => state.user.user);
     const [role, setRole] = useState<string | null>(null);
-    const [tempSearch, setTempSearch] = useState(searchQuery);
+    // const [tempSearch, setTempSearch] = useState(searchQuery);
 
     useEffect(() => {
         if (user?.role) setRole(user.role);
@@ -93,8 +105,12 @@ const LoginHistoryTable = () => {
         }
     };
 
-    const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement | { value: unknown }>, field: string) => {
-        setTempSearch((prev) => ({ ...prev, [field]: event.target.value as string }));
+    const handleSearchChange = (
+        event: React.ChangeEvent<HTMLInputElement | { value: unknown }>,
+        field: string
+    ) => {
+        const value = event.target.value as string;
+        setTempSearch((prev) => ({ ...prev, [field]: value }));
     };
 
     return (
@@ -126,8 +142,9 @@ const LoginHistoryTable = () => {
                                         <Select
                                             size="small"
                                             fullWidth
-                                            value={tempSearch.authType}
+                                            value={tempSearch.authType !== undefined ? tempSearch.authType : ""}
                                             onChange={(e: any) => handleSearchChange(e, "authType")}
+                                            displayEmpty
                                         >
                                             <MenuItem value="">All</MenuItem>
                                             <MenuItem value="Login">Login</MenuItem>

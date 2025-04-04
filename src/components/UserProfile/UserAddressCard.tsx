@@ -40,7 +40,7 @@ const UserAddressCard: React.FC = () => {
 
   const handleSave = async (values: any, { setSubmitting }: any) => {
     try {
-      const response: any = await apiCall.put(`/auth/update/profile/${user?._id}`, values);
+      const response: any = await apiCall.put(`/auth/update/profile`, values);
 
       if (response?.success) {
         const updatedUser: any = await Me();
@@ -97,7 +97,7 @@ const UserAddressCard: React.FC = () => {
             onClick={openModal}
             className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
           >
-            {hasAddress ? "Edit" : "Add ADddress"}
+            {hasAddress ? "Edit" : "Add Address"}
           </button>
         </div>
       </div>
