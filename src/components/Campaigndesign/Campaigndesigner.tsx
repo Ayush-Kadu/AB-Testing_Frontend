@@ -141,7 +141,7 @@ export const Campaigndesigner: React.FC = () => {
             setTrafficSource(campaignData.campaign.trafficSource);
             setButtonText(campaignData?.campaign.buttonText)
             setTermsCondition(campaignData.campaign.termsCondition)
-            setTimerTime(campaignData.campaign.hours)
+            setHours(campaignData.campaign.hours)
           } else {
             console.error("Failed to fetch campaign data");
           }
