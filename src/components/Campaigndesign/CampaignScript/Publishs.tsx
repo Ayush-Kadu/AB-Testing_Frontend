@@ -26,7 +26,8 @@ export const PublishCode = async (
   region: any,
   trafficSource: any,
   buttonText: string,
-  termsCondition: string
+  termsCondition: string,
+  timerTime: any
 ) => {
   const newCampaignData = {
     clientId: user._id,
@@ -48,7 +49,8 @@ export const PublishCode = async (
     region,
     trafficSource,
     buttonText,
-    termsCondition
+    termsCondition,
+    timerTime
   };
 
   let contentPopup = "";
@@ -62,7 +64,7 @@ export const PublishCode = async (
   }
 
   const content: any = {
-    imageURL, heading, popupContent, buttonText, termsCondition
+    imageURL, heading, popupContent, buttonText, termsCondition, timerTime
   }
 
 

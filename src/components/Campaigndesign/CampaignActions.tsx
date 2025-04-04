@@ -31,6 +31,8 @@ interface CampaignActionProps {
   setTrafficSource: any;
   region: any;
   setRegion: any;
+  timerTime: any;
+  setTimerTime: any
 }
 
 interface Filter {
@@ -70,6 +72,8 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   setTrafficSource,
   region,
   setRegion,
+  timerTime,
+  setTimerTime
 }) => {
   const [campaignTypes, setFirstSelectOptions] = useState<any>([])
   const [campaignActions, setCampaignActions] = useState<any>([])
@@ -350,10 +354,10 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       {campaignType === 'Onsite Action' && (
         <>
           <br />
-          <select 
-              className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={handleTriggerChange} 
-              value={triggerType}>
+          <select
+            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            onChange={handleTriggerChange}
+            value={triggerType}>
             <option value="">Select Trigger Type</option>
             {SelectriggerSelectOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -365,6 +369,26 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
         </>
       )}
       <br />
+
+
+      {campaignAction === 'CowntDown Timer' && (
+        <>
+          <label 
+          className="block text-sm font-medium text-gray-700 mb-1">Select Time</label>
+          <input
+            type="datetime-local"
+            value={timerTime}
+            onChange={(e) => setTimerTime(e.target.value)}
+            className="w-full p-2.5 border border-gray-300 rounded-md text-base"
+          />
+        </>
+      )}
+
+      <br />
+
+
+
+
       {triggerType === "Time On Page" && (
         <input
           onChange={(e) => setPageTime(e.target.value)}

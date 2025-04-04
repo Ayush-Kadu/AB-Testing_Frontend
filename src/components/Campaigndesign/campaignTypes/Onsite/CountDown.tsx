@@ -15,7 +15,7 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             popUpShown = true; // Mark as shown
 
             const defaults = {
-                targetDate: new Date(Date.now() + 2*24*60*60*1000), // Default: 2 days from now
+                targetDate: new Date("${content.timerTime}"), // Default: 2 days from now
                 headerText: "Limited Time Offer",
                 description: "This special offer expires soon. Don't miss out!",
                 buttonText: "Claim Now",

@@ -63,6 +63,8 @@ export const Campaigndesigner: React.FC = () => {
   const navigate = useNavigate();
   const [buttonText, setButtonText] = useState<string>('Claim Offer')
   const [termsCondition, setTermsCondition] = useState<string>('Terms and condition applied.')
+  const [timerTime, setTimerTime] = useState<any>('')
+
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUrl(event.target.value);
@@ -208,11 +210,13 @@ export const Campaigndesigner: React.FC = () => {
       region,
       trafficSource,
       buttonText,
-      termsCondition
+      termsCondition, 
+      timerTime
     );
     toast.success("Campaign Save Successfully");
     navigate(`/campaign`);
   };
+
 
   return (
     <>
@@ -253,6 +257,8 @@ export const Campaigndesigner: React.FC = () => {
             setStartDate={setStartDate}
             endDate={endDate}
             setEndDate={setEndDate}
+            timerTime={timerTime}
+            setTimerTime={setTimerTime}
           />
           <form className="mt-1.5" onSubmit={handleSubmit}>
             <div className="flex">
