@@ -398,8 +398,7 @@ export const PublishCode = async (
       
       
       `;
-    }
-    else if (campaignAction === "Spin and win Coupon wheel") {
+    } else if (campaignAction === "Spin and win Coupon wheel") {
       const spinWheel = SpinWheel(user, triggerData)
       contentPopup = `
         const userId = "${user?._id}";
@@ -1517,6 +1516,11 @@ export const updateCampaign = async (
       
       
       `;
+    } else if (campaignAction === "Spin and win Coupon wheel") {
+      const spinWheel = SpinWheel(user, triggerData)
+      contentPopup = `
+        const userId = "${user?._id}";
+        ${spinWheel}`
     }
   }
   const obj = {
