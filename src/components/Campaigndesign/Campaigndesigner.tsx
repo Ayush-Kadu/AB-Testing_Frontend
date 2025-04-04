@@ -174,7 +174,8 @@ export const Campaigndesigner: React.FC = () => {
         region,
         trafficSource,
         buttonText,
-        termsCondition
+        termsCondition,
+        timerTime
       );
 
       toast.success("Campaign Update Successfully");
