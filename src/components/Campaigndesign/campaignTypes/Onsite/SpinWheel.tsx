@@ -373,7 +373,7 @@ export const SpinWheel = (user: any, triggerData: any) => {
         }
         
         initializeWheel();
-        }
+        
             
         }
     `;
