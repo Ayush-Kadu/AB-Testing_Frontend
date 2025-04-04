@@ -518,7 +518,7 @@ export const updateCampaign = async (
   }
 
   const content: any = {
-    imageURL, heading, popupContent, buttonText, termsCondition
+    imageURL, heading, popupContent, buttonText, termsCondition, timerTime
   }
 
 
