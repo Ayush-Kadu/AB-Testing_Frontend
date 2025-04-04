@@ -188,11 +188,11 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
 
             const header = document.createElement('div');
             header.className = 'countdown-header';
-            header.textContent = ${settings.heading};
+            header.textContent = "${settings.heading}";
 
             const description = document.createElement('div');
             description.className = 'countdown-description';
-            description.textContent = ${settings.popupContent};
+            description.textContent = "${settings.popupContent}";
 
             const timerContainer = document.createElement('div');
             timerContainer.className = 'countdown-timer';
