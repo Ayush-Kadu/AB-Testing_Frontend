@@ -34,6 +34,7 @@ interface CampaignActionProps {
   setRegion: any;
   timerTime: any;
   setTimerTime: any
+  hours: any
 }
 
 interface Filter {
@@ -61,6 +62,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   setCampaignType,
   setShowCloseBtn,
   setHours,
+  hours,
   setMinutes,
   setSeconds,
   setDays,
@@ -384,7 +386,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
         
           <input
             type="number"
-            value={timerTime}
+            value={hours}
             onChange={(e) => handleTimerTime(e)}
             className="w-full p-2.5 border border-gray-300 rounded-md text-base"
             placeholder="Enter hours"
