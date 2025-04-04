@@ -2,6 +2,7 @@ import React, { useEffect, useState, ChangeEvent } from "react";
 import "./CampaignAction.css";
 import apiCall from "../../utils/apiInterceptor";
 import { toast } from "react-toastify";
+import { getTimeAfterHours } from "../../utils/helper";
 
 // Defining types for props
 interface CampaignActionProps {
@@ -320,6 +321,13 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     }
   }, [campaignType, campaignActions]);
 
+  const handleTimerTime = (e: any)=>{
+    const hours = e?.target.value
+    const formattedTime = getTimeAfterHours(hours)
+    setTimerTime(formattedTime)    
+    setHours(hours)
+  }
+
   return (
     <div style={{ width: "100%" }}>
       <select
@@ -373,14 +381,16 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
       {campaignAction === 'CowntDown Timer' && (
         <>
-          <label 
-          className="block text-sm font-medium text-gray-700 mb-1">Select Time</label>
+        
           <input
-            type="datetime-local"
+            type="number"
             value={timerTime}
-            onChange={(e) => setTimerTime(e.target.value)}
+            onChange={(e) => handleTimerTime(e)}
             className="w-full p-2.5 border border-gray-300 rounded-md text-base"
+            placeholder="Enter hours"
           />
+          <span>24 hours = 1 day</span>
+          <br />
         </>
       )}
 
