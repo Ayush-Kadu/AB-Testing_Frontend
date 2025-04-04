@@ -5,6 +5,7 @@ import { MdCampaign } from "react-icons/md";
 import { RxBackpack } from "react-icons/rx";
 import { CgUserList } from "react-icons/cg";
 import { MdDashboard } from "react-icons/md";
+import { GrTransaction } from "react-icons/gr";
 
 
 // Assume these icons are imported from an icon library
@@ -51,31 +52,36 @@ const AppSidebar: React.FC = () => {
     },
     ...(user?.role === "admin"
       ? [
-          {
-            icon: <LuHistory className="w-5 h-5" />,
-            label: "Login History",
-            route: "/login-history",
-          },
-          {
-            icon: <RxBackpack className="w-5 h-5" />,
-            label: "Package",
-            route: "/packages",
-          },
-        ]
+        {
+          icon: <LuHistory className="w-5 h-5" />,
+          label: "Login History",
+          route: "/login-history",
+        },
+        {
+          icon: <RxBackpack className="w-5 h-5" />,
+          label: "Package",
+          route: "/packages",
+        },
+        {
+          icon: <GrTransaction className="w-5 h-5" />,
+          label: "Transaction",
+          route: "/transaction",
+        },
+      ]
       : []),
     ...(user?.role === "user"
       ? [
-          {
-            icon: <MdCampaign className="w-5 h-5" />,
-            label: "Campaign",
-            route: "/campaign",
-          },
-          {
-            icon: <LuHistory className="w-5 h-5" />,
-            label: "Login History",
-            route: "/login-history",
-          },
-        ]
+        {
+          icon: <MdCampaign className="w-5 h-5" />,
+          label: "Campaign",
+          route: "/campaign",
+        },
+        {
+          icon: <LuHistory className="w-5 h-5" />,
+          label: "Login History",
+          route: "/login-history",
+        },
+      ]
       : []),
     {
       icon: <CgUserList className="w-5 h-5" />,
@@ -91,16 +97,14 @@ const AppSidebar: React.FC = () => {
           {nav.route && (
             <Link
               to={nav.route}
-              className={`menu-item group ${
-                isActive(nav.route) ? "menu-item-active" : "menu-item-inactive"
-              }`}
+              className={`menu-item group ${isActive(nav.route) ? "menu-item-active" : "menu-item-inactive"
+                }`}
             >
               <span
-                className={`menu-item-icon-size ${
-                  isActive(nav.route)
-                    ? "menu-item-icon-active"
-                    : "menu-item-icon-inactive"
-                }`}
+                className={`menu-item-icon-size ${isActive(nav.route)
+                  ? "menu-item-icon-active"
+                  : "menu-item-icon-inactive"
+                  }`}
               >
                 {nav.icon}
               </span>
@@ -117,10 +121,9 @@ const AppSidebar: React.FC = () => {
   return (
     <aside
       className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
-        ${
-          isExpanded || isMobileOpen
-            ? "w-[290px]"
-            : isHovered
+        ${isExpanded || isMobileOpen
+          ? "w-[290px]"
+          : isHovered
             ? "w-[290px]"
             : "w-[90px]"
         }
@@ -130,9 +133,8 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-8 flex ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-        }`}
+        className={`py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
+          }`}
       >
         <Link to="/dashboard">
           {isExpanded || isHovered || isMobileOpen ? (
@@ -167,11 +169,10 @@ const AppSidebar: React.FC = () => {
           <div className="flex flex-col gap-4">
             <div>
               <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
-                  !isExpanded && !isHovered
-                    ? "lg:justify-center"
-                    : "justify-start"
-                }`}
+                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
+                  ? "lg:justify-center"
+                  : "justify-start"
+                  }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? (
                   "Menu"

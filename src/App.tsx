@@ -36,16 +36,13 @@ import Websites from "./components/UserProfile/Websites";
 import AccountSettingPage from "./pages/AccountSettingPages/AccountSetting";
 import PricingPage from "./pages/PricingPages/Pricing";
 import CheckoutForm from "./components/Pricing/Checkout";
+import Transactions from "./pages/Transactions/TransactionTable";
 
 
 export default function App() {
   const dispatch = useDispatch()
   const navigate = useNavigate();
-
-
   const location = useLocation()
-
-
   const queryParams = new URLSearchParams(location.search);
   const token = queryParams.get('token');
   const authToken = localStorage.getItem('authToken');
@@ -94,6 +91,7 @@ export default function App() {
           <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
+          <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
 
 
           {/* Others Page */}
