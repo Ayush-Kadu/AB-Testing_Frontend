@@ -4,23 +4,7 @@ import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils
 
 export const Countdown = (user: any, content: any, triggerData: any) => {
     const commonData = commonDetails(user);
-    const defaults = {
-        targetDate: new Date(Date.now() + 2*24*60*60*1000), // Default: 2 days from now
-        headerText: "Limited Time Offer",
-        description: "This special offer expires soon. Don't miss out!",
-        buttonText: "Claim Now",
-        buttonCallback: () => { console.log("Button clicked!"); },
-        apiEndpoint: null,
-        backgroundColor: "#42032C",
-        headerColor: "#F1EFDC",
-        textColor: "#E6D2AA",
-        buttonColor: "#C81912",
-        buttonHoverColor: "#A00F0A",
-        timerDigitColor: "#F1EFDC",
-        timerLabelColor: "#E6D2AA"
-    };
-
-    const settings = { ...defaults, ...content};
+    
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
 
@@ -30,7 +14,16 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             if (popUpShown) return; // Prevent multiple popups
             popUpShown = true; // Mark as shown
 
-            
+            const defaults = {
+                targetDate: new Date(Date.now() + 2*24*60*60*1000), // Default: 2 days from now
+                headerText: "Limited Time Offer",
+                description: "This special offer expires soon. Don't miss out!",
+                buttonText: "Claim Now",
+                buttonCallback: () => { console.log("Button clicked!"); },
+                apiEndpoint: null,
+            };
+
+            const settings = { ...defaults};
 
             const fontLink = document.createElement('link');
             fontLink.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap';
@@ -58,7 +51,7 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             .countdown-wrapper {
             width: 90%;
             max-width: 500px;
-            background-color: ${settings.backgroundColor};
+            background-color: #42032C;
             position: fixed;
             transform: translate(-50%, -50%);
             top: 50%;
@@ -73,19 +66,19 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             position: absolute;
             top: 10px;
             right: 15px;
-            color: ${settings.headerColor};
+            color: "";
             font-size: 24px;
             cursor: pointer;
             }
             .countdown-header {
             font-size: 1.8em;
             font-weight: 600;
-            color: ${settings.headerColor};
+            color: #F1EFDC;
             margin-bottom: 0.5em;
             }
             .countdown-description {
             font-size: 1em;
-            color: ${settings.textColor};
+            color: #E6D2AA;
             margin-bottom: 1.5em;
             line-height: 1.5;
             }
@@ -104,7 +97,7 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             .countdown-digit {
             font-size: 2.5em;
             font-weight: 600;
-            color: ${settings.timerDigitColor};
+            color: #F1EFDC;
             background-color: rgba(0, 0, 0, 0.2);
             border-radius: 0.2em;
             padding: 0.2em 0.5em;
@@ -113,22 +106,22 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             }
             .countdown-label {
             font-size: 0.8em;
-            color: ${settings.timerLabelColor};
+            color: #E6D2AA;
             margin-top: 0.5em;
             }
             .countdown-button {
             padding: 0.8em 2em;
             font-size: 1.2em;
             font-weight: 600;
-            color: ${settings.headerColor};
-            background-color: ${settings.buttonColor};
+            color: #F1EFDC;
+            background-color: #C81912;
             border: none;
             border-radius: 0.5em;
             cursor: pointer;
             transition: background-color 0.3s;
             }
             .countdown-button:hover {
-            background-color: ${settings.buttonHoverColor};
+            background-color: #A00F0A;
             }
             .countdown-button:disabled {
             background-color: #6e6e6e;
@@ -136,7 +129,7 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
             }
             .countdown-message {
             margin-top: 1em;
-            color: ${settings.textColor};
+            color: #E6D2AA;
             font-size: 0.9em;
             }
             @media screen and (max-width: 768px) {
@@ -188,11 +181,11 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
 
             const header = document.createElement('div');
             header.className = 'countdown-header';
-            header.textContent = "${settings.heading}";
+            header.textContent = "${content.heading}";
 
             const description = document.createElement('div');
             description.className = 'countdown-description';
-            description.textContent = "${settings.popupContent}";
+            description.textContent = "${content.heading}";
 
             const timerContainer = document.createElement('div');
             timerContainer.className = 'countdown-timer';
@@ -248,8 +241,7 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
 
             function getTimeRemaining() {
                 const now = new Date();
-                const targetTime = new Date(settings.targetDate);
-                const totalSeconds = Math.max(0, Math.floor((targetTime - now) / 1000));
+                const totalSeconds = Math.max(0, Math.floor((settings.targetDate - now) / 1000));
                 
                 const days = Math.floor(totalSeconds / (24 * 3600));
                 const hours = Math.floor((totalSeconds % (24 * 3600)) / 3600);
