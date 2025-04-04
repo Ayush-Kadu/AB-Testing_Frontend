@@ -250,6 +250,7 @@ export const Campaigndesigner: React.FC = () => {
             setCampaignType={setCampaignType}
             setShowCloseBtn={setShowCloseBtn}
             setHours={setHours}
+            hours={hours}
             setMinutes={setMinutes}
             setSeconds={setSeconds}
             setDays={setDays}
