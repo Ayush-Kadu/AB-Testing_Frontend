@@ -87,7 +87,6 @@ const CampaignTable = () => {
     const handleMenuClose = (id: string) => {
         setAnchorEl({ ...anchorEl, [id]: null });
     };
-    // Update campaign
 
     const handleEdit = (id: string) => {
         navigate(`/campaign-design/${id}`);
