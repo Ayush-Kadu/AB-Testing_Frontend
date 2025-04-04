@@ -2,6 +2,7 @@ import { ContentUnlock } from "../campaignTypes/Onsite/ContentUnlock";
 import { FloatingBar } from "../campaignTypes/Onsite/FloatingBar";
 import { LightBox } from "../campaignTypes/Onsite/LightBox";
 import { sideBar } from "../campaignTypes/Onsite/sidebar";
+import { SpinWheel } from "../campaignTypes/Onsite/SpinWheel";
 import { WelcomeMat } from "../campaignTypes/Onsite/WelcomeMat";
 
 export const PublishCode = async (
@@ -399,140 +400,10 @@ export const PublishCode = async (
       `;
     }
     else if (campaignAction === "Spin and win Coupon wheel") {
+      const spinWheel = SpinWheel(user, triggerData)
       contentPopup = `
-              const userId = "${user?._id}";
-
-      const newClientId = "${user?._id}";
-          let campaignName = "${campaigndesignerName}";
-          let campaignAction = "${campaignAction}";
-          let campaignType = "${campaignType}";
-          let triggerType = "${triggerType}";
-          let scrollAmountToShow = "${scrollPercentage}";
-                  
-          if (
-            campaignType === "Onsite Action" &&
-            campaignAction === "Spin and win Coupon wheel"
-          ) {
-            document.addEventListener("DOMContentLoaded", function () {
-              // Create canvas element
-              const canvas = document.createElement("canvas");
-              canvas.id = "myCanvas";
-              canvas.width = 300;
-              canvas.height = 300;
-              document.body.appendChild(canvas);
-          
-              const context = canvas.getContext("2d");
-          
-              const centerX = canvas.width / 2;
-              const centerY = canvas.height / 2;
-              const radius = 100;
-          
-              const industryLevels = [
-                { level: "Beginner", offer: "10% off" },
-                { level: "Intermediate", offer: "20% off" },
-                { level: "Advanced", offer: "30% off" },
-                { level: "Expert", offer: "40% off" },
-                { level: "Master", offer: "50% off" },
-                { level: "Guru", offer: "60% off" },
-              ];
-          
-              // Create form element
-              const form = document.createElement("form");
-              form.id = "myForm";
-              document.body.appendChild(form);
-          
-              // Create input elements
-              const nameInput = document.createElement("input");
-              nameInput.type = "text";
-              nameInput.placeholder = "Enter your name";
-              form.appendChild(nameInput);
-          
-              const emailInput = document.createElement("input");
-              emailInput.type = "email";
-              emailInput.placeholder = "Enter Your Email";
-              form.appendChild(emailInput);
-          
-              const submitInput = document.createElement("input");
-              submitInput.type = "submit";
-              form.appendChild(submitInput);
-          
-              // Create div for stopped offer
-              const stoppedOfferDiv = document.createElement("div");
-              stoppedOfferDiv.id = "stoppedOffer";
-              document.body.appendChild(stoppedOfferDiv);
-          
-              function drawFilledCircle() {
-                
-          
-                  context.beginPath();
-                  context.moveTo(centerX, centerY);
-                  context.arc(centerX, centerY, radius, angleStart, angleEnd);
-                  context.lineTo(centerX, centerY);
-                  context.fill();
-          
-                  context.fillStyle = "#000";
-                  context.font = "12px Arial";
-                  context.textAlign = "center";
-                  context.textBaseline = "middle";
-                  const textAngle = angleStart + (angleEnd - angleStart) / 2;
-                  const textX = centerX + Math.cos(textAngle) * (radius / 2);
-                  const textY = centerY + Math.sin(textAngle) * (radius / 2);
-                  context.fillText(level, textX, textY);
-                }
-              }
-          
-              function drawLines() {
-                for (let i = 0; i < 6; i++) {
-                  const angle = ((2 * Math.PI) / 6) * i;
-                  const endX = centerX + Math.cos(angle) * radius;
-                  const endY = centerY + Math.sin(angle) * radius;
-          
-                  context.beginPath();
-                  context.moveTo(centerX, centerY);
-                  context.lineTo(endX, endY);
-                  context.stroke();
-                }
-              }
-          
-              function rotateCircle() {
-                const rotationSpeed = 0.02;
-                let rotationAngle = 0;
-          
-                function drawFrame() {
-                  context.clearRect(0, 0, canvas.width, canvas.height);
-                  drawFilledCircle();
-                  rotationAngle += rotationSpeed;
-                  context.translate(centerX, centerY);
-                  context.rotate(rotationAngle);
-                  context.translate(-centerX, -centerY);
-                  drawLines();
-          
-                  if (rotationAngle >= 2 * Math.PI && rotationAngle <= 4 * Math.PI) {
-                    clearInterval(rotateInterval);
-          
-                    const stoppedIndex = Math.floor(((rotationAngle % (2 * Math.PI)) / (2 * Math.PI)) * 6);
-                    const stoppedOfferIndex = (stoppedIndex + 1) % 6;
-          
-                    rotationAngle = 0;
-                  }
-                }
-          
-                const rotateInterval = setInterval(drawFrame, 16);
-              }
-          
-          
-              drawFilledCircle();
-              drawLines();
-          
-              form.addEventListener("submit", function (event) {
-                event.preventDefault();
-                rotateCircle();
-              });
-            });
-              
-            
-          }
-      `;
+        const userId = "${user?._id}";
+        ${spinWheel}`
     }
   } else if (campaignType === "Inline Action") {
     if (campaignAction === "Inline Form") {
