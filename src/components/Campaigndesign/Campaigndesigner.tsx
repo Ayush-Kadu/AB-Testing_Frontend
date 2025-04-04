@@ -30,6 +30,7 @@ type CampaignData = {
     trafficSource: any;
     buttonText: string;
     termsCondition: string;
+    timerTime: string;
   };
 };
 
@@ -139,6 +140,7 @@ export const Campaigndesigner: React.FC = () => {
             setTrafficSource(campaignData.campaign.trafficSource);
             setButtonText(campaignData?.campaign.buttonText)
             setTermsCondition(campaignData.campaign.termsCondition)
+            setTimerTime(campaignData.campaign.timerTime)
           } else {
             console.error("Failed to fetch campaign data");
           }
