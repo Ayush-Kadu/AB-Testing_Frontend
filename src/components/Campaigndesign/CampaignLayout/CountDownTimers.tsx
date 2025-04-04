@@ -47,7 +47,7 @@ export const CountDownTimer: React.FC<CountDownTimerProps> = ({
         if (totalSeconds > 0) {
           const remainingSeconds = totalSeconds - 1;
           setDays(Math.floor(remainingSeconds / 86400));
-          setHours(Math.floor((remainingSeconds % 86400) / 3600));
+          // setHours(Math.floor((remainingSeconds % 86400) / 3600));
           setMinutes(Math.floor((remainingSeconds % 3600) / 60));
           setSeconds(remainingSeconds % 60);
         } else {
