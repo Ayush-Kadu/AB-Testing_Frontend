@@ -1,11 +1,15 @@
 export const getFilterScript = (filters: any = [])=>{
-    console.log('filters: ', filters);
 
     const cookieFilter = ["visitorId"]
     const paramsFilter = [
         'utm_source', 'utm_medium', 'utm_campaign',
         'utm_term', 'utm_content', 'utm_device',
         'utm_devicemodel'
+    ]
+    const firstTouchUTM = [
+        'first_utm_source', 'first_utm_medium', 'first_utm_campaign',
+        'first_utm_term', 'first_utm_content', 'first_utm_device',
+        'first_utm_devicemodel'
     ]
     const cookieKey: any = {
         "visitorId" : 'visitId',
@@ -145,14 +149,15 @@ export const getFilterScript = (filters: any = [])=>{
                 console.error('Error getting GA client ID:', error);
             }
             return null;
-        }
-
-    
-    `
-
-    if(filters && filters.length){
-        for(let i = 0; i<filters.length; i++){
-            const filter: any = filters[i]
+            }
+            
+            
+            `
+            
+            if(filters && filters.length){
+                for(let i = 0; i<filters.length; i++){
+                    const filter: any = filters[i]
+                    console.log('firstTouchUTM.includes(filter.field): ', firstTouchUTM.includes(filter.field));
             if(cookieFilter.includes(filter.field)){
                 script = `${script} 
                     var ${filter.field} = getCookie("${cookieKey[filter.field]}")
@@ -197,6 +202,29 @@ export const getFilterScript = (filters: any = [])=>{
 
                     
                 `
+            }else if(firstTouchUTM.includes(filter.field)){
+                script = `${script} 
+                    function getFirstUTM(param) {
+                        const firstTouchKey = param;
+                        let value = getCookie(firstTouchKey);
+
+                        if (!value) {
+                            const paramValue = getParams(param); // Gets URL parameters
+                            if (paramValue) {
+                                value = paramValue
+                                setCookie(paramValue, value, 365);
+                            }
+                        }
+
+                        return value || null;
+                    }
+                    
+                    let firstUTMParam = getFirstUTM("${filter.field}")
+
+                    if(firstUTMParam != "${filter.value}"){
+                        return
+                    }
+                                `
             }
 
         }

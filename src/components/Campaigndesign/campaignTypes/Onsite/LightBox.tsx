@@ -248,7 +248,6 @@ export const LightBox = (user: any, content: any, triggerData: any, filters: any
     }
 
 
-    console.log('filtersScript: ', filtersScript);
     return `
         ${domReady}
         ${filtersScript}
