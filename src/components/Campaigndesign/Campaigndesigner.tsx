@@ -67,6 +67,15 @@ export const Campaigndesigner: React.FC = () => {
   const [termsCondition, setTermsCondition] = useState<string>('Terms and condition applied.')
   const [timerTime, setTimerTime] = useState<any>('')
 
+  
+
+
+
+
+
+  const [filters, setFilters] = useState<any>([]);
+
+
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUrl(event.target.value);
@@ -214,8 +223,9 @@ export const Campaigndesigner: React.FC = () => {
       region,
       trafficSource,
       buttonText,
-      termsCondition, 
-      timerTime
+      termsCondition,
+      timerTime,
+      filters
     );
     toast.success("Campaign Save Successfully");
     navigate(`/campaign`);
@@ -264,6 +274,8 @@ export const Campaigndesigner: React.FC = () => {
             setEndDate={setEndDate}
             timerTime={timerTime}
             setTimerTime={setTimerTime}
+            filters={filters}
+            setFilters={setFilters}
           />
           <form className="mt-1.5" onSubmit={handleSubmit}>
             <div className="flex">
@@ -312,23 +324,23 @@ export const Campaigndesigner: React.FC = () => {
             {campaignAction === "Light Box Popup" && (
               <>
                 <div className="mt-3 w-full">
-                <input
-                  type="text"
-                  value={buttonText}
-                  onChange={(e) => setButtonText(e.target.value)}
-                  placeholder="Enter button name"
-                  className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
-                />
-              </div>
-              <div className="mt-3 w-full">
-                <input
-                  type="text"
-                  value={termsCondition}
-                  onChange={(e) => setTermsCondition(e.target.value)}
-                  placeholder="Terms and Condition"
-                  className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
-                />
-              </div>
+                  <input
+                    type="text"
+                    value={buttonText}
+                    onChange={(e) => setButtonText(e.target.value)}
+                    placeholder="Enter button name"
+                    className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+                  />
+                </div>
+                <div className="mt-3 w-full">
+                  <input
+                    type="text"
+                    value={termsCondition}
+                    onChange={(e) => setTermsCondition(e.target.value)}
+                    placeholder="Terms and Condition"
+                    className="w-full p-2.5 mb-5 border border-gray-300 rounded-md text-base"
+                  />
+                </div>
               </>
             )}
 

@@ -1,9 +1,12 @@
+import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
-export const LightBox = (user: any, content: any, triggerData: any) => {
+export const LightBox = (user: any, content: any, triggerData: any, filters: any) => {
+    
     const commonData = commonDetails(user);
+    const filtersScript = getFilterScript(filters.filters)
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
 
@@ -245,8 +248,10 @@ export const LightBox = (user: any, content: any, triggerData: any) => {
     }
 
 
+    console.log('filtersScript: ', filtersScript);
     return `
         ${domReady}
+        ${filtersScript}
         ${commonData}
         ${popUpData}
     `;
