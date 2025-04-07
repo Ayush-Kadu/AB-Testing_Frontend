@@ -9,7 +9,7 @@ export const getFilterScript = (filters: any = [])=>{
     const firstTouchUTM = [
         'first_utm_source', 'first_utm_medium', 'first_utm_campaign',
         'first_utm_term', 'first_utm_content', 'first_utm_device',
-        'first_utm_devicemodel'
+        'first_utm_devicemodel', 'fbclid', 'msclkid', 'gclid'
     ]
     const cookieKey: any = {
         "visitorId" : 'visitId',
