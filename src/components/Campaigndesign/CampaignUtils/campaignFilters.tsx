@@ -8,11 +8,28 @@ export const getFilterScript = (filters: any = [])=>{
         'utm_devicemodel'
     ]
     const cookieKey: any = {
-        "visitorId" : 'visitId'
+        "visitorId" : 'visitId',
+        'gaclientid': '_ga'
     }
 
    
     let script = `
+
+        const getUserIp = async () => {
+            try {
+                const ipData = await fetch('https://api.ipify.org?format=json');
+                if (ipData.ok) {
+                    const data = await ipData.json();
+                    return data?.ip;
+                }
+                throw new Error('Failed to fetch IP');
+            } catch (error) {
+                console.error('Error fetching IP:', error);
+                return null;
+            }
+        };
+
+        var userIp = await getUserIp()
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -133,6 +150,18 @@ export const getFilterScript = (filters: any = [])=>{
         
         const trafficData = getTrafficDetails()
 
+        function getGaClientId() {
+            try {
+                const gaCookie = document.cookie.split(';').find((cookie) => cookie.trim().startsWith('_ga='));
+                if (gaCookie) {
+                    return gaCookie.split('.').slice(-2).join('.');
+                }
+            } catch (error) {
+                console.error('Error getting GA client ID:', error);
+            }
+            return null;
+        }
+
     
     `
 
@@ -142,14 +171,21 @@ export const getFilterScript = (filters: any = [])=>{
             if(cookieFilter.includes(filter.field)){
                 script = `${script} 
                     var ${filter.field} = getCookie("${cookieKey[filter.field]}")
-                    if(${filter.field} && ${filter.field} != "${filter.value}"){
+                    if(${filter.field} != "${filter.value}"){
                         return
                     }
                 `
             }else if(paramsFilter.includes(filter.field)){
                 script = `${script} 
                     var ${filter.field} = getParams("${filter.field}")
-                    if(${filter.field} && ${filter.field} != "${filter.value}"){
+                    if(${filter.field} != "${filter.value}"){
+                        return
+                    }
+                `
+            }else if(filter.field == 'gaclientid'){
+                script = `${script} 
+                    var ${filter.field} = getCookie("${cookieKey[filter.field]}")
+                    if(!${filter.field}.includes("${filter.value}")){
                         return
                     }
                 `

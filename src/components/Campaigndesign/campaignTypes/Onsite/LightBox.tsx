@@ -8,7 +8,7 @@ export const LightBox = (user: any, content: any, triggerData: any, filters: any
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
     const domReady = `
-    document.addEventListener('DOMContentLoaded', function() {`;
+    document.addEventListener('DOMContentLoaded', async function() {`;
 
     let popUpData = `
         let popUpShown = false;
