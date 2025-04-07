@@ -15,21 +15,6 @@ export const getFilterScript = (filters: any = [])=>{
    
     let script = `
 
-        const getUserIp = async () => {
-            try {
-                const ipData = await fetch('https://api.ipify.org?format=json');
-                if (ipData.ok) {
-                    const data = await ipData.json();
-                    return data?.ip;
-                }
-                throw new Error('Failed to fetch IP');
-            } catch (error) {
-                console.error('Error fetching IP:', error);
-                return null;
-            }
-        };
-
-        var userIp = await getUserIp()
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -188,6 +173,29 @@ export const getFilterScript = (filters: any = [])=>{
                     if(!${filter.field}.includes("${filter.value}")){
                         return
                     }
+                `
+            }else if(filter.field == 'urlpt_ip'){
+                script = `${script} 
+                    const getUserIp = async () => {
+                        try {
+                            const ipData = await fetch('https://api.ipify.org?format=json');
+                            if (ipData.ok) {
+                                const data = await ipData.json();
+                                return data?.ip;
+                            }
+                            throw new Error('Failed to fetch IP');
+                        } catch (error) {
+                            console.error('Error fetching IP:', error);
+                            return null;
+                        }
+                    };
+
+                    var userIp = await getUserIp()
+                    if(userIp != '182.69.180.57'){
+                        return
+                    }
+
+                    
                 `
             }
 
