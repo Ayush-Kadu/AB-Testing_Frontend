@@ -1,5 +1,4 @@
 const baseURL = import.meta.env.VITE_API_URL
-console.log('baseURL: ', baseURL);
 
 export const commonDetails = (user: any) => {
     return `
