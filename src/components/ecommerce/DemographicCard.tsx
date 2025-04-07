@@ -1,19 +1,46 @@
 import { useEffect, useState } from "react";
 import apiCall from "../../utils/apiInterceptor";
 import CountryMap from "./CountryMap";
+import { getLatLngForCity } from "../../utils/geocodeCity";
+
+interface City {
+  city: string;
+  total: number;
+  latLng?: [number, number];
+}
 
 export default function DemographicCard() {
-  const [cities, setCities] = useState<any[]>([]);
+  const [cities, setCities] = useState<City[]>([]);
   const [totalCustomers, setTotalCustomers] = useState<number>(0);
+  const [markers, setMarkers] = useState<any[]>([]);
 
   useEffect(() => {
     async function fetchCities() {
       try {
         const response: any = await apiCall.get(`/dashboard/getvisitorlocation`);
         if (response.success && Array.isArray(response.data)) {
-          setCities(response.data);
-          const total = response.data.reduce((sum: number, city: any) => sum + city.total, 0);
+          const citiesWithCoords: City[] = [];
+
+          for (const city of response.data) {
+            const coords = await getLatLngForCity(city.city);
+            if (coords) {
+              citiesWithCoords.push({
+                ...city,
+                latLng: [coords.lat, coords.lng],
+              });
+            }
+          }
+
+          setCities(citiesWithCoords);
+
+          const total = citiesWithCoords.reduce((sum, city) => sum + city.total, 0);
           setTotalCustomers(total);
+
+          const markerList = citiesWithCoords.map(city => ({
+            latLng: city.latLng,
+            name: `${city.city} (${city.total} customers)`,
+          }));
+          setMarkers(markerList);
         }
       } catch (error) {
         console.error("Error fetching cities:", error);
@@ -25,30 +52,22 @@ export default function DemographicCard() {
 
   return (
     <>
-      {/* Map section at the top */}
-      <div className="px-4 py-6 my-6 overflow-hidden border border-gray-200 rounded-2xl dark:border-gray-800 sm:px-6">
-        <div
-          id="mapOne"
-          className="mapOne map-btn -mx-4 -my-6 h-[212px] w-[252px] 2xsm:w-[307px] xsm:w-[358px] sm:-mx-6 md:w-[668px] lg:w-[634px] xl:w-[393px] 2xl:w-[554px]"
-        >
-          <CountryMap />
+      {/* Map section */}
+      <div className="px-2 py-3 my-3 overflow-hidden border border-gray-200 rounded-2xl dark:border-gray-800 sm:px-6">
+        <div id="mapOne">
+          <CountryMap markers={markers} />
         </div>
       </div>
 
-      {/* List of cities */}
-      {cities.map((city: any, index: number) => {
+      {/* City list */}
+      {cities.map((city, index) => {
         const percentage = totalCustomers
           ? Math.round((city.total / totalCustomers) * 100)
           : 0;
+
         return (
-          <div
-            key={index}
-            className="flex items-center justify-between mt-4"
-          >
+          <div key={index} className="flex items-center justify-between mt-4">
             <div className="flex items-center gap-3">
-              {/* <div className="items-center w-full rounded-full max-w-8">
-                <img src={`./images/country/country-${index + 1}.svg`} alt={city.city} />
-              </div> */}
               <div>
                 <p className="font-semibold text-gray-800 text-theme-sm dark:text-white/90">
                   {city.city}
@@ -58,7 +77,6 @@ export default function DemographicCard() {
                 </span>
               </div>
             </div>
-
             <div className="flex w-full max-w-[140px] items-center gap-3">
               <div className="relative block h-2 w-full max-w-[100px] rounded-sm bg-gray-200 dark:bg-gray-800">
                 <div
@@ -75,5 +93,4 @@ export default function DemographicCard() {
       })}
     </>
   );
-
 }
