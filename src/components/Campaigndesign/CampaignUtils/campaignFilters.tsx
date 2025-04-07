@@ -1,6 +1,6 @@
 export const getFilterScript = (filters: any = [])=>{
 
-    const cookieFilter = ["visitorId"]
+    const cookieFilter = ["visitorId", "urlpt_ref_domain", "urlpt_landing_page", "_fbc", "_fbp"]
     const paramsFilter = [
         'utm_source', 'utm_medium', 'utm_campaign',
         'utm_term', 'utm_content', 'utm_device',
@@ -11,10 +11,18 @@ export const getFilterScript = (filters: any = [])=>{
         'first_utm_term', 'first_utm_content', 'first_utm_device',
         'first_utm_devicemodel', 'fbclid', 'msclkid', 'gclid'
     ]
+
+    const locationFilter = [
+        'country', 'state', 'city'
+    ]
     const cookieKey: any = {
         "visitorId" : 'visitId',
-        'gaclientid': '_ga'
+        'gaclientid': '_ga',
+        "_fbc": "_fbc",
+        "_fbp": "_fbp"
     }
+
+
 
    
     let script = `
@@ -196,7 +204,7 @@ export const getFilterScript = (filters: any = [])=>{
                     };
 
                     var userIp = await getUserIp()
-                    if(userIp != '182.69.180.57'){
+                    if(userIp != "${filter.value}"){
                         return
                     }
 
@@ -225,6 +233,40 @@ export const getFilterScript = (filters: any = [])=>{
                         return
                     }
                                 `
+            }else if(locationFilter.includes(filter.field)){
+                script = `${script} 
+                    const getUserLocation = async () => {
+                        try {
+                            const response = await fetch('https://ipapi.co/json/');
+                            if (response.ok) {
+                                const data = await response.json();
+                                console.log('Location Data:', data);
+                                return {
+                                    ip: data.ip,
+                                    city: data.city,
+                                    region: data.region,
+                                    country: data.country_name,
+                                    postal: data.postal,
+                                    timezone: data.timezone,
+                                    latitude: data.latitude,
+                                    longitude: data.longitude
+                                };
+                            }
+                            throw new Error('Failed to fetch location');
+                        } catch (error) {
+                            console.error('Error fetching location:', error);
+                            return null;
+                        }
+                    };
+                    
+                    const userLocation = await getUserLocation();
+                    console.log('userLocation: ', userLocation);
+                    if(userLocation["${filter.field}"]?.toLowerCase() != "${filter.value}".toLowerCase()){
+                        return
+                    }
+                    
+                    
+                `
             }
 
         }
