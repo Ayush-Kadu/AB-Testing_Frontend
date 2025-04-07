@@ -34,7 +34,9 @@ interface CampaignActionProps {
   setRegion: any;
   timerTime: any;
   setTimerTime: any
-  hours: any
+  hours: any,
+  filters: any,
+  setFilters: any
 }
 
 interface Filter {
@@ -43,6 +45,7 @@ interface Filter {
   option2: any[];
   value?: any;
 }
+
 
 interface Box {
   id: number;
@@ -76,11 +79,18 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   region,
   setRegion,
   timerTime,
-  setTimerTime
+  setTimerTime,
+  filters,
+  setFilters
 }) => {
   const [campaignTypes, setFirstSelectOptions] = useState<any>([])
   const [campaignActions, setCampaignActions] = useState<any>([])
   const [filteredActions, setFilteredActions] = useState<any>([]);
+  const defFilter = {
+    field: '',
+    condition: '',
+    value: ''
+  }
 
   const getType = async () => {
     try {
@@ -198,118 +208,74 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     startTimer();
   }, []);
 
-  const initialBoxState: Box[] = [
-    {
-      id: 1,
-      filters: [
-        {
-          id: 1,
-          option1: [
-            "Region",
-            "Id",
-            "User Ip",
-            "Url",
-            "Ref",
-            "Domain",
-            "gaClientId",
-            "Original Ref",
-            "Organic Source",
-            "User Agent",
-            "Url Base",
-            "UTM Source",
-            "UTM Medium",
-            "UTM Campaign",
-            "Traffic source",
-            "City",
-            "State",
-            "DeviceInfo",
-            "DeviceType",
-          ],
-          option2: [
-            "Contains",
-            "Starts with",
-            "Ends with",
-            "Does not equal",
-            "Does not contain",
-            "Does not start with",
-            "Does not end with",
-            "Less than",
-            "Less than or equal to",
-            "Greater than",
-            "Greater than or equal to",
-          ],
-        },
-      ],
-    },
-  ];
 
-  const [box, setBox] = useState<Box[]>(initialBoxState);
 
-  const handleAddBox = () => {
-    const newBox: Box = {
-      id: box.length + 1,
-      filters: [initialBoxState[0].filters[0]],
-    };
-    setBox([...box, newBox]);
-  };
+  // const handleAddBox = () => {
+  //   const newBox: Box = {
+  //     id: box.length + 1,
+  //     filters: [initialBoxState[0].filters[0]],
+  //   };
+  //   setBox([...box, newBox]);
+  // };
 
-  const handleRemoveBox = () => {
-    if (box.length > 1) {
-      const updatedBox = [...box];
-      updatedBox.pop();
-      setBox(updatedBox);
-    }
-  };
+  // const handleRemoveBox = () => {
+  //   if (box.length > 1) {
+  //     const updatedBox = [...box];
+  //     updatedBox.pop();
+  //     setBox(updatedBox);
+  //   }
+  // };
 
-  const handleAddFilter = (index: number) => {
-    const newFilter = {
-      id: box[index].filters.length + 1,
-      option1: [
-        "Region",
-        "Traffic source",
-        "City",
-        "State",
-        "UTM Source",
-        "UTM Medium",
-        "UTM Campaign",
-      ],
-      option2: [
-        "Contains",
-        "Starts with",
-        "Ends with",
-        "Does not equal",
-        "Does not contain",
-        "Does not start with",
-        "Does not end with",
-        "Less than",
-        "Less than or equal to",
-        "Greater than",
-        "Greater than or equal to",
-      ],
-    };
+  // const handleAddFilter = (index: number) => {
+  //   const newFilter = {
+  //     id: box[index].filters.length + 1,
+  //     option1: [
+  //       "Region",
+  //       "Traffic source",
+  //       "City",
+  //       "State",
+  //       "UTM Source",
+  //       "UTM Medium",
+  //       "UTM Campaign",
+  //     ],
+  //     option2: [
+  //       "Contains",
+  //       "Starts with",
+  //       "Ends with",
+  //       "Does not equal",
+  //       "Does not contain",
+  //       "Does not start with",
+  //       "Does not end with",
+  //       "Less than",
+  //       "Less than or equal to",
+  //       "Greater than",
+  //       "Greater than or equal to",
+  //     ],
+  //   };
 
-    const updatedBox = [...box];
-    updatedBox[index].filters.push(newFilter);
-    setBox(updatedBox);
-  };
+  //   const updatedBox = [...box];
+  //   updatedBox[index].filters.push(newFilter);
+  //   setBox(updatedBox);
+  // };
 
-  const handleRemoveFilter = (boxIndex: number, filterIndex: number) => {
-    const updatedBox = [...box];
-    updatedBox[boxIndex].filters.splice(filterIndex, 1);
-    setBox(updatedBox);
-  };
+  // const handleRemoveFilter = (boxIndex: number, filterIndex: number) => {
+  //   const updatedBox = [...box];
+  //   updatedBox[boxIndex].filters.splice(filterIndex, 1);
+  //   setBox(updatedBox);
+  // };
 
   const handleShow = () => {
     setShow(true);
+    setFilters([defFilter])
   };
 
-  useEffect(() => {
-    const noFiltersLeft = box.every((item) => item.filters.length === 0);
-    if (noFiltersLeft) {
-      setShow(false);
-      setBox(initialBoxState);
-    }
-  }, [box, initialBoxState]);
+  // useEffect(() => {
+  //   const noFiltersLeft = box.every((item) => item.filters.length === 0);
+  //   if (noFiltersLeft) {
+  //     setShow(false);
+  //     setBox(initialBoxState);
+  //   }
+  // }, [box, initialBoxState]);
 
 
 
@@ -323,12 +289,82 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     }
   }, [campaignType, campaignActions]);
 
-  const handleTimerTime = (e: any)=>{
+  const handleTimerTime = (e: any) => {
     const hours = e?.target.value
     const formattedTime = getTimeAfterHours(hours)
-    setTimerTime(formattedTime)    
+    setTimerTime(formattedTime)
     setHours(hours)
   }
+
+  const [dropDownData, setDropDownData] = useState<any>([])
+
+  const getFilters = async () => {
+    try {
+      const filters: any = await apiCall.get('filters')
+      if (filters.success) {
+        setDropDownData(filters.data)
+      }
+      console.log('filters: ', filters);
+    } catch (error) {
+      console.log('error: ', error);
+
+    }
+  }
+
+  useEffect(() => {
+    getFilters()
+  }, [])
+
+  const addFilters = () => {
+    setFilters((prev: any) => [...prev, defFilter])
+  }
+
+  const removeFilter = (index: number) => {
+    setFilters((prev: any) => prev.filter((_: any, i: any) => i !== index));
+  };
+
+  const handleFilterChange = (index: any, e: any) => {
+    const value = e.target.value
+    setFilters((prev: any) =>
+      prev.map((item: any, i: any) =>
+        i === index ? { ...item, field: value } : item
+      )
+    );
+
+  }
+  const handleConditionChange = (index: any, e: any) => {
+    const value = e.target.value
+    setFilters((prev: any) =>
+      prev.map((item: any, i: any) =>
+        i === index ? { ...item, condition: value } : item
+      )
+    );
+  }
+  const handleValueChanges = (index: any, e: any) => {
+    const value = e.target.value
+    setFilters((prev: any) =>
+      prev.map((item: any, i: any) =>
+        i === index ? { ...item, value: value } : item
+      )
+    );
+  }
+
+  const filterCondition = [
+    { label: "Equals to", value: "equalsTo" },
+    { label: "Contains", value: "contains" },
+    { label: "Starts with", value: "startsWith" },
+    { label: "Ends with", value: "endsWith" },
+    { label: "Does not equal", value: "doesNotEqual" },
+    { label: "Does not contain", value: "doesNotContain" },
+    { label: "Does not start with", value: "doesNotStartWith" },
+    { label: "Does not end with", value: "doesNotEndWith" },
+    { label: "Less than", value: "lessThan" },
+    { label: "Less than or equal to", value: "lessThanOrEqualTo" },
+    { label: "Greater than", value: "greaterThan" },
+    { label: "Greater than or equal to", value: "greaterThanOrEqualTo" },
+  ];
+
+
 
   return (
     <div style={{ width: "100%" }}>
@@ -383,7 +419,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
       {campaignAction === 'CowntDown Timer' && (
         <>
-        
+
           <input
             type="number"
             value={hours}
@@ -456,85 +492,75 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       </button>
 
       {show &&
-        box.map((item, boxIndex) => (
-          <div key={boxIndex} className="container-filter">
-            {item.filters.map((filter, filterIndex) => (
-              <div key={filter.id} className="filter-conatiner-option">
-                <select
-                  className="select-filter"
-                  value={filter.option1[0]}
-                  onChange={(e) => {
-                    const updatedBox = [...box];
-                    updatedBox[boxIndex].filters[filterIndex].option1[0] =
-                      e.target.value;
-                    setBox(updatedBox);
-                  }}
-                >
-                  <option value="">Select Options</option>
-                  {filter.option1.map((option, optionIndex) => (
-                    <option key={optionIndex} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className="select-filter"
-                  value={filter.option2[0]}
-                  onChange={(e) => {
-                    const updatedBox = [...box];
-                    updatedBox[boxIndex].filters[filterIndex].option2[0] =
-                      e.target.value;
-                    setBox(updatedBox);
-                  }}
-                >
-                  <option value="">Conditions</option>
-                  {filter.option2.map((option, optionIndex) => (
-                    <option key={optionIndex} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  className="input-filter-value"
-                  placeholder="enter your value"
-                  value={filter.value}
-                  onChange={(e) => {
-                    const updatedBox = [...box];
-                    updatedBox[boxIndex].filters[filterIndex].value =
-                      e.target.value;
-                    setBox(updatedBox);
-                  }}
-                />
-                <button
-                  className="filter-btn"
-                  onClick={() => handleRemoveFilter(boxIndex, filterIndex)}
-                >
-                  -
-                </button>
-                <button
-                  className="filter-btn increament-btn"
-                  onClick={() => handleAddFilter(boxIndex)}
-                >
-                  +
-                </button>
-              </div>
-            ))}
-            {box.length > 1 && (
-              <button className="Narrowbtn" onClick={() => handleRemoveBox()}>
-                Remove Narrow
+        filters?.map((item: any, boxIndex: any) => (
+          <div
+            key={boxIndex}
+            className="container-filter p-4 border rounded-md shadow-sm mb-4 w-full flex flex-col gap-4"
+          >
+            {/* Row 1 - Dropdowns */}
+            <div className="flex gap-4 w-full">
+              <select
+                className="border border-gray-300 rounded-md p-2 flex-1"
+                value={filters[boxIndex]?.display}
+                onChange={(e) => handleFilterChange(boxIndex, e)}
+              >
+                <option value="">Select Field</option>
+                {dropDownData.map((item: any, index: number) => (
+                  <option key={index} value={item.value}>
+                    {item.display}
+                  </option>
+                ))}
+              </select>
+
+
+              {/* <select
+                className="border border-gray-300 rounded-md p-2 flex-1"
+                value={filters[boxIndex].conditionDisplay}
+                onChange={(e) => handleConditionChange(boxIndex, e)}
+              >
+                <option value="">Select Condition</option>
+                {filterCondition.map((condition) => (
+                  <option key={condition.value} value={condition.value}>
+                    {condition.label}
+                  </option>
+                ))}
+              </select> */}
+            </div>
+
+            {/* Row 2 - Input + Buttons */}
+            <div className="flex gap-4 w-full items-center">
+              <input
+                onChange={(e)=>handleValueChanges(boxIndex, e)}
+                type="text"
+                value={filters[boxIndex].value || ''}
+                placeholder="Enter value"
+                className="border border-gray-300 rounded-md p-2 flex-1"
+              />
+
+              <button
+                className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+                onClick={addFilters}
+              >
+                +
               </button>
-            )}
+
+              <button
+                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+                onClick={() => removeFilter(boxIndex)}
+              >
+                –
+              </button>
+            </div>
           </div>
         ))}
 
-      {/* {show && (
-        <>
-          <button className="Narrowbtn" onClick={handleAddBox}>
-            Narrow
-          </button>
-        </>
-      )} */}
+
+
+
+
+
+
+
 
       <br />
       <br />
