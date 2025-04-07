@@ -246,6 +246,7 @@ export const LightBox = (user: any, content: any, triggerData: any, filters: any
             showPopup()
         })`;
     }
+    //live
 
 
     return `
