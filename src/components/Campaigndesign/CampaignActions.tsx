@@ -513,7 +513,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
               </select>
 
 
-              <select
+              {/* <select
                 className="border border-gray-300 rounded-md p-2 flex-1"
                 value={filters[boxIndex].conditionDisplay}
                 onChange={(e) => handleConditionChange(boxIndex, e)}
@@ -524,7 +524,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
                     {condition.label}
                   </option>
                 ))}
-              </select>
+              </select> */}
             </div>
 
             {/* Row 2 - Input + Buttons */}
