@@ -27,7 +27,8 @@ export const PublishCode = async (
   trafficSource: any,
   buttonText: string,
   termsCondition: string,
-  timerTime: any
+  timerTime: any,
+  filters: any
 ) => {
   const newCampaignData = {
     clientId: user._id,
@@ -50,7 +51,8 @@ export const PublishCode = async (
     trafficSource,
     buttonText,
     termsCondition,
-    timerTime
+    timerTime,
+    filters
   };
 
   let contentPopup = "";
@@ -70,7 +72,7 @@ export const PublishCode = async (
 
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
-      const lightBox = LightBox(user, content, triggerData)
+      const lightBox = LightBox(user, content, triggerData, { filters })
       contentPopup = `
         const userId = "${user?._id}";
         ${lightBox}`
@@ -525,7 +527,7 @@ export const updateCampaign = async (
   let contentPopup = "";
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
-      const sideBarContent = LightBox(user, content, triggerData)
+      const sideBarContent = LightBox(user, content, triggerData, "{ filters}")
       contentPopup = `
         const userId = "${user?._id}";
         ${sideBarContent}`
