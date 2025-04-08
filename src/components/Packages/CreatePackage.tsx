@@ -20,15 +20,13 @@ const AddPackage = () => {
     const [packageId, setPackageId] = useState<any>(queryParams.get('id'))
     const [campaignType, setCampaignType] = useState([])
     const [campaignActions, setCampaignActions] = useState<any>([])
-
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>([]);
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>([]);
     const [selectedBillingCycle, setSelectedBillingCycle] = useState(null);
+    const [campaignTriggers, setCampaignTriggers] = useState<any>([]);
+    const [selectedTriggers, setSelectedTriggers] = useState<any>([]);
 
-    console.log("filteredActions", filteredActions);
-    console.log("campaignType", campaignType);
-    console.log("selectedSubCategory", selectedSubCategory);
 
 
 
@@ -50,6 +48,18 @@ const AddPackage = () => {
                 setCampaignActions(campaignType.data || [])
             }
             console.log('campaignType: ', campaignType);
+        } catch (error) {
+            toast.error('Error fetching package details.');
+        }
+    }
+
+    const getTrigger = async () => {
+        try {
+            const campaignTrigger: any = await apiCall.get('/campaign/get-campaign-triggers')
+            if (campaignTrigger.success) {
+                setCampaignTriggers(campaignTrigger.data || [])
+            }
+            console.log('campaignTrigger: ', campaignTrigger);
         } catch (error) {
             toast.error('Error fetching package details.');
         }
@@ -80,6 +90,7 @@ const AddPackage = () => {
     useEffect(() => {
         getType()
         getTAction()
+        getTrigger()
     }, [])
 
 
@@ -102,9 +113,9 @@ const AddPackage = () => {
             setValue('name', packageData.name);
             setValue('price', packageData.price);
             setValue('billingCycle', packageData.billingCycle);
-            setValue("triggerType", packageData.triggerType);
             setValue("noOfCampaign", packageData.noOfCampaign);
             setValue("noOfVisitors", packageData.noOfVisitors);
+            setValue("description", packageData.description);
 
             // Prefill feature inputs
             setFeatureInputs(packageData.features.length > 0 ? packageData.features : ['']);
@@ -130,6 +141,14 @@ const AddPackage = () => {
             setSelectedBillingCycle(prefilledBillingCycle);
             setValue("billingCycle", prefilledBillingCycle);
 
+            const formattedTriggers = Array.isArray(packageData.triggerType)
+                ? packageData.triggerType.map((trigger: string) => ({ label: trigger, value: trigger }))
+                : [];
+
+            setSelectedTriggers(formattedTriggers);
+            setValue("triggerType", formattedTriggers);
+
+
         } catch (error: any) {
             toast.error(error.message || 'Error fetching package details.');
         }
@@ -142,7 +161,9 @@ const AddPackage = () => {
             ...data,
             category: data.category.map((item: any) => item.value),
             subCategory: data.subCategory.map((item: any) => item.value),
-            billingCycle: data.billingCycle.value
+            billingCycle: data.billingCycle.value,
+            triggerType: data.triggerType.map((item: any) => item.value)
+
         };
 
         console.log("Formatted Data", formattedData);
@@ -246,7 +267,7 @@ const AddPackage = () => {
                                 setSelectedBillingCycle(selected);
                                 setValue("billingCycle", selected);
                             }}
-                            placeholder="Billing Cycle"
+                            placeholder="Enter Billing Cycle"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -266,7 +287,7 @@ const AddPackage = () => {
                                 setSelectedCategory(selected);
                                 setValue("category", selected);
                             }}
-                            placeholder="Category"
+                            placeholder="Enter Category"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -287,7 +308,7 @@ const AddPackage = () => {
                                 setSelectedSubCategory(selected);
                                 setValue("subCategory", selected);
                             }}
-                            placeholder="Subcategory"
+                            placeholder="Enter Subcategory"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -298,12 +319,18 @@ const AddPackage = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Trigger Type <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="text"
-                            {...register("triggerType", { required: "Trigger Type is required" })}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Enter Trigger Type"
+                        <Select
+                            isMulti
+                            options={campaignTriggers}
+                            value={selectedTriggers}
+                            onChange={(selected: any) => {
+                                setSelectedTriggers(selected);
+                                setValue("triggerType", selected);
+                            }}
+                            placeholder="Enter TriggerType"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
+
 
                         {errors.triggerType && <p className="text-red-500 text-sm mt-1">{errors.triggerType.message as string}</p>}
                     </div>
@@ -344,6 +371,31 @@ const AddPackage = () => {
                         />
                         {errors.noOfVisitors && <p className="text-red-500 text-sm mt-1">{errors.noOfVisitors.message as string}</p>}
                     </div>
+
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-gray-700">
+                            Description <span className="text-red-500">*</span>
+                        </label>
+                        <textarea
+                            {...register("description", {
+                                required: "Description is required.",
+                                maxLength: {
+                                    value: 500,
+                                    message: "Description cannot exceed 500 characters."
+                                }
+                            })}
+                            defaultValue=""
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
+                                appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="Enter Description"
+                        />
+                        {errors.description && (
+                            <p className="text-red-500 text-sm mt-1">
+                                {errors.description.message as string}
+                            </p>
+                        )}
+                    </div>
+
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">

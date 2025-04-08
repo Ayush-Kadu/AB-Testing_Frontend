@@ -113,7 +113,7 @@ export default function DemographicCard() {
                     {city.city}
                   </p>
                   <span className="block text-gray-500 text-theme-xs dark:text-gray-400">
-                    {city.total} Customers
+                    {city.total} Visitors
                   </span>
                 </div>
               </div>
