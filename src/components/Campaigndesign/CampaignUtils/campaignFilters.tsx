@@ -167,20 +167,17 @@ export const getFilterScript = (filters: any = [])=>{
             if(filters && filters.length){
                 for(let i = 0; i<filters.length; i++){
                     const filter: any = filters[i]
-                    console.log('filter.field ', filter.field == 'urlpt_ref_domain');
-
-                    console.log('firstTouchUTM.includes(filter.field): ', firstTouchUTM.includes(filter.field));
             if(cookieFilter.includes(filter.field)){
                 script = `${script} 
                     var ${filter.field} = getCookie("${cookieKey[filter.field]}")
-                    if(${filter.field} != "${filter.value}"){
+                    if (!${filter.field}?.includes("${filter.value}")) {
                         return
                     }
                 `
             }else if(paramsFilter.includes(filter.field)){
                 script = `${script} 
                     var ${filter.field} = getParams("${filter.field}")
-                    if(${filter.field} != "${filter.value}"){
+                    if (!${filter.field}?.includes("${filter.value}")) {
                         return
                     }
                 `
@@ -208,7 +205,7 @@ export const getFilterScript = (filters: any = [])=>{
                     };
 
                     var userIp = await getUserIp()
-                    if(userIp != "${filter.value}"){
+                    if (!userIp?.includes("${filter.value}")) {
                         return
                     }
 
@@ -233,7 +230,7 @@ export const getFilterScript = (filters: any = [])=>{
                     
                     let firstUTMParam = getFirstUTM("${filter.field}")
 
-                    if(firstUTMParam != "${filter.value}"){
+                    if (!firstUTMParam?.includes("${filter.value}")) {
                         return
                     }
                                 `
@@ -265,7 +262,7 @@ export const getFilterScript = (filters: any = [])=>{
                     
                     const userLocation = await getUserLocation();
                     console.log('userLocation: ', userLocation);
-                    if(userLocation["${filter.field}"]?.toLowerCase() != "${filter.value}".toLowerCase()){
+                    if (!userLocation["${filter.field}"]?.toLowerCase()?.includes("${filter.value}".toLowerCase())) {
                         return
                     }
                     

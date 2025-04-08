@@ -83,7 +83,7 @@ export const PublishCode = async (
         const userId = "${user?._id}";
         ${welcomeMat}`
     } else if (campaignAction === "Content Unlock") {
-      const contentUnlock = ContentUnlock(user, content, triggerData)
+      const contentUnlock = ContentUnlock(user, content, triggerData,  { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${contentUnlock}`
@@ -540,7 +540,7 @@ export const updateCampaign = async (
         const userId = "${user?._id}";
         ${welcomeMat}`
     } else if (campaignAction === "Content Unlock") {
-      const contentUnlock = ContentUnlock(user, content, triggerData)
+      const contentUnlock = ContentUnlock(user, content, triggerData,  { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${contentUnlock}`

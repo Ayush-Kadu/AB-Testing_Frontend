@@ -1,8 +1,11 @@
+import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, postVisitorData } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
-export const ContentUnlock = (user: any, content: any, triggerData: any) => {
+export const ContentUnlock = (user: any, content: any, triggerData: any, filters: any) => {
+    const filtersScript = getFilterScript(filters.filters)
+
     const commonData = commonDetails(user);
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
@@ -132,6 +135,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any) => {
 
     return `
         ${domReady}
+        ${filtersScript}
         ${commonData}
         ${popUpData}
     `;
