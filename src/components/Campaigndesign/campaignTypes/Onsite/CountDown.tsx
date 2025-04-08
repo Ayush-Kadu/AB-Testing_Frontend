@@ -1,12 +1,15 @@
+import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
-export const Countdown = (user: any, content: any, triggerData: any) => {
+export const Countdown = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
-    
+    const filtersScript = getFilterScript(filters.filters)
+
+
     const domReady = `
-    document.addEventListener('DOMContentLoaded', function() {`;
+    document.addEventListener('DOMContentLoaded', async function() {`;
 
     let popUpData = `
         let popUpShown = false;
@@ -365,16 +368,16 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
         popUpData = `${popUpData}
     ${TimeOnPage(triggerData.timeOnPage)}
     `;
-    }else if (triggerData.triggerType === "scroll") {
+    } else if (triggerData.triggerType === "scroll") {
         popUpData = `${popUpData}
         ${Scroll(triggerData.scrollPercentage)}`;
-    }else if (triggerData.triggerType === "Exit intent") {
+    } else if (triggerData.triggerType === "Exit intent") {
         popUpData = `${popUpData}
         ${ExitIntent()}`;
-    }else if (triggerData.triggerType === "Date And Time") {
+    } else if (triggerData.triggerType === "Date And Time") {
         popUpData = `${popUpData}
         ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
-    }else {
+    } else {
         popUpData = `${popUpData}
             showPopup()
         })`;
@@ -383,6 +386,7 @@ export const Countdown = (user: any, content: any, triggerData: any) => {
 
     return `
         ${domReady}
+        ${filtersScript}
         ${commonData}
         ${popUpData}
     `;

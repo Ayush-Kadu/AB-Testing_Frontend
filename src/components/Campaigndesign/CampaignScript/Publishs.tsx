@@ -238,7 +238,7 @@ export const PublishCode = async (
           }
       `;
     } else if (campaignAction === "CowntDown Timer") {
-      const countDown = Countdown(user, content, triggerData)
+      const countDown = Countdown(user, content, triggerData, { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${countDown}`
@@ -1199,7 +1199,7 @@ export const updateCampaign = async (
           }
       `;
     } else if (campaignAction === "CowntDown Timer") {
-      const countDown = Countdown(user, content, triggerData)
+      const countDown = Countdown(user, content, triggerData, { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${countDown}`
