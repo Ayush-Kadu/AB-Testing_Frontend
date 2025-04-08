@@ -286,7 +286,6 @@ export const getFilterScript = (filters: any = [])=>{
                     }    
                 `
             }else if(filter.field == 'urlpt_ref_domain'){
-                console.log('-----------')
                 script = `${script} 
                     function getReferringDomain() {
                         const referrer = document.referrer;
@@ -304,6 +303,58 @@ export const getFilterScript = (filters: any = [])=>{
                         return
                     }    
                 `
+            }else if(filter.field == 'urlpt_url_base'){
+                script = `${script} 
+                    var fullUrl = window.location.hostname;
+                    if(!fullUrl.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'organic_source'){
+                script = `${script} 
+                    var organicSource = trafficData.organicSource;
+                    if(!organicSource.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'traffic_source'){
+                script = `${script} 
+                    var organicSourceStr = trafficData.trafficSource;
+                    if(!organicSource.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'first_traffic_source'){
+                script = `${script} 
+                    var organicSourceStr = trafficData.firstTrafficSource;
+                    if(!organicSource.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'user_agent'){
+                script = `${script} 
+                    ${deviceInfoScript}
+                    var deviceInfo = getUserDeviceInfo()
+                    if(!deviceInfo?.userAgent?.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'utm_devicemodel'){
+                script = `${script} 
+                    ${deviceInfoScript}
+                    var deviceInfo = getUserDeviceInfo()
+                    if(!deviceInfo?.deviceModel?.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'utm_device'){
+                script = `${script} 
+                    ${deviceInfoScript}
+                    var deviceInfo = getUserDeviceInfo()
+                    if(!deviceInfo?.utm_device?.includes("${filter.value}")){
+                        return
+                    }    
+                `
             }
 
         }
@@ -311,3 +362,75 @@ export const getFilterScript = (filters: any = [])=>{
     
     return script
 }
+
+
+const deviceInfoScript = `
+    function getUserDeviceInfo() {
+        const userAgent = navigator.userAgent;
+        const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+        const isTablet = /Tablet|iPad/i.test(userAgent);
+        const isTV = /TV/i.test(userAgent);
+        const isMac = /Macintosh|MacIntel|MacPPC|Mac68K/i.test(userAgent);
+        const isWindows = /Win32|Win64|Windows|WinCE/i.test(userAgent);
+        const isLinux = /Linux/i.test(userAgent) && !isMobile;
+
+        let deviceType = 'Desktop';
+        let os = 'Unknown';
+        let deviceModel = 'Unknown';
+
+        if (isMobile) {
+            deviceType = 'Mobile';
+            if (/Android/i.test(userAgent)) {
+                os = 'Android';
+                const androidMatch = userAgent.match(/\(Linux;.*?; ([^;]+)(?:Build|[;)])/i);
+                if (androidMatch && androidMatch[1]) {
+                    deviceModel = androidMatch[1].trim();
+                }
+            } else if (/iPhone|iPod/i.test(userAgent)) {
+                os = 'iOS';
+                deviceModel = /iPhone|iPod/i.test(userAgent) ?
+                    (userAgent.match(/iPhone\s*([^;]+)/i) ?
+                        userAgent.match(/iPhone\s*([^;]+)/i)[1] : 'iPhone') : 'iPod';
+            } else if (/Windows Phone/i.test(userAgent)) {
+                os = 'Windows Phone';
+            }
+        } else if (isTablet) {
+            deviceType = 'Tablet';
+            if (/iPad/i.test(userAgent)) {
+                os = 'iOS';
+                deviceModel = 'iPad';
+            } else if (/Android/i.test(userAgent)) {
+                os = 'Android';
+                deviceModel = 'Android Tablet';
+            }
+        } else if (isTV) {
+            deviceType = 'TV';
+        } else {
+            if (isMac) os = 'MacOS';
+            else if (isWindows) os = 'Windows';
+            else if (isLinux) os = 'Linux';
+        }
+
+        let browser = 'Unknown';
+        if (/Chrome/i.test(userAgent) && !/Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Chrome';
+        else if (/Firefox/i.test(userAgent)) browser = 'Firefox';
+        else if (/Safari/i.test(userAgent) && !/Chrome|Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Safari';
+        else if (/Edge/i.test(userAgent)) browser = 'Edge';
+        else if (/Opera|OPR/i.test(userAgent)) browser = 'Opera';
+        else if (/MSIE|Trident/i.test(userAgent)) browser = 'Internet Explorer';
+
+        return {
+            screenWidth: window.screen.width,
+            screenHeight: window.screen.height,
+            deviceType: deviceType,
+            deviceModel: deviceModel,
+            os: os,
+            browser: browser,
+            language: navigator.language || navigator.userLanguage,
+            colorDepth: window.screen.colorDepth,
+            pixelRatio: window.devicePixelRatio || 1,
+            touchScreen: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
+            userAgent: userAgent
+        };
+    }
+`
