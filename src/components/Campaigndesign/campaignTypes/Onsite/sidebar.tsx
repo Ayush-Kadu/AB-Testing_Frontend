@@ -1,7 +1,10 @@
+import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-export const sideBar = (user: any, content: any, triggerData: any) => {
+export const sideBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
+    const filtersScript = getFilterScript(filters.filters)
+    
     const domReady = `
     document.addEventListener('DOMContentLoaded', function() {`;
     
@@ -188,6 +191,7 @@ export const sideBar = (user: any, content: any, triggerData: any) => {
 
     return `
         ${domReady}
+        ${filtersScript}
         ${commonData}
         ${popUpData}
     `;

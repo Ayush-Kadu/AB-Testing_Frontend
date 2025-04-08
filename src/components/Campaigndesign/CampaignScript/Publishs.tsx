@@ -88,7 +88,7 @@ export const PublishCode = async (
         const userId = "${user?._id}";
         ${contentUnlock}`
     } else if (campaignAction === "Side Bar") {
-      const sideBarContent = sideBar(user, content, triggerData)
+      const sideBarContent = sideBar(user, content, triggerData, { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${sideBarContent}`
@@ -545,7 +545,7 @@ export const updateCampaign = async (
         const userId = "${user?._id}";
         ${contentUnlock}`
     } else if (campaignAction === "Side Bar") {
-      const sideBarContent = sideBar(user, content, triggerData)
+      const sideBarContent = sideBar(user, content, triggerData, { filters})
       contentPopup = `
           const userId = "${user?._id}";
           ${sideBarContent}`
