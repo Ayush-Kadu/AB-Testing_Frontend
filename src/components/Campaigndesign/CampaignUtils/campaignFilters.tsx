@@ -1,6 +1,6 @@
 export const getFilterScript = (filters: any = [])=>{
 
-    const cookieFilter = ["visitorId", "urlpt_ref_domain", "urlpt_landing_page", "_fbc", "_fbp", "urlpt_original_ref"]
+    const cookieFilter = ["visitorId", "urlpt_landing_page", "_fbc", "_fbp", "urlpt_original_ref"]
     const paramsFilter = [
         'utm_source', 'utm_medium', 'utm_campaign',
         'utm_term', 'utm_content', 'utm_device',
@@ -167,7 +167,7 @@ export const getFilterScript = (filters: any = [])=>{
             if(filters && filters.length){
                 for(let i = 0; i<filters.length; i++){
                     const filter: any = filters[i]
-                    console.log('filter.field ', filter.field == 'urlpt_ref');
+                    console.log('filter.field ', filter.field == 'urlpt_ref_domain');
 
                     console.log('firstTouchUTM.includes(filter.field): ', firstTouchUTM.includes(filter.field));
             if(cookieFilter.includes(filter.field)){
@@ -275,6 +275,32 @@ export const getFilterScript = (filters: any = [])=>{
                 script = `${script} 
                     var referrer = document.referrer;
                     if(referrer.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'urlpt_url'){
+                script = `${script} 
+                    var fullUrl = window.location.href;
+                    if(!fullUrl.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'urlpt_ref_domain'){
+                console.log('-----------')
+                script = `${script} 
+                    function getReferringDomain() {
+                        const referrer = document.referrer;
+                        if (!referrer) return null;
+                        try {
+                            const url = new URL(referrer);
+                            return url.hostname; // e.g., "example.com"
+                        } catch (error) {
+                            return null; // Invalid URL
+                        }
+                    }
+                        
+                    var refDomain = getReferringDomain()
+                    if(!refDomain.includes("${filter.value}")){
                         return
                     }    
                 `
