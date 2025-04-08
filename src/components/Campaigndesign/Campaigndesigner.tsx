@@ -14,7 +14,6 @@ import { useSidebar } from "../../context/SidebarContext";
 
 
 
-// Define types for state variables
 type CampaignData = {
   campaign: {
     heading: any;
