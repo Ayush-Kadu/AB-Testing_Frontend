@@ -1,6 +1,6 @@
 export const getFilterScript = (filters: any = [])=>{
 
-    const cookieFilter = ["visitorId", "urlpt_ref_domain", "urlpt_landing_page", "_fbc", "_fbp"]
+    const cookieFilter = ["visitorId", "urlpt_ref_domain", "urlpt_landing_page", "_fbc", "_fbp", "urlpt_original_ref"]
     const paramsFilter = [
         'utm_source', 'utm_medium', 'utm_campaign',
         'utm_term', 'utm_content', 'utm_device',
@@ -21,6 +21,8 @@ export const getFilterScript = (filters: any = [])=>{
         "_fbc": "_fbc",
         "_fbp": "_fbp"
     }
+
+
 
 
 
@@ -165,6 +167,8 @@ export const getFilterScript = (filters: any = [])=>{
             if(filters && filters.length){
                 for(let i = 0; i<filters.length; i++){
                     const filter: any = filters[i]
+                    console.log('filter.field ', filter.field == 'urlpt_ref');
+
                     console.log('firstTouchUTM.includes(filter.field): ', firstTouchUTM.includes(filter.field));
             if(cookieFilter.includes(filter.field)){
                 script = `${script} 
@@ -266,6 +270,13 @@ export const getFilterScript = (filters: any = [])=>{
                     }
                     
                     
+                `
+            }else if(filter.field == 'urlpt_ref'){
+                script = `${script} 
+                    var referrer = document.referrer;
+                    if(referrer.includes("${filter.value}")){
+                        return
+                    }    
                 `
             }
 
