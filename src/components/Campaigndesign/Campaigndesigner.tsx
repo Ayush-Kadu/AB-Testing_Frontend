@@ -31,7 +31,8 @@ type CampaignData = {
     buttonText: string;
     termsCondition: string;
     timerTime: string;
-    hours: any
+    hours: any;
+    filters: any;
   };
 };
 
@@ -130,6 +131,14 @@ export const Campaigndesigner: React.FC = () => {
 
           if (response.ok) {
             const campaignData: CampaignData = await response.json();
+            if(campaignData?.campaign?.filters?.length){
+              console.log('campaignData: ', campaignData);
+              const filters = campaignData?.campaign?.filters || []
+              console.log('filters: ', filters);
+              setTimeout(() => {
+                setFilters((prev: any) => [...prev, ...filters])
+              }, 500);
+            }
             setTimeout(() => {
               setHeading(campaignData.campaign.heading);
             }, 500);
@@ -163,6 +172,10 @@ export const Campaigndesigner: React.FC = () => {
     }
   }, [id]);
 
+  useEffect(()=>{
+    console.log('filters changes', filters)
+  }, [filters])
+
   const handleCampaignUpdate = async () => {
     try {
       await updateCampaign(
@@ -187,7 +200,8 @@ export const Campaigndesigner: React.FC = () => {
         trafficSource,
         buttonText,
         termsCondition,
-        timerTime
+        timerTime,
+        filters
       );
 
       toast.success("Campaign Update Successfully");

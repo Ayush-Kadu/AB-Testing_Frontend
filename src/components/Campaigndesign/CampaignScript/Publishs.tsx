@@ -468,7 +468,8 @@ export const updateCampaign = async (
   trafficSource: any,
   buttonText: string,
   termsCondition: string,
-  timerTime: any
+  timerTime: any,
+  filters: any
 ) => {
   let updateCampaignData = {
     clientId: user._id,
@@ -489,7 +490,8 @@ export const updateCampaign = async (
     endDate,
     region,
     trafficSource,
-    timerTime
+    timerTime,
+    filters
   };
 
   if (triggerType === "scroll") {
@@ -527,7 +529,7 @@ export const updateCampaign = async (
   let contentPopup = "";
   if (campaignType === "Onsite Action") {
     if (campaignAction === "Light Box Popup") {
-      const sideBarContent = LightBox(user, content, triggerData, "{ filters}")
+      const sideBarContent = LightBox(user, content, triggerData, { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${sideBarContent}`

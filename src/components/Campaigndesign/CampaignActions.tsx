@@ -3,6 +3,8 @@ import "./CampaignAction.css";
 import apiCall from "../../utils/apiInterceptor";
 import { toast } from "react-toastify";
 import { getTimeAfterHours } from "../../utils/helper";
+import {  useParams } from "react-router-dom";
+
 
 // Defining types for props
 interface CampaignActionProps {
@@ -86,6 +88,13 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   const [campaignTypes, setFirstSelectOptions] = useState<any>([])
   const [campaignActions, setCampaignActions] = useState<any>([])
   const [filteredActions, setFilteredActions] = useState<any>([]);
+  const { id } = useParams<{ id: any }>();
+
+
+  useEffect(()=>{
+    setShow(true)
+  }, [id])
+
   const defFilter = {
     field: '',
     condition: '',
@@ -109,7 +118,6 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       if (campaignType.success) {
         setCampaignActions(campaignType.data || [])
       }
-      console.log('campaignType: ', campaignType);
     } catch (error) {
       toast.error('Error fetching package details.');
     }
@@ -304,7 +312,6 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       if (filters.success) {
         setDropDownData(filters.data)
       }
-      console.log('filters: ', filters);
     } catch (error) {
       console.log('error: ', error);
 
@@ -501,7 +508,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
             <div className="flex gap-4 w-full">
               <select
                 className="border border-gray-300 rounded-md p-2 flex-1"
-                value={filters[boxIndex]?.display}
+                value={filters[boxIndex]?.field}
                 onChange={(e) => handleFilterChange(boxIndex, e)}
               >
                 <option value="">Select Field</option>
