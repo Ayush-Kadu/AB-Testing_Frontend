@@ -146,6 +146,15 @@ const PackagesTable = () => {
                     </div>
                 ) : (
                     <>
+                        <TablePagination
+                            rowsPerPageOptions={[10, 25, 50]}
+                            component="div"
+                            count={totalRecords}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            onPageChange={handleChangePage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
+                        />
                         <TableContainer sx={{ maxHeight: 440 }}>
                             <Table stickyHeader aria-label="pricing table">
                                 <TableHead>
@@ -161,7 +170,7 @@ const PackagesTable = () => {
                                 </TableHead>
                                 <TableBody>
                                     {pricingData.map((row, index) => (
-                                        
+
                                         <TableRow
                                             hover
                                             role="checkbox"
