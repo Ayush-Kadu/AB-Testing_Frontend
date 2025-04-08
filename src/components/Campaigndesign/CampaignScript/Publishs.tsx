@@ -94,7 +94,7 @@ export const PublishCode = async (
         ${sideBarContent}`
 
     } else if (campaignAction === "Floating Bar") {
-      const floatingBar = FloatingBar(user, content, triggerData)
+      const floatingBar = FloatingBar(user, content, triggerData, { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${floatingBar}`
@@ -551,7 +551,7 @@ export const updateCampaign = async (
           ${sideBarContent}`
 
     } else if (campaignAction === "Floating Bar") {
-      const floatingBar = FloatingBar(user, content, triggerData)
+      const floatingBar = FloatingBar(user, content, triggerData, { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${floatingBar}`
