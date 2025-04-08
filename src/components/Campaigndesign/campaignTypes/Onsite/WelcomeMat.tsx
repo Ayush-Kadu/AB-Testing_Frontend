@@ -8,7 +8,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
 
     const commonData = commonDetails(user);
     const domReady = `
-    document.addEventListener('DOMContentLoaded', function() {`;
+    document.addEventListener('DOMContentLoaded', async function() {`;
 
     let popUpData = `
         let popUpShown = false;

@@ -6,7 +6,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     const filtersScript = getFilterScript(filters.filters)
     
     const domReady = `
-    document.addEventListener('DOMContentLoaded', function() {`;
+    document.addEventListener('DOMContentLoaded',async function() {`;
     
     let popUpData = `
         let popUpShown = false;

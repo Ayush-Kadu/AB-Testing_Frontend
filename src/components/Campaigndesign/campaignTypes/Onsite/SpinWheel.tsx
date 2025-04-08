@@ -8,7 +8,7 @@ export const SpinWheel = (user: any, triggerData: any, filters: any) => {
 
     const commonData = commonDetails(user);
     const domReady = `
-    document.addEventListener('DOMContentLoaded', function() {`;
+    document.addEventListener('DOMContentLoaded', async function() {`;
 
     let popUpData = `
         let popUpShown = false;

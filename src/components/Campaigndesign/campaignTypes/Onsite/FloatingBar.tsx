@@ -8,7 +8,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
     
     const commonData = commonDetails(user);
     const domReady = `
-    document.addEventListener('DOMContentLoaded', function() {`;
+    document.addEventListener('DOMContentLoaded',async function() {`;
 
     let popUpData = `
         let popUpShown = false;
