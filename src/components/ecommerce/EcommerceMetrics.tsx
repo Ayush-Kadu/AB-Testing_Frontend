@@ -18,8 +18,6 @@ export default function EcommerceMetrics() {
     const fetchVisitorData = async () => {
       try {
         const res: any = await apiCall.get(`/dashboard/getvisitor`);
-        console.log("res", res);
-
         if (res.success) {
           setVisitorData({
             totalVisitors: res.totalVisitors,
@@ -53,7 +51,7 @@ export default function EcommerceMetrics() {
           </div>
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Unique Visitors
+              Visitors
             </span>
             <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90">
               {visitorData.uniqueVisitorCount}
