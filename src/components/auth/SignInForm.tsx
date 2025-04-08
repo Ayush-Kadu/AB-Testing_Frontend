@@ -19,6 +19,9 @@ type FormValues = {
 const Login: React.FC = () => {
   const [show, setShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [emailId, setEmailID] = useState("");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const {
@@ -28,16 +31,16 @@ const Login: React.FC = () => {
   } = useForm<FormValues>();
 
   const onSubmit = async (data: FormValues) => {
+    console.log("data", data);
+
     try {
+      setEmailID(data.email);
       setLoading(true);
       const ipData = await fetch('https://api.ipify.org?format=json');
       const convertIp = await ipData.json();
       const finalData = { ...(data || {}), IP: convertIp?.ip };
 
       const res: any = await apiCall.post('auth/login', finalData);
-      if (res.success == false) {
-        toast.error(res.message);
-      }
       if (res.success) {
         localStorage.setItem('authToken', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));
@@ -50,6 +53,8 @@ const Login: React.FC = () => {
     } catch (error: any) {
       // toast.error("Invalid credentials. Please try again.");
       toast.error(error.response.data.message);
+      setErrorMessage(error.response.data.message);
+      setShowErrorModal(true);
     } finally {
       setLoading(false);
     }
@@ -57,6 +62,16 @@ const Login: React.FC = () => {
 
   const handleGoogleLogin = async () => {
     window.location.href = `${baseURL}/api/auth/auth/google`;
+  };
+
+  const handleUserActive = async () => {
+    const response: any = await apiCall.post(`auth/activation-mail/${emailId}`);
+    if (response.success) {
+      toast.success(response.message);
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 5000);
+    }
   };
 
   return (
@@ -204,6 +219,32 @@ const Login: React.FC = () => {
           </div>
         </div>
       </div>
+      {/* Error Modal */}
+      {showErrorModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-gray-100 rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h2 className="text-xl font-bold text-gray-800 mb-4">Login Failed</h2>
+            <p className="text-gray-700 mb-6 text-center">{errorMessage}</p>
+
+            <div className="flex justify-between gap-4">
+              <button
+                onClick={() => setShowErrorModal(false)}
+                className="w-1/2 bg-red-500 text-white py-2 rounded hover:bg-red-600 transition"
+              >
+                CANCEL
+              </button>
+              <button
+                onClick={handleUserActive}
+                className="w-1/2 bg-cyan-500 text-white py-2 rounded hover:bg-cyan-600 transition"
+              >
+                ACTIVATE
+              </button>
+            </div>
+          </div>
+        </div>
+
+
+      )}
     </>
   );
 };
