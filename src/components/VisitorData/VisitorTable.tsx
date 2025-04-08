@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Box } from "@mui/material";
+import { Box } from "@mui/material";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -28,13 +28,13 @@ const columns: readonly Column[] = [
     { id: "email", label: "User Email", minWidth: 150 },
     { id: "mobile", label: "User Mob.", minWidth: 150 },
 
-    
+
 
     { id: "traffic_source", label: "Traffic Source", minWidth: 150 },
     { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150 },
     { id: "organic_source", label: "Organic Source", minWidth: 150 },
     { id: "organic_source_str", label: "Organic Source Str", minWidth: 150 },
-    
+
     { id: "utm_source", label: "UTM Source", minWidth: 150 },
     { id: "utm_medium", label: "UTM Medium", minWidth: 150 },
     { id: "utm_campaign", label: "UTM Campaign", minWidth: 150 },
@@ -105,10 +105,10 @@ const VisitorsTable = () => {
             const response = await fetch("https://urlptapi.technians.in/api/v2/visitors/getvisitor", {
                 method: "GET",
                 headers: {
-                  "Authorization": `Bearer ${authToken}`,
-                  "Content-Type": "application/json"
+                    "Authorization": `Bearer ${authToken}`,
+                    "Content-Type": "application/json"
                 }
-              });
+            });
             if (!response.ok) throw new Error("Failed to fetch visitor data");
             const data = await response.json();
             setVisitorData(data.users);

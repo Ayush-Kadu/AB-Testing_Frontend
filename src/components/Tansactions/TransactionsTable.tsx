@@ -113,6 +113,15 @@ const TransactionTable = () => {
                 </div>
             ) : (
                 <>
+                    <TablePagination
+                        rowsPerPageOptions={[10, 25, 50]}
+                        component="div"
+                        count={totalRecords}
+                        rowsPerPage={rowsPerPage}
+                        page={page}
+                        onPageChange={(_event, newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
+                    />
                     <TableContainer sx={{ maxHeight: 440 }}>
                         <Table stickyHeader aria-label="login history table">
                             <TableHead>
