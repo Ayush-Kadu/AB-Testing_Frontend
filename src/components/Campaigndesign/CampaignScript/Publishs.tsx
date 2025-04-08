@@ -78,7 +78,7 @@ export const PublishCode = async (
         ${lightBox}`
 
     } else if (campaignAction === "Full Screen Welcome Mat") {
-      const welcomeMat = WelcomeMat(user, content, triggerData)
+      const welcomeMat = WelcomeMat(user, content, triggerData,  { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${welcomeMat}`
@@ -535,7 +535,7 @@ export const updateCampaign = async (
         ${sideBarContent}`
 
     } else if (campaignAction === "Full Screen Welcome Mat") {
-      const welcomeMat = WelcomeMat(user, content, triggerData)
+      const welcomeMat = WelcomeMat(user, content, triggerData,  { filters})
       contentPopup = `
         const userId = "${user?._id}";
         ${welcomeMat}`
