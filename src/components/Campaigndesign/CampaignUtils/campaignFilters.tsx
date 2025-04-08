@@ -323,8 +323,8 @@ export const getFilterScript = (filters: any = [])=>{
                 `
             }else if(filter.field == 'first_traffic_source'){
                 script = `${script} 
-                    var organicSourceStr = trafficData.firstTrafficSource;
-                    if(!organicSource.includes("${filter.value}")){
+                    var firstTrafficSource = trafficData.firstTrafficSource;
+                    if(!firstTrafficSource.includes("${filter.value}")){
                         return
                     }    
                 `
