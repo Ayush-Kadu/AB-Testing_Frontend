@@ -213,7 +213,6 @@ export const Campaigndesigner: React.FC = () => {
   const handleClose = () => {
     setShowCloseBtn(false);
   };
-  //Code live
 
   const handlePublish = async () => {
     await PublishCode(
