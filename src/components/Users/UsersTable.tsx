@@ -12,13 +12,14 @@ import {
     Select,
     MenuItem,
     CircularProgress,
+    IconButton,
+    Menu
 } from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store/store";
 
-interface Transacton {
+interface User {
     _id: string;
     firstName: string;
     lastName: string;
@@ -31,10 +32,11 @@ interface Transacton {
 const UserTable = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-    const [loginData, setLoginData] = useState<Transacton[]>([]);
+    const [userData, setuserData] = useState<User[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
-    console.log("loginData", loginData);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [selectedUser, setSelectedUser] = useState<any>(null);
 
 
     const defaultSearchState = {
@@ -48,13 +50,6 @@ const UserTable = () => {
 
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
-    const user = useSelector((state: RootState) => state.user.user);
-    const [role, setRole] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (user?.role) setRole(user.role);
-    }, [user]);
-
 
     useEffect(() => {
         const debounceTimer = setTimeout(() => {
@@ -65,12 +60,10 @@ const UserTable = () => {
     }, [tempSearch]);
 
     useEffect(() => {
-        if (role) {
-            frtchTransaction();
-        }
-    }, [role, page, rowsPerPage, searchQuery]);
+        fetchUser();
+    }, [page, rowsPerPage, searchQuery]);
 
-    const frtchTransaction = async () => {
+    const fetchUser = async () => {
         setLoading(true);
         try {
             const response: any = await apiCall.get("auth/get-all-users", {
@@ -83,7 +76,7 @@ const UserTable = () => {
                 },
             });
 
-            setLoginData(response.data || []);
+            setuserData(response.data || []);
             setTotalRecords(response.total || 0);
         } catch (error) {
             console.error("Error fetching login history:", error);
@@ -98,6 +91,31 @@ const UserTable = () => {
     ) => {
         const value = event.target.value as string;
         setTempSearch((prev) => ({ ...prev, [field]: value }));
+    };
+
+
+    const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, user: any) => {
+        setAnchorEl(event.currentTarget);
+        setSelectedUser(user);
+    };
+
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+        setSelectedUser(null);
+    };
+
+    const handleToggleActive = async () => {
+        if (!selectedUser) return;
+        try {
+            await apiCall.post(`/auth/active-user`, {
+                _id: selectedUser._id,
+                isDeleted: !selectedUser.isDeleted
+            });
+            fetchUser();
+        } catch (error) {
+            console.error("Error toggling active status:", error);
+        }
+        handleMenuClose();
     };
 
 
@@ -119,7 +137,7 @@ const UserTable = () => {
                         onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
                     />
                     <TableContainer sx={{ maxHeight: 440 }}>
-                        <Table stickyHeader aria-label="login history table">
+                        <Table stickyHeader aria-label="user table">
                             <TableHead>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
@@ -145,13 +163,6 @@ const UserTable = () => {
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
                                         Type
-                                        {/* <TextField
-                                            variant="standard"
-                                            placeholder="Type"
-                                            value={tempSearch.role}
-                                            onChange={(e: any) => handleSearchChange(e, "ro;e")}
-                                            fullWidth
-                                        /> */}
                                         <Select
                                             size="small"
                                             fullWidth
@@ -169,36 +180,61 @@ const UserTable = () => {
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
                                         Created At
-                                        {/* <TextField
-                                            variant="standard"
-                                            placeholder="Created At"
-                                            value={tempSearch.createdAt}
-                                            onChange={(e: any) => handleSearchChange(e, "createdAt")}
-                                            fullWidth
-                                        /> */}
                                     </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {loginData.length > 0 ? (
-                                    loginData.map((row, index) => (
+                                {userData.length > 0 ? (
+                                    userData.map((row, index) => (
                                         <TableRow hover key={row._id}>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.firstName} {row.lastName}</TableCell>
                                             <TableCell>{row.email || "N/A"}</TableCell>
                                             <TableCell>{row.role || "N/A"}</TableCell>
-                                            <TableCell>{row.isDeleted == false ? 'Active' : 'Inactive'}</TableCell>
+                                            <TableCell>
+                                                <span
+                                                    style={{
+                                                        backgroundColor: row.isDeleted ? "#f8d7da" : "#d4edda",
+                                                        color: row.isDeleted ? "#721c24" : "#155724",
+                                                        padding: "4px 10px",
+                                                        borderRadius: "15px",
+                                                        fontWeight: "bold",
+                                                        fontSize: "0.8rem",
+                                                        display: "inline-block",
+                                                        minWidth: "70px",
+                                                        textAlign: "center",
+                                                    }}
+                                                >
+                                                    {row.isDeleted ? "Inactive" : "Active"}
+                                                </span>
+                                            </TableCell>
+
                                             <TableCell>
                                                 {row.createdAt
                                                     ? formatDistanceToNow(parseISO(row.createdAt || "N/A"), { addSuffix: true })
                                                     : 'N/A'}
+                                            </TableCell>
+                                            <TableCell align="right">
+                                                <IconButton onClick={(event) => handleMenuOpen(event, row)}>
+                                                    <MoreVertIcon />
+                                                </IconButton>
+                                                <Menu
+                                                    anchorEl={anchorEl}
+                                                    open={Boolean(anchorEl) && selectedUser?._id === row._id}
+                                                    onClose={handleMenuClose}
+                                                >
+                                                    <MenuItem onClick={handleToggleActive}>
+                                                        {row.isDeleted ? "Active" : "Inactive"}
+                                                    </MenuItem>
+                                                </Menu>
                                             </TableCell>
                                         </TableRow>
                                     ))
 
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={7} align="center">No transaction found</TableCell>
+                                        <TableCell colSpan={7} align="center">No user found</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
