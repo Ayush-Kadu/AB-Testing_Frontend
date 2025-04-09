@@ -4,14 +4,26 @@ import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils
 
 
 export const LightBox = (user: any, content: any, triggerData: any, filters: any) => {
+    let url = ''
+    if(triggerData.iframeUrl){
+        const urlValue = new URL(triggerData.iframeUrl);
+        url = urlValue.hostname; // app.syncspace.com
+    }
     
+    console.log('url: ', url);
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
     const domReady = `
-    document.addEventListener('DOMContentLoaded', async function() {`;
+    document.addEventListener('DOMContentLoaded', async function() {
+        if(window.location.hostname !== "${url}"){
+            return
+        }
+    `;
 
     let popUpData = `
         let popUpShown = false;
+
+
         
         // Helper function to convert hex to rgb
         function hexToRgb(hex) {

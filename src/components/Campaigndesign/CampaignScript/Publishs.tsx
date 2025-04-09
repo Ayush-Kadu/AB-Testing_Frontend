@@ -28,7 +28,8 @@ export const PublishCode = async (
   buttonText: string,
   termsCondition: string,
   timerTime: any,
-  filters: any
+  filters: any,
+  iframeUrl: string
 ) => {
   const newCampaignData = {
     clientId: user._id,
@@ -52,7 +53,8 @@ export const PublishCode = async (
     buttonText,
     termsCondition,
     timerTime,
-    filters
+    filters,
+    iframeUrl
   };
 
   let contentPopup = "";
@@ -62,6 +64,7 @@ export const PublishCode = async (
     scrollPercentage: scrollPercentage,
     startDate,
     endDate,
+    iframeUrl
 
   }
 

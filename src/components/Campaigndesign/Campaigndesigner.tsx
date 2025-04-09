@@ -238,7 +238,8 @@ export const Campaigndesigner: React.FC = () => {
       buttonText,
       termsCondition,
       timerTime,
-      filters
+      filters,
+      iframeUrl
     );
     toast.success("Campaign Save Successfully");
     navigate(`/campaign`);
