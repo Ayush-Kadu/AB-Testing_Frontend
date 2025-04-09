@@ -37,6 +37,7 @@ import AccountSettingPage from "./pages/AccountSettingPages/AccountSetting";
 import PricingPage from "./pages/PricingPages/Pricing";
 import CheckoutForm from "./components/Pricing/Checkout";
 import Transactions from "./pages/Transactions/TransactionTable";
+import Users from "./pages/Users/UserTable";
 
 
 export default function App() {
@@ -93,6 +94,7 @@ export default function App() {
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
+          <Route index path="/user" element={<Auth><Users /></Auth>} />
 
 
           {/* Others Page */}
