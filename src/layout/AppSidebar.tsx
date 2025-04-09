@@ -6,6 +6,7 @@ import { RxBackpack } from "react-icons/rx";
 import { CgUserList } from "react-icons/cg";
 import { MdDashboard } from "react-icons/md";
 import { GrTransaction } from "react-icons/gr";
+import { FaUsers } from "react-icons/fa6";
 
 
 // Assume these icons are imported from an icon library
@@ -64,8 +65,13 @@ const AppSidebar: React.FC = () => {
         },
         {
           icon: <GrTransaction className="w-5 h-5" />,
-          label: "Transaction",
+          label: "Transactions",
           route: "/transaction",
+        },
+        {
+          icon: <FaUsers className="w-5 h-5" />,
+          label: "Users",
+          route: "/user",
         },
       ]
       : []),
