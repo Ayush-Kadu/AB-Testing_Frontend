@@ -12,7 +12,7 @@ const AutoLogoutWrapper = () => {
         try {
             const ipData = await fetch("https://api.ipify.org?format=json");
             const convertIp = await ipData.json();
-            const data = { IP: convertIp?.ip, method: 'Automatic' };
+            const data = { IP: convertIp?.ip, method: 'Timeout' };
 
             const responseData: any = await apiCall.post("/auth/logout/history", data);
             if (!responseData?.success) {
