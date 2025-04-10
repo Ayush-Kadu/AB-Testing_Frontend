@@ -1208,13 +1208,5 @@ export const updateCampaign = async (
     popupContent: contentPopup,
   };
 
-  // Data calling for edit
-  const updateUrl = `https://urlptapi.technians.in/api/v2/campaign/update/${id}`;
-  await fetch(updateUrl, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(obj),
-  });
+  await apiCall.put(`v2/campaign/update/${id}`, obj)
 };
