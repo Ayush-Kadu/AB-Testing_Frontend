@@ -1,12 +1,11 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
-import { commonDetails, postVisitorData } from "../../CampaignUtils/campaignUtils";
+import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
 export const sideBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
     
-    const domReady = `
-    document.addEventListener('DOMContentLoaded',async function() {`;
+    const domReady = DOMContentLoaded
     
     let popUpData = `
         let popUpShown = false;
@@ -180,12 +179,10 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     }
 
     if (!["Time On Page", "scroll", "Exit intent", "Date And Time"].includes(triggerData.triggerType)) {
-        popUpData = `${popUpData}
-        setTimeout(() => {
-            showPopup();
-        }, 3000); // Show after 3 seconds by default
-    })
-        `;
+            popUpData = `${popUpData}
+                showPopup()
+             }
+            })()`;
     }
     
 

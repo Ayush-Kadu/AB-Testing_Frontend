@@ -1,5 +1,5 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
-import { commonDetails } from "../../CampaignUtils/campaignUtils";
+import { commonDetails, DOMContentLoaded } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
@@ -7,8 +7,7 @@ export const SpinWheel = (user: any, triggerData: any, filters: any) => {
     const filtersScript = getFilterScript(filters.filters)
 
     const commonData = commonDetails(user);
-    const domReady = `
-    document.addEventListener('DOMContentLoaded', async function() {`;
+    const domReady = DOMContentLoaded
 
     let popUpData = `
         let popUpShown = false;
@@ -407,7 +406,8 @@ export const SpinWheel = (user: any, triggerData: any, filters: any) => {
     }else {
         popUpData = `${popUpData}
             showPopup()
-        })`;
+         }
+        })()`;
     }
 
 

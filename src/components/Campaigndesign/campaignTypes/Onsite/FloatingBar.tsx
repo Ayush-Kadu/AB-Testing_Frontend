@@ -1,5 +1,5 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
-import { commonDetails, postVisitorData } from "../../CampaignUtils/campaignUtils";
+import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
@@ -7,8 +7,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
     const filtersScript = getFilterScript(filters.filters)
     
     const commonData = commonDetails(user);
-    const domReady = `
-    document.addEventListener('DOMContentLoaded',async function() {`;
+    const domReady = DOMContentLoaded
 
     let popUpData = `
         let popUpShown = false;
@@ -120,7 +119,8 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
     }else {
         popUpData = `${popUpData}
             showPopup()
-        })`;
+         }
+        })()`;
     }
 
 
