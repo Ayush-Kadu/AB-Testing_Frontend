@@ -11,6 +11,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     document.addEventListener('DOMContentLoaded', async function() {`;
 
     let popUpData = `
+    (function () {
         let popUpShown = false;
         function showPopup() {
             if (popUpShown) return; // Prevent multiple popups
@@ -108,7 +109,8 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     }else {
         popUpData = `${popUpData}
             showPopup()
-        })`;
+        })
+            })()`;
     }
 
 

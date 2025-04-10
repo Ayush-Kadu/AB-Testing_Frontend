@@ -1,3 +1,4 @@
+import apiCall from "../../../utils/apiInterceptor";
 import { ContentUnlock } from "../campaignTypes/Onsite/ContentUnlock";
 import { Countdown } from "../campaignTypes/Onsite/CountDown";
 import { FloatingBar } from "../campaignTypes/Onsite/FloatingBar";
@@ -77,13 +78,13 @@ export const PublishCode = async (
     if (campaignAction === "Light Box Popup") {
       const lightBox = LightBox(user, content, triggerData, { filters })
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${lightBox}`
 
     } else if (campaignAction === "Full Screen Welcome Mat") {
       const welcomeMat = WelcomeMat(user, content, triggerData,  { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${welcomeMat}`
     } else if (campaignAction === "Content Unlock") {
       const contentUnlock = ContentUnlock(user, content, triggerData,  { filters})
@@ -436,17 +437,10 @@ window.onload = function() {
     popupContent: contentPopup,
   };
 
-  const baseURL = import.meta.env.VITE_API_URL
 
 
 
-  await fetch(`${baseURL}/api/v2/campaign`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(obj),
-  });
+  await apiCall.post('v2/campaign', obj)
 };
 
 export const updateCampaign = async (
