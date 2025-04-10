@@ -89,23 +89,23 @@ export const PublishCode = async (
     } else if (campaignAction === "Content Unlock") {
       const contentUnlock = ContentUnlock(user, content, triggerData,  { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${contentUnlock}`
     } else if (campaignAction === "Side Bar") {
       const sideBarContent = sideBar(user, content, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${sideBarContent}`
 
     } else if (campaignAction === "Floating Bar") {
       const floatingBar = FloatingBar(user, content, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${floatingBar}`
 
     } else if (campaignAction === "Side In scroll Bar") {
       contentPopup = `
-              const userId = "${user?._id}";
+              var userId = "${user?._id}";
 
           const newClientId = "${user?._id}";
           let campaignName = "${campaigndesignerName}";
@@ -244,18 +244,18 @@ export const PublishCode = async (
     } else if (campaignAction === "CowntDown Timer") {
       const countDown = Countdown(user, content, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${countDown}`
     } else if (campaignAction === "Spin and win Coupon wheel") {
       const spinWheel = SpinWheel(user, triggerData,{ filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${spinWheel}`
     }
   } else if (campaignType === "Inline Action") {
     if (campaignAction === "Inline Form") {
       contentPopup = `
-              const userId = "${user?._id}";
+              const var = "${user?._id}";
 
       const newClientId = "${user?._id}";
       console.log('newClientId: ', newClientId);
@@ -524,34 +524,34 @@ export const updateCampaign = async (
     if (campaignAction === "Light Box Popup") {
       const sideBarContent = LightBox(user, content, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${sideBarContent}`
 
     } else if (campaignAction === "Full Screen Welcome Mat") {
       const welcomeMat = WelcomeMat(user, content, triggerData,  { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${welcomeMat}`
     } else if (campaignAction === "Content Unlock") {
       const contentUnlock = ContentUnlock(user, content, triggerData,  { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${contentUnlock}`
     } else if (campaignAction === "Side Bar") {
       const sideBarContent = sideBar(user, content, triggerData, { filters})
       contentPopup = `
-          const userId = "${user?._id}";
+          var userId = "${user?._id}";
           ${sideBarContent}`
 
     } else if (campaignAction === "Floating Bar") {
       const floatingBar = FloatingBar(user, content, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${floatingBar}`
 
     } else if (campaignAction === "Inline Form") {
       contentPopup = `
-              const userId = "${user?._id}";
+              var userId = "${user?._id}";
 
       const newClientId = "${user?._id}";
        let campaignName = "${campaigndesignerName}";
@@ -1055,7 +1055,7 @@ export const updateCampaign = async (
    `;
     } else if (campaignAction === "Side In scroll Bar") {
       contentPopup = `
-              const userId = "${user?._id}";
+              var userId = "${user?._id}";
 
       const newClientId = "${user?._id}";
           let campaignName = "${campaigndesignerName}";
@@ -1194,12 +1194,12 @@ export const updateCampaign = async (
     } else if (campaignAction === "CowntDown Timer") {
       const countDown = Countdown(user, content, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${countDown}`
     } else if (campaignAction === "Spin and win Coupon wheel") {
       const spinWheel = SpinWheel(user, triggerData, { filters})
       contentPopup = `
-        const userId = "${user?._id}";
+        var userId = "${user?._id}";
         ${spinWheel}`
     }
   }
