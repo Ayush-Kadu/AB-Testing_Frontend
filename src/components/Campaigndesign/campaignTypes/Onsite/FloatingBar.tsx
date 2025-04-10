@@ -73,7 +73,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             subscribeButton.style.fontSize = "16px";
             subscribeButton.style.margin = "0px 10px 0px 10px";
 
-            subscribeButton.addEventListener("click", () => {
+            subscribeButton.addEventListener("click", async() => {
                 const email = emailInput.value;
                 const payload = { email }
                 ${postVisitorData()}
