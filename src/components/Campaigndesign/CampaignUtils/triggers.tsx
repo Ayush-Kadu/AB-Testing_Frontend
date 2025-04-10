@@ -1,13 +1,14 @@
-export const TimeOnPage = (time: number)=>{
+export const TimeOnPage = (time: number) => {
     return `
     setTimeout(() => {
             showPopup();
         }, Number("${time}") * 1000);
-        });
+    }
+    })();
     `
 }
 
-export const Scroll = (percentage: any)=>{
+export const Scroll = (percentage: any) => {
     return `
         window.addEventListener("scroll", () => {
                 if (popUpShown) return;
@@ -22,7 +23,7 @@ export const Scroll = (percentage: any)=>{
     `
 }
 
-export const ExitIntent = ()=>{
+export const ExitIntent = () => {
     return `
         document.addEventListener("mouseout", function (evt) {
                 if (popUpShown) return;
@@ -34,7 +35,7 @@ export const ExitIntent = ()=>{
     `
 }
 
-export const DateAndTime = (start: any, end: any)=>{
+export const DateAndTime = (start: any, end: any) => {
     return `
         function checkTimeForPopup() {
             const startTime = new Date("${start}").getTime();
