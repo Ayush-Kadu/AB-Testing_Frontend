@@ -127,8 +127,8 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
     }else {
         popUpData = `${popUpData}
-            showPopup()
-        })`;
+            }
+        })()`;
     }
 
 
