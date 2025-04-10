@@ -6,6 +6,17 @@ export const commonDetails = (user: any) => {
     `
 }
 
+export const DOMContentLoaded = `
+    (function () {
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", main);
+        } else {
+            main();
+        }
+        async function main() {
+            console.log('Script Loaded - DOM Ready');
+`
+
 
 export const postVisitorData = () => {
     return `

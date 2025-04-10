@@ -1,24 +1,13 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
-import { commonDetails } from "../../CampaignUtils/campaignUtils";
+import { commonDetails, DOMContentLoaded } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
 export const LightBox = (user: any, content: any, triggerData: any, filters: any) => {
-    let url = ''
-    if(triggerData.iframeUrl){
-        console.log('triggerData.iframeUrl: ', triggerData.iframeUrl);
-        const urlValue = new URL(triggerData.iframeUrl);
-        url = urlValue.hostname; // app.syncspace.com
-    }
     
-    console.log('url: ', url);
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-    const domReady = `
-    (function () {
-    document.addEventListener('DOMContentLoaded', async function() {
-       
-    `;
+    const domReady = DOMContentLoaded;
 
     let popUpData = `
         let popUpShown = false;
@@ -256,7 +245,7 @@ export const LightBox = (user: any, content: any, triggerData: any, filters: any
     }else {
         popUpData = `${popUpData}
             showPopup()
-        })
+         }
         })()`;
     }
     //live

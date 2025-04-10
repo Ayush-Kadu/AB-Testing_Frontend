@@ -436,10 +436,6 @@ window.onload = function() {
     campaignData: newCampaignData,
     popupContent: contentPopup,
   };
-
-
-
-
   await apiCall.post('v2/campaign', obj)
 };
 
