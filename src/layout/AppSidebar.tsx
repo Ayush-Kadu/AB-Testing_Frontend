@@ -7,6 +7,7 @@ import { CgUserList } from "react-icons/cg";
 import { MdDashboard } from "react-icons/md";
 import { GrTransaction } from "react-icons/gr";
 import { FaUsers } from "react-icons/fa6";
+import { IoMdSettings } from "react-icons/io";
 
 
 // Assume these icons are imported from an icon library
@@ -72,6 +73,11 @@ const AppSidebar: React.FC = () => {
           icon: <FaUsers className="w-5 h-5" />,
           label: "Users",
           route: "/user",
+        },
+        {
+          icon: <IoMdSettings className="w-5 h-5" />,
+          label: "Admin Setting",
+          route: "/adminsetting",
         },
       ]
       : []),
