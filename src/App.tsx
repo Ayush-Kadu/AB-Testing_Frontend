@@ -38,6 +38,8 @@ import PricingPage from "./pages/PricingPages/Pricing";
 import CheckoutForm from "./components/Pricing/Checkout";
 import Transactions from "./pages/Transactions/TransactionTable";
 import Users from "./pages/Users/UserTable";
+import useAutoLogout from "./hooks/useAutoLogout";
+import AdminSettingPage from "./pages/AdminSettingPages/AdminSetting"
 
 
 export default function App() {
@@ -52,6 +54,8 @@ export default function App() {
     try {
       const pathName = window.location.pathname
       const user: any = await Me();
+      console.log("user", user.user.logoutTime);
+
       if (user?.user) {
         dispatch(setUser(user?.user))
         const newPathName = pathName === '/' ? '/dashboard' : pathName
@@ -75,8 +79,15 @@ export default function App() {
     }
   }, [token])
 
+
+  const AutoLogoutWrapper = () => {
+    useAutoLogout();
+    return null;
+  };
+
   return (
     <>
+      {authToken && <AutoLogoutWrapper />}
       <ScrollToTop />
       <Routes>
         {/* Dashboard Layout */}
@@ -94,7 +105,8 @@ export default function App() {
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
-          <Route index path="/user" element={<Auth><Users /></Auth>} />
+          <Route index path="/user" element={<Auth><Users /></Auth>} /> 
+          <Route index path="/adminsetting" element={<Auth><AdminSettingPage /></Auth>} />
 
 
           {/* Others Page */}
