@@ -13,6 +13,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useNavigate } from "react-router-dom";
+import { toast, ToastContainer } from "react-toastify";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "heading" | "time" | "popupContent";
@@ -34,6 +35,7 @@ interface Campaign {
     campaigndesignerName: string;
     popupContent: string;
     createdAt: string;
+    isActive: boolean
 }
 
 const CampaignTable = () => {
@@ -92,11 +94,31 @@ const CampaignTable = () => {
         navigate(`/campaign-design/${id}`);
     };
 
+    const handleStatus = async(campaign: any)=>{
+        try {
+            const res: any = await apiCall.put('v2/campaign/update-status/'+campaign._id, {status: !campaign.isActive})
+            if(res.success){
+                toast.success(res.message)
+                setTimeout(async() => {
+                    await fetchCampaignData(page + 1, rowsPerPage);
+                }, 1500);
+            }
+        } catch (error) {
+            console.log('error: ', error);
+            
+        }finally{
+            handleMenuClose(campaign._id)
+        }
+
+    }
+
     return (
+        <>
+        <ToastContainer position="top-right" autoClose={3000} />
         <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
                 <h2>Campaigns</h2>
-                <Button 
+                <Button
                     onClick={handleCreateCampaign}
                     sx={{ backgroundColor: "#5856d6", "&:hover": { backgroundColor: "#4844b3" } }}
                     variant="contained"
@@ -143,6 +165,7 @@ const CampaignTable = () => {
                                                 onClose={() => handleMenuClose(row._id)}
                                             >
                                                 <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
+                                                <MenuItem onClick={() => handleStatus(row)}>{row?.isActive ? "Deactivate" : "Activate" }</MenuItem>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -162,6 +185,8 @@ const CampaignTable = () => {
                 </>
             )}
         </Paper>
+        </>
+       
     );
 };
 
