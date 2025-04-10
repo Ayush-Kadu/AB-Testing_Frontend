@@ -31,7 +31,6 @@ const Login: React.FC = () => {
   } = useForm<FormValues>();
 
   const onSubmit = async (data: FormValues) => {
-    console.log("data", data);
 
     try {
       setEmailID(data.email);
