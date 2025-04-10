@@ -1,5 +1,5 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
-import { commonDetails } from "../../CampaignUtils/campaignUtils";
+import { commonDetails, DOMContentLoaded } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 
@@ -8,8 +8,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
     const filtersScript = getFilterScript(filters.filters)
 
 
-    const domReady = `
-    document.addEventListener('DOMContentLoaded', async function() {`;
+    const domReady = DOMContentLoaded
 
     let popUpData = `
         let popUpShown = false;
@@ -380,7 +379,8 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
     } else {
         popUpData = `${popUpData}
             showPopup()
-        })`;
+         }
+        })()`;
     }
 
 
