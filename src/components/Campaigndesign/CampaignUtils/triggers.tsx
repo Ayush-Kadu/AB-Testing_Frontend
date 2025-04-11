@@ -64,6 +64,8 @@ export const DateAndTime = (start: any, end: any) => {
         }
     
         checkTimeForPopup();
-        });
+
+}
+        })();
     `
 }
