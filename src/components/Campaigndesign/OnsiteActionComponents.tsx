@@ -60,22 +60,22 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
       {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && templateName === 'welcomeMat' && showCloseBtn && (
         <Fullscreen {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && templateName === 'contentUnlock' && showCloseBtn && (
         <ContentUnlock {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && templateName === 'sideBar' && showCloseBtn && (
         <SideBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
       {campaignType === "Onsite Action" && campaignAction === "Side In scroll Bar" && showCloseBtn && (
         <SideInBarScroll {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Floating Bar" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Floating Bar" && templateName === 'floatingBar' && showCloseBtn && (
         <FloatingBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
       {campaignType === "Inline Action" && campaignAction === "Inline Form" && showCloseBtn && (
         <InlineForm {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && templateName === 'countDownTimer' && showCloseBtn && (
         <CountDownTimer {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
       )}
       {/* {campaignType === "Onsite Action" && campaignAction === "Spin and win Coupon wheel" && showCloseBtn && (

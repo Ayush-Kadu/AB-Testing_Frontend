@@ -147,6 +147,11 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   const templateData: any = [
     { value: "lightBoxPopUpDefault", label: "Light Box Pop Up Default", subType: "Light Box Popup" },
     { value: "welcomeMat", label: "Full Screen Welcome Mat", subType: "Full Screen Welcome Mat" },
+    { value: "contentUnlock", label: "Content Unlock", subType: "Content Unlock" },
+    { value: "floatingBar", label: "Floating Bar", subType: "Floating Bar" },
+    { value: "sideBar", label: "Side Bar", subType: "Side Bar" },
+    { value: "countDownTimer", label: "CountDown Timer", subType: "CowntDown Timer" },
+    { value: "spinAndWin", label: "Spin and win Coupon wheel", subType: "Spin and win Coupon wheel" },
   ]
 
   const handleStartDateTimeChange = (e: ChangeEvent<HTMLInputElement>) => {
