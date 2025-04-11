@@ -92,6 +92,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   const [campaignTypes, setFirstSelectOptions] = useState<any>([])
   const [campaignActions, setCampaignActions] = useState<any>([])
   const [filteredActions, setFilteredActions] = useState<any>([]);
+  const [filteredTemplate, setFilteredTemplate] = useState<any>([])
   const { id } = useParams<{ id: any }>();
 
 
@@ -144,7 +145,8 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   ];
 
   const templateData: any = [
-    { value: "lightBoxPopUpDefault", label: "Light Box Pop Up Default" },
+    { value: "lightBoxPopUpDefault", label: "Light Box Pop Up Default", subType: "Light Box Popup" },
+    { value: "welcomeMat", label: "Full Screen Welcome Mat", subType: "Full Screen Welcome Mat" },
   ]
 
   const handleStartDateTimeChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -168,7 +170,12 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   };
 
   const handleOnsiteSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setCampaignAction(event.target.value);
+    const value = event.target.value
+    console.log('value: ', value);
+    const templates = templateData.filter((el: any) => el.subType === value)
+    setFilteredTemplate(templates)
+    setCampaignAction(value);
+
     setShowCloseBtn(true);
   };
 
@@ -292,7 +299,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
         className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="">Select Template</option>
-        {templateData.map((option: any) => (
+        {filteredTemplate.map((option: any) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>

@@ -57,7 +57,7 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
       {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && templateName === 'lightBoxPopUpDefault' && showCloseBtn && (
         <LightBoxPopup {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && templateName === 'welcomeMat' && showCloseBtn && (
         <Fullscreen {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
       {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && showCloseBtn && (
