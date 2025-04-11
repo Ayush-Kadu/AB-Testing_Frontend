@@ -32,7 +32,8 @@ export const ExitIntent = () => {
                     showPopup();
                 }
             });
-        })
+        }
+        })()
     `
 }
 
