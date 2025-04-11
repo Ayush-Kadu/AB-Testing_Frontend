@@ -38,7 +38,9 @@ interface CampaignActionProps {
   setTimerTime: any
   hours: any,
   filters: any,
-  setFilters: any
+  setFilters: any;
+  templateName: any; 
+  setTemplateName: any;
 }
 
 interface Filter {
@@ -83,7 +85,9 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   timerTime,
   setTimerTime,
   filters,
-  setFilters
+  setFilters,
+  templateName,
+  setTemplateName
 }) => {
   const [campaignTypes, setFirstSelectOptions] = useState<any>([])
   const [campaignActions, setCampaignActions] = useState<any>([])
@@ -139,18 +143,9 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     { value: "Date And Time", label: "Date And Time" },
   ];
 
-
-
-  const optionsForTrafficSource = [
-    { value: "Direct Traffic", label: "Direct Traffic" },
-    { value: "Referral", label: "Referral" },
-  ];
-
-  const optionsForRegion = [
-    { value: "Delhi", label: "Delhi" },
-    { value: "Haryana", label: "Haryana" },
-    { value: "Uttar Pradesh", label: "Uttar Pradesh" },
-  ];
+  const templateData: any = [
+    { value: "lightBoxPopUpDefault", label: "Light Box Pop Up Default" },
+  ]
 
   const handleStartDateTimeChange = (e: ChangeEvent<HTMLInputElement>) => {
     setStartDate(e.target.value);
@@ -177,36 +172,11 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     setShowCloseBtn(true);
   };
 
-  const handleSendSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setSendAction(event.target.value);
+  const handleTemplateChanges = (event: ChangeEvent<HTMLSelectElement>) => {
+    setTemplateName(event.target.value);
     setShowCloseBtn(true);
   };
 
-  const handleTrafficSourceChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setTrafficSource(event.target.value);
-    setShowCloseBtn(true);
-  };
-
-  const handleRegionChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setRegion(event.target.value);
-    setShowCloseBtn(true);
-  };
-
-  // const handleDaysChange = (event: ChangeEvent<HTMLSelectElement>) => {
-  //   setDays(parseInt(event.target.value));
-  // };
-
-  // const handleHourChange = (event: ChangeEvent<HTMLSelectElement>) => {
-  //   setHours(parseInt(event.target.value));
-  // };
-
-  // const handleMinuteChange = (event: ChangeEvent<HTMLSelectElement>) => {
-  //   setMinutes(parseInt(event.target.value));
-  // };
-
-  // const handleSecondChange = (event: ChangeEvent<HTMLSelectElement>) => {
-  //   setSeconds(parseInt(event.target.value));
-  // };
 
   const startTimer = () => {
     setTimerStarted(true);
@@ -216,76 +186,10 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     startTimer();
   }, []);
 
-
-
-  // const handleAddBox = () => {
-  //   const newBox: Box = {
-  //     id: box.length + 1,
-  //     filters: [initialBoxState[0].filters[0]],
-  //   };
-  //   setBox([...box, newBox]);
-  // };
-
-  // const handleRemoveBox = () => {
-  //   if (box.length > 1) {
-  //     const updatedBox = [...box];
-  //     updatedBox.pop();
-  //     setBox(updatedBox);
-  //   }
-  // };
-
-  // const handleAddFilter = (index: number) => {
-  //   const newFilter = {
-  //     id: box[index].filters.length + 1,
-  //     option1: [
-  //       "Region",
-  //       "Traffic source",
-  //       "City",
-  //       "State",
-  //       "UTM Source",
-  //       "UTM Medium",
-  //       "UTM Campaign",
-  //     ],
-  //     option2: [
-  //       "Contains",
-  //       "Starts with",
-  //       "Ends with",
-  //       "Does not equal",
-  //       "Does not contain",
-  //       "Does not start with",
-  //       "Does not end with",
-  //       "Less than",
-  //       "Less than or equal to",
-  //       "Greater than",
-  //       "Greater than or equal to",
-  //     ],
-  //   };
-
-  //   const updatedBox = [...box];
-  //   updatedBox[index].filters.push(newFilter);
-  //   setBox(updatedBox);
-  // };
-
-  // const handleRemoveFilter = (boxIndex: number, filterIndex: number) => {
-  //   const updatedBox = [...box];
-  //   updatedBox[boxIndex].filters.splice(filterIndex, 1);
-  //   setBox(updatedBox);
-  // };
-
   const handleShow = () => {
     setShow(true);
     setFilters([defFilter])
   };
-
-  // useEffect(() => {
-  //   const noFiltersLeft = box.every((item) => item.filters.length === 0);
-  //   if (noFiltersLeft) {
-  //     setShow(false);
-  //     setBox(initialBoxState);
-  //   }
-  // }, [box, initialBoxState]);
-
-
 
 
   useEffect(() => {
@@ -339,14 +243,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     );
 
   }
-  const handleConditionChange = (index: any, e: any) => {
-    const value = e.target.value
-    setFilters((prev: any) =>
-      prev.map((item: any, i: any) =>
-        i === index ? { ...item, condition: value } : item
-      )
-    );
-  }
+
   const handleValueChanges = (index: any, e: any) => {
     const value = e.target.value
     setFilters((prev: any) =>
@@ -355,23 +252,6 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       )
     );
   }
-
-  const filterCondition = [
-    { label: "Equals to", value: "equalsTo" },
-    { label: "Contains", value: "contains" },
-    { label: "Starts with", value: "startsWith" },
-    { label: "Ends with", value: "endsWith" },
-    { label: "Does not equal", value: "doesNotEqual" },
-    { label: "Does not contain", value: "doesNotContain" },
-    { label: "Does not start with", value: "doesNotStartWith" },
-    { label: "Does not end with", value: "doesNotEndWith" },
-    { label: "Less than", value: "lessThan" },
-    { label: "Less than or equal to", value: "lessThanOrEqualTo" },
-    { label: "Greater than", value: "greaterThan" },
-    { label: "Greater than or equal to", value: "greaterThanOrEqualTo" },
-  ];
-
-
 
   return (
     <div style={{ width: "100%" }}>
@@ -397,6 +277,22 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       >
         <option value="">Select The Action</option>
         {filteredActions.map((option: any) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      <br />
+      <br />
+      
+      <select
+        onChange={handleTemplateChanges}
+        value={templateName}
+        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        <option value="">Select Template</option>
+        {templateData.map((option: any) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
@@ -499,7 +395,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
       </button>
 
       {show &&
-        filters?.map((item: any, boxIndex: any) => (
+        filters?.map((_: any, boxIndex: any) => (
           <div
             key={boxIndex}
             className="container-filter p-4 border rounded-md shadow-sm mb-4 w-full flex flex-col gap-4"
@@ -561,42 +457,9 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
           </div>
         ))}
 
-
-
-
-
-
-
-
-
       <br />
       <br />
 
-      {(campaignType === "Onsite Action" || "Inline Action") && (
-        <div>
-          <select
-            value={trafficSource}
-            onChange={handleTrafficSourceChange}
-          >
-            {optionsForTrafficSource.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={region}
-            onChange={handleRegionChange}
-          >
-            {optionsForRegion.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
     </div>
   );
 };

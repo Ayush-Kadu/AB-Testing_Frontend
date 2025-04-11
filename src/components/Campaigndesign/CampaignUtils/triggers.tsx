@@ -19,7 +19,8 @@ export const Scroll = (percentage: any) => {
                     showPopup();
                 }
             });
-        });
+        }
+        })();
     `
 }
 

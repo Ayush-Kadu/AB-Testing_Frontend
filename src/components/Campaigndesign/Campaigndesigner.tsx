@@ -32,6 +32,7 @@ type CampaignData = {
     timerTime: string;
     hours: any;
     filters: any;
+    templateName: string
   };
 };
 
@@ -66,6 +67,7 @@ export const Campaigndesigner: React.FC = () => {
   const [buttonText, setButtonText] = useState<string>('Claim Offer')
   const [termsCondition, setTermsCondition] = useState<string>('Terms and condition applied.')
   const [timerTime, setTimerTime] = useState<any>('')
+  const [templateName, setTemplateName] = useState('')
 
   
 
@@ -159,6 +161,7 @@ export const Campaigndesigner: React.FC = () => {
             setButtonText(campaignData?.campaign.buttonText)
             setTermsCondition(campaignData.campaign.termsCondition)
             setHours(campaignData.campaign.hours)
+            setTemplateName(campaignData.campaign.templateName)
           } else {
             console.error("Failed to fetch campaign data");
           }
@@ -200,7 +203,8 @@ export const Campaigndesigner: React.FC = () => {
         buttonText,
         termsCondition,
         timerTime,
-        filters
+        filters,
+        templateName
       );
 
       toast.success("Campaign Update Successfully");
@@ -238,7 +242,8 @@ export const Campaigndesigner: React.FC = () => {
       termsCondition,
       timerTime,
       filters,
-      iframeUrl
+      iframeUrl,
+      templateName
     );
     toast.success("Campaign Save Successfully");
     navigate(`/campaign`);
@@ -289,6 +294,9 @@ export const Campaigndesigner: React.FC = () => {
             setTimerTime={setTimerTime}
             filters={filters}
             setFilters={setFilters}
+            setTemplateName={setTemplateName}
+            templateName={templateName}
+
           />
           <form className="mt-1.5" onSubmit={handleSubmit}>
             <div className="flex">
@@ -404,6 +412,7 @@ export const Campaigndesigner: React.FC = () => {
                     setDays={setDays}
                     timerStarted={timerStarted}
                     setTimerStarted={setTimerStarted}
+                    templateName={templateName}
                   />
                 )}
               </div>

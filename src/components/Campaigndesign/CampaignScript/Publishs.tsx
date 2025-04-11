@@ -30,7 +30,8 @@ export const PublishCode = async (
   termsCondition: string,
   timerTime: any,
   filters: any,
-  iframeUrl: string
+  iframeUrl: string,
+  templateName: string
 ) => {
   const newCampaignData = {
     clientId: user._id,
@@ -55,7 +56,8 @@ export const PublishCode = async (
     termsCondition,
     timerTime,
     filters,
-    iframeUrl
+    iframeUrl,
+    templateName
   };
 
   let contentPopup = "";
@@ -462,7 +464,8 @@ export const updateCampaign = async (
   buttonText: string,
   termsCondition: string,
   timerTime: any,
-  filters: any
+  filters: any,
+  templateName: string
 ) => {
   let updateCampaignData = {
     clientId: user._id,
@@ -484,7 +487,8 @@ export const updateCampaign = async (
     region,
     trafficSource,
     timerTime,
-    filters
+    filters,
+    templateName
   };
 
   if (triggerType === "scroll") {

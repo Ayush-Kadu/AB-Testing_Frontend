@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import LightBoxPopup from "./CampaignLayout/LightBoxPopups";
 import { Fullscreen } from "./CampaignLayout/Fullscreens";
 import { ContentUnlock } from "./CampaignLayout/ContentUnlock";
@@ -28,6 +28,7 @@ interface OnsiteActionComponentsProps {
   setDays: (value: number) => void;
   setTimerStarted: (value: boolean) => void;
   timerStarted: boolean;
+  templateName: string
 }
 
 const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
@@ -47,13 +48,13 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
   setSeconds,
   setDays,
   setTimerStarted,
-  timerStarted
+  timerStarted,
+  templateName
 }) => {
   const [username, setUsername] = useState<string>("");
-
   return (
     <div>
-      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && templateName === 'lightBoxPopUpDefault' && showCloseBtn && (
         <LightBoxPopup {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction }} />
       )}
       {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && showCloseBtn && (
