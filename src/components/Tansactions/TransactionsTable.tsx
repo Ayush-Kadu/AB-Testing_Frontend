@@ -12,7 +12,15 @@ import {
     Select,
     MenuItem,
     CircularProgress,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    Button,
+    Tooltip
 } from "@mui/material";
+
+
 import { formatDistanceToNow, parseISO } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
@@ -27,6 +35,7 @@ interface Transacton {
     status: string;
     contact?: number;
     createdAt?: string;
+    raw_data?: object
 }
 
 const TransactionTable = () => {
@@ -35,6 +44,8 @@ const TransactionTable = () => {
     const [loginData, setLoginData] = useState<Transacton[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [selectedRawData, setSelectedRawData] = useState<object | null>(null);
 
     const defaultSearchState = {
         paymentName: "",
@@ -44,6 +55,7 @@ const TransactionTable = () => {
         email: "",
         contact: "",
         createdAt: "",
+        raw_data: ""
     };
 
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
@@ -104,6 +116,15 @@ const TransactionTable = () => {
         setTempSearch((prev) => ({ ...prev, [field]: value }));
     };
 
+    const handleOpenDialog = (data: object) => {
+        setSelectedRawData(data);
+        setDialogOpen(true);
+    };
+
+    const handleCloseDialog = () => {
+        setSelectedRawData(null);
+        setDialogOpen(false);
+    };
 
     return (
         <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
@@ -194,6 +215,9 @@ const TransactionTable = () => {
                                         />
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
+                                        Raw Data
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
                                         Created At
                                         {/* <TextField
                                             variant="standard"
@@ -216,6 +240,22 @@ const TransactionTable = () => {
                                             <TableCell>{row.amount || "N/A"}</TableCell>
                                             <TableCell>{row.email || "N/A"}</TableCell>
                                             <TableCell>{row.contact || "N/A"}</TableCell>
+                                            <TableCell
+                                                onClick={() => row.raw_data && handleOpenDialog(row.raw_data)}
+                                                style={{ cursor: "pointer", color: "#000000", textDecoration: "underline" }}
+                                            >
+                                                {row.raw_data ? (
+                                                    <Tooltip title="Click to see the full data">
+                                                        <span>
+                                                            {JSON.stringify(row.raw_data).length > 40
+                                                                ? `${JSON.stringify(row.raw_data).substring(0, 20)}...`
+                                                                : JSON.stringify(row.raw_data)}
+                                                        </span>
+                                                    </Tooltip>
+                                                ) : (
+                                                    "N/A"
+                                                )}
+                                            </TableCell>
                                             <TableCell>
                                                 {row.createdAt
                                                     ? formatDistanceToNow(parseISO(row.createdAt || "N/A"), { addSuffix: true })
@@ -242,7 +282,37 @@ const TransactionTable = () => {
                     />
                 </>
             )}
+            <Dialog
+                open={dialogOpen}
+                onClose={handleCloseDialog}
+                maxWidth="md"
+                fullWidth
+            >
+                <DialogTitle >Raw Data</DialogTitle>
+                <DialogContent dividers>
+                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                        {JSON.stringify(selectedRawData, null, 2)}
+                    </pre>
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        onClick={handleCloseDialog}
+                        sx={{
+                            backgroundColor: '#1976d2',
+                            color: 'white',
+                            '&:hover': {
+                                backgroundColor: '#1565c0',
+                            },
+                        }}
+                    >
+                        Close
+                    </Button>
+
+                </DialogActions>
+            </Dialog>
+
         </Paper>
+
     );
 };
 
