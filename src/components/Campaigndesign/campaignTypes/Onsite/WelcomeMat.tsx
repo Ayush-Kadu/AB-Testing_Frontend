@@ -10,7 +10,6 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     const domReady = DOMContentLoaded
 
     let popUpData = `
-    (function () {
         let popUpShown = false;
         function showPopup() {
             if (popUpShown) return; // Prevent multiple popups
