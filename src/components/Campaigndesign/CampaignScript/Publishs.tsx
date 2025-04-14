@@ -140,7 +140,6 @@ export const PublishCode = async (
         const regionType = regionName === "${region}";
         const trafficSourceType = trafficSourceName === "${trafficSource}";
         
-        console.log('------>userInfo', regionName, trafficSourceName);
                   
           if (
             campaignType === "Onsite Action" &&
