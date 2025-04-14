@@ -9,7 +9,7 @@ export default function VisitorTable() {
                 title="Visitor Table | Technians"
                 description=""
             />
-            <PageBreadcrumb pageTitle="Campaigns" />
+            <PageBreadcrumb pageTitle="Visitors" />
             <div className="space-y-6">
                     <VisitorsTables />
             </div>
