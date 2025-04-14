@@ -69,7 +69,7 @@ export const Campaigndesigner: React.FC = () => {
   const [timerTime, setTimerTime] = useState<any>('')
   const [templateName, setTemplateName] = useState('')
 
-  
+
 
 
 
@@ -132,7 +132,7 @@ export const Campaigndesigner: React.FC = () => {
 
           if (response.ok) {
             const campaignData: CampaignData = await response.json();
-            if(campaignData?.campaign?.filters?.length){
+            if (campaignData?.campaign?.filters?.length) {
               console.log('campaignData: ', campaignData);
               const filters = campaignData?.campaign?.filters || []
               console.log('filters: ', filters);
@@ -174,7 +174,7 @@ export const Campaigndesigner: React.FC = () => {
     }
   }, [id]);
 
-  useEffect(()=>{
+  useEffect(() => {
     console.log('filters changes', filters)
   }, [filters])
 
@@ -218,7 +218,8 @@ export const Campaigndesigner: React.FC = () => {
     setShowCloseBtn(false);
   };
 
-  const handlePublish = async () => {
+
+  const handlePublish = async (status: any) => {
     await PublishCode(
       user,
       pageTime,
@@ -243,7 +244,8 @@ export const Campaigndesigner: React.FC = () => {
       timerTime,
       filters,
       iframeUrl,
-      templateName
+      templateName,
+      status
     );
     toast.success("Campaign Save Successfully");
     navigate(`/campaign`);
@@ -420,12 +422,32 @@ export const Campaigndesigner: React.FC = () => {
           </div>
 
           {campaignType !== "Send Action" && (
-            <button
-              className="bg-blue-600 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700 mt-2.5"
-              onClick={id ? handleCampaignUpdate : handlePublish}
-            >
-              {id ? "Update" : "Save"}
-            </button>
+            <>
+              {!id ? (
+                <div className="flex justify-center gap-4 mt-2.5">
+                  <button
+                    className="bg-indigo-600 hover:bg-indigo-700 transition duration-300 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-gray-600"
+                    onClick={()=>handlePublish('draft')}
+                  >
+                    Save as Draft
+                  </button>
+                  <button
+                    className="bg-green-600 hover:bg-green-700 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700"
+                    onClick={()=>handlePublish('active')}
+                  >
+                    Save and Activate
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={handleCampaignUpdate}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-5 border-none rounded-md text-base mt-2.5"
+                >
+                  Update
+                </button>
+              )}
+
+            </>
           )}
         </div>
       </div>

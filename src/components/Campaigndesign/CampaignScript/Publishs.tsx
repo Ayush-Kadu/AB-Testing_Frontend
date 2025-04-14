@@ -31,7 +31,8 @@ export const PublishCode = async (
   timerTime: any,
   filters: any,
   iframeUrl: string,
-  templateName: string
+  templateName: string,
+  status: string
 ) => {
   const newCampaignData = {
     clientId: user._id,
@@ -57,7 +58,8 @@ export const PublishCode = async (
     timerTime,
     filters,
     iframeUrl,
-    templateName
+    templateName,
+    isActive: status === 'draft' ? false : true
   };
 
   let contentPopup = "";
