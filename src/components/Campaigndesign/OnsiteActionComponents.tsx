@@ -75,7 +75,7 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
       {campaignType === "Inline Action" && campaignAction === "Inline Form" && showCloseBtn && (
         <InlineForm {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && templateName === 'countDownTimer' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && templateName === 'CowntDown Timer' && showCloseBtn && (
         <CountDownTimer {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
       )}
       {/* {campaignType === "Onsite Action" && campaignAction === "Spin and win Coupon wheel" && showCloseBtn && (
