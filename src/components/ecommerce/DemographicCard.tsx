@@ -19,14 +19,15 @@ export default function DemographicCard() {
   const [isOpen, setIsOpen] = useState(false);
   const [showAllCities, setShowAllCities] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const [hasData, setHasData] = useState(true);
 
   useEffect(() => {
     async function fetchCities() {
       setLoading(true);
       try {
         const response: any = await apiCall.get(`/dashboard/getvisitorlocation`);
-        if (response.success && Array.isArray(response.data)) {
+
+        if (response.success && Array.isArray(response.data) && response.data.length > 0) {
           const citiesWithCoords: City[] = [];
 
           for (const city of response.data) {
@@ -39,19 +40,27 @@ export default function DemographicCard() {
             }
           }
 
-          setCities(citiesWithCoords);
+          if (citiesWithCoords.length === 0) {
+            setHasData(false);
+          } else {
+            setCities(citiesWithCoords);
+            setHasData(true);
 
-          const total = citiesWithCoords.reduce((sum, city) => sum + city.total, 0);
-          setTotalCustomers(total);
+            const total = citiesWithCoords.reduce((sum, city) => sum + city.total, 0);
+            setTotalCustomers(total);
 
-          const markerList = citiesWithCoords.map(city => ({
-            latLng: city.latLng,
-            name: `${city.city} (${city.total} customers)`,
-          }));
-          setMarkers(markerList);
+            const markerList = citiesWithCoords.map(city => ({
+              latLng: city.latLng,
+              name: `${city.city} (${city.total} visitors)`,
+            }));
+            setMarkers(markerList);
+          }
+        } else {
+          setHasData(false);
         }
       } catch (error) {
         console.error("Error fetching cities:", error);
+        setHasData(false);
       } finally {
         setLoading(false);
       }
@@ -60,13 +69,12 @@ export default function DemographicCard() {
     fetchCities();
   }, []);
 
-
   const toggleDropdown = () => setIsOpen(prev => !prev);
   const closeDropdown = () => setIsOpen(false);
 
   return (
     <>
-      {/* Map box with dropdown and loading */}
+      {/* Map Box with Dropdown */}
       <div className="relative px-2 py-3 my-3 overflow-hidden border border-gray-200 rounded-2xl dark:border-gray-800 sm:px-6">
         {/* Dropdown icon (top-right corner) */}
         <div className="absolute top-3 right-4 z-10">
@@ -88,7 +96,7 @@ export default function DemographicCard() {
           </div>
         </div>
 
-        {/* Map or Loading inside the box */}
+        {/* Map or Loading or No Data */}
         <div id="mapOne" className="h-[200px] flex items-center justify-center">
           {loading ? (
             <span className="text-gray-500 dark:text-gray-400 text-sm">Loading map data...</span>
@@ -98,8 +106,8 @@ export default function DemographicCard() {
         </div>
       </div>
 
-      {/* City list (after map) */}
-      {!loading &&
+      {/* City List */}
+      {!loading && hasData ? (
         (showAllCities ? cities : cities.slice(0, 3)).map((city, index) => {
           const percentage = totalCustomers
             ? Math.round((city.total / totalCustomers) * 100)
@@ -130,7 +138,12 @@ export default function DemographicCard() {
               </div>
             </div>
           );
-        })}
+        })
+      ) : !loading && !hasData ? (
+        <p className="mt-4 text-center text-gray-500 dark:text-gray-400">
+          No city data available.
+        </p>
+      ) : null}
     </>
   );
 }

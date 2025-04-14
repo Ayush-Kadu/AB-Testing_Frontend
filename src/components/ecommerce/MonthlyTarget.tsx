@@ -6,13 +6,14 @@ import apiCall from "../../utils/apiInterceptor";
 export default function MonthlyTarget() {
   const [deviceSeries, setDeviceSeries] = useState<number[]>([]);
   const [deviceLabels, setDeviceLabels] = useState<string[]>([]);
+  const [isNoData, setIsNoData] = useState<boolean>(false);
 
   const deviceOptions: ApexOptions = {
     chart: {
       type: "pie",
     },
     labels: deviceLabels,
-    colors: ["#008236", "#3B82F6", "#FF5733"],
+    colors: isNoData ? ["#E5E7EB"] : ["#008236", "#3B82F6", "#FF5733"],
     legend: {
       position: "bottom",
       fontSize: "14px",
@@ -21,12 +22,14 @@ export default function MonthlyTarget() {
       },
     },
     dataLabels: {
+      enabled: !isNoData,
       style: {
         fontSize: "14px",
         fontWeight: "500",
       },
     },
     tooltip: {
+      enabled: !isNoData,
       theme: "light",
       style: {
         fontSize: "14px",
@@ -51,15 +54,34 @@ export default function MonthlyTarget() {
     const fetchData = async () => {
       try {
         const response: any = await apiCall.get(`/dashboard/getvisitordevice`);
-        if (response.success && Array.isArray(response.data)) {
-          const labels = response.data.map((item: any) => item.utm_device);
-          const series = response.data.map((item: any) => item.total);
 
-          setDeviceLabels(labels);
-          setDeviceSeries(series);
+        if (response.success && Array.isArray(response.data)) {
+          const totalSum = response.data.reduce(
+            (sum: number, item: any) => sum + item.total,
+            0
+          );
+
+          if (response.data.length === 0 || totalSum === 0) {
+            setDeviceLabels(["No Data"]);
+            setDeviceSeries([1]);
+            setIsNoData(true);
+          } else {
+            const labels = response.data.map((item: any) => item.utm_device);
+            const series = response.data.map((item: any) => item.total);
+            setDeviceLabels(labels);
+            setDeviceSeries(series);
+            setIsNoData(false);
+          }
+        } else {
+          setDeviceLabels(["No Data"]);
+          setDeviceSeries([1]);
+          setIsNoData(true);
         }
       } catch (err) {
         console.error("Failed to fetch visitor data:", err);
+        setDeviceLabels(["No Data"]);
+        setDeviceSeries([1]);
+        setIsNoData(true);
       }
     };
 
@@ -78,6 +100,12 @@ export default function MonthlyTarget() {
         type="pie"
         height={300}
       />
+
+      {isNoData && (
+        <p className="text-center text-gray-500 mt-2">
+          No device data available
+        </p>
+      )}
     </div>
   );
 }
