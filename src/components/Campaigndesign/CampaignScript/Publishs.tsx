@@ -59,7 +59,7 @@ export const PublishCode = async (
     filters,
     iframeUrl,
     templateName,
-    status: status === 'draft' ? false : true
+    isActive: status === 'draft' ? false : true
   };
 
   let contentPopup = "";

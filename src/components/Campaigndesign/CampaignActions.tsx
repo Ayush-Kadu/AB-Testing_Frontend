@@ -1,9 +1,9 @@
-import React, { useEffect, useState, ChangeEvent } from "react";
+import React, { useEffect, useState, ChangeEvent, useRef } from "react";
 import "./CampaignAction.css";
 import apiCall from "../../utils/apiInterceptor";
 import { toast } from "react-toastify";
 import { getTimeAfterHours } from "../../utils/helper";
-import {  useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 
 // Defining types for props
@@ -39,7 +39,7 @@ interface CampaignActionProps {
   hours: any,
   filters: any,
   setFilters: any;
-  templateName: any; 
+  templateName: any;
   setTemplateName: any;
 }
 
@@ -93,10 +93,11 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   const [campaignActions, setCampaignActions] = useState<any>([])
   const [filteredActions, setFilteredActions] = useState<any>([]);
   const [filteredTemplate, setFilteredTemplate] = useState<any>([])
+  const templatesRef = useRef<any[]>([])
   const { id } = useParams<{ id: any }>();
 
 
-  useEffect(()=>{
+  useEffect(() => {
     setShow(true)
   }, [id])
 
@@ -165,6 +166,9 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   const handleCampaignType = (event: ChangeEvent<HTMLSelectElement>) => {
     const selectedValue = event.target.value;
     setCampaignType(selectedValue);
+    setFilteredTemplate([])
+    setCampaignAction('')
+    setTemplateName('')
     setShowCloseBtn(true);
   };
 
@@ -176,18 +180,16 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
   const handleOnsiteSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value
-    console.log('value: ', value);
-    const templates = templateData.filter((el: any) => el.subType === value)
+    const allTemplates = templatesRef.current
+
+    const templates = allTemplates.filter((el: any) => el.subCategory === value)
     setFilteredTemplate(templates)
     setCampaignAction(value);
+    setTemplateName('')
 
     setShowCloseBtn(true);
   };
 
-  const handleTemplateChanges = (event: ChangeEvent<HTMLSelectElement>) => {
-    setTemplateName(event.target.value);
-    setShowCloseBtn(true);
-  };
 
 
   const startTimer = () => {
@@ -265,6 +267,27 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
     );
   }
 
+  const fetchTemplates = async () => {
+    try {
+      const templates: any = await apiCall.get('templates/get-templates')
+      if (templates.success) {
+        templatesRef.current = templates.data
+      }
+    } catch (error) {
+      console.log('error: ', error);
+
+    }
+  }
+
+  useEffect(() => {
+    fetchTemplates()
+  }, [])
+
+  const handleSelectTemplate = (templates: any) => {
+    setTemplateName(templates?.templateName)
+  }
+
+
   return (
     <div style={{ width: "100%" }}>
       <select
@@ -297,19 +320,47 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
       <br />
       <br />
-      
-      <select
-        onChange={handleTemplateChanges}
-        value={templateName}
-        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
-        <option value="">Select Template</option>
-        {filteredTemplate.map((option: any) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+
+      {templateName ? (
+        <button
+          onClick={() => setTemplateName("")}
+          className="px-4 py-2 bg-indigo-500 text-white rounded-md hover:bg-blue-600 transition"
+        >
+          Change Template
+        </button>
+      ) : (
+        <div
+          className={`w-full border border-gray-300 rounded-md p-2 ${filteredTemplate.length > 2 ? "max-h-60 overflow-y-auto" : ""
+            }`}
+        >
+          {filteredTemplate.length === 0 ? (
+            <p className="text-center text-gray-500">
+              {campaignAction
+                ? "No template available for selected action"
+                : "Please select action to see templates"}
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-4">
+              {filteredTemplate.map((option: any) => (
+                <div
+                  onClick={() => handleSelectTemplate(option)}
+                  key={option._id}
+                  className={`cursor-pointer border-2 rounded-md p-1 transition ${templateName === option.templateName ? "border-blue-500" : "border-transparent"
+                    }`}
+                >
+                  <img
+                    src={option.previewImage}
+                    alt={option.label}
+                    className="w-full rounded-md"
+                  />
+                  <p className="text-center mt-1 text-sm">{option.label}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+      )}
 
       <br />
       {campaignType === 'Onsite Action' && (
@@ -445,7 +496,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
             {/* Row 2 - Input + Buttons */}
             <div className="flex gap-4 w-full items-center">
               <input
-                onChange={(e)=>handleValueChanges(boxIndex, e)}
+                onChange={(e) => handleValueChanges(boxIndex, e)}
                 type="text"
                 value={filters[boxIndex].value || ''}
                 placeholder="Enter value"

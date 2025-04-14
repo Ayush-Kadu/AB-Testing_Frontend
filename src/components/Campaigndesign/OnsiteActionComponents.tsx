@@ -54,7 +54,7 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
   const [username, setUsername] = useState<string>("");
   return (
     <div>
-      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && templateName === 'lightBoxPopUpDefault' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && templateName === "Light Box Popup" && showCloseBtn && (
         <LightBoxPopup {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction }} />
       )}
       {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && templateName === 'welcomeMat' && showCloseBtn && (
@@ -63,7 +63,7 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
       {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && templateName === 'contentUnlock' && showCloseBtn && (
         <ContentUnlock {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && templateName === 'sideBar' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && templateName === 'Sidebar' && showCloseBtn && (
         <SideBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
       {campaignType === "Onsite Action" && campaignAction === "Side In scroll Bar" && showCloseBtn && (
