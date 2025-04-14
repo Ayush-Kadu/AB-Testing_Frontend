@@ -133,8 +133,8 @@ export const Campaigndesigner: React.FC = () => {
           if (response.ok) {
             const campaignData: CampaignData = await response.json();
             if (campaignData?.campaign?.filters?.length) {
-              console.log('campaignData: ', campaignData);
               const filters = campaignData?.campaign?.filters || []
+              
               setTimeout(() => {
                 setFilters((prev: any) => [...prev, ...filters])
               }, 500);
