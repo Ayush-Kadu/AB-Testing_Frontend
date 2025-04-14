@@ -60,7 +60,7 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
       {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && templateName === 'Full Screen Welcome Mat' && showCloseBtn && (
         <Fullscreen {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && templateName === 'contentUnlock' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && templateName === 'Content Unlock' && showCloseBtn && (
         <ContentUnlock {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
       {campaignType === "Onsite Action" && campaignAction === "Side Bar" && templateName === 'Sidebar' && showCloseBtn && (
