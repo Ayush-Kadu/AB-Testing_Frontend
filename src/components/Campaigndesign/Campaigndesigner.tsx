@@ -135,7 +135,6 @@ export const Campaigndesigner: React.FC = () => {
             if (campaignData?.campaign?.filters?.length) {
               console.log('campaignData: ', campaignData);
               const filters = campaignData?.campaign?.filters || []
-              console.log('filters: ', filters);
               setTimeout(() => {
                 setFilters((prev: any) => [...prev, ...filters])
               }, 500);
