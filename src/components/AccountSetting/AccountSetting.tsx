@@ -112,9 +112,8 @@ const AccountSettingUI: React.FC = () => {
                 localStorage.clear()
                 navigate("/")
             }
-        } catch (error) {
-            console.error("Error delete account", error);
-            toast.error("Error delete account");
+        } catch (error: any) {
+            toast.error(error.response.data.message);
         }
     }
 
