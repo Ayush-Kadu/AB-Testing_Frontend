@@ -11,6 +11,7 @@ import OnsiteActionComponents from "./OnsiteActionComponents";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { useSidebar } from "../../context/SidebarContext";
+import { getTimeAfterHours } from "../../utils/helper";
 
 
 
@@ -66,7 +67,7 @@ export const Campaigndesigner: React.FC = () => {
   const navigate = useNavigate();
   const [buttonText, setButtonText] = useState<string>('Claim Offer')
   const [termsCondition, setTermsCondition] = useState<string>('Terms and condition applied.')
-  const [timerTime, setTimerTime] = useState<any>('')
+  const [timerTime, setTimerTime] = useState<any>(getTimeAfterHours(1))
   const [templateName, setTemplateName] = useState('')
 
 
