@@ -40,6 +40,7 @@ import Transactions from "./pages/Transactions/TransactionTable";
 import Users from "./pages/Users/UserTable";
 import useAutoLogout from "./hooks/useAutoLogout";
 import AdminSettingPage from "./pages/AdminSettingPages/AdminSetting"
+import UIBuilder from "./components/Templates/Test";
 
 
 export default function App() {
@@ -139,6 +140,7 @@ export default function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/ui-builder" element={<UIBuilder />} />
 
         {/* Fallback Route */}
         <Route path="*" element={<NotFound />} />
