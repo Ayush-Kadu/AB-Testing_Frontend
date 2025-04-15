@@ -1,0 +1,192 @@
+import React, { useState, useEffect } from 'react';
+import { Search, Filter, Plus, ArrowRight, Tag } from 'lucide-react';
+import apiCall from '../../utils/apiInterceptor';
+import { useNavigate } from 'react-router-dom';
+
+type ElementStyle = {
+    color?: string;
+    fontSize?: string;
+    fontFamily?: string;
+    fontWeight?: string;
+    backgroundColor?: string;
+    width?: string;
+    padding?: string;
+    margin?: string;
+    marginTop?: string;
+    marginRight?: string;
+    marginBottom?: string;
+    marginLeft?: string;
+    border?: string;
+    borderRadius?: string;
+    cursor?: string;
+};
+
+type BaseElement = {
+    id: string;
+    type: string;
+    style: ElementStyle;
+};
+
+type Element = BaseElement & {
+    [key: string]: any;
+};
+
+type Template = {
+    _id: string;
+    templateName: string;
+    category: string;
+    subCategory: string;
+    previewImage: string;
+    status: string;
+    elements: Element[];
+    createdAt?: string;
+};
+
+const TemplateTable: React.FC = () => {
+    const [templates, setTemplates] = useState<Template[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [searchTerm, setSearchTerm] = useState<string>('');
+    const [categoryFilter, setCategoryFilter] = useState<string>('All');
+    const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+    const navigate = useNavigate();
+
+    const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
+
+    useEffect(() => {
+        fetchTemplates();
+    }, []);
+
+    const fetchTemplates = async () => {
+        try {
+            setLoading(true);
+            const response = await apiCall.get('templates/get-templates');
+            setTemplates(response.data);
+            setLoading(false);
+        } catch (error) {
+            console.error('Failed to fetch templates:', error);
+            setLoading(false);
+        }
+    };
+
+    const filteredTemplates = templates.filter(template => {
+        const matchesSearch = template.templateName.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesCategory = categoryFilter === 'All' || template.category === categoryFilter;
+        return matchesSearch && matchesCategory;
+    });
+
+    const handleEditTemplate = (templateId: string) => {
+        navigate('/ui-builder', {
+            state: { templateId }
+        });
+    };
+
+    const handleShowPreview = (template: Template) => {
+        setSelectedTemplate(template);
+    };
+
+    const closePreview = () => {
+        setSelectedTemplate(null);
+    };
+
+    return (
+        <div className="min-h-screen bg-gray-100">
+            {/* Filter and Search Bar */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <button
+                        className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center ml-auto"
+                        onClick={() => navigate('/ui-builder')}
+                    >
+                        <Plus size={16} className="mr-2" /> New Template
+                    </button>
+                </div>
+
+                {/* Templates Grid */}
+                {loading ? (
+                    <div className="flex justify-center py-20">
+                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                    </div>
+                ) : filteredTemplates.length === 0 ? (
+                    <div className="bg-white rounded-lg shadow p-6 text-center">
+                        <p className="text-gray-500">No templates found. Try another search or category.</p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredTemplates.map(template => (
+                            <div
+                                key={template._id}
+                                className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow duration-300"
+                            >
+                                <div className="relative h-48 bg-gray-200">
+                                    {template.previewImage ? (
+                                        <div className="w-full h-full overflow-hidden">
+                                            <img
+                                                src={template.previewImage}
+                                                alt={template.templateName}
+                                                className="w-full h-full object-cover transform scale-[0.85] hover:scale-100 transition-transform duration-300 ease-in-out"
+                                                onClick={() => handleShowPreview(template)} // Click to open preview
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-gray-500">
+                                            No Preview
+                                        </div>
+                                    )}
+                                    <div className="absolute top-2 right-2">
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${template.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                            {template.status}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h3 className="text-lg font-medium text-gray-900 truncate">{template.templateName}</h3>
+                                        <div className="flex items-center text-xs text-gray-500">
+                                            <Tag size={12} className="mr-1" />
+                                            {template.subCategory}
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-between items-center mt-4">
+                                        <span className="text-sm text-gray-500">
+                                            {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
+                                        </span>
+                                        <button
+                                            className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                            onClick={() => handleEditTemplate(template._id)} // "Edit" button functionality
+                                        >
+                                            Edit <ArrowRight size={16} className="ml-1" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {/* Modal for larger preview */}
+            {selectedTemplate && (
+                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white p-8 rounded-lg shadow-lg max-w-4xl w-full">
+                        <div className="relative">
+                            <button
+                                className="absolute top-2 right-2 text-white bg-gray-700 hover:bg-gray-600 rounded-full p-2"
+                                onClick={closePreview}
+                            >
+                                &times;
+                            </button>
+                            <img
+                                src={selectedTemplate.previewImage}
+                                alt={selectedTemplate.templateName}
+                                className="w-full h-auto"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+        </div>
+    );
+};
+
+export default TemplateTable;

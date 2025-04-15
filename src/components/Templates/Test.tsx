@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trash2, Plus, Monitor, Smartphone, Eye, Code, Save } from 'lucide-react';
-
+import apiCall from '../../utils/apiInterceptor';
+import { useLocation } from 'react-router-dom';
 // Define types for our elements
 type ElementStyle = {
     color?: string;
@@ -55,6 +56,9 @@ type ButtonElement = BaseElement & {
 type Element = HeadingElement | TextElement | ImageElement | InputElement | ButtonElement;
 
 const UIBuilder: React.FC = () => {
+    const location = useLocation();
+    const { templateId } = location.state || {};
+
     const [elements, setElements] = useState<Element[]>([
         {
             id: 'heading-1',
@@ -89,6 +93,29 @@ const UIBuilder: React.FC = () => {
     const [secondaryColor, setSecondaryColor] = useState<string>('#cccccc');
     const [mainFont, setMainFont] = useState<string>('Arial');
     const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
+
+    const fetchTemplate = async (templateId: string) => {
+        try {
+            if (!templateId) {
+                alert('Please provide a template id')
+                return
+            }
+            const template: any = await apiCall.get('templates/get-template/' + templateId)
+            if(template.success){
+                setElements(template?.data?.elements);
+            }
+            console.log('template: ', template);
+        } catch (error) {
+            console.log('error: ', error);
+
+        }
+    }
+
+    useEffect(() => {
+        if (templateId) {
+            fetchTemplate(templateId)
+        }
+    }, [templateId])
 
 
     const moveElement = (id: string, direction: 'up' | 'down') => {
@@ -177,6 +204,32 @@ const UIBuilder: React.FC = () => {
     const removeElement = (id: string) => {
         setElements(elements.filter(el => el.id !== id));
         if (selectedId === id) setSelectedId(null);
+    };
+
+
+    const handleSave = async () => {
+        try {
+            const payload = {
+                "templateName": "Content Unlock",
+                "category": "Onsite Action",
+                "subCategory": "Content Unlock",
+                "previewImage": "https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-preview/contentUnlock.png",
+                "status": "published",
+                "elements": elements,
+            }
+            const res: any = apiCall.post('templates/add-template', payload)
+            console.log('res: ', res);
+
+            //   // If it's a new layout, you may want to store its ID
+            //   if (!layoutId) {
+            //     setLayoutId(data._id); // Optional, if you want to track it
+            //   }
+
+            alert("Layout saved successfully!");
+        } catch (err) {
+            console.error("Save failed:", err);
+            alert("Failed to save layout.");
+        }
     };
 
     return (
@@ -633,10 +686,7 @@ const UIBuilder: React.FC = () => {
             <div className="fixed bottom-6 right-6">
                 <button
                     className="bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors"
-                    onClick={() => {
-                        // Here you would implement the code to export to vanilla JS
-                        alert('Export to vanilla JS functionality would be implemented here');
-                    }}
+                    onClick={handleSave}
                 >
                     <Save size={20} />
                 </button>
