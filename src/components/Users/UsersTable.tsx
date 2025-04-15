@@ -13,10 +13,11 @@ import {
     MenuItem,
     CircularProgress,
     IconButton,
-    Menu
+    Menu,
+    Tooltip
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 
 interface User {
@@ -209,11 +210,16 @@ const UserTable = () => {
                                                     {row.isDeleted ? "Inactive" : "Active"}
                                                 </span>
                                             </TableCell>
-
                                             <TableCell>
-                                                {row.createdAt
-                                                    ? formatDistanceToNow(parseISO(row.createdAt || "N/A"), { addSuffix: true })
-                                                    : 'N/A'}
+                                                {row.createdAt ? (
+                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')}>
+                                                        <span>
+                                                            {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
+                                                        </span>
+                                                    </Tooltip>
+                                                ) : (
+                                                    'N/A'
+                                                )}
                                             </TableCell>
                                             <TableCell align="right">
                                                 <IconButton onClick={(event) => handleMenuOpen(event, row)}>

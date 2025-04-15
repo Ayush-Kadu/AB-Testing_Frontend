@@ -94,19 +94,19 @@ const CampaignTable = () => {
         navigate(`/campaign-design/${id}`);
     };
 
-    const handleStatus = async(campaign: any)=>{
+    const handleStatus = async (campaign: any) => {
         try {
-            const res: any = await apiCall.put('v2/campaign/update-status/'+campaign._id, {status: !campaign.isActive})
-            if(res.success){
+            const res: any = await apiCall.put('v2/campaign/update-status/' + campaign._id, { status: !campaign.isActive })
+            if (res.success) {
                 toast.success(res.message)
-                setTimeout(async() => {
+                setTimeout(async () => {
                     await fetchCampaignData(page + 1, rowsPerPage);
                 }, 1500);
             }
         } catch (error) {
             console.log('error: ', error);
-            
-        }finally{
+
+        } finally {
             handleMenuClose(campaign._id)
         }
 
@@ -114,79 +114,88 @@ const CampaignTable = () => {
 
     return (
         <>
-        <ToastContainer position="top-right" autoClose={3000} />
-        <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2>Campaigns</h2>
-                <Button
-                    onClick={handleCreateCampaign}
-                    sx={{ backgroundColor: "#5856d6", "&:hover": { backgroundColor: "#4844b3" } }}
-                    variant="contained"
-                >
-                    Create Campaign
-                </Button>
-            </Box>
-            {loading ? (
-                <Box sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
-                    <CircularProgress />
+            <ToastContainer position="top-right" autoClose={3000} />
+            <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                    <h2>Campaigns</h2>
+                    <Button
+                        onClick={handleCreateCampaign}
+                        sx={{ backgroundColor: "#5856d6", "&:hover": { backgroundColor: "#4844b3" } }}
+                        variant="contained"
+                    >
+                        Create Campaign
+                    </Button>
                 </Box>
-            ) : (
-                <>
-                    <TableContainer sx={{ maxHeight: 440 }}>
-                        <Table stickyHeader aria-label="campaign table">
-                            <TableHead>
-                                <TableRow>
-                                    {columns.map((column) => (
-                                        <TableCell key={column.id} align={column.align} style={{ minWidth: column.minWidth, fontWeight: "bold" }}>
-                                            {column.label}
-                                        </TableCell>
-                                    ))}
-                                    <TableCell>Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {campaignData.map((row) => (
-                                    <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
-                                        <TableCell>{row.campaigndesignerName}</TableCell>
-                                        <TableCell>{row.heading}</TableCell>
-                                        <TableCell>{row.popupContent}</TableCell>
-                                        <TableCell align="right">
-                                            <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
-                                                <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
-                                            </Tooltip>
-                                        </TableCell>
-                                        <TableCell>
-                                            <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
-                                                <MoreVertIcon />
-                                            </IconButton>
-                                            <Menu
-                                                anchorEl={anchorEl[row._id]}
-                                                open={Boolean(anchorEl[row._id])}
-                                                onClose={() => handleMenuClose(row._id)}
-                                            >
-                                                <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
-                                                <MenuItem onClick={() => handleStatus(row)}>{row?.isActive ? "Deactivate" : "Activate" }</MenuItem>
-                                            </Menu>
-                                        </TableCell>
+                {loading ? (
+                    <Box sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
+                        <CircularProgress />
+                    </Box>
+                ) : (
+                    <>
+                        <TablePagination
+                            rowsPerPageOptions={[10, 25, 50]}
+                            component="div"
+                            count={totalRecords}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            onPageChange={handleChangePage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
+                        />
+                        <TableContainer sx={{ maxHeight: 440 }}>
+                            <Table stickyHeader aria-label="campaign table">
+                                <TableHead>
+                                    <TableRow>
+                                        {columns.map((column) => (
+                                            <TableCell key={column.id} align={column.align} style={{ minWidth: column.minWidth, fontWeight: "bold" }}>
+                                                {column.label}
+                                            </TableCell>
+                                        ))}
+                                        <TableCell>Actions</TableCell>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                    <TablePagination
-                        rowsPerPageOptions={[10, 25, 50]}
-                        component="div"
-                        count={totalRecords}
-                        rowsPerPage={rowsPerPage}
-                        page={page}
-                        onPageChange={handleChangePage}
-                        onRowsPerPageChange={handleChangeRowsPerPage}
-                    />
-                </>
-            )}
-        </Paper>
+                                </TableHead>
+                                <TableBody>
+                                    {campaignData.map((row) => (
+                                        <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
+                                            <TableCell>{row.campaigndesignerName}</TableCell>
+                                            <TableCell>{row.heading}</TableCell>
+                                            <TableCell>{row.popupContent}</TableCell>
+                                            <TableCell align="right">
+                                                <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
+                                                    <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
+                                                </Tooltip>
+                                            </TableCell>
+                                            <TableCell>
+                                                <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
+                                                    <MoreVertIcon />
+                                                </IconButton>
+                                                <Menu
+                                                    anchorEl={anchorEl[row._id]}
+                                                    open={Boolean(anchorEl[row._id])}
+                                                    onClose={() => handleMenuClose(row._id)}
+                                                >
+                                                    <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
+                                                    <MenuItem onClick={() => handleStatus(row)}>{row?.isActive ? "Deactivate" : "Activate"}</MenuItem>
+                                                </Menu>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                        <TablePagination
+                            rowsPerPageOptions={[10, 25, 50]}
+                            component="div"
+                            count={totalRecords}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            onPageChange={handleChangePage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
+                        />
+                    </>
+                )}
+            </Paper>
         </>
-       
+
     );
 };
 

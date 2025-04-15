@@ -21,7 +21,7 @@ import {
 } from "@mui/material";
 
 
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -180,7 +180,7 @@ const TransactionTable = () => {
                                             <MenuItem value="">All</MenuItem>
                                             <MenuItem value="created">Created</MenuItem>
                                             <MenuItem value="Failed">Failed</MenuItem>
-                                            <MenuItem value="success">Completed</MenuItem>
+                                            <MenuItem value="success">Success</MenuItem>
                                         </Select>
 
                                     </TableCell>
@@ -257,9 +257,15 @@ const TransactionTable = () => {
                                                 )}
                                             </TableCell>
                                             <TableCell>
-                                                {row.createdAt
-                                                    ? formatDistanceToNow(parseISO(row.createdAt || "N/A"), { addSuffix: true })
-                                                    : 'N/A'}
+                                                {row.createdAt ? (
+                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')}>
+                                                        <span>
+                                                            {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
+                                                        </span>
+                                                    </Tooltip>
+                                                ) : (
+                                                    'N/A'
+                                                )}
                                             </TableCell>
                                         </TableRow>
                                     ))
@@ -290,7 +296,7 @@ const TransactionTable = () => {
             >
                 <DialogTitle >Raw Data</DialogTitle>
                 <DialogContent dividers>
-                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", backgroundColor: 'black', color: 'white' }}>
                         {JSON.stringify(selectedRawData, null, 2)}
                     </pre>
                 </DialogContent>
