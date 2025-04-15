@@ -12,8 +12,9 @@ import {
     Select,
     MenuItem,
     CircularProgress,
+    Tooltip,
 } from "@mui/material";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -191,7 +192,7 @@ const LoginHistoryTable = () => {
                                             fullWidth
                                         />
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>Time</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Created At</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -205,7 +206,19 @@ const LoginHistoryTable = () => {
                                             <TableCell>{row.method || "N/A"}</TableCell>
                                             <TableCell>{row.ip}</TableCell>
                                             <TableCell>{`${row.city ?? "N/A"}, ${row.state ?? "N/A"}, ${row.country ?? "N/A"}`}</TableCell>
-                                            <TableCell>{formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}</TableCell>
+
+                                            {/* <TableCell>{formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}</TableCell> */}
+                                            <TableCell>
+                                                {row.loginTime ? (
+                                                    <Tooltip title={format(parseISO(row.loginTime), 'dd-MM-yyyy, hh:mm a')}>
+                                                        <span>
+                                                            {formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}
+                                                        </span>
+                                                    </Tooltip>
+                                                ) : (
+                                                    'N/A'
+                                                )}
+                                            </TableCell>
                                         </TableRow>
                                     ))
                                 ) : (

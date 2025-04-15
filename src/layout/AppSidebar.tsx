@@ -52,13 +52,18 @@ const AppSidebar: React.FC = () => {
       label: "Dashboard",
       route: "/dashboard",
     },
+    {
+      icon: <LuHistory className="w-5 h-5" />,
+      label: "Login History",
+      route: "/login-history",
+    },
+    {
+      icon: <MdCampaign className="w-5 h-5" />,
+      label: "Campaign",
+      route: "/campaign",
+    },
     ...(user?.role === "admin"
       ? [
-        {
-          icon: <LuHistory className="w-5 h-5" />,
-          label: "Login History",
-          route: "/login-history",
-        },
         {
           icon: <RxBackpack className="w-5 h-5" />,
           label: "Package",
@@ -81,26 +86,13 @@ const AppSidebar: React.FC = () => {
         },
       ]
       : []),
-    ...(user?.role === "user"
-      ? [
-        {
-          icon: <MdCampaign className="w-5 h-5" />,
-          label: "Campaign",
-          route: "/campaign",
-        },
-        {
-          icon: <LuHistory className="w-5 h-5" />,
-          label: "Login History",
-          route: "/login-history",
-        },
-      ]
-      : []),
     {
       icon: <CgUserList className="w-5 h-5" />,
       label: "Visitors",
       route: "/visitors",
     },
   ];
+
 
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">

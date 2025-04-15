@@ -10,6 +10,7 @@ import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import CircularProgress from "@mui/material/CircularProgress";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
+import apiCall from "../../utils/apiInterceptor";
 
 interface Column {
     id: string;
@@ -95,23 +96,24 @@ interface Visitor {
 const VisitorsTable = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [totalRecords, setTotalRecords] = useState(0);
     const [visitorData, setVisitorData] = useState<Visitor[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
 
     const fetchVisitors = async () => {
         setLoading(true);
         try {
-            const authToken = localStorage.getItem('authToken')
-            const response = await fetch("https://urlptapi.technians.in/api/v2/visitors/getvisitor", {
-                method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${authToken}`,
-                    "Content-Type": "application/json"
-                }
+            const response: any = await apiCall.get("v2/visitors/getvisitor", {
+                params: {
+                    page: page,
+                    limit: rowsPerPage,
+                },
             });
-            if (!response.ok) throw new Error("Failed to fetch visitor data");
-            const data = await response.json();
-            setVisitorData(data.users);
+
+            if (!response.success) throw new Error("Failed to fetch visitor data");
+
+            setVisitorData(response.data || []);
+            setTotalRecords(response.total || 0);
         } catch (error) {
             console.error("Error fetching visitors:", error);
         } finally {
@@ -119,9 +121,11 @@ const VisitorsTable = () => {
         }
     };
 
+
     useEffect(() => {
         fetchVisitors();
-    }, []);
+    }, [page, rowsPerPage]);
+
 
     return (
         <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
@@ -137,14 +141,11 @@ const VisitorsTable = () => {
                     <TablePagination
                         rowsPerPageOptions={[10, 25, 50]}
                         component="div"
-                        count={visitorData.length}
+                        count={totalRecords}
                         rowsPerPage={rowsPerPage}
-                        page={Math.min(page, Math.ceil(visitorData.length / rowsPerPage) - 1)} // Ensure valid page number
-                        onPageChange={(_, newPage) => setPage(newPage)}
-                        onRowsPerPageChange={(event) => {
-                            setRowsPerPage(parseInt(event.target.value, 10));
-                            setPage(0); // Reset to first page when rows per page changes
-                        }}
+                        page={page}
+                        onPageChange={(_event, newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
                     />
                     <TableContainer sx={{ maxHeight: 440 }}>
                         <Table stickyHeader aria-label="visitor table">
@@ -163,7 +164,7 @@ const VisitorsTable = () => {
                             </TableHead>
                             <TableBody>
                                 {visitorData.length > 0 ? (
-                                    visitorData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row) => (
+                                    visitorData.map((row) => (
                                         <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
                                             {columns.map((column) => {
                                                 const value = (row as any)[column.id] ?? "-";
@@ -197,14 +198,11 @@ const VisitorsTable = () => {
                     <TablePagination
                         rowsPerPageOptions={[10, 25, 50]}
                         component="div"
-                        count={visitorData.length}
+                        count={totalRecords}
                         rowsPerPage={rowsPerPage}
-                        page={Math.min(page, Math.ceil(visitorData.length / rowsPerPage) - 1)} // Ensure valid page number
-                        onPageChange={(_, newPage) => setPage(newPage)}
-                        onRowsPerPageChange={(event) => {
-                            setRowsPerPage(parseInt(event.target.value, 10));
-                            setPage(0); // Reset to first page when rows per page changes
-                        }}
+                        page={page}
+                        onPageChange={(_event, newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
                     />
                 </>
             )}
