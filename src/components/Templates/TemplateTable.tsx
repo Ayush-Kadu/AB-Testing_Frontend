@@ -50,7 +50,7 @@ const TemplateTable: React.FC = () => {
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
 
-    const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
+    // const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
 
     useEffect(() => {
         fetchTemplates();
