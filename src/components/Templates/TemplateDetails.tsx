@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
-import Select from 'react-select';
+// import Select from 'react-select';
 
 const TemplateDetails = () => {
     const { id } = useParams();
@@ -129,19 +129,36 @@ const TemplateDetails = () => {
 
         }
     }
-    //Change live
 
 
     const onSubmit = async (data: any) => {
-        console.log('data: ', data);
-        if (!selectedImage) {
+        if (!selectedImage && !isUpdating) {
             setImageError("Image is required");
             return;
         }
 
+        const formData = new FormData();
+        formData.append("templateName", data.templateName);
+        formData.append("category", selectedCategory);
+        formData.append("subCategory", selectedSubCategory);
+
+        if (selectedImage) {
+            formData.append("templateImage", selectedImage);
+        }
 
         try {
+            const response: any = await apiCall.put(`/templates/edit-template-details/${id}`, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
 
+            if (response.success) {
+                toast.success("Template updated successfully!");
+                navigate('/templates');
+            } else {
+                toast.error("Failed to update template.");
+            }
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Something went wrong.");
         }
@@ -217,7 +234,7 @@ const TemplateDetails = () => {
                             onChange={onImageChange}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
-                         {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
+                        {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
                         {previewUrl && (
                             <div className="mt-4">
                                 <p className="text-sm text-gray-600 mb-2">Image Preview:</p>

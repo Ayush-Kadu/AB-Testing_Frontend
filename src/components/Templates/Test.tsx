@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Trash2, Plus, Monitor, Smartphone, Eye, Code, Save } from 'lucide-react';
+import { Trash2, Plus, Monitor, Smartphone, Save } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useLocation, useNavigate, useParams  } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 // Define types for our elements
 type ElementStyle = {
@@ -112,7 +112,7 @@ const UIBuilder: React.FC = () => {
 
         }
     }
-    
+
     useEffect(() => {
         if (id) {
             fetchTemplate(id)
@@ -228,7 +228,6 @@ const UIBuilder: React.FC = () => {
                     setCurrentTemplate(res?.data)
                     const id = res.data?._id
                     navigate(`/template-details/${id}`)
-                   
                 }
             }
 
@@ -238,13 +237,23 @@ const UIBuilder: React.FC = () => {
         }
     };
 
-    const handleNext = async()=>{
-        navigate(`/template-details/${id}`)
+    const handleNext = async () => {
+        const payload = {
+            "elements": elements,
+        }
+        const res: any = await apiCall.post('templates/add-template', payload)
+        if (res.success) {
+            toast.success('Progress saved')
+            setCurrentTemplate(res?.data)
+            const id = res.data?._id
+            navigate(`/template-details/${id}`)
+
+        }
     }
 
     return (
         <div className="flex h-screen bg-gray-100">
-            <ToastContainer/>
+            <ToastContainer />
             {/* Left Sidebar - Design Options */}
             <div className="w-64 bg-white border-r border-gray-200 overflow-y-auto p-4">
                 <h2 className="font-medium text-lg mb-4">Theme</h2>
@@ -363,7 +372,7 @@ const UIBuilder: React.FC = () => {
                     <div className="flex items-center space-x-2">
                         {/* <button className="px-4 py-2 text-sm bg-white border rounded">Back</button> */}
                         <button className="px-4 py-2 text-sm bg-orange-500 text-white rounded"
-                        onClick={handleNext}
+                            onClick={handleNext}
                         >Next</button>
                     </div>
                 </div>
