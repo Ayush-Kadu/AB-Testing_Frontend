@@ -226,6 +226,8 @@ const UIBuilder: React.FC = () => {
                 if (res.success) {
                     toast.success('Progress saved')
                     setCurrentTemplate(res?.data)
+                    const id = res.data?._id
+                    navigate(`/template-details/${id}`)
                    
                 }
             }
