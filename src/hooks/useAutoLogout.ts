@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Me from "../../src/services/authServices";
-import apiCall from "../../src/utils/apiInterceptor";
+import { useSelector } from "react-redux";
+import { RootState } from "../store/store";
+import apiCall from "../utils/apiInterceptor";
 
 const AutoLogoutWrapper = () => {
     const [timeout, setTimeoutDuration] = useState<number | null>(null);
     const timerRef = useRef<number | null>(null);
     const navigate = useNavigate();
+    const user = useSelector((state: RootState) => state.user.user);
 
     const handleLogout = async () => {
         try {
@@ -39,18 +41,11 @@ const AutoLogoutWrapper = () => {
     };
 
     useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const user: any = await Me();
-                const minutes = user?.user?.logoutTime || 15;
-                setTimeoutDuration(minutes * 60 * 1000);
-            } catch (err) {
-                console.error("Auto logout user fetch failed:", err);
-            }
-        };
-
-        fetchUser();
-    }, []);
+        if (user?.logoutTime) {
+            const minutes = user.logoutTime || 5;
+            setTimeoutDuration(minutes * 60 * 1000);
+        }
+    }, [user]);
 
     useEffect(() => {
         if (!timeout) return;

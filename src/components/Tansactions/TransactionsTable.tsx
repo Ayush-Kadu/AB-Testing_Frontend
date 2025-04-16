@@ -245,7 +245,7 @@ const TransactionTable = () => {
                                                 style={{ cursor: "pointer", color: "#000000", textDecoration: "underline" }}
                                             >
                                                 {row.raw_data ? (
-                                                    <Tooltip title="Click to see the full data">
+                                                    <Tooltip title="Click to see the full data" arrow>
                                                         <span>
                                                             {JSON.stringify(row.raw_data).length > 40
                                                                 ? `${JSON.stringify(row.raw_data).substring(0, 20)}...`
@@ -258,7 +258,7 @@ const TransactionTable = () => {
                                             </TableCell>
                                             <TableCell>
                                                 {row.createdAt ? (
-                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')}>
+                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
                                                         <span>
                                                             {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
                                                         </span>
