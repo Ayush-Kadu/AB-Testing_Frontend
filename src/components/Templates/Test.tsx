@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Trash2, Plus, Monitor, Smartphone, Eye, Code, Save } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate, useParams  } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
 // Define types for our elements
 type ElementStyle = {
     color?: string;
@@ -56,8 +57,9 @@ type ButtonElement = BaseElement & {
 type Element = HeadingElement | TextElement | ImageElement | InputElement | ButtonElement;
 
 const UIBuilder: React.FC = () => {
-    const location = useLocation();
-    const { templateId } = location.state || {};
+    const { id } = useParams();
+    const navigate = useNavigate()
+    const [currentTemplate, setCurrentTemplate] = useState<any>({})
 
     const [elements, setElements] = useState<Element[]>([
         {
@@ -89,8 +91,7 @@ const UIBuilder: React.FC = () => {
 
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
-    const [mainColor, setMainColor] = useState<string>('#000030');
-    const [secondaryColor, setSecondaryColor] = useState<string>('#cccccc');
+    const [mainColor, setMainColor] = useState<string>('#5856d6');
     const [mainFont, setMainFont] = useState<string>('Arial');
     const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
 
@@ -101,7 +102,8 @@ const UIBuilder: React.FC = () => {
                 return
             }
             const template: any = await apiCall.get('templates/get-template/' + templateId)
-            if(template.success){
+            if (template.success) {
+                setCurrentTemplate(template?.data)
                 setElements(template?.data?.elements);
             }
             console.log('template: ', template);
@@ -110,12 +112,12 @@ const UIBuilder: React.FC = () => {
 
         }
     }
-
+    
     useEffect(() => {
-        if (templateId) {
-            fetchTemplate(templateId)
+        if (id) {
+            fetchTemplate(id)
         }
-    }, [templateId])
+    }, [id])
 
 
     const moveElement = (id: string, direction: 'up' | 'down') => {
@@ -210,30 +212,37 @@ const UIBuilder: React.FC = () => {
     const handleSave = async () => {
         try {
             const payload = {
-                "templateName": "Content Unlock",
-                "category": "Onsite Action",
-                "subCategory": "Content Unlock",
-                "previewImage": "https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-preview/contentUnlock.png",
-                "status": "published",
                 "elements": elements,
             }
-            const res: any = apiCall.post('templates/add-template', payload)
-            console.log('res: ', res);
+            if (currentTemplate?._id) {
+                const endpoint = `templates/edit-template/${currentTemplate?._id}`
+                const res: any = await apiCall.put(endpoint, payload)
+                if (res.success) {
+                    toast.success('Progress saved')
+                    setCurrentTemplate(res?.data)
+                }
+            } else {
+                const res: any = await apiCall.post('templates/add-template', payload)
+                if (res.success) {
+                    toast.success('Progress saved')
+                    setCurrentTemplate(res?.data)
+                   
+                }
+            }
 
-            //   // If it's a new layout, you may want to store its ID
-            //   if (!layoutId) {
-            //     setLayoutId(data._id); // Optional, if you want to track it
-            //   }
-
-            alert("Layout saved successfully!");
         } catch (err) {
             console.error("Save failed:", err);
             alert("Failed to save layout.");
         }
     };
 
+    const handleNext = async()=>{
+        navigate(`/template-details/${id}`)
+    }
+
     return (
         <div className="flex h-screen bg-gray-100">
+            <ToastContainer/>
             {/* Left Sidebar - Design Options */}
             <div className="w-64 bg-white border-r border-gray-200 overflow-y-auto p-4">
                 <h2 className="font-medium text-lg mb-4">Theme</h2>
@@ -251,14 +260,14 @@ const UIBuilder: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="mb-4">
+                {/* <div className="mb-4">
                     <label className="block text-sm font-medium mb-1">Secondary colors</label>
                     <div className="flex space-x-2">
                         <div className="w-12 h-12 bg-gray-200 rounded cursor-pointer" />
                         <div className="w-12 h-12 bg-gray-300 rounded cursor-pointer" />
                         <div className="w-12 h-12 bg-gray-400 rounded cursor-pointer" />
                     </div>
-                </div>
+                </div> */}
 
                 <div className="mb-4">
                     <label className="block text-sm font-medium mb-1">Main font</label>
@@ -329,15 +338,11 @@ const UIBuilder: React.FC = () => {
             <div className="flex-1 flex flex-col">
                 {/* Top Navigation */}
                 <div className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4">
-                    <div className="flex items-center">
-                        <button className="mr-2 px-3 py-1 text-sm bg-gray-200 rounded">
-                            Campaign #4
-                        </button>
-                        <span className="text-sm text-gray-500">Variant 1</span>
-                    </div>
 
-                    <div className="flex items-center space-x-4">
-                        <div className="flex items-center border rounded p-1">
+
+                    <div className="flex items-center space-x-4 relative left-0 right-0 mx-auto"
+                    >
+                        <div className="flex items-center m-auto border rounded p-1">
                             <button
                                 className={`p-1 rounded ${viewMode === 'desktop' ? 'bg-blue-100 text-blue-600' : ''}`}
                                 onClick={() => setViewMode('desktop')}
@@ -351,12 +356,13 @@ const UIBuilder: React.FC = () => {
                                 <Smartphone size={18} />
                             </button>
                         </div>
-                        <button className="px-3 py-1 text-sm border rounded">Preview</button>
                     </div>
 
                     <div className="flex items-center space-x-2">
-                        <button className="px-4 py-2 text-sm bg-white border rounded">Back</button>
-                        <button className="px-4 py-2 text-sm bg-orange-500 text-white rounded">Next</button>
+                        {/* <button className="px-4 py-2 text-sm bg-white border rounded">Back</button> */}
+                        <button className="px-4 py-2 text-sm bg-orange-500 text-white rounded"
+                        onClick={handleNext}
+                        >Next</button>
                     </div>
                 </div>
 

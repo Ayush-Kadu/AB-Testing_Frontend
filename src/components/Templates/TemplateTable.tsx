@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Plus, ArrowRight, Tag } from 'lucide-react';
+import {  Plus, ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate } from 'react-router-dom';
 
@@ -45,8 +45,8 @@ type Template = {
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<Template[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
-    const [searchTerm, setSearchTerm] = useState<string>('');
-    const [categoryFilter, setCategoryFilter] = useState<string>('All');
+    // const [searchTerm, setSearchTerm] = useState<string>('');
+    // const [categoryFilter, setCategoryFilter] = useState<string>('All');
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
 
@@ -68,16 +68,14 @@ const TemplateTable: React.FC = () => {
         }
     };
 
-    const filteredTemplates = templates.filter(template => {
-        const matchesSearch = template.templateName.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesCategory = categoryFilter === 'All' || template.category === categoryFilter;
-        return matchesSearch && matchesCategory;
-    });
+    // const filteredTemplates = templates.filter(template => {
+    //     const matchesSearch = template?.templateName.toLowerCase().includes(searchTerm.toLowerCase());
+    //     const matchesCategory = categoryFilter === 'All' || template.category === categoryFilter;
+    //     return matchesSearch && matchesCategory;
+    // });
 
     const handleEditTemplate = (templateId: string) => {
-        navigate('/ui-builder', {
-            state: { templateId }
-        });
+        navigate('/create-template/'+templateId);
     };
 
     const handleShowPreview = (template: Template) => {
@@ -95,7 +93,7 @@ const TemplateTable: React.FC = () => {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                     <button
                         className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center ml-auto"
-                        onClick={() => navigate('/ui-builder')}
+                        onClick={() => navigate('/create-template')}
                     >
                         <Plus size={16} className="mr-2" /> New Template
                     </button>
@@ -106,13 +104,13 @@ const TemplateTable: React.FC = () => {
                     <div className="flex justify-center py-20">
                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
                     </div>
-                ) : filteredTemplates.length === 0 ? (
+                ) : templates.length === 0 ? (
                     <div className="bg-white rounded-lg shadow p-6 text-center">
                         <p className="text-gray-500">No templates found. Try another search or category.</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredTemplates.map(template => (
+                        {templates.map(template => (
                             <div
                                 key={template._id}
                                 className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow duration-300"

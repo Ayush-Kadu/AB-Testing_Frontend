@@ -42,6 +42,7 @@ import useAutoLogout from "./hooks/useAutoLogout";
 import AdminSettingPage from "./pages/AdminSettingPages/AdminSetting"
 import UIBuilder from "./components/Templates/Test";
 import TemplatesTables from "./pages/Templates/TemplatesTable";
+import TemplateDetail from "./pages/Templates/TemplateDetails";
 
 
 export default function App() {
@@ -106,7 +107,9 @@ export default function App() {
           <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
-          <Route index path="/ui-builder" element={<Auth><UIBuilder /></Auth>} />
+          <Route index path="/create-template" element={<Auth><UIBuilder /></Auth>} />
+          <Route index path="/create-template/:id" element={<Auth><UIBuilder /></Auth>} />
+          <Route index path="/template-details/:id" element={<Auth><TemplateDetail /></Auth>} />
           <Route index path="/templates" element={<Auth><TemplatesTables /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
           <Route index path="/user" element={<Auth><Users /></Auth>} /> 

@@ -79,7 +79,7 @@ const CampaignTable = () => {
     };
 
     const handleCreateCampaign = () => {
-        navigate("/campaign-design");
+        navigate("/templates");
     };
 
     const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, id: string) => {
