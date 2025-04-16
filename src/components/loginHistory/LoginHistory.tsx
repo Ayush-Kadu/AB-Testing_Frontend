@@ -206,11 +206,9 @@ const LoginHistoryTable = () => {
                                             <TableCell>{row.method || "N/A"}</TableCell>
                                             <TableCell>{row.ip}</TableCell>
                                             <TableCell>{`${row.city ?? "N/A"}, ${row.state ?? "N/A"}, ${row.country ?? "N/A"}`}</TableCell>
-
-                                            {/* <TableCell>{formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}</TableCell> */}
                                             <TableCell>
                                                 {row.loginTime ? (
-                                                    <Tooltip title={format(parseISO(row.loginTime), 'dd-MM-yyyy, hh:mm a')}>
+                                                    <Tooltip title={format(parseISO(row.loginTime), 'dd-MM-yyyy, hh:mm a')} arrow>
                                                         <span>
                                                             {formatDistanceToNow(parseISO(row.loginTime), { addSuffix: true })}
                                                         </span>

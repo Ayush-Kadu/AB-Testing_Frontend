@@ -55,7 +55,6 @@ export default function App() {
     try {
       const pathName = window.location.pathname
       const user: any = await Me();
-      console.log("user", user.user.logoutTime);
 
       if (user?.user) {
         dispatch(setUser(user?.user))
@@ -106,7 +105,7 @@ export default function App() {
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
-          <Route index path="/user" element={<Auth><Users /></Auth>} /> 
+          <Route index path="/user" element={<Auth><Users /></Auth>} />
           <Route index path="/adminsetting" element={<Auth><AdminSettingPage /></Auth>} />
 
 

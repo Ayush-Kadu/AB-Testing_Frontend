@@ -212,7 +212,7 @@ const UserTable = () => {
                                             </TableCell>
                                             <TableCell>
                                                 {row.createdAt ? (
-                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')}>
+                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
                                                         <span>
                                                             {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
                                                         </span>

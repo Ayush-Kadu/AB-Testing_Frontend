@@ -15,6 +15,7 @@ interface User {
   country?: string;
   pinCode?: number;
   role: string;
+  logoutTime: number;
   createdAt: string;
   updatedAt: string;
 }
