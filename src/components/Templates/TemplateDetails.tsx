@@ -122,6 +122,9 @@ const TemplateDetails = () => {
                 setValue('category', template?.data?.category)
                 setSelectedCategory(template?.data?.category)
                 setSelectedSubCategory(template?.data?.subCategory)
+                if (template?.data?.previewImage) {
+                    setPreviewUrl(template.data.previewImage);
+                }
             }
             console.log('template: ', template);
         } catch (error) {
@@ -129,7 +132,7 @@ const TemplateDetails = () => {
 
         }
     }
-//changes live
+    //changes live
 
     const onSubmit = async (data: any) => {
         if (!selectedImage && !isUpdating) {
@@ -228,20 +231,31 @@ const TemplateDetails = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Upload Image <span className="text-red-500">*</span>
                         </label>
+
+                        {/* Show file input always to allow updating */}
                         <input
                             type="file"
                             accept="image/*"
                             onChange={onImageChange}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
-                        {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
+
+                        {/* Show preview if available */}
                         {previewUrl && (
                             <div className="mt-4">
                                 <p className="text-sm text-gray-600 mb-2">Image Preview:</p>
-                                <img src={previewUrl} alt="Preview" className="w-full max-h-60 object-cover rounded-lg border" />
+                                <img
+                                    src={previewUrl}
+                                    alt="Preview"
+                                    className="w-full max-h-60 object-cover rounded-lg border"
+                                />
                             </div>
                         )}
+
+                        {/* Show error if no image selected and required */}
+                        {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
                     </div>
+
 
 
                     <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">

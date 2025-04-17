@@ -238,16 +238,9 @@ const UIBuilder: React.FC = () => {
     };
 
     const handleNext = async () => {
-        const payload = {
-            "elements": elements,
-        }
-        const res: any = await apiCall.post('templates/add-template', payload)
-        if (res.success) {
-            toast.success('Progress saved')
-            setCurrentTemplate(res?.data)
-            const id = res.data?._id
-            navigate(`/template-details/${id}`)
+        if(currentTemplate._id){
 
+            navigate(`/template-details/${currentTemplate._id}`)
         }
     }
 
