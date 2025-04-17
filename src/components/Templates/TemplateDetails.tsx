@@ -144,6 +144,7 @@ const TemplateDetails = () => {
         formData.append("templateName", data.templateName);
         formData.append("category", selectedCategory);
         formData.append("subCategory", selectedSubCategory);
+        formData.append('previewImage', previewUrl || "")
 
         if (selectedImage) {
             formData.append("templateImage", selectedImage);
@@ -232,29 +233,36 @@ const TemplateDetails = () => {
                             Upload Image <span className="text-red-500">*</span>
                         </label>
 
-                        {/* Show file input always to allow updating */}
+                        {/* Hidden file input */}
                         <input
                             type="file"
                             accept="image/*"
                             onChange={onImageChange}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            className="hidden"
+                            id="hidden-file-input"
                         />
 
-                        {/* Show preview if available */}
-                        {previewUrl && (
-                            <div className="mt-4">
-                                <p className="text-sm text-gray-600 mb-2">Image Preview:</p>
+                        {previewUrl ? (
+                            <div className="mt-4 cursor-pointer" onClick={() => document.getElementById("hidden-file-input")?.click()}>
+                                <p className="text-sm text-gray-600 mb-2">Click image to replace</p>
                                 <img
                                     src={previewUrl}
                                     alt="Preview"
-                                    className="w-full max-h-60 object-cover rounded-lg border"
+                                    className="w-full max-h-60 object-cover rounded-lg border hover:opacity-80 transition-opacity duration-200"
                                 />
                             </div>
+                        ) : (
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={onImageChange}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            />
                         )}
 
-                        {/* Show error if no image selected and required */}
                         {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
                     </div>
+
 
 
 
