@@ -91,7 +91,7 @@ const CampaignTable = () => {
     };
 
     const handleEdit = (id: string) => {
-        navigate(`/campaign-design/${id}`);
+        navigate(`/create-campaign/${id}`);
     };
 
     const handleStatus = async (campaign: any) => {
