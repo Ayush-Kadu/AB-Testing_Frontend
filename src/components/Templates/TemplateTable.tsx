@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 
@@ -47,6 +47,8 @@ type Template = {
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<Template[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const location = useLocation();
+    const campaignId = location.state?.campaignId;
     // const [searchTerm, setSearchTerm] = useState<string>('');
     // const [categoryFilter, setCategoryFilter] = useState<string>('All');
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
@@ -60,6 +62,8 @@ const TemplateTable: React.FC = () => {
         fetchTemplates();
     }, []);
 
+
+
     const fetchTemplates = async () => {
         try {
             setLoading(true);
@@ -72,6 +76,13 @@ const TemplateTable: React.FC = () => {
         }
     };
 
+
+    const handleUse = (templateId: any)=>{
+        if(campaignId){
+            navigate(`/campaign/${campaignId}/builder`, {state: {templateId}})
+        }
+    }
+
     // const filteredTemplates = templates.filter(template => {
     //     const matchesSearch = template?.templateName.toLowerCase().includes(searchTerm.toLowerCase());
     //     const matchesCategory = categoryFilter === 'All' || template.category === categoryFilter;
@@ -79,7 +90,7 @@ const TemplateTable: React.FC = () => {
     // });
 
     const handleEditTemplate = (templateId: string) => {
-        navigate('/create-template/' + templateId);
+        navigate('/template-details/' + templateId);
     };
 
     const handleShowPreview = (template: Template) => {
@@ -97,7 +108,7 @@ const TemplateTable: React.FC = () => {
                 {user?.role === 'admin' && <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                     <button
                         className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center ml-auto"
-                        onClick={() => navigate('/create-template')}
+                        onClick={() => navigate('/template-details')}
                     >
                         <Plus size={16} className="mr-2" /> New Template
                     </button>
@@ -162,7 +173,7 @@ const TemplateTable: React.FC = () => {
                                         ) : (
                                             <button
                                                 className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                                                onClick={() => navigate(`/create-campaign`)}
+                                                onClick={()=>handleUse(template._id)}
                                             >
                                                 Use <ArrowRight size={16} className="ml-1" />
                                             </button>

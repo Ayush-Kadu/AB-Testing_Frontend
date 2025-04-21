@@ -21,10 +21,10 @@ const CampaignDetails = () => {
     const [dropDownData, setDropDownData] = useState<any>([])
     const [triggerType, setTriggerType] = useState<any>('')
     const [triggerInputs, setTriggerInputs] = useState<any>({});
-    const [dateTimeRange, setDateTimeRange] = useState({
-        start: '',
-        end: ''
-    });
+    // const [dateTimeRange, setDateTimeRange] = useState({
+    //     start: '',
+    //     end: ''
+    // });
     const defFilter = {
         field: '',
         condition: '',
@@ -33,7 +33,6 @@ const CampaignDetails = () => {
 
     useEffect(() => {
 
-        console.log('triggerInputs: ', triggerInputs, triggerType);
     }, [triggerInputs, triggerType])
 
     const handleShow = () => {
@@ -41,12 +40,12 @@ const CampaignDetails = () => {
         setFilters([defFilter])
     };
 
-    const handleDateTimeChange = (key: 'start' | 'end', value: string) => {
-        setDateTimeRange((prev) => ({
-            ...prev,
-            [key]: value
-        }));
-    };
+    // const handleDateTimeChange = (key: 'start' | 'end', value: string) => {
+    //     setDateTimeRange((prev) => ({
+    //         ...prev,
+    //         [key]: value
+    //     }));
+    // };
 
 
     const getFilters = async () => {
@@ -155,15 +154,14 @@ const CampaignDetails = () => {
 
 
     useEffect(() => {
-        console.log('id: ', id);
         if (id) {
             fetchTemplate(id);
         }
     }, [id]);
 
-    const getTrigger = () => {
+    // const getTrigger = () => {
 
-    }
+    // }
 
 
 
@@ -245,34 +243,69 @@ const CampaignDetails = () => {
     const fetchTemplate = async (templateId: string) => {
         try {
             if (!templateId) {
-                alert('Please provide a template id')
-                return
+                alert('Please provide a template id');
+                return;
             }
-            const template: any = await apiCall.get('/campaign/get-campaign/' + templateId)
+    
+            const template: any = await apiCall.get('/campaign/get-campaign/' + templateId);
             console.log('template: ', template);
+    
             if (template.success) {
-                setCurrentTemplate(template.data)
-                setValue('campaignName', template?.data?.campaignName)
-                setValue('subCategory', template?.data?.subCategory)
-                setValue('category', template?.data?.category)
-                setSelectedCategory(template?.data?.category)
-                setSelectedSubCategory(template?.data?.subCategory)
-                if (template?.data?.filters) {
-                    setShow(true)
-                    setFilters(template?.data?.filters)
+                const temp = template?.data;
+                setCurrentTemplate(temp);
+    
+                // Set common form values
+                setValue('campaignName', temp?.campaignName);
+                setValue('subCategory', temp?.subCategory);
+                setValue('category', temp?.category);
+                setSelectedCategory(temp?.category);
+                setSelectedSubCategory(temp?.subCategory);
+    
+                if (temp?.filters) {
+                    setShow(true);
+                    setFilters(temp?.filters);
+                }
+    
+                if (temp?.triggerType) {
+                    setTriggerType(temp.triggerType); // updates which input shows
+                    setTriggerInputs(temp.triggerType);
+    
+                    switch (temp.triggerType) {
+                        case 'Time On Page':
+                            if (temp?.timeOnPage) {
+                                setValue('timeOnPage', temp.timeOnPage);
+                            }
+                            break;
+    
+                        case 'scroll':
+                            if (temp?.scroll) {
+                                setValue('scroll', temp.scroll);
+                            }
+                            break;
+    
+                        case 'Date And Time':
+                            if (temp?.startTime) {
+                                setValue('startTime', temp.startTime);
+                            }
+                            if (temp?.endTime) {
+                                setValue('endTime', temp.endTime);
+                            }
+                            break;
+    
+                        default:
+                            break;
+                    }
                 }
             }
-
+    
         } catch (error) {
             console.log('error: ', error);
-
         }
     }
+    
     //changes live
 
     const onSubmit = async (data: any) => {
-        console.log('data: ', data);
-        return
         if (id) {
 
             const scriptString = generateWidgetScript(currentTemplate.elements)
@@ -281,10 +314,22 @@ const CampaignDetails = () => {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
-                toast.success('Progress saved')
-                setTimeout(() => {
-                    navigate('/campaign')
-                }, 1500);
+                if(res.data?.templateId){
+                    navigate(`/campaign/${res.data?._id}/builder`)
+                }else{
+                    navigate('/templates', {state: {campaignId: res.data?._id}})
+                }
+            }
+        }else{
+            const endpoint = `/campaign/create-campaign`
+            const res: any = await apiCall.post(endpoint, data)
+            if (res.success) {
+                setCurrentTemplate(res.data)
+                if(res.data?.templateId){
+                    navigate(`/campaign/${res.data?._id}/builder`)
+                }else{
+                    navigate('/templates', {state: {campaignId: res.data?._id}})
+                }
             }
         }
     };
@@ -527,7 +572,7 @@ const CampaignDetails = () => {
                         ))}
 
                     <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">
-                        Submit
+                        Next
                     </button>
                 </form>
             </div>

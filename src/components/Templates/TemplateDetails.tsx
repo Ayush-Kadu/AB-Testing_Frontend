@@ -15,7 +15,7 @@ const TemplateDetails = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>("");
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>("");
-
+    const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [imageError, setImageError] = useState<string | null>(null);
@@ -117,6 +117,7 @@ const TemplateDetails = () => {
             const template: any = await apiCall.get('templates/get-template/' + templateId)
             console.log('template: ', template);
             if (template.success) {
+                setCurrentTemplate(template.data)
                 setValue('templateName', template?.data?.templateName)
                 setValue('subCategory', template?.data?.subCategory)
                 setValue('category', template?.data?.category)
@@ -126,7 +127,6 @@ const TemplateDetails = () => {
                     setPreviewUrl(template.data.previewImage);
                 }
             }
-            console.log('template: ', template);
         } catch (error) {
             console.log('error: ', error);
 
@@ -135,11 +135,6 @@ const TemplateDetails = () => {
     //changes live
 
     const onSubmit = async (data: any) => {
-        if (!selectedImage && !isUpdating) {
-            setImageError("Image is required");
-            return;
-        }
-
         const formData = new FormData();
         formData.append("templateName", data.templateName);
         formData.append("category", selectedCategory);
@@ -150,16 +145,22 @@ const TemplateDetails = () => {
             formData.append("templateImage", selectedImage);
         }
 
+        if(currentTemplate?._id){
+            formData.append("templateId", currentTemplate?._id);
+
+        }
+
         try {
-            const response: any = await apiCall.put(`/templates/edit-template-details/${id}`, formData, {
+            const response: any = await apiCall.post(`/templates/add-template`, formData, {
                 headers: {
                     "Content-Type": "multipart/form-data",
                 },
             });
 
             if (response.success) {
-                toast.success("Template updated successfully!");
-                navigate('/templates');
+                toast.success("Template created successfully!");
+                const tempId = response?.data?._id
+                navigate('/create-template/'+tempId)
             } else {
                 toast.error("Failed to update template.");
             }
@@ -230,7 +231,7 @@ const TemplateDetails = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Upload Image <span className="text-red-500">*</span>
+                            Upload Image <span className="text-red-500"></span>
                         </label>
 
                         {/* Hidden file input */}
@@ -267,7 +268,7 @@ const TemplateDetails = () => {
 
 
                     <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">
-                        {isUpdating ? 'Update' : 'Submit'}
+                        {isUpdating ? 'Next' : 'Next'}
                     </button>
                 </form>
             </div>

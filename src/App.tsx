@@ -108,11 +108,12 @@ export default function App() {
           <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
-          <Route index path="/create-template" element={<Auth><UIBuilder /></Auth>} />
           <Route index path="/create-campaign" element={<Auth><DesignCampaign /></Auth>} />
           <Route index path="/create-template/:id" element={<Auth><UIBuilder /></Auth>} />
-          <Route index path="/create-campaign/:id" element={<Auth><DesignCampaign /></Auth>} />
+          <Route index path="/campaign/:id/builder" element={<Auth><DesignCampaign /></Auth>} />
+          <Route index path="/template-details" element={<Auth><TemplateDetail /></Auth>} />
           <Route index path="/template-details/:id" element={<Auth><TemplateDetail /></Auth>} />
+          <Route index path="/campaign-details" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/campaign-details/:id" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/templates" element={<Auth><TemplatesTables /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
