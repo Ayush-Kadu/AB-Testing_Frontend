@@ -9,6 +9,7 @@ import { GrTransaction } from "react-icons/gr";
 import { FaUsers } from "react-icons/fa6";
 import { IoMdSettings } from "react-icons/io";
 import { GoRepoTemplate } from "react-icons/go";
+import { SiConvertio } from "react-icons/si";
 
 
 // Assume these icons are imported from an icon library
@@ -89,6 +90,11 @@ const AppSidebar: React.FC = () => {
           icon: <IoMdSettings className="w-5 h-5" />,
           label: "Admin Setting",
           route: "/adminsetting",
+        },
+        {
+          icon: <SiConvertio className="w-5 h-5" />,
+          label: "Conversion",
+          route: "/conversion",
         },
       ]
       : []),

@@ -43,6 +43,7 @@ import AdminSettingPage from "./pages/AdminSettingPages/AdminSetting"
 import UIBuilder from "./components/Templates/Test";
 import TemplatesTables from "./pages/Templates/TemplatesTable";
 import TemplateDetail from "./pages/Templates/TemplateDetails";
+import Conversion from "./pages/ConversionPages/Conversion";
 
 
 export default function App() {
@@ -113,6 +114,7 @@ export default function App() {
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
           <Route index path="/user" element={<Auth><Users /></Auth>} />
           <Route index path="/adminsetting" element={<Auth><AdminSettingPage /></Auth>} />
+          <Route index path="/conversion" element={<Auth><Conversion /></Auth>} />
 
 
           {/* Others Page */}
