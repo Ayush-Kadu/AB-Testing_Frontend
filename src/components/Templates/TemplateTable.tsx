@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {  Plus, ArrowRight, Tag } from 'lucide-react';
+import { Plus, ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 
 type ElementStyle = {
     color?: string;
@@ -45,16 +47,22 @@ type Template = {
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<Template[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const location = useLocation();
+    const campaignId = location.state?.campaignId;
     // const [searchTerm, setSearchTerm] = useState<string>('');
     // const [categoryFilter, setCategoryFilter] = useState<string>('All');
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
+    const user = useSelector((state: RootState) => state.user.user);
+
 
     // const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
 
     useEffect(() => {
         fetchTemplates();
     }, []);
+
+
 
     const fetchTemplates = async () => {
         try {
@@ -68,6 +76,13 @@ const TemplateTable: React.FC = () => {
         }
     };
 
+
+    const handleUse = (templateId: any)=>{
+        if(campaignId){
+            navigate(`/campaign/${campaignId}/builder`, {state: {templateId}})
+        }
+    }
+
     // const filteredTemplates = templates.filter(template => {
     //     const matchesSearch = template?.templateName.toLowerCase().includes(searchTerm.toLowerCase());
     //     const matchesCategory = categoryFilter === 'All' || template.category === categoryFilter;
@@ -75,7 +90,7 @@ const TemplateTable: React.FC = () => {
     // });
 
     const handleEditTemplate = (templateId: string) => {
-        navigate('/create-template/'+templateId);
+        navigate('/template-details/' + templateId);
     };
 
     const handleShowPreview = (template: Template) => {
@@ -90,14 +105,14 @@ const TemplateTable: React.FC = () => {
         <div className="min-h-screen bg-gray-100">
             {/* Filter and Search Bar */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                {user?.role === 'admin' && <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                     <button
                         className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center ml-auto"
-                        onClick={() => navigate('/create-template')}
+                        onClick={() => navigate('/template-details')}
                     >
                         <Plus size={16} className="mr-2" /> New Template
                     </button>
-                </div>
+                </div>}
 
                 {/* Templates Grid */}
                 {loading ? (
@@ -148,12 +163,22 @@ const TemplateTable: React.FC = () => {
                                         <span className="text-sm text-gray-500">
                                             {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
                                         </span>
-                                        <button
-                                            className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                                            onClick={() => handleEditTemplate(template._id)} // "Edit" button functionality
-                                        >
-                                            Edit <ArrowRight size={16} className="ml-1" />
-                                        </button>
+                                        {user?.role === 'admin' ? (
+                                            <button
+                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                                onClick={() => handleEditTemplate(template._id)}
+                                            >
+                                                Edit <ArrowRight size={16} className="ml-1" />
+                                            </button>
+                                        ) : (
+                                            <button
+                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                                                onClick={()=>handleUse(template._id)}
+                                            >
+                                                Use <ArrowRight size={16} className="ml-1" />
+                                            </button>
+                                        )}
+
                                     </div>
                                 </div>
                             </div>

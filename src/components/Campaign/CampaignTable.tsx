@@ -79,7 +79,7 @@ const CampaignTable = () => {
     };
 
     const handleCreateCampaign = () => {
-        navigate("/templates");
+        navigate("/campaign-details");
     };
 
     const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, id: string) => {
@@ -91,7 +91,7 @@ const CampaignTable = () => {
     };
 
     const handleEdit = (id: string) => {
-        navigate(`/campaign-design/${id}`);
+        navigate(`/campaign-details/${id}`);
     };
 
     const handleStatus = async (campaign: any) => {

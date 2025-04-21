@@ -103,10 +103,10 @@ const UIBuilder: React.FC = () => {
             }
             const template: any = await apiCall.get('templates/get-template/' + templateId)
             if (template.success) {
+                template?.data?.elements?.length ? setElements(template?.data?.elements) : ""
                 setCurrentTemplate(template?.data)
-                setElements(template?.data?.elements);
+                
             }
-            console.log('template: ', template);
         } catch (error) {
             console.log('error: ', error);
 
@@ -238,9 +238,24 @@ const UIBuilder: React.FC = () => {
     };
 
     const handleNext = async () => {
-        if(currentTemplate._id){
+        try {
+            const payload = {
+                "elements": elements,
+            }
+            if (currentTemplate?._id) {
+                const endpoint = `templates/edit-template/${currentTemplate?._id}`
+                const res: any = await apiCall.put(endpoint, payload)
+                if (res.success) {
+                    toast.success('Progress saved')
+                    setTimeout(() => {
+                        navigate('/templates')
+                    }, 1200);
+                }
+            }
 
-            navigate(`/template-details/${currentTemplate._id}`)
+        } catch (err) {
+            console.error("Save failed:", err);
+            alert("Failed to save layout.");
         }
     }
 
