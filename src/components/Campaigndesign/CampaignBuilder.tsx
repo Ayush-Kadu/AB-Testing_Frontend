@@ -61,6 +61,7 @@ const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate()
     const [currentTemplate, setCurrentTemplate] = useState<any>({})
+    const [mainColor, setMainColor] = useState<any>('')
     const location = useLocation()
     const templateId = location.state?.templateId
     const [elements, setElements] = useState<Element[]>([
@@ -93,7 +94,6 @@ const CampaignBuilder: React.FC = () => {
 
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
-    const [mainColor, setMainColor] = useState<string>('#5856d6');
     const [mainFont, setMainFont] = useState<string>('Arial');
     const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
 
@@ -376,6 +376,7 @@ const CampaignBuilder: React.FC = () => {
                 "elements": elements,
                 "isActive": false,
                 "templateId": templateId,
+                "mainColor": mainColor
             }
             if (currentTemplate?._id) {
                 const endpoint = `/campaign/update-campaign/${currentTemplate?._id}`
