@@ -1,3 +1,4 @@
+import { getFilterScript } from "./campaignFilters";
 import { getTriggerCode } from "./triggers";
 
 const baseURL = import.meta.env.VITE_API_URL
@@ -41,12 +42,14 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
     const trigger = getTriggerCode(currentTemplate)
 
 
-    // const filterScript = getFilterScript(filters);
-    // const hasFilterScript = filterScript && filterScript.trim() !== "";
+    const filterScript = getFilterScript(currentTemplate.filters);
+    const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
         var userId = "${user?._id}"
         const elements = ${safeJson};
+
+        ${hasFilterScript}
     
         const main = () => {
             let popUpShown = false;
