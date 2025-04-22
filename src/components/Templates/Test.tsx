@@ -94,6 +94,7 @@ const UIBuilder: React.FC = () => {
     const [mainColor, setMainColor] = useState<string>('#5856d6');
     const [mainFont, setMainFont] = useState<string>('Arial');
     const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
+    const [status, setStatus] = useState<any>('')
 
     const fetchTemplate = async (templateId: string) => {
         try {
@@ -105,6 +106,7 @@ const UIBuilder: React.FC = () => {
             if (template.success) {
                 template?.data?.elements?.length ? setElements(template?.data?.elements) : ""
                 setCurrentTemplate(template?.data)
+                setStatus(template?.data?.status)
                 
             }
         } catch (error) {
@@ -239,8 +241,13 @@ const UIBuilder: React.FC = () => {
 
     const handleNext = async () => {
         try {
+            if(!status){
+                toast.warn('Please select status.')
+                return
+            }
             const payload = {
                 "elements": elements,
+                status: status
             }
             if (currentTemplate?._id) {
                 const endpoint = `templates/edit-template/${currentTemplate?._id}`
@@ -378,10 +385,21 @@ const UIBuilder: React.FC = () => {
                     </div>
 
                     <div className="flex items-center space-x-2">
-                        {/* <button className="px-4 py-2 text-sm bg-white border rounded">Back</button> */}
-                        <button className="px-4 py-2 text-sm bg-orange-500 text-white rounded"
+                        <select
+                            value={status || ''}
+                            className="px-4 py-2 text-sm bg-white border rounded"
+                            onChange={(e) => setStatus(e.target.value)} // you can define `setStatus` in your component
+                        >
+                            <option value="">Select Status</option>
+                            <option value="draft">Draft</option>
+                            <option value="published">Publish</option>
+                        </select>
+                        <button
+                            className="px-4 py-2 text-sm bg-orange-500 text-white rounded"
                             onClick={handleNext}
-                        >Next</button>
+                        >
+                            Submit
+                        </button>
                     </div>
                 </div>
 
