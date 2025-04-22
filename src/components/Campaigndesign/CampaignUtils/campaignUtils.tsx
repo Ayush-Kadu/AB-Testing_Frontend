@@ -49,7 +49,7 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
         var userId = "${user?._id}"
         const elements = ${safeJson};
 
-        ${hasFilterScript}
+        ${hasFilterScript ? filterScript : ''}
     
         const main = () => {
             let popUpShown = false;
