@@ -24,8 +24,8 @@ interface Column {
 
 const columns: readonly Column[] = [
     { id: "campaigndesignerName", label: "Campaign Name", minWidth: 150 },
-    { id: "category", label: "category", minWidth: 200 },
-    { id: "subCategory", label: "Popup Content", minWidth: 200 },
+    { id: "category", label: "Category", minWidth: 200 },
+    { id: "subCategory", label: "Sub Category", minWidth: 200 },
     { id: "time", label: "Time", minWidth: 100, align: "right" },
 ];
 
