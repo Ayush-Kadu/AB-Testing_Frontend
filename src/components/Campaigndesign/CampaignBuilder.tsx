@@ -105,9 +105,7 @@ const CampaignBuilder: React.FC = () => {
 
         }
         if (triggerData.triggerType === "Exit intent") {
-            return `
-                let popUpShown = false;
-        
+            return `        
                 document.addEventListener("mouseout", function (evt) {
                     if (popUpShown) return;
                     if (evt.toElement == null && evt.relatedTarget == null) {
