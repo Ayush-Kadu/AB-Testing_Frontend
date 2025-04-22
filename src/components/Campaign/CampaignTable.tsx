@@ -154,11 +154,11 @@ const CampaignTable = () => {
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {campaignData.map((row) => (
+                                    {campaignData.map((row: any) => (
                                         <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
                                             <TableCell>{row.campaigndesignerName}</TableCell>
-                                            <TableCell>{row.heading}</TableCell>
-                                            <TableCell>{row.popupContent}</TableCell>
+                                            <TableCell>{row.category}</TableCell>
+                                            <TableCell>{row.subCategory}</TableCell>
                                             <TableCell align="right">
                                                 <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
                                                     <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
