@@ -159,85 +159,6 @@ const CampaignDetails = () => {
         }
     }, [id]);
 
-    // const getTrigger = () => {
-
-    // }
-
-
-
-    function generateWidgetScript(elements: any) {
-        const safeJson = JSON.stringify(elements);
-        const filterScript = getFilterScript(filters);
-        const hasFilterScript = filterScript && filterScript.trim() !== "";
-
-        return `(function () {
-            ${hasFilterScript ? filterScript : ""}
-    
-            const elements = ${safeJson};
-    
-            const main = () => {
-                const showPopUp = () => {
-                    const container = document.createElement('div');
-                    container.id = 'custom-widget-container';
-                    container.style.maxWidth = '400px';
-                    container.style.margin = '20px auto';
-                    container.style.padding = '20px';
-                    container.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
-                    container.style.borderRadius = '8px';
-                    container.style.fontFamily = 'Arial, sans-serif';
-                    container.style.backgroundColor = 'mainColor';
-
-                    const applyStyles = (el, styles) => {
-                        for (let key in styles) {
-                            el.style[key] = styles[key];
-                        }
-                    };
-
-                    elements.forEach(item => {
-                        let el;
-                        switch (item.type) {
-                            case 'heading':
-                                el = document.createElement('h2');
-                                el.textContent = item.content;
-                                break;
-                            case 'image':
-                                el = document.createElement('img');
-                                el.src = item.src;
-                                el.alt = item.alt || '';
-                                break;
-                            case 'input':
-                                el = document.createElement('input');
-                                el.placeholder = item.placeholder || '';
-                                break;
-                            case 'button':
-                                el = document.createElement('button');
-                                el.textContent = item.content;
-                                break;
-                            default:
-                                return;
-                        }
-
-                        el.id = item.id;
-                        applyStyles(el, item.style || {});
-                        container.appendChild(el);
-                });
-
-                document.body.appendChild(container);
-            }
-
-            setTimeout(() => {
-                showPopUp()
-            }, 5000);
-        };
-    
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', renderWidget);
-            } else {
-                renderWidget();
-            }
-        })();`;
-    }
-
 
 
     const fetchTemplate = async (templateId: string) => {
@@ -246,43 +167,41 @@ const CampaignDetails = () => {
                 alert('Please provide a template id');
                 return;
             }
-    
+
             const template: any = await apiCall.get('/campaign/get-campaign/' + templateId);
-            console.log('template: ', template);
-    
             if (template.success) {
                 const temp = template?.data;
                 setCurrentTemplate(temp);
-    
+
                 // Set common form values
                 setValue('campaignName', temp?.campaignName);
                 setValue('subCategory', temp?.subCategory);
                 setValue('category', temp?.category);
                 setSelectedCategory(temp?.category);
                 setSelectedSubCategory(temp?.subCategory);
-    
+
                 if (temp?.filters) {
                     setShow(true);
                     setFilters(temp?.filters);
                 }
-    
+
                 if (temp?.triggerType) {
                     setTriggerType(temp.triggerType); // updates which input shows
                     setTriggerInputs(temp.triggerType);
-    
+
                     switch (temp.triggerType) {
                         case 'Time On Page':
                             if (temp?.timeOnPage) {
                                 setValue('timeOnPage', temp.timeOnPage);
                             }
                             break;
-    
+
                         case 'scroll':
                             if (temp?.scroll) {
                                 setValue('scroll', temp.scroll);
                             }
                             break;
-    
+
                         case 'Date And Time':
                             if (temp?.startTime) {
                                 setValue('startTime', temp.startTime);
@@ -291,44 +210,41 @@ const CampaignDetails = () => {
                                 setValue('endTime', temp.endTime);
                             }
                             break;
-    
+
                         default:
                             break;
                     }
                 }
             }
-    
+
         } catch (error) {
             console.log('error: ', error);
         }
     }
-    
+
     //changes live
 
     const onSubmit = async (data: any) => {
         if (id) {
-
-            const scriptString = generateWidgetScript(currentTemplate.elements)
-            data['popUpContent'] = scriptString,
-                data['filters'] = filters
+            data['filters'] = filters
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
-                if(res.data?.templateId){
+                if (res.data?.templateId) {
                     navigate(`/campaign/${res.data?._id}/builder`)
-                }else{
-                    navigate('/templates', {state: {campaignId: res.data?._id}})
+                } else {
+                    navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } })
                 }
             }
-        }else{
+        } else {
             const endpoint = `/campaign/create-campaign`
             const res: any = await apiCall.post(endpoint, data)
             if (res.success) {
                 setCurrentTemplate(res.data)
-                if(res.data?.templateId){
+                if (res.data?.templateId) {
                     navigate(`/campaign/${res.data?._id}/builder`)
-                }else{
-                    navigate('/templates', {state: {campaignId: res.data?._id}})
+                } else {
+                    navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } })
                 }
             }
         }

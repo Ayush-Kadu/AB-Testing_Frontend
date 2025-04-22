@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 
@@ -54,6 +54,7 @@ const TemplateTable: React.FC = () => {
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
+    const { category, subCategory} = useParams()
 
 
     // const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
@@ -67,7 +68,11 @@ const TemplateTable: React.FC = () => {
     const fetchTemplates = async () => {
         try {
             setLoading(true);
-            const response = await apiCall.get('templates/get-templates');
+            let endpoint = 'templates/get-templates'
+            if(category && subCategory){
+                endpoint = `${endpoint}?category=${category}&subCategory=${subCategory}`
+            }
+            const response = await apiCall.get(endpoint);
             setTemplates(response.data);
             setLoading(false);
         } catch (error) {

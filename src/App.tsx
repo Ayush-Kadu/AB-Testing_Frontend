@@ -117,6 +117,7 @@ export default function App() {
           <Route index path="/campaign-details" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/campaign-details/:id" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/templates" element={<Auth><TemplatesTables /></Auth>} />
+          <Route index path="/templates/:category/:subCategory" element={<Auth><TemplatesTables /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
           <Route index path="/user" element={<Auth><Users /></Auth>} />
           <Route index path="/adminsetting" element={<Auth><AdminSettingPage /></Auth>} />
