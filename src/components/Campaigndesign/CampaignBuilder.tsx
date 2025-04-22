@@ -4,6 +4,7 @@ import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import { getFilterScript } from './CampaignUtils/campaignFilters';
+import { setMilliseconds } from 'date-fns';
 // Define types for our elements
 type ElementStyle = {
     color?: string;
@@ -261,6 +262,7 @@ const CampaignBuilder: React.FC = () => {
                         setElements(mainTemp?.data?.elements);
                     }
                 }
+                setMainColor(template?.mainColor)
                 setCurrentTemplate(template)
                 if (template?.elements && template.elements.length) {
                     setElements(template?.elements);
