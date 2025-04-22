@@ -93,6 +93,10 @@ export const generateWidgetScript = (elements: any, currentTemplate: any)=>{
                                     el = document.createElement('button');
                                     el.textContent = item.content;
                                     break;
+                                case 'text':
+                                    el = document.createElement('p');
+                                    el.textContent = item.content;
+                                    break;
                                 default:
                                     return;
                             }
