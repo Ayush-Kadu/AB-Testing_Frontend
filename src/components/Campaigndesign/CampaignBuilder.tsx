@@ -46,6 +46,7 @@ type ImageElement = BaseElement & {
     type: 'image';
     src: string;
     alt: string;
+    file?: File;
 };
 
 type InputElement = BaseElement & {
@@ -100,7 +101,7 @@ const CampaignBuilder: React.FC = () => {
     const [mainFont, setMainFont] = useState<string>('Arial');
     const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
 
-  
+
 
     const fetchCampaign = async (campaignId: string) => {
         try {
@@ -188,7 +189,7 @@ const CampaignBuilder: React.FC = () => {
                 newElement = {
                     id: newId,
                     type: 'image',
-                    src: '/api/placeholder/400/300',
+                    src: '',
                     alt: 'placeholder',
                     style: { width: '100%', margin: '10px 0' }
                 };
@@ -227,37 +228,60 @@ const CampaignBuilder: React.FC = () => {
 
     const handleSave = async () => {
         try {
+            // Step 1: Clone elements to avoid mutating state
+            const updatedElements: any = [...elements];
+    
+            // Step 2: Upload images and replace blob URLs
+            for (let i = 0; i < updatedElements.length; i++) {
+                const el = updatedElements[i];
+                if (el.type === 'image' && el.src?.startsWith('blob:') && el.file) {
+                    const formData = new FormData();
+                    formData.append('file', el.file); // Assuming el.file is a File object
+    
+                    // Replace this with your actual image upload API
+                    const uploadRes: any = await apiCall.postForm('/campaign/upload-file', formData);
+    
+                    if (uploadRes.success && uploadRes.uploadUrl) {
+                        updatedElements[i].src = uploadRes.uploadUrl;
+                    } else {
+                        throw new Error('Image upload failed');
+                    }
+                }
+            }
 
-
+            
+            // Step 3: Construct final payload
             const payload = {
-                "elements": elements,
-                "isActive": false,
-                "templateId": templateId,
-                "mainColor": mainColor
-            }
+                elements: updatedElements,
+                isActive: false,
+                templateId,
+                mainColor
+            };
+            let res: any;
+    
             if (currentTemplate?._id) {
-                const endpoint = `/campaign/update-campaign/${currentTemplate?._id}`
-                const res: any = await apiCall.put(endpoint, payload)
-                console.log('res: ', res);
-                if (res.success) {
-                    toast.success('Progress saved')
-                    setCurrentTemplate(res?.data)
-                }
+                const endpoint = `/campaign/update-campaign/${currentTemplate._id}`;
+                res = await apiCall.put(endpoint, payload);
             } else {
-                const res: any = await apiCall.post('/campaign/create-campaign', payload)
-                if (res.success) {
-                    toast.success('Progress saved')
-                    setCurrentTemplate(res?.data)
-                    const id = res.data?._id
-                    navigate(`/create-campaign/${id}`)
+                res = await apiCall.post('/campaign/create-campaign', payload);
+            }
+    
+            if (res.success) {
+                toast.success('Progress saved');
+                setCurrentTemplate(res.data);
+                if (!currentTemplate?._id) {
+                    const id = res.data?._id;
+                    navigate(`/create-campaign/${id}`);
                 }
             }
-
+    
         } catch (err) {
             console.error("Save failed:", err);
             alert("Failed to save layout.");
         }
     };
+    
+    
 
     const handleNext = async () => {
         if (currentTemplate._id) {
@@ -273,6 +297,21 @@ const CampaignBuilder: React.FC = () => {
             toast.info("Please save the progress before proceeds.")
         }
     }
+
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const tempUrl = URL.createObjectURL(file);
+
+        setElements(prev =>
+            prev.map(el =>
+                el.id === id ? { ...el, src: tempUrl, file } : el
+            )
+        );
+    };
+
 
     return (
         <div className="flex h-screen bg-gray-100">
@@ -407,9 +446,8 @@ const CampaignBuilder: React.FC = () => {
                         <div
                             className={`bg-gray-600 ${viewMode === 'desktop' ? 'w-3/4' : 'w-64'} rounded overflow-hidden shadow-lg`}
                         >
-
-
-                            <div className="bg-black p-6"
+                            <div
+                                className="bg-black p-6 overflow-y-auto max-h-[600px]"
                                 style={{ backgroundColor: mainColor }}
                             >
                                 {elements.map(element => (
@@ -418,22 +456,43 @@ const CampaignBuilder: React.FC = () => {
                                         className={`mb-3 ${selectedId === element.id ? 'ring-2 ring-blue-500' : ''}`}
                                         onClick={() => setSelectedId(element.id)}
                                     >
-                                        {element.type === 'heading' && (
-                                            <h2 style={element.style}>{element.content}</h2>
-                                        )}
-                                        {element.type === 'text' && (
-                                            <p style={element.style}>{element.content}</p>
-                                        )}
+                                        {element.type === 'heading' && <h2 style={element.style}>{element.content}</h2>}
+                                        {element.type === 'text' && <p style={element.style}>{element.content}</p>}
                                         {element.type === 'image' && (
-                                            <img src={element.src} alt={element.alt} style={element.style} />
+                                            <div>
+                                                {element.src ? (
+                                                    <img
+                                                        src={element.src}
+                                                        alt={element.alt}
+                                                        style={element.style}
+                                                        className="cursor-pointer"
+                                                        onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
+                                                    />
+                                                ) : (
+                                                    <button
+                                                        className="mt-2 px-3 py-1 bg-gray-200 hover:bg-gray-300 rounded text-sm"
+                                                        onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
+                                                    >
+                                                        Upload
+                                                    </button>
+                                                )}
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    id={`upload-${element.id}`}
+                                                    style={{ display: 'none' }}
+                                                    onChange={(e) => handleImageUpload(e, element.id)}
+                                                />
+                                            </div>
                                         )}
+
                                         {element.type === 'input' && (
                                             <input
                                                 type="text"
                                                 placeholder={element.placeholder}
                                                 style={element.style}
                                                 className="outline-none"
-                                                onChange={() => { }} // React wants an onChange handler for controlled inputs
+                                                onChange={() => { }}
                                             />
                                         )}
                                         {element.type === 'button' && (
@@ -447,6 +506,7 @@ const CampaignBuilder: React.FC = () => {
                             </div>
                         </div>
                     </div>
+
 
                     {/* Right Sidebar - Properties */}
                     {selectedElement && (
