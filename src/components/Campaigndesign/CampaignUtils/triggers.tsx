@@ -134,5 +134,7 @@ export const getTriggerCode = (triggerData: any) => {
     }
 
 
-    return `showPopUp()`
+    return `
+        if (popUpShown) return;
+        showPopUp()`
 }
