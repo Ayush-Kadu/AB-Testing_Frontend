@@ -16,7 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 
 interface Column {
-    id: "srNum" | "campaigndesignerName" | "heading" | "time" | "popupContent";
+    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory";
     label: string;
     minWidth?: number;
     align?: "right";
@@ -24,8 +24,8 @@ interface Column {
 
 const columns: readonly Column[] = [
     { id: "campaigndesignerName", label: "Campaign Name", minWidth: 150 },
-    { id: "heading", label: "Heading", minWidth: 200 },
-    { id: "popupContent", label: "Popup Content", minWidth: 200 },
+    { id: "category", label: "category", minWidth: 200 },
+    { id: "subCategory", label: "Popup Content", minWidth: 200 },
     { id: "time", label: "Time", minWidth: 100, align: "right" },
 ];
 
