@@ -36,7 +36,7 @@ export const postVisitorData = () => {
 
 
 
-export const generateWidgetScript = (elements: any, currentTemplate: any)=>{
+export const generateWidgetScript = (elements: any, currentTemplate: any, user: any)=>{
     const safeJson = JSON.stringify(elements);
     const trigger = getTriggerCode(currentTemplate)
 
@@ -45,6 +45,7 @@ export const generateWidgetScript = (elements: any, currentTemplate: any)=>{
     // const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
+                const userId = "${user?._id}"
                 const elements = ${safeJson};
         
                 const main = () => {

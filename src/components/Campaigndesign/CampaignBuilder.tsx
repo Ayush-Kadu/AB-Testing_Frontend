@@ -7,6 +7,8 @@ import { toast, ToastContainer } from 'react-toastify';
 // import { setMilliseconds } from 'date-fns';
 // import { getTriggerCode } from './CampaignUtils/triggers';
 import { generateWidgetScript } from './CampaignUtils/campaignUtils';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 // Define types for our elements
 type ElementStyle = {
     color?: string;
@@ -68,6 +70,7 @@ const CampaignBuilder: React.FC = () => {
     const [mainColor, setMainColor] = useState<any>('')
     const location = useLocation()
     const templateId = location.state?.templateId
+    const user = useSelector((state: RootState) => state.user.user);
     const [elements, setElements] = useState<Element[]>([
         {
             id: 'heading-1',
@@ -286,7 +289,7 @@ const CampaignBuilder: React.FC = () => {
     const handleNext = async () => {
         if (currentTemplate._id) {
             const payload = {
-                popUpContent: generateWidgetScript(currentTemplate.elements, currentTemplate)
+                popUpContent: generateWidgetScript(currentTemplate.elements, currentTemplate, user)
             }
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
             console.log('res: ', res);
