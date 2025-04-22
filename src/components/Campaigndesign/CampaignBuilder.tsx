@@ -230,17 +230,17 @@ const CampaignBuilder: React.FC = () => {
         try {
             // Step 1: Clone elements to avoid mutating state
             const updatedElements: any = [...elements];
-    
+
             // Step 2: Upload images and replace blob URLs
             for (let i = 0; i < updatedElements.length; i++) {
                 const el = updatedElements[i];
                 if (el.type === 'image' && el.src?.startsWith('blob:') && el.file) {
                     const formData = new FormData();
                     formData.append('file', el.file); // Assuming el.file is a File object
-    
+
                     // Replace this with your actual image upload API
                     const uploadRes: any = await apiCall.postForm('/campaign/upload-file', formData);
-    
+
                     if (uploadRes.success && uploadRes.uploadUrl) {
                         updatedElements[i].src = uploadRes.uploadUrl;
                     } else {
@@ -249,7 +249,7 @@ const CampaignBuilder: React.FC = () => {
                 }
             }
 
-            
+
             // Step 3: Construct final payload
             const payload = {
                 elements: updatedElements,
@@ -258,14 +258,14 @@ const CampaignBuilder: React.FC = () => {
                 mainColor
             };
             let res: any;
-    
+
             if (currentTemplate?._id) {
                 const endpoint = `/campaign/update-campaign/${currentTemplate._id}`;
                 res = await apiCall.put(endpoint, payload);
             } else {
                 res = await apiCall.post('/campaign/create-campaign', payload);
             }
-    
+
             if (res.success) {
                 toast.success('Progress saved');
                 setCurrentTemplate(res.data);
@@ -274,14 +274,14 @@ const CampaignBuilder: React.FC = () => {
                     navigate(`/create-campaign/${id}`);
                 }
             }
-    
+
         } catch (err) {
             console.error("Save failed:", err);
             alert("Failed to save layout.");
         }
     };
-    
-    
+
+
 
     const handleNext = async () => {
         if (currentTemplate._id) {
@@ -311,6 +311,10 @@ const CampaignBuilder: React.FC = () => {
             )
         );
     };
+
+    const handleRemoveImage = (id: string) => {
+        setElements(prev => prev.filter(el => el.id !== id)); // Removes the element with the specified id
+      };
 
 
     return (
@@ -461,13 +465,21 @@ const CampaignBuilder: React.FC = () => {
                                         {element.type === 'image' && (
                                             <div>
                                                 {element.src ? (
-                                                    <img
-                                                        src={element.src}
-                                                        alt={element.alt}
-                                                        style={element.style}
-                                                        className="cursor-pointer"
-                                                        onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
-                                                    />
+                                                    <div className="relative">
+                                                        <img
+                                                            src={element.src}
+                                                            alt={element.alt}
+                                                            style={element.style}
+                                                            className="cursor-pointer"
+                                                            onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
+                                                        />
+                                                        <button
+                                                            className="absolute top-0 right-0 mt-2 mr-2 px-3 py-1 bg-red-500 text-white rounded text-sm"
+                                                            onClick={() => handleRemoveImage(element.id)}
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </div>
                                                 ) : (
                                                     <button
                                                         className="mt-2 px-3 py-1 bg-gray-200 hover:bg-gray-300 rounded text-sm"
@@ -506,6 +518,7 @@ const CampaignBuilder: React.FC = () => {
                             </div>
                         </div>
                     </div>
+
 
 
                     {/* Right Sidebar - Properties */}
