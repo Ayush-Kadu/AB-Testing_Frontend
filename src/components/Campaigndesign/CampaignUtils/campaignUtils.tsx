@@ -45,7 +45,7 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
     // const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
-                const userId = "${user?._id}"
+                var userId = "${user?._id}"
                 const elements = ${safeJson};
         
                 const main = () => {
