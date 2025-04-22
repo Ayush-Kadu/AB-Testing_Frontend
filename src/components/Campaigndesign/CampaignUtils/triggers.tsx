@@ -69,3 +69,70 @@ export const DateAndTime = (start: any, end: any) => {
         })();
     `
 }
+
+
+export const getTriggerCode = (triggerData: any) => {
+    if (triggerData?.triggerType === "Time On Page") {
+        return `setTimeout(() => {
+            showPopUp()
+        }, Number('${triggerData.timeOnPage}') * 1000);`
+
+    }
+    if (triggerData.triggerType === "Exit intent") {
+        return `        
+            document.addEventListener("mouseout", function (evt) {
+                if (popUpShown) return;
+                if (evt.toElement == null && evt.relatedTarget == null) {
+                    popUpShown = true;
+                    showPopUp();
+                }
+            });
+        `;
+    }
+    if (triggerData.triggerType === "scroll") {
+        return `
+            if (popUpShown) return;
+            window.addEventListener("scroll", () => {
+           
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${triggerData.scroll}) {
+                showPopUp();
+            }
+        });
+                    `;
+    }
+    if (triggerData.triggerType === "Date And Time") {
+        return `
+            function checkTimeForPopup() {
+            const startTime = new Date("${triggerData?.startTime}").getTime();
+            const endTime = new Date("${triggerData?.endTime}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        showPopUp();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+                    `;
+    }
+
+
+    return `showPopUp()`
+}
