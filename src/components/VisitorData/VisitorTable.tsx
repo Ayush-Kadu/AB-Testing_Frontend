@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box } from "@mui/material";
+import { Box, TextField } from "@mui/material";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -99,6 +99,7 @@ const VisitorsTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [visitorData, setVisitorData] = useState<Visitor[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [searchTerm, setSearchTerm] = useState("");
 
     const fetchVisitors = async () => {
         setLoading(true);
@@ -107,6 +108,7 @@ const VisitorsTable = () => {
                 params: {
                     page: page,
                     limit: rowsPerPage,
+                    search: searchTerm,
                 },
             });
 
@@ -124,13 +126,25 @@ const VisitorsTable = () => {
 
     useEffect(() => {
         fetchVisitors();
-    }, [page, rowsPerPage]);
+    }, [page, rowsPerPage,searchTerm]);
+
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchTerm(e.target.value);
+        setPage(0); // reset page to 0 on new search
+    };
 
 
     return (
         <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
                 <h2>Visitors</h2>
+                <TextField
+                    variant="outlined"
+                    size="small"
+                    placeholder="Search Here"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                />
             </Box>
             {loading ? (
                 <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
