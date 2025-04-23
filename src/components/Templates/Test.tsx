@@ -3,7 +3,6 @@ import { Trash2, Plus, Monitor, Smartphone, Save } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
-// Define types for our elements
 type ElementStyle = {
     color?: string;
     fontSize?: string;
