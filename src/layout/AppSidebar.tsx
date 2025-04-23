@@ -91,13 +91,13 @@ const AppSidebar: React.FC = () => {
           label: "Admin Setting",
           route: "/adminsetting",
         },
-        {
-          icon: <SiConvertio className="w-5 h-5" />,
-          label: "Conversion",
-          route: "/conversion",
-        },
       ]
       : []),
+    {
+      icon: <SiConvertio className="w-5 h-5" />,
+      label: "Conversion",
+      route: "/conversion",
+    },
     {
       icon: <CgUserList className="w-5 h-5" />,
       label: "Visitors",
