@@ -5,10 +5,10 @@ export default function Contact() {
     return (
         <>
             <PageMeta
-                title="Conversion | Technians"
+                title="Contacts | Technians"
                 description=""
             />
-            <PageBreadcrumb pageTitle="Conversion" />
+            <PageBreadcrumb pageTitle="Contacts" />
             <div className="space-y-6">
                 <ContactTable />
             </div>
