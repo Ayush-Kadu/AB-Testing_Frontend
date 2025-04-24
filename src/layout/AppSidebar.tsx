@@ -10,6 +10,7 @@ import { FaUsers } from "react-icons/fa6";
 import { IoMdSettings } from "react-icons/io";
 import { GoRepoTemplate } from "react-icons/go";
 import { SiConvertio } from "react-icons/si";
+import { IoMdContact } from "react-icons/io";
 
 
 // Assume these icons are imported from an icon library
@@ -93,6 +94,11 @@ const AppSidebar: React.FC = () => {
         },
       ]
       : []),
+    {
+      icon: <IoMdContact className="w-5 h-5" />,
+      label: "Contacts",
+      route: "/contact",
+    },
     {
       icon: <SiConvertio className="w-5 h-5" />,
       label: "Conversion",

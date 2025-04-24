@@ -46,6 +46,7 @@ import TemplateDetail from "./pages/Templates/TemplateDetails";
 import Conversion from "./pages/ConversionPages/Conversion";
 import DesignCampaign from "./pages/Campaigns/CampaignBuilder";
 import CampaignDetails from "./components/Campaigndesign/CampaignDetails";
+import Contact from "./pages/ContactPage/Contact";
 
 
 export default function App() {
@@ -122,6 +123,7 @@ export default function App() {
           <Route index path="/user" element={<Auth><Users /></Auth>} />
           <Route index path="/adminsetting" element={<Auth><AdminSettingPage /></Auth>} />
           <Route index path="/conversion" element={<Auth><Conversion /></Auth>} />
+          <Route index path="/contact" element={<Auth><Contact /></Auth>} />
 
 
           {/* Others Page */}

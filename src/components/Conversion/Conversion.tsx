@@ -108,7 +108,7 @@ const ConversionTable = () => {
                                             <TableCell>{row.visitorId}</TableCell>
                                             <TableCell>{row.visitId}</TableCell>
                                             <TableCell>{row.product_name || "N/A"}</TableCell>
-                                            <TableCell
+                                            {/* <TableCell
                                                 onClick={() => row.conversion_value && handleOpenDialog(row.conversion_value)}
                                                 style={{ cursor: "pointer", color: "#000000", textDecoration: "underline" }}
                                             >
@@ -123,7 +123,8 @@ const ConversionTable = () => {
                                                 ) : (
                                                     "N/A"
                                                 )}
-                                            </TableCell>
+                                            </TableCell> */}
+                                            <TableCell>{"N/A"}</TableCell>
                                             <TableCell>{row.currency || "N/A"}</TableCell>
                                             <TableCell>
                                                 {row.createdAt ? (
