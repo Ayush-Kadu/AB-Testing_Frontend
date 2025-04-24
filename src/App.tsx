@@ -44,12 +44,9 @@ import UIBuilder from "./components/Templates/Test";
 import TemplatesTables from "./pages/Templates/TemplatesTable";
 import TemplateDetail from "./pages/Templates/TemplateDetails";
 import Conversion from "./pages/ConversionPages/Conversion";
-<<<<<<< HEAD
 import DesignCampaign from "./pages/Campaigns/CampaignBuilder";
 import CampaignDetails from "./components/Campaigndesign/CampaignDetails";
-=======
 import Contact from "./pages/ContactPage/Contact";
->>>>>>> featrue/20250319_loginwith_google
 
 
 export default function App() {
