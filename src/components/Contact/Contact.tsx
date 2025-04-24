@@ -110,7 +110,8 @@ const ContactTable = () => {
                                         const [firstName, ...rest] = fullName.split(" ");
                                         const lastName = rest.join(" ");
                                         const phoneNumberRaw = conversionData.phone || '';
-                                        const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw);
+                                        const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw, 'IN'); // Use your desired default country
+
 
                                         return (
                                             <TableRow key={row._id}>
@@ -120,9 +121,10 @@ const ContactTable = () => {
                                                 <TableCell>{lastName || "N/A"}</TableCell>
                                                 <TableCell>{conversionData.email || "N/A"}</TableCell>
                                                 <TableCell>
-                                                    {phoneNumber ? phoneNumber.formatInternational() : "N/A"}
+                                                    {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
                                                 </TableCell>
                                             </TableRow>
+
                                         );
                                     })
                                 ) : (
