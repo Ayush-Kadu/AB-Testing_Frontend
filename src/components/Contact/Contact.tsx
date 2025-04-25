@@ -107,7 +107,7 @@ const ContactTable = () => {
     return (
         <Paper sx={{ padding: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2>Campaigns</h2>
+                <h2>Contacts</h2>
                 <Button
                     onClick={handleAddPackage}
                     sx={{
