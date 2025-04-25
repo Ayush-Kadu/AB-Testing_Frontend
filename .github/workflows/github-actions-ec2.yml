@@ -24,8 +24,10 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
-          SOURCE: "dist/"  # Specify only the dist folder to upload
+          SOURCE: "./"  # Specify only the dist folder to upload
           TARGET: ${{ secrets.TARGET_DIR }}
+          INCLUDE: "dist/**"
+          EXCLUDE: "**"
 
       - name: Install Dependencies & Build on Server
         uses: appleboy/ssh-action@master
