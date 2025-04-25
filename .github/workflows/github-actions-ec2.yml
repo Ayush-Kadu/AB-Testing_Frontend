@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "dist/**"  # Trigger only when dist folder changes
+      - "dist/**"  # Run only when files in the "frontend" directory change
 
 jobs:
   deploy:
@@ -15,32 +15,39 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Deploy dist folder via SSH
-        uses: easingthemes/ssh-deploy@main
         with:
-          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
-          remote-user: ${{ secrets.USERNAME }}
-          server-ip: ${{ secrets.HOST_DNS }}
-          remote-path: ${{ secrets.TARGET_DIR }}
-          local-path: dist
-          rsync-options: -avz --delete
+          fetch-depth: 0  # Fetch all history to ensure all changes are included
 
-      - name: Post-deploy Tasks on Server (optional)
+      - name: Deploy via SSH
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.HOST_DNS }}
+          REMOTE_USER: ${{ secrets.USERNAME }}
+          TARGET: ${{ secrets.TARGET_DIR }}
+
+      - name: Install Dependencies & Build on Server
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.HOST_DNS }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd ${{ secrets.TARGET_DIR }}
+            echo "Exporting VITE_API_URL"
+            export VITE_API_URL="https://urlptapi.technians.in"
+
+            cd /home/ubuntu/projects/frontend/urlpt
+
+            echo "Updating file permissions"
+            sudo chown -R ubuntu:ubuntu . 
+            sudo chmod -R 755 . 
 
             echo "Generating meta.json with uptime"
-            echo '{"upTime": "'$(TZ="Asia/Kolkata" date +'%d-%m-%Y %I:%M %p')'", "buildTime": "'$(date +%s)'"}' > ./meta.json
+            echo '{"upTime": "'$(TZ="Asia/Kolkata" date +'%d-%m-%Y %I:%M %p')'", "buildTime": "'$(date +%s)'"}' > ./dist/meta.json
 
-            echo "Clearing Nginx cache"
+            echo "Clearing Nginx cache if any"
             sudo find /var/cache/nginx -type f -delete || true
-
+            
             echo "Reloading Nginx"
             sudo systemctl reload nginx
 
