@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "dist/**"  # Run only when files in the "frontend" directory change
+      - "dist/**"  # Trigger only when dist/ changes
 
 jobs:
   deploy:
@@ -16,14 +16,15 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Fetch all history to ensure all changes are included
+          fetch-depth: 0
 
-      - name: Deploy via SSH
+      - name: Deploy dist/ folder via SSH
         uses: easingthemes/ssh-deploy@main
         env:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
+          SOURCE: "dist/"  # Specify only the dist folder to upload
           TARGET: ${{ secrets.TARGET_DIR }}
 
       - name: Install Dependencies & Build on Server
