@@ -24,10 +24,13 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
-          SOURCE: "./"  # Specify only the dist folder to upload
+          SOURCE: "."  # Include the dist folder itself
           TARGET: ${{ secrets.TARGET_DIR }}
-          INCLUDE: "dist/**"
-          EXCLUDE: "**"
+          INCLUDE: |
+            dist/
+            dist/**
+          EXCLUDE: |
+            **
 
       - name: Install Dependencies & Build on Server
         uses: appleboy/ssh-action@master
@@ -52,7 +55,7 @@ jobs:
 
             echo "Clearing Nginx cache if any"
             sudo find /var/cache/nginx -type f -delete || true
-            
+
             echo "Reloading Nginx"
             sudo systemctl reload nginx
 
