@@ -12,7 +12,6 @@ export const ScriptActions: React.FC = () => {
     console.log('clientId: ', clientId);
     const campaignScriptUrl = `https://urlptscript.technians.in/scripts/client/${clientId}/main.js`
 
-    // Copy the URL to the clipboard
     navigator.clipboard
       .writeText(
         `<script src='${campaignScriptUrl}'></script>
