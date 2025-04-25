@@ -31,7 +31,7 @@ const AddContact = () => {
             <ToastContainer style={{ zIndex: 9999 }} />
             <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
-                    Add Contact
+                    Add Contact Details
                 </h2>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
