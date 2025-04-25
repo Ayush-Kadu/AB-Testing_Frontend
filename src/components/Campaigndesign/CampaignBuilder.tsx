@@ -453,9 +453,9 @@ const CampaignBuilder: React.FC = () => {
 
 
 
-                    {/* Right Sidebar - Properties */}
+                    {/* Right Sidebar - Propertiessss */}
                     {selectedElement && (
-                        <div className="w-72 bg-white border-l border-gray-200 overflow-y-auto">
+                        <div className="w-72 bg-white border-l border-gray-300 overflow-y-auto">
                             <div className="mb-4">
                                 <label className="block text-sm font-medium mb-1">Main color</label>
                                 <div className="flex items-center">
