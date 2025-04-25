@@ -331,98 +331,6 @@ const CampaignBuilder: React.FC = () => {
     return (
         <div className="flex h-screen bg-gray-100">
             <ToastContainer />
-            {/* Left Sidebar - Design Options */}
-            <div className="w-64 bg-white border-r border-gray-200 overflow-y-auto p-4">
-                <h2 className="font-medium text-lg mb-4">Theme</h2>
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Main color</label>
-                    <div className="flex items-center">
-                        <input
-                            type="color"
-                            value={mainColor}
-                            onChange={(e) => setMainColor(e.target.value)}
-                            className="w-12 h-12 p-0 border rounded cursor-pointer"
-                            style={{ backgroundColor: mainColor }}
-                        />
-                        <span className="ml-4 text-sm">{mainColor}</span>
-                    </div>
-                </div>
-
-                {/* <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Secondary colors</label>
-                    <div className="flex space-x-2">
-                        <div className="w-12 h-12 bg-gray-200 rounded cursor-pointer" />
-                        <div className="w-12 h-12 bg-gray-300 rounded cursor-pointer" />
-                        <div className="w-12 h-12 bg-gray-400 rounded cursor-pointer" />
-                    </div>
-                </div> */}
-
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Main font</label>
-                    <select
-                        className="w-full p-2 border rounded"
-                        value={mainFont}
-                        onChange={(e) => setMainFont(e.target.value)}
-                    >
-                        <option>Arial</option>
-                        <option>Helvetica</option>
-                        <option>Times New Roman</option>
-                        <option>Playfair Display</option>
-                    </select>
-                </div>
-
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Secondary font</label>
-                    <select
-                        className="w-full p-2 border rounded"
-                        value={secondaryFont}
-                        onChange={(e) => setSecondaryFont(e.target.value)}
-                    >
-                        <option>Sans-serif</option>
-                        <option>Georgia</option>
-                        <option>Verdana</option>
-                        <option>Hind</option>
-                    </select>
-                </div>
-
-                <hr className="my-4" />
-
-                <h2 className="font-medium text-lg mb-2">Add Elements</h2>
-                <div className="flex flex-col space-y-2">
-                    <button
-                        className="flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded"
-                        onClick={() => addElement('heading')}
-                    >
-                        <Plus size={16} className="mr-2" /> Heading
-                    </button>
-                    <button
-                        className="flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded"
-                        onClick={() => addElement('text')}
-                    >
-                        <Plus size={16} className="mr-2" /> Text
-                    </button>
-                    <button
-                        className="flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded"
-                        onClick={() => addElement('image')}
-                    >
-                        <Plus size={16} className="mr-2" /> Image
-                    </button>
-                    <button
-                        className="flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded"
-                        onClick={() => addElement('input')}
-                    >
-                        <Plus size={16} className="mr-2" /> Input
-                    </button>
-                    <button
-                        className="flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded"
-                        onClick={() => addElement('button')}
-                    >
-                        <Plus size={16} className="mr-2" /> Button
-                    </button>
-                </div>
-            </div>
-            //changes live
-
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col">
                 {/* Top Navigationvvvv */}
@@ -548,6 +456,19 @@ const CampaignBuilder: React.FC = () => {
                     {/* Right Sidebar - Properties */}
                     {selectedElement && (
                         <div className="w-72 bg-white border-l border-gray-200 overflow-y-auto">
+                            <div className="mb-4">
+                                <label className="block text-sm font-medium mb-1">Main color</label>
+                                <div className="flex items-center">
+                                    <input
+                                        type="color"
+                                        value={mainColor}
+                                        onChange={(e) => setMainColor(e.target.value)}
+                                        className="w-12 h-12 p-0 border rounded cursor-pointer"
+                                        style={{ backgroundColor: mainColor }}
+                                    />
+                                    <span className="ml-4 text-sm">{mainColor}</span>
+                                </div>
+                            </div>
                             <div className="p-4">
                                 <div className="flex items-center justify-between mb-4">
                                     <h2 className="font-medium">{selectedElement.type.charAt(0).toUpperCase() + selectedElement.type.slice(1)}</h2>
@@ -673,7 +594,7 @@ const CampaignBuilder: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <div className="mb-4">
+                                {/* <div className="mb-4">
                                     <label className="block text-sm font-medium mb-1">Spacing</label>
                                     <div className="border rounded p-2">
                                         <div className="flex items-center justify-between mb-2">
@@ -741,8 +662,8 @@ const CampaignBuilder: React.FC = () => {
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div className="mb-4">
+                                </div> */}
+                                {/* <div className="mb-4">
                                     <label className="block text-sm font-medium mb-1">Position</label>
                                     <div className="flex gap-2 mb-4">
                                         <button
@@ -758,7 +679,7 @@ const CampaignBuilder: React.FC = () => {
                                             ↓ Move Down
                                         </button>
                                     </div>
-                                </div>
+                                </div> */}
 
                                 {selectedElement.type === 'button' && (
                                     <div className="mb-4">
@@ -783,10 +704,9 @@ const CampaignBuilder: React.FC = () => {
 
                                 )}
 
-                                <details className="mb-4">
+                                {/* <details className="mb-4">
                                     <summary className="cursor-pointer font-medium">Advanced</summary>
                                     <div className="mt-2 pt-2 border-t">
-                                        {/* Additional advanced properties could go here */}
                                         <div className="mb-2">
                                             <label className="block text-sm mb-1">Border radius</label>
                                             <input
@@ -799,7 +719,7 @@ const CampaignBuilder: React.FC = () => {
                                             />
                                         </div>
                                     </div>
-                                </details>
+                                </details> */}
                             </div>
                         </div>
                     )}
