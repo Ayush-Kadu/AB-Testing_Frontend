@@ -725,7 +725,6 @@ const CampaignBuilder: React.FC = () => {
                     )}
                 </div>
 
-                {/* Bottom Navigation */}
                 {/* <div className="h-12 bg-white border-t border-gray-200 flex items-center justify-between px-4">
                     <div className="flex items-center space-x-4">
                         <button className="px-3 py-1 border rounded text-sm">Main page</button>
