@@ -88,7 +88,7 @@ const Login: React.FC = () => {
                 >
                   <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/girl.gif" className="w-full" alt="Animation" />
                   <h2 className="text-base font-normal text-black mb-2 lg:text-[18px] sm:text-sm p-2">
-                    AUTOMATE ACROSS YOUR TEAMS
+                    AUTOMATE ACROSS YOUR TEAMS For testing
                   </h2>
                   <p className="text-black px-3 mb-4 text-xs lg:text-xs">
                     URLPT Empowers Everyone In Your Business To Securely Automate
