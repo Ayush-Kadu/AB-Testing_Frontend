@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "dist/**"
+      - "dist/**"  # Trigger only when dist/ changes
 
 jobs:
   deploy:
@@ -18,21 +18,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Move dist/ into temp folder for upload
-        run: |
-          mkdir upload
-          mv dist upload/
-
-      - name: Deploy dist folder via SSH
+      - name: Deploy dist/ folder via SSH
         uses: easingthemes/ssh-deploy@main
         env:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
-          SOURCE: "upload"
-          TARGET: ${{ secrets.TARGET_DIR }}
+          SOURCE: "dist/"  # Source directory to deploy
+          TARGET: ${{ secrets.TARGET_DIR }}/dist/  # Target directory with dist/ appended
+          ARGS: "-rlgoDzvc"  # Transfer arguments (recursive, preserve links, etc.)
 
-      - name: Post-deploy setup on server
+      - name: Install Dependencies & Build on Server
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.HOST_DNS }}
@@ -44,6 +40,8 @@ jobs:
 
             cd /home/ubuntu/projects/frontend/urlpt
 
+            sudo touch mritunjay
+
             echo "Updating file permissions"
             sudo chown -R ubuntu:ubuntu . 
             sudo chmod -R 755 . 
@@ -53,7 +51,7 @@ jobs:
 
             echo "Clearing Nginx cache if any"
             sudo find /var/cache/nginx -type f -delete || true
-            
+
             echo "Reloading Nginx"
             sudo systemctl reload nginx
 
