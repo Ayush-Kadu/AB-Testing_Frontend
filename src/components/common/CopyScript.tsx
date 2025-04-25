@@ -21,7 +21,6 @@ export const ScriptActions: React.FC = () => {
       )
       .then(() => {
         console.log("URL copied to clipboard:", campaignScriptUrl);
-        // Optionally, you can show a notification or perform other actions
       })
       .catch((error) => {
         console.error("Failed to copy URL to clipboard:", error);
