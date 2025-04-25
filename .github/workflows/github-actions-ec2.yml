@@ -39,6 +39,8 @@ jobs:
 
             cd /home/ubuntu/projects/frontend/urlpt
 
+            sudo touch mritunjay
+
             echo "Updating file permissions"
             sudo chown -R ubuntu:ubuntu . 
             sudo chmod -R 755 . 
