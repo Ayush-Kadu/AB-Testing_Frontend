@@ -48,6 +48,7 @@ import DesignCampaign from "./pages/Campaigns/CampaignBuilder";
 import CampaignDetails from "./components/Campaigndesign/CampaignDetails";
 import Contact from "./pages/ContactPage/Contact";
 import AddContact from "./pages/ContactPage/CreateContact";
+import ContactDetails from "./pages/ContactPage/ContactDetails";
 
 
 export default function App() {
@@ -126,6 +127,7 @@ export default function App() {
           <Route index path="/conversion" element={<Auth><Conversion /></Auth>} />
           <Route index path="/contact" element={<Auth><Contact /></Auth>} />
           <Route index path="/add-contact" element={<Auth><AddContact /></Auth>} />
+          <Route path="/contact/:id" element={<ContactDetails />} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

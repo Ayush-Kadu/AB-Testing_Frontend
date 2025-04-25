@@ -157,7 +157,12 @@ const ContactTable = () => {
                                         const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw, 'IN');
 
                                         return (
-                                            <TableRow key={row._id}>
+                                            <TableRow
+                                                key={row._id}
+                                                hover
+                                                sx={{ cursor: 'pointer' }}
+                                                onClick={() => navigate(`/contact/${row._id}`)}
+                                            >
                                                 <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                                 <TableCell>{row.visitorId || "N/A"}</TableCell>
                                                 <TableCell>{row.firstName || "N/A"}</TableCell>
@@ -178,7 +183,10 @@ const ContactTable = () => {
                                                     )}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
+                                                    <IconButton onClick={(event) => {
+                                                        event.stopPropagation(); // Prevent row click
+                                                        handleMenuOpen(event, row._id);
+                                                    }}>
                                                         <MoreVert />
                                                     </IconButton>
                                                     <Menu
@@ -195,12 +203,13 @@ const ContactTable = () => {
                                     })
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={6} align="center">
+                                        <TableCell colSpan={8} align="center">
                                             No data available
                                         </TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
+
 
 
                         </Table>
