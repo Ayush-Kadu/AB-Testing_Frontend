@@ -10,18 +10,18 @@ export const ScriptActions: React.FC = () => {
   const scriptData = async () => {
     const clientId = user?._id;
     console.log('clientId: ', clientId);
-    const url = `https://urlptapi.technians.in/api/v2/script?clientId=${clientId}`;
-    console.log("scripturl ", url);
+    const campaignScriptUrl = `https://urlptscript.technians.in/scripts/client/${clientId}/main.js`
 
     // Copy the URL to the clipboard
     navigator.clipboard
       .writeText(
-        `<script src='${url}'></script><script src="https://urlptapi.technians.in/api/v2/script?clientId=postScript"></script>
+        `<script src='${campaignScriptUrl}'></script>
+        <script src="https://urlptapi.technians.in/api/v2/script?clientId=postScript"></script>
         <script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlScript"></script>
         `
       )
       .then(() => {
-        console.log("URL copied to clipboard:", url);
+        console.log("URL copied to clipboard:", campaignScriptUrl);
         // Optionally, you can show a notification or perform other actions
       })
       .catch((error) => {
