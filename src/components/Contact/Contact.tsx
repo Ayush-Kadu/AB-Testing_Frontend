@@ -8,43 +8,48 @@ import {
     TableHead,
     TableRow,
     CircularProgress,
-    Tooltip,
     TablePagination,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
     Button,
+    Tooltip,
+    Box,
+    Menu,
+    MenuItem,
+    IconButton,
 } from "@mui/material";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { useNavigate } from "react-router-dom";
+import { MoreVert } from "@mui/icons-material";
 
 
-interface Conversion {
+interface Contact {
     _id: string;
+    userId: string;
     visitorId: string;
-    visitId: number;
-    product_name: string;
-    conversion_value?: object;
-    currency: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
     createdAt?: string;
+    updatedAt?: string;
 }
 
+
 const ContactTable = () => {
+    const navigate = useNavigate();
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-    const [data, setData] = useState<Conversion[]>([]);
+    const [data, setData] = useState<Contact[]>([]);
     const [totalRecords, setTotalRecords] = useState(0)
     const [loading, setLoading] = useState<boolean>(false);
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [selectedRawData, setSelectedRawData] = useState<object | null>(null);
+    const [anchorEl, setAnchorEl] = useState<{ [key: string]: HTMLElement | null }>({});
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const response: any = await apiCall.get("conversion/get-all-conversion", {
+                const response: any = await apiCall.get("conversion/get-all-contact", {
                     params: {
                         page: page,
                         limit: rowsPerPage,
@@ -62,18 +67,59 @@ const ContactTable = () => {
         fetchData();
     }, [page, rowsPerPage]);
 
-    const handleOpenDialog = (data: object) => {
-        setSelectedRawData(data);
-        setDialogOpen(true);
+
+    const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, id: string) => {
+        setAnchorEl((prev) => ({ ...prev, [id]: event.currentTarget }));
     };
 
-    const handleCloseDialog = () => {
-        setSelectedRawData(null);
-        setDialogOpen(false);
+    const handleMenuClose = (id: string) => {
+        setAnchorEl((prev) => ({ ...prev, [id]: null }));
+    };
+
+    const handleAddPackage = () => {
+        navigate("/add-contact");
+    };
+
+    const handleEdit = (id: string) => {
+        console.log("id", id);
+
+        // navigate(`/add-package?id=${id}`);
+        // handleMenuClose(id);
+    };
+
+    const handleDelete = async (id: string) => {
+        // try {
+        //     const isConfirmed = window.confirm("Are you sure you want to delete this package?");
+        //     if (isConfirmed) {
+        //         const response: any = await apiCall.delete(`pricing/delete-package/${id}`);
+        //         if (response.success) {
+        //             toast.success("Package Deleted successfully.");
+        //         }
+        //         await fetchPricingPlans(page, rowsPerPage);
+        //     }
+        //     handleMenuClose(id);
+        // } catch (error) {
+        //     console.error("Error deleting package:", error);
+        //     toast.error("Failed to delete package.");
+        // }
     };
 
     return (
         <Paper sx={{ padding: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <h2>Campaigns</h2>
+                <Button
+                    onClick={handleAddPackage}
+                    sx={{
+                        backgroundColor: "#5856d6",
+                        "&:hover": { backgroundColor: "#4844b3" },
+                    }}
+                    variant="contained"
+                    color="primary"
+                >
+                    Add Contact
+                </Button>
+            </Box>
             {loading ? (
                 <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                     <CircularProgress />
@@ -99,42 +145,63 @@ const ContactTable = () => {
                                     <TableCell><strong>Lastname</strong></TableCell>
                                     <TableCell><strong>Email</strong></TableCell>
                                     <TableCell><strong>Phone</strong></TableCell>
+                                    <TableCell><strong>Created</strong></TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
                                 </TableRow>
                             </TableHead>
 
                             <TableBody>
                                 {data.length > 0 ? (
                                     data.map((row, index) => {
-                                        const conversionData: any = row.conversion_value || {};
-                                        const fullName = conversionData.name || "";
-                                        const [firstName, ...rest] = fullName.split(" ");
-                                        const lastName = rest.join(" ");
-                                        const phoneNumberRaw = conversionData.phone || '';
-                                        const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw, 'IN'); // Use your desired default country
-
+                                        const phoneNumberRaw = row.phone || '';
+                                        const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw, 'IN');
 
                                         return (
                                             <TableRow key={row._id}>
                                                 <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                                 <TableCell>{row.visitorId || "N/A"}</TableCell>
-                                                <TableCell>{firstName || "N/A"}</TableCell>
-                                                <TableCell>{lastName || "N/A"}</TableCell>
-                                                <TableCell>{conversionData.email || "N/A"}</TableCell>
+                                                <TableCell>{row.firstName || "N/A"}</TableCell>
+                                                <TableCell>{row.lastName || "N/A"}</TableCell>
+                                                <TableCell>{row.email || "N/A"}</TableCell>
                                                 <TableCell>
                                                     {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
                                                 </TableCell>
+                                                <TableCell>
+                                                    {row.createdAt ? (
+                                                        <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
+                                                            <span>
+                                                                {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
+                                                            </span>
+                                                        </Tooltip>
+                                                    ) : (
+                                                        'N/A'
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
+                                                        <MoreVert />
+                                                    </IconButton>
+                                                    <Menu
+                                                        anchorEl={anchorEl[row._id]}
+                                                        open={Boolean(anchorEl[row._id])}
+                                                        onClose={() => handleMenuClose(row._id)}
+                                                    >
+                                                        <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
+                                                        <MenuItem onClick={() => handleDelete(row._id)}>Delete</MenuItem>
+                                                    </Menu>
+                                                </TableCell>
                                             </TableRow>
-
                                         );
                                     })
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={5} align="center">
+                                        <TableCell colSpan={6} align="center">
                                             No data available
                                         </TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
+
 
                         </Table>
                     </TableContainer>
@@ -149,34 +216,6 @@ const ContactTable = () => {
                     />
                 </>
             )}
-            <Dialog
-                open={dialogOpen}
-                onClose={handleCloseDialog}
-                maxWidth="md"
-                fullWidth
-            >
-                <DialogTitle >Conversion Value</DialogTitle>
-                <DialogContent dividers>
-                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", backgroundColor: 'black', color: 'white' }}>
-                        {JSON.stringify(selectedRawData, null, 2)}
-                    </pre>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={handleCloseDialog}
-                        sx={{
-                            backgroundColor: '#1976d2',
-                            color: 'white',
-                            '&:hover': {
-                                backgroundColor: '#1565c0',
-                            },
-                        }}
-                    >
-                        Close
-                    </Button>
-
-                </DialogActions>
-            </Dialog>
         </Paper>
     );
 };
