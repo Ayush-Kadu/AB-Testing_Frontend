@@ -23,6 +23,12 @@ import { useNavigate } from "react-router-dom";
 import { MoreVert } from "@mui/icons-material";
 
 
+interface VisitorInfo {
+    city: string;
+    state: string;
+    country: string;
+}
+
 interface Contact {
     _id: string;
     userId: string;
@@ -31,6 +37,7 @@ interface Contact {
     lastName: string;
     email: string;
     phone: string;
+    visitorInfo: VisitorInfo;
     createdAt?: string;
     updatedAt?: string;
 }
@@ -145,6 +152,9 @@ const ContactTable = () => {
                                     <TableCell><strong>Lastname</strong></TableCell>
                                     <TableCell><strong>Email</strong></TableCell>
                                     <TableCell><strong>Phone</strong></TableCell>
+                                    <TableCell><strong>City</strong></TableCell>
+                                    <TableCell><strong>State</strong></TableCell>
+                                    <TableCell><strong>Country</strong></TableCell>
                                     <TableCell><strong>Created</strong></TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
                                 </TableRow>
@@ -171,6 +181,9 @@ const ContactTable = () => {
                                                 <TableCell>
                                                     {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
                                                 </TableCell>
+                                                <TableCell>{row.visitorInfo?.city || "N/A"}</TableCell>
+                                                <TableCell>{row.visitorInfo?.state || "N/A"}</TableCell>
+                                                <TableCell>{row.visitorInfo?.country || "N/A"}</TableCell>
                                                 <TableCell>
                                                     {row.createdAt ? (
                                                         <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>

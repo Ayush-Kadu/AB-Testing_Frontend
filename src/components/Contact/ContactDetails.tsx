@@ -11,7 +11,7 @@ import {
     CircularProgress
 } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
-
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import apiCall from "../../utils/apiInterceptor";
 
 interface Contact {
@@ -22,6 +22,7 @@ interface Contact {
     lastName: string;
     email: string;
     phone: string;
+    gaClientId: string;
     createdAt?: string;
     updatedAt?: string;
 }
@@ -45,6 +46,12 @@ const ContactDetails = () => {
 
         fetchContact();
     }, [id]);
+
+    const formatPhoneNumber = (phone: string | undefined) => {
+        if (!phone) return 'N/A';
+        const phoneNumber = parsePhoneNumberFromString(phone, 'IN');
+        return phoneNumber ? phoneNumber.formatInternational() : phone;
+    };
 
     if (loading) {
         return (
@@ -76,10 +83,7 @@ const ContactDetails = () => {
                 </Avatar>
                 <Box>
                     <Typography variant="h5" fontWeight={600}>
-                        {contact.firstName} {contact.lastName}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Visitor ID: {contact.visitorId || 'N/A'}
+                        {contact?.firstName?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())} {contact?.lastName?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
                     </Typography>
                 </Box>
             </Box>
@@ -89,12 +93,14 @@ const ContactDetails = () => {
                 <CardContent>
                     <Grid container spacing={3}>
                         {[
-                            ['First Name', contact.firstName],
-                            ['Last Name', contact.lastName],
+                            ['First Name', contact?.firstName?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())],
+                            ['Last Name', contact?.lastName?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())],
                             ['Email', contact.email],
-                            ['Phone', contact.phone]
-                        ].map(([label, value], index) => (
-                            <Grid item xs={12} sm={index < 2 ? 6 : 12} key={label}>
+                            ['Phone', formatPhoneNumber(contact.phone)],
+                            ['Visitor ID', contact.visitorId],
+                            ['Ga Client ID', contact.gaClientId]
+                        ].map(([label, value]) => (
+                            <Grid item xs={12} sm={6} key={label}>
                                 <Typography variant="subtitle2" color="text.primary" gutterBottom>
                                     {label}
                                 </Typography>
