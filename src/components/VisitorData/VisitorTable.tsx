@@ -25,9 +25,9 @@ const columns: readonly Column[] = [
     { id: "urlpt_ip", label: "User IP", minWidth: 150 },
 
 
-    { id: "name", label: "User Name", minWidth: 150 },
-    { id: "email", label: "User Email", minWidth: 150 },
-    { id: "mobile", label: "User Mob.", minWidth: 150 },
+    // { id: "name", label: "User Name", minWidth: 150 },
+    // { id: "email", label: "User Email", minWidth: 150 },
+    // { id: "mobile", label: "User Mob.", minWidth: 150 },
 
 
 
