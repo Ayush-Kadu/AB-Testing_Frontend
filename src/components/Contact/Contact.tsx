@@ -21,6 +21,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { useNavigate } from "react-router-dom";
 import { MoreVert } from "@mui/icons-material";
+import toast from "react-hot-toast";
 
 
 interface VisitorInfo {
@@ -52,25 +53,25 @@ const ContactTable = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: HTMLElement | null }>({});
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const response: any = await apiCall.get("conversion/get-all-contact", {
-                    params: {
-                        page: page,
-                        limit: rowsPerPage,
-                    },
-                });
-                setData(response.data || []);
-                setTotalRecords(response.total || 0);
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+    const fetchData = async () => {
+        setLoading(true);
+        try {
+            const response: any = await apiCall.get("conversion/get-all-contact", {
+                params: {
+                    page: page,
+                    limit: rowsPerPage,
+                },
+            });
+            setData(response.data || []);
+            setTotalRecords(response.total || 0);
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchData();
     }, [page, rowsPerPage]);
 
@@ -88,27 +89,25 @@ const ContactTable = () => {
     };
 
     const handleEdit = (id: string) => {
-        console.log("id", id);
-
-        // navigate(`/add-package?id=${id}`);
-        // handleMenuClose(id);
+        navigate(`/add-contact?id=${id}`);
+        handleMenuClose(id);
     };
 
     const handleDelete = async (id: string) => {
-        // try {
-        //     const isConfirmed = window.confirm("Are you sure you want to delete this package?");
-        //     if (isConfirmed) {
-        //         const response: any = await apiCall.delete(`pricing/delete-package/${id}`);
-        //         if (response.success) {
-        //             toast.success("Package Deleted successfully.");
-        //         }
-        //         await fetchPricingPlans(page, rowsPerPage);
-        //     }
-        //     handleMenuClose(id);
-        // } catch (error) {
-        //     console.error("Error deleting package:", error);
-        //     toast.error("Failed to delete package.");
-        // }
+        try {
+            const isConfirmed = window.confirm("Are you sure you want to delete this contact?");
+            if (isConfirmed) {
+                const response: any = await apiCall.delete(`/conversion/contact/${id}`);
+                if (response.success) {
+                    toast.success("Contact Deleted successfully.");
+                    fetchData();
+                }
+            }
+            handleMenuClose(id);
+        } catch (error) {
+            console.error("Error deleting contact:", error);
+            toast.error("Failed to delete contact.");
+        }
     };
 
     return (
@@ -167,39 +166,50 @@ const ContactTable = () => {
                                         const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw, 'IN');
 
                                         return (
-                                            <TableRow
-                                                key={row._id}
-                                                hover
-                                                sx={{ cursor: 'pointer' }}
-                                                onClick={() => navigate(`/contact/${row._id}`)}
-                                            >
-                                                <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
-                                                <TableCell>{row.visitorId || "N/A"}</TableCell>
-                                                <TableCell>{row.firstName || "N/A"}</TableCell>
-                                                <TableCell>{row.lastName || "N/A"}</TableCell>
-                                                <TableCell>{row.email || "N/A"}</TableCell>
+                                            <TableRow key={row._id} hover>
                                                 <TableCell>
+                                                    {index + 1 + page * rowsPerPage}.
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.visitorId || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.firstName || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.lastName || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.email || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
                                                     {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
                                                 </TableCell>
-                                                <TableCell>{row.visitorInfo?.city || "N/A"}</TableCell>
-                                                <TableCell>{row.visitorInfo?.state || "N/A"}</TableCell>
-                                                <TableCell>{row.visitorInfo?.country || "N/A"}</TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.visitorInfo?.city || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.visitorInfo?.state || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.visitorInfo?.country || "N/A"}
+                                                </TableCell>
                                                 <TableCell>
                                                     {row.createdAt ? (
                                                         <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
-                                                            <span>
-                                                                {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
-                                                            </span>
+                                                            <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
                                                         </Tooltip>
                                                     ) : (
                                                         'N/A'
                                                     )}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <IconButton onClick={(event) => {
-                                                        event.stopPropagation(); // Prevent row click
-                                                        handleMenuOpen(event, row._id);
-                                                    }}>
+                                                    <IconButton
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            handleMenuOpen(event, row._id);
+                                                        }}
+                                                    >
                                                         <MoreVert />
                                                     </IconButton>
                                                     <Menu
@@ -212,6 +222,7 @@ const ContactTable = () => {
                                                     </Menu>
                                                 </TableCell>
                                             </TableRow>
+
                                         );
                                     })
                                 ) : (
