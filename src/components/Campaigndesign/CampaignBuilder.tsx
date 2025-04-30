@@ -260,7 +260,9 @@ const CampaignBuilder: React.FC = () => {
                 elements: updatedElements,
                 isActive: false,
                 templateId,
-                mainColor
+                mainColor,
+                popUpContent: generateWidgetScript(updatedElements, currentTemplate, user),
+                status: status
             };
             let res: any;
 
@@ -296,12 +298,12 @@ const CampaignBuilder: React.FC = () => {
             }
             await handleSave()
 
-            const payload = {
-                popUpContent: generateWidgetScript(currentTemplate.elements, currentTemplate, user),
-                status: status
-            }
-            const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
-            console.log('res: ', res);
+            // const payload = {
+            //     popUpContent: generateWidgetScript(currentTemplate.elements, currentTemplate, user),
+            //     status: status
+            // }
+            // const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
+            // console.log('res: ', res);
 
 
             navigate(`/campaign`)

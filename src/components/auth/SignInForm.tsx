@@ -50,10 +50,11 @@ const Login: React.FC = () => {
         navigate('/dashboard');
       }
     } catch (error: any) {
-      // toast.error("Invalid credentials. Please try again.");
       toast.error(error.response.data.message);
       setErrorMessage(error.response.data.message);
-      setShowErrorModal(true);
+      if(error.status === 403){
+        setShowErrorModal(true);
+      }
     } finally {
       setLoading(false);
     }
