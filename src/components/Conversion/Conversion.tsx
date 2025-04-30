@@ -24,7 +24,7 @@ interface Conversion {
     visitorId: string;
     visitId: number;
     product_name: string;
-    conversion_value?: object;
+    conversion_value?: number;
     currency: number;
     createdAt?: string;
 }
@@ -60,10 +60,10 @@ const ConversionTable = () => {
         fetchData();
     }, [page, rowsPerPage]);
 
-    const handleOpenDialog = (data: object) => {
-        setSelectedRawData(data);
-        setDialogOpen(true);
-    };
+    // const handleOpenDialog = (data: object) => {
+    //     setSelectedRawData(data);
+    //     setDialogOpen(true);
+    // };
 
     const handleCloseDialog = () => {
         setSelectedRawData(null);
@@ -108,24 +108,20 @@ const ConversionTable = () => {
                                             <TableCell>{row.visitorId}</TableCell>
                                             <TableCell>{row.visitId}</TableCell>
                                             <TableCell>{row.product_name || "N/A"}</TableCell>
-                                            {/* <TableCell
-                                                onClick={() => row.conversion_value && handleOpenDialog(row.conversion_value)}
-                                                style={{ cursor: "pointer", color: "#000000", textDecoration: "underline" }}
-                                            >
-                                                {row.conversion_value ? (
-                                                    <Tooltip title="Click to see the full data" arrow>
-                                                        <span>
-                                                            {JSON.stringify(row.conversion_value).length > 40
-                                                                ? `${JSON.stringify(row.conversion_value).substring(0, 20)}...`
-                                                                : JSON.stringify(row.conversion_value)}
-                                                        </span>
-                                                    </Tooltip>
+                                            <TableCell>{row.conversion_value || "N/A"}</TableCell>
+                                            <TableCell>
+                                                {typeof row.currency === 'string' && typeof row.conversion_value === 'number' ? (
+                                                    new Intl.NumberFormat('en-US', {
+                                                        style: 'currency',
+                                                        currency: row.currency,
+                                                    }).format(row.conversion_value)
                                                 ) : (
-                                                    "N/A"
+                                                    'N/A'
                                                 )}
-                                            </TableCell> */}
-                                            <TableCell>{"N/A"}</TableCell>
-                                            <TableCell>{row.currency || "N/A"}</TableCell>
+                                            </TableCell>
+
+
+
                                             <TableCell>
                                                 {row.createdAt ? (
                                                     <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
