@@ -185,7 +185,7 @@ const TemplateDetails = () => {
                             type="text"
                             {...register("templateName", { required: "Template Name is required" })}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Enter Package Name"
+                            placeholder="Enter Template Name."
                         />
                         {errors.templateName && <p className="text-red-500 text-sm mt-1">{errors.templateName.message as string}</p>}
                     </div>

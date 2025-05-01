@@ -9,14 +9,13 @@ export const ScriptActions: React.FC = () => {
 
   const scriptData = async () => {
     const clientId = user?._id;
-    console.log('clientId: ', clientId);
-    const campaignScriptUrl = `https://urlptscript.technians.in/scripts/client/${clientId}/main.js`
+    const campaignScriptUrl = `https://urlptapi.technians.in/scripts/client/${clientId}`
 
     navigator.clipboard
       .writeText(
         `<script src='${campaignScriptUrl}'></script>
         <script src="https://urlptapi.technians.in/api/v2/script?clientId=postScript"></script>
-        <script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>
+        
         `
       )
       .then(() => {

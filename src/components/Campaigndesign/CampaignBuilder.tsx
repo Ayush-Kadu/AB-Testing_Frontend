@@ -9,6 +9,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { generateWidgetScript } from './CampaignUtils/campaignUtils';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
+import EmailCampaignBuilder from './SendAction/EmailCampaign';
 // Define types for our elements
 type ElementStyle = {
     color?: string;
@@ -102,7 +103,7 @@ const CampaignBuilder: React.FC = () => {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
     const [mainFont, setMainFont] = useState<string>('Arial');
-    const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
+    // const [secondaryFont, setSecondaryFont] = useState<string>('Sans-serif');
     const [status, setStatus] = useState<any>('')
 
 
@@ -119,7 +120,10 @@ const CampaignBuilder: React.FC = () => {
                 if (!template?.elements?.length) {
                     let mainTemp: any = await apiCall.get('/templates/get-template/' + templateId)
                     if (mainTemp?.success) {
+                        console.log('mainTemp: ', mainTemp);
                         setElements(mainTemp?.data?.elements);
+                        template.elements = mainTemp?.data?.elements
+                        template.subject = mainTemp?.data?.subject
                     }
                 }
                 setMainColor(template?.mainColor)
@@ -142,20 +146,20 @@ const CampaignBuilder: React.FC = () => {
     }, [id])
 
 
-    const moveElement = (id: string, direction: 'up' | 'down') => {
-        setElements((prev) => {
-            const index = prev.findIndex((el) => el.id === id);
-            if (index === -1) return prev;
+    // const moveElement = (id: string, direction: 'up' | 'down') => {
+    //     setElements((prev) => {
+    //         const index = prev.findIndex((el) => el.id === id);
+    //         if (index === -1) return prev;
 
-            const newIndex = direction === 'up' ? index - 1 : index + 1;
-            if (newIndex < 0 || newIndex >= prev.length) return prev;
+    //         const newIndex = direction === 'up' ? index - 1 : index + 1;
+    //         if (newIndex < 0 || newIndex >= prev.length) return prev;
 
-            const newElements = [...prev];
-            const [movedItem] = newElements.splice(index, 1);
-            newElements.splice(newIndex, 0, movedItem);
-            return newElements;
-        });
-    };
+    //         const newElements = [...prev];
+    //         const [movedItem] = newElements.splice(index, 1);
+    //         newElements.splice(newIndex, 0, movedItem);
+    //         return newElements;
+    //     });
+    // };
 
     // Get the currently selected element
     const selectedElement = elements.find(el => el.id === selectedId);
@@ -167,62 +171,62 @@ const CampaignBuilder: React.FC = () => {
         ));
     };
 
-    // Add a new element
-    const addElement = (type: 'heading' | 'text' | 'image' | 'input' | 'button') => {
-        const newId = `${type}-${elements.length + 1}`;
+    // // Add a new element
+    // const addElement = (type: 'heading' | 'text' | 'image' | 'input' | 'button') => {
+    //     const newId = `${type}-${elements.length + 1}`;
 
-        let newElement: Element;
+    //     let newElement: Element;
 
-        switch (type) {
-            case 'heading':
-                newElement = {
-                    id: newId,
-                    type: 'heading',
-                    content: 'New Heading',
-                    style: { color: '#333333', fontSize: '24px', fontFamily: mainFont }
-                };
-                break;
-            case 'text':
-                newElement = {
-                    id: newId,
-                    type: 'text',
-                    content: 'New text paragraph',
-                    style: { color: '#333333', fontSize: '16px', fontFamily: secondaryFont }
-                };
-                break;
-            case 'image':
-                newElement = {
-                    id: newId,
-                    type: 'image',
-                    src: '',
-                    alt: 'placeholder',
-                    style: { width: '100%', margin: '10px 0' }
-                };
-                break;
-            case 'input':
-                newElement = {
-                    id: newId,
-                    type: 'input',
-                    placeholder: 'Enter text...',
-                    style: { width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ddd' }
-                };
-                break;
-            case 'button':
-                newElement = {
-                    id: newId,
-                    type: 'button',
-                    content: 'Button',
-                    style: { width: '100%', padding: '10px', backgroundColor: mainColor, color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer' }
-                };
-                break;
-            default:
-                // TypeScript will complain if we don't handle all cases
-                throw new Error(`Unsupported element type: ${type}`);
-        }
+    //     switch (type) {
+    //         case 'heading':
+    //             newElement = {
+    //                 id: newId,
+    //                 type: 'heading',
+    //                 content: 'New Heading',
+    //                 style: { color: '#333333', fontSize: '24px', fontFamily: mainFont }
+    //             };
+    //             break;
+    //         case 'text':
+    //             newElement = {
+    //                 id: newId,
+    //                 type: 'text',
+    //                 content: 'New text paragraph',
+    //                 style: { color: '#333333', fontSize: '16px', fontFamily: secondaryFont }
+    //             };
+    //             break;
+    //         case 'image':
+    //             newElement = {
+    //                 id: newId,
+    //                 type: 'image',
+    //                 src: '',
+    //                 alt: 'placeholder',
+    //                 style: { width: '100%', margin: '10px 0' }
+    //             };
+    //             break;
+    //         case 'input':
+    //             newElement = {
+    //                 id: newId,
+    //                 type: 'input',
+    //                 placeholder: 'Enter text...',
+    //                 style: { width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ddd' }
+    //             };
+    //             break;
+    //         case 'button':
+    //             newElement = {
+    //                 id: newId,
+    //                 type: 'button',
+    //                 content: 'Button',
+    //                 style: { width: '100%', padding: '10px', backgroundColor: mainColor, color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer' }
+    //             };
+    //             break;
+    //         default:
+    //             // TypeScript will complain if we don't handle all cases
+    //             throw new Error(`Unsupported element type: ${type}`);
+    //     }
 
-        setElements([...elements, newElement]);
-        setSelectedId(newId);
-    };
+    //     setElements([...elements, newElement]);
+    //     setSelectedId(newId);
+    // };
 
     // Remove an element
     const removeElement = (id: string) => {
@@ -334,272 +338,274 @@ const CampaignBuilder: React.FC = () => {
     return (
         <>
             <ToastContainer />
+            {console.log('alksdjfklalfjklajsfk', currentTemplate.category === 'Onsite Action')}
             <span>{`${currentTemplate.category}/${currentTemplate.subCategory}`}</span>
-            <div className="flex h-screen bg-gray-100">
-                {/* Main Content Area */}
-                <div className="flex-1 flex flex-col">
-                    {/* Top Navigationvvvv */}
-                    <div className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4">
+            {currentTemplate.category === 'Onsite Action' && (
+                <div className="flex h-screen bg-gray-100">
+                    {/* Main Content Area */}
+                    <div className="flex-1 flex flex-col">
+                        {/* Top Navigationvvvv */}
+                        <div className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4">
 
 
-                        <div className="flex items-center space-x-4 relative left-0 right-0 mx-auto"
-                        >
-                            <div className="flex items-center m-auto border rounded p-1">
-                                <button
-                                    className={`p-1 rounded ${viewMode === 'desktop' ? 'bg-blue-100 text-blue-600' : ''}`}
-                                    onClick={() => setViewMode('desktop')}
+                            <div className="flex items-center space-x-4 relative left-0 right-0 mx-auto"
+                            >
+                                <div className="flex items-center m-auto border rounded p-1">
+                                    <button
+                                        className={`p-1 rounded ${viewMode === 'desktop' ? 'bg-blue-100 text-blue-600' : ''}`}
+                                        onClick={() => setViewMode('desktop')}
+                                    >
+                                        <Monitor size={18} />
+                                    </button>
+                                    <button
+                                        className={`p-1 rounded ${viewMode === 'mobile' ? 'bg-blue-100 text-blue-600' : ''}`}
+                                        onClick={() => setViewMode('mobile')}
+                                    >
+                                        <Smartphone size={18} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center space-x-2">
+                                <select
+                                    value={status || ''}
+                                    className="px-4 py-2 text-sm bg-white border rounded"
+                                    onChange={(e) => setStatus(e.target.value)} // you can define `setStatus` in your component
                                 >
-                                    <Monitor size={18} />
-                                </button>
+                                    <option value="">Select Status</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="published">Publish</option>
+                                </select>
                                 <button
-                                    className={`p-1 rounded ${viewMode === 'mobile' ? 'bg-blue-100 text-blue-600' : ''}`}
-                                    onClick={() => setViewMode('mobile')}
+                                    className="px-4 py-2 text-sm bg-orange-500 text-white rounded"
+                                    onClick={handleNext}
                                 >
-                                    <Smartphone size={18} />
+                                    Submit
                                 </button>
                             </div>
+
                         </div>
 
-                        <div className="flex items-center space-x-2">
-                            <select
-                                value={status || ''}
-                                className="px-4 py-2 text-sm bg-white border rounded"
-                                onChange={(e) => setStatus(e.target.value)} // you can define `setStatus` in your component
-                            >
-                                <option value="">Select Status</option>
-                                <option value="draft">Draft</option>
-                                <option value="published">Publish</option>
-                            </select>
-                            <button
-                                className="px-4 py-2 text-sm bg-orange-500 text-white rounded"
-                                onClick={handleNext}
-                            >
-                                Submit
-                            </button>
-                        </div>
-
-                    </div>
-
-                    {/* Editor Area */}
-                    <div className="flex-1 flex">
-                        {/* Preview Panel */}
-                        <div className="flex-1 bg-gray-200 flex items-center justify-center p-4 overflow-auto">
-                            <div
-                                className={`bg-gray-600 ${viewMode === 'desktop' ? 'w-3/4' : 'w-64'} rounded overflow-hidden shadow-lg`}
-                            >
+                        {/* Editor Area */}
+                        <div className="flex-1 flex">
+                            {/* Preview Panel */}
+                            <div className="flex-1 bg-gray-200 flex items-center justify-center p-4 overflow-auto">
                                 <div
-                                    className="bg-black p-6 overflow-y-auto max-h-[600px]"
-                                    style={{ backgroundColor: mainColor }}
+                                    className={`bg-gray-600 ${viewMode === 'desktop' ? 'w-3/4' : 'w-64'} rounded overflow-hidden shadow-lg`}
                                 >
-                                    {elements.map(element => (
-                                        <div
-                                            key={element.id}
-                                            className={`mb-3 ${selectedId === element.id ? 'ring-2 ring-blue-500' : ''}`}
-                                            onClick={() => setSelectedId(element.id)}
-                                        >
-                                            {element.type === 'heading' && <h2 style={element.style}>{element.content}</h2>}
-                                            {element.type === 'text' && <p style={element.style}>{element.content}</p>}
-                                            {element.type === 'image' && (
-                                                <div>
-                                                    {element.src ? (
-                                                        <div className="relative">
-                                                            <img
-                                                                src={element.src}
-                                                                alt={element.alt}
-                                                                style={element.style}
-                                                                className="cursor-pointer"
-                                                                onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
-                                                            />
+                                    <div
+                                        className="bg-black p-6 overflow-y-auto max-h-[600px]"
+                                        style={{ backgroundColor: mainColor }}
+                                    >
+                                        {elements.map(element => (
+                                            <div
+                                                key={element.id}
+                                                className={`mb-3 ${selectedId === element.id ? 'ring-2 ring-blue-500' : ''}`}
+                                                onClick={() => setSelectedId(element.id)}
+                                            >
+                                                {element.type === 'heading' && <h2 style={element.style}>{element.content}</h2>}
+                                                {element.type === 'text' && <p style={element.style}>{element.content}</p>}
+                                                {element.type === 'image' && (
+                                                    <div>
+                                                        {element.src ? (
+                                                            <div className="relative">
+                                                                <img
+                                                                    src={element.src}
+                                                                    alt={element.alt}
+                                                                    style={element.style}
+                                                                    className="cursor-pointer"
+                                                                    onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
+                                                                />
+                                                                <button
+                                                                    className="absolute top-0 right-0 mt-2 mr-2 px-3 py-1 bg-red-500 text-white rounded text-sm"
+                                                                    onClick={() => handleRemoveImage(element.id)}
+                                                                >
+                                                                    Remove
+                                                                </button>
+                                                            </div>
+                                                        ) : (
                                                             <button
-                                                                className="absolute top-0 right-0 mt-2 mr-2 px-3 py-1 bg-red-500 text-white rounded text-sm"
-                                                                onClick={() => handleRemoveImage(element.id)}
+                                                                className="mt-2 px-3 py-1 bg-gray-200 hover:bg-gray-300 rounded text-sm"
+                                                                onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
                                                             >
-                                                                Remove
+                                                                Upload
                                                             </button>
-                                                        </div>
-                                                    ) : (
-                                                        <button
-                                                            className="mt-2 px-3 py-1 bg-gray-200 hover:bg-gray-300 rounded text-sm"
-                                                            onClick={() => document.getElementById(`upload-${element.id}`)?.click()}
-                                                        >
-                                                            Upload
-                                                        </button>
-                                                    )}
-                                                    <input
-                                                        type="file"
-                                                        accept="image/*"
-                                                        id={`upload-${element.id}`}
-                                                        style={{ display: 'none' }}
-                                                        onChange={(e) => handleImageUpload(e, element.id)}
-                                                    />
-                                                </div>
-                                            )}
+                                                        )}
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            id={`upload-${element.id}`}
+                                                            style={{ display: 'none' }}
+                                                            onChange={(e) => handleImageUpload(e, element.id)}
+                                                        />
+                                                    </div>
+                                                )}
 
-                                            {element.type === 'input' && (
+                                                {element.type === 'input' && (
+                                                    <input
+                                                        type="text"
+                                                        placeholder={element.placeholder}
+                                                        style={element.style}
+                                                        className="outline-none"
+                                                        onChange={() => { }}
+                                                    />
+                                                )}
+                                                {element.type === 'button' && (
+                                                    <button style={element.style}>{element.content}</button>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="bg-gray-800 p-1 text-xs text-gray-400 text-center">
+                                        Powered by @ Technians
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            {/* Right Sidebar - Propertiessss */}
+                            {selectedElement && (
+                                <div className="w-72 bg-white border-l border-gray-200 overflow-y-auto">
+                                    <div className="mb-4">
+                                        <label className="block text-sm font-medium mb-1">Main color</label>
+                                        <div className="flex items-center">
+                                            <input
+                                                type="color"
+                                                value={mainColor}
+                                                onChange={(e) => setMainColor(e.target.value)}
+                                                className="w-12 h-12 p-0 border rounded cursor-pointer"
+                                                style={{ backgroundColor: mainColor }}
+                                            />
+                                            <span className="ml-4 text-sm">{mainColor}</span>
+                                        </div>
+                                    </div>
+                                    <div className="p-4">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <h2 className="font-medium">{selectedElement.type.charAt(0).toUpperCase() + selectedElement.type.slice(1)}</h2>
+                                            <button
+                                                className="text-red-500"
+                                                onClick={() => removeElement(selectedId as string)}
+                                            >
+                                                <Trash2 size={18} />
+                                            </button>
+                                        </div>
+
+                                        <div className="mb-4">
+                                            <label className="block text-sm font-medium mb-1">Style</label>
+                                            <div className="relative">
+                                                <select
+                                                    className="w-full p-2 pr-8 border rounded appearance-none"
+                                                    value={selectedElement.style.fontFamily || mainFont}
+                                                    onChange={(e) => updateElement(selectedId as string, {
+                                                        style: { ...selectedElement.style, fontFamily: e.target.value }
+                                                    })}
+                                                >
+                                                    <option>Heading 1</option>
+                                                    <option>Heading 2</option>
+                                                    <option>Body text</option>
+                                                    <option>Custom</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        {(selectedElement.type === 'heading' || selectedElement.type === 'text' || selectedElement.type === 'button') && (
+                                            <div className="mb-4">
+                                                <label className="block text-sm font-medium mb-1">Content</label>
                                                 <input
                                                     type="text"
-                                                    placeholder={element.placeholder}
-                                                    style={element.style}
-                                                    className="outline-none"
-                                                    onChange={() => { }}
+                                                    className="w-full p-2 border rounded"
+                                                    value={'content' in selectedElement ? selectedElement.content : ''}
+                                                    onChange={(e) => updateElement(selectedId as string, { content: e.target.value } as Partial<Element>)}
                                                 />
-                                            )}
-                                            {element.type === 'button' && (
-                                                <button style={element.style}>{element.content}</button>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="bg-gray-800 p-1 text-xs text-gray-400 text-center">
-                                    Powered by @ Technians
-                                </div>
-                            </div>
-                        </div>
+                                            </div>
+                                        )}
 
-
-
-                        {/* Right Sidebar - Propertiessss */}
-                        {selectedElement && (
-                            <div className="w-72 bg-white border-l border-gray-200 overflow-y-auto">
-                                <div className="mb-4">
-                                    <label className="block text-sm font-medium mb-1">Main color</label>
-                                    <div className="flex items-center">
-                                        <input
-                                            type="color"
-                                            value={mainColor}
-                                            onChange={(e) => setMainColor(e.target.value)}
-                                            className="w-12 h-12 p-0 border rounded cursor-pointer"
-                                            style={{ backgroundColor: mainColor }}
-                                        />
-                                        <span className="ml-4 text-sm">{mainColor}</span>
-                                    </div>
-                                </div>
-                                <div className="p-4">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h2 className="font-medium">{selectedElement.type.charAt(0).toUpperCase() + selectedElement.type.slice(1)}</h2>
-                                        <button
-                                            className="text-red-500"
-                                            onClick={() => removeElement(selectedId as string)}
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
-                                    </div>
-
-                                    <div className="mb-4">
-                                        <label className="block text-sm font-medium mb-1">Style</label>
-                                        <div className="relative">
-                                            <select
-                                                className="w-full p-2 pr-8 border rounded appearance-none"
-                                                value={selectedElement.style.fontFamily || mainFont}
-                                                onChange={(e) => updateElement(selectedId as string, {
-                                                    style: { ...selectedElement.style, fontFamily: e.target.value }
-                                                })}
-                                            >
-                                                <option>Heading 1</option>
-                                                <option>Heading 2</option>
-                                                <option>Body text</option>
-                                                <option>Custom</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {(selectedElement.type === 'heading' || selectedElement.type === 'text' || selectedElement.type === 'button') && (
-                                        <div className="mb-4">
-                                            <label className="block text-sm font-medium mb-1">Content</label>
-                                            <input
-                                                type="text"
-                                                className="w-full p-2 border rounded"
-                                                value={'content' in selectedElement ? selectedElement.content : ''}
-                                                onChange={(e) => updateElement(selectedId as string, { content: e.target.value } as Partial<Element>)}
-                                            />
-                                        </div>
-                                    )}
-
-                                    {selectedElement.type === 'input' && (
-                                        <div className="mb-4">
-                                            <label className="block text-sm font-medium mb-1">Placeholder</label>
-                                            <input
-                                                type="text"
-                                                className="w-full p-2 border rounded"
-                                                value={'placeholder' in selectedElement ? selectedElement.placeholder : ''}
-                                                onChange={(e) => updateElement(selectedId as string, { placeholder: e.target.value } as Partial<Element>)}
-                                            />
-                                        </div>
-                                    )}
-
-                                    <div className="grid grid-cols-2 gap-2 mb-4">
-                                        <div>
-                                            <label className="block text-sm font-medium mb-1">Text color</label>
-                                            <div className="flex items-center border rounded p-1">
+                                        {selectedElement.type === 'input' && (
+                                            <div className="mb-4">
+                                                <label className="block text-sm font-medium mb-1">Placeholder</label>
                                                 <input
-                                                    type="color"
-                                                    className="w-6 h-6 border rounded-full cursor-pointer mr-2 p-0"
-                                                    value={selectedElement.style.color || '#000000'}
-                                                    onChange={(e) =>
-                                                        updateElement(selectedId as string, {
-                                                            style: { ...selectedElement.style, color: e.target.value },
-                                                        } as Partial<Element>)
-                                                    }
+                                                    type="text"
+                                                    className="w-full p-2 border rounded"
+                                                    value={'placeholder' in selectedElement ? selectedElement.placeholder : ''}
+                                                    onChange={(e) => updateElement(selectedId as string, { placeholder: e.target.value } as Partial<Element>)}
                                                 />
-                                                <span className="text-sm">{selectedElement.style.color || '#000000'}</span>
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-2 gap-2 mb-4">
+                                            <div>
+                                                <label className="block text-sm font-medium mb-1">Text color</label>
+                                                <div className="flex items-center border rounded p-1">
+                                                    <input
+                                                        type="color"
+                                                        className="w-6 h-6 border rounded-full cursor-pointer mr-2 p-0"
+                                                        value={selectedElement.style.color || '#000000'}
+                                                        onChange={(e) =>
+                                                            updateElement(selectedId as string, {
+                                                                style: { ...selectedElement.style, color: e.target.value },
+                                                            } as Partial<Element>)
+                                                        }
+                                                    />
+                                                    <span className="text-sm">{selectedElement.style.color || '#000000'}</span>
+                                                </div>
+
                                             </div>
 
+                                            <div>
+                                                <label className="block text-sm font-medium mb-1">Weight</label>
+                                                <select
+                                                    className="w-full p-2 border rounded"
+                                                    value={selectedElement.style.fontWeight || 'normal'}
+                                                    onChange={(e) => updateElement(selectedId as string, {
+                                                        style: { ...selectedElement.style, fontWeight: e.target.value }
+                                                    } as Partial<Element>)}
+                                                >
+                                                    <option value="normal">Normal</option>
+                                                    <option value="bold">Bold</option>
+                                                    <option value="lighter">Light</option>
+                                                </select>
+                                            </div>
                                         </div>
 
-                                        <div>
-                                            <label className="block text-sm font-medium mb-1">Weight</label>
-                                            <select
-                                                className="w-full p-2 border rounded"
-                                                value={selectedElement.style.fontWeight || 'normal'}
-                                                onChange={(e) => updateElement(selectedId as string, {
-                                                    style: { ...selectedElement.style, fontWeight: e.target.value }
-                                                } as Partial<Element>)}
-                                            >
-                                                <option value="normal">Normal</option>
-                                                <option value="bold">Bold</option>
-                                                <option value="lighter">Light</option>
-                                            </select>
-                                        </div>
-                                    </div>
+                                        <div className="grid grid-cols-2 gap-2 mb-4">
+                                            <div>
+                                                <label className="block text-sm font-medium mb-1">Font</label>
+                                                <select
+                                                    className="w-full p-2 border rounded"
+                                                    value={selectedElement.style.fontFamily || mainFont}
+                                                    onChange={(e) => updateElement(selectedId as string, {
+                                                        style: { ...selectedElement.style, fontFamily: e.target.value }
+                                                    } as Partial<Element>)}
+                                                >
+                                                    <option>Arial</option>
+                                                    <option>Helvetica</option>
+                                                    <option>Playfair Display</option>
+                                                    <option>Times New Roman</option>
+                                                </select>
+                                            </div>
 
-                                    <div className="grid grid-cols-2 gap-2 mb-4">
-                                        <div>
-                                            <label className="block text-sm font-medium mb-1">Font</label>
-                                            <select
-                                                className="w-full p-2 border rounded"
-                                                value={selectedElement.style.fontFamily || mainFont}
-                                                onChange={(e) => updateElement(selectedId as string, {
-                                                    style: { ...selectedElement.style, fontFamily: e.target.value }
-                                                } as Partial<Element>)}
-                                            >
-                                                <option>Arial</option>
-                                                <option>Helvetica</option>
-                                                <option>Playfair Display</option>
-                                                <option>Times New Roman</option>
-                                            </select>
+                                            <div>
+                                                <label className="block text-sm font-medium mb-1">Size</label>
+                                                <select
+                                                    className="w-full p-2 border rounded"
+                                                    value={selectedElement.style.fontSize || '16px'}
+                                                    onChange={(e) => updateElement(selectedId as string, {
+                                                        style: { ...selectedElement.style, fontSize: e.target.value }
+                                                    } as Partial<Element>)}
+                                                >
+                                                    <option value="12px">12px</option>
+                                                    <option value="14px">14px</option>
+                                                    <option value="16px">16px</option>
+                                                    <option value="18px">18px</option>
+                                                    <option value="24px">24px</option>
+                                                    <option value="32px">32px</option>
+                                                    <option value="42px">42px</option>
+                                                </select>
+                                            </div>
                                         </div>
 
-                                        <div>
-                                            <label className="block text-sm font-medium mb-1">Size</label>
-                                            <select
-                                                className="w-full p-2 border rounded"
-                                                value={selectedElement.style.fontSize || '16px'}
-                                                onChange={(e) => updateElement(selectedId as string, {
-                                                    style: { ...selectedElement.style, fontSize: e.target.value }
-                                                } as Partial<Element>)}
-                                            >
-                                                <option value="12px">12px</option>
-                                                <option value="14px">14px</option>
-                                                <option value="16px">16px</option>
-                                                <option value="18px">18px</option>
-                                                <option value="24px">24px</option>
-                                                <option value="32px">32px</option>
-                                                <option value="42px">42px</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {/* <div className="mb-4">
+                                        {/* <div className="mb-4">
                                     <label className="block text-sm font-medium mb-1">Spacing</label>
                                     <div className="border rounded p-2">
                                         <div className="flex items-center justify-between mb-2">
@@ -668,7 +674,7 @@ const CampaignBuilder: React.FC = () => {
                                         </div>
                                     </div>
                                 </div> */}
-                                    {/* <div className="mb-4">
+                                        {/* <div className="mb-4">
                                     <label className="block text-sm font-medium mb-1">Position</label>
                                     <div className="flex gap-2 mb-4">
                                         <button
@@ -686,30 +692,30 @@ const CampaignBuilder: React.FC = () => {
                                     </div>
                                 </div> */}
 
-                                    {selectedElement.type === 'button' && (
-                                        <div className="mb-4">
-                                            <label className="block text-sm font-medium mb-1">Background color</label>
-                                            <div className="flex items-center border rounded p-1">
-                                                <input
-                                                    type="color"
-                                                    className="w-6 h-6 border rounded-full cursor-pointer mr-2 p-0"
-                                                    value={selectedElement.style.backgroundColor || '#000000'}
-                                                    onChange={(e) =>
-                                                        updateElement(selectedId as string, {
-                                                            style: { ...selectedElement.style, backgroundColor: e.target.value },
-                                                        } as Partial<Element>)
-                                                    }
-                                                />
-                                                <span className="text-sm">{selectedElement.style.backgroundColor || '#000000'}</span>
+                                        {selectedElement.type === 'button' && (
+                                            <div className="mb-4">
+                                                <label className="block text-sm font-medium mb-1">Background color</label>
+                                                <div className="flex items-center border rounded p-1">
+                                                    <input
+                                                        type="color"
+                                                        className="w-6 h-6 border rounded-full cursor-pointer mr-2 p-0"
+                                                        value={selectedElement.style.backgroundColor || '#000000'}
+                                                        onChange={(e) =>
+                                                            updateElement(selectedId as string, {
+                                                                style: { ...selectedElement.style, backgroundColor: e.target.value },
+                                                            } as Partial<Element>)
+                                                        }
+                                                    />
+                                                    <span className="text-sm">{selectedElement.style.backgroundColor || '#000000'}</span>
+                                                </div>
+
+
+
                                             </div>
 
+                                        )}
 
-
-                                        </div>
-
-                                    )}
-
-                                    {/* <details className="mb-4">
+                                        {/* <details className="mb-4">
                                     <summary className="cursor-pointer font-medium">Advanced</summary>
                                     <div className="mt-2 pt-2 border-t">
                                         <div className="mb-2">
@@ -725,12 +731,12 @@ const CampaignBuilder: React.FC = () => {
                                         </div>
                                     </div>
                                 </details> */}
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-                    </div>
+                            )}
+                        </div>
 
-                    {/* <div className="h-12 bg-white border-t border-gray-200 flex items-center justify-between px-4">
+                        {/* <div className="h-12 bg-white border-t border-gray-200 flex items-center justify-between px-4">
                     <div className="flex items-center space-x-4">
                         <button className="px-3 py-1 border rounded text-sm">Main page</button>
                         <button className="px-3 py-1 border-b-2 border-blue-500 text-blue-500 text-sm">Thank you</button>
@@ -741,10 +747,10 @@ const CampaignBuilder: React.FC = () => {
                         <Plus size={16} className="mr-1" /> Add new page
                     </button>
                 </div> */}
-                </div>
+                    </div>
 
-                {/* Save/Export Button (Fixed) */}
-                {/* <div className="fixed bottom-6 right-6">
+                    {/* Save/Export Button (Fixed) */}
+                    {/* <div className="fixed bottom-6 right-6">
                 <button
                     className="bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors"
                     onClick={handleSave}
@@ -752,7 +758,12 @@ const CampaignBuilder: React.FC = () => {
                     <Save size={20} />
                 </button>
             </div> */}
-            </div>
+                </div>
+            )}
+
+            {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'Email') && (
+                <EmailCampaignBuilder template={currentTemplate} />
+            )}
         </>
 
     );
