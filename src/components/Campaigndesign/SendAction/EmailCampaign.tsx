@@ -93,8 +93,8 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
                     >
-                        <option value="Draft">Draft</option>
-                        <option value="Publish">Publish</option>
+                        <option value="draft">Draft</option>
+                        <option value="published">Publish</option>
                     </select>
                     <button
                         onClick={handleSave}
