@@ -15,9 +15,11 @@ import {
     DialogContent,
     DialogActions,
     Button,
+    TextField
 } from "@mui/material";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
+import { useLocation } from 'react-router-dom';
 
 interface Conversion {
     _id: string;
@@ -37,28 +39,56 @@ const ConversionTable = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [selectedRawData, setSelectedRawData] = useState<object | null>(null);
+    const [filters, setFilters] = useState({ visitorId: "", visitId: "", product_name: "" });
+    const location = useLocation();
+    const prefilterVisitorId = location.state?.visitorId || '';
+    const [searchVisitorId] = useState(prefilterVisitorId);
+
+    const fetchData = async (updatedFilters = filters) => {
+        setLoading(true);
+        try {
+            const response: any = await apiCall.get("conversion/get-all-conversion", {
+                params: {
+                    page,
+                    limit: rowsPerPage,
+                    ...updatedFilters,
+                },
+            });
+            setData(response.data || []);
+            setTotalRecords(response.total || 0);
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const response: any = await apiCall.get("conversion/get-all-conversion", {
-                    params: {
-                        page: page,
-                        limit: rowsPerPage,
-                    },
-                });
-                setData(response.data || []);
-                setTotalRecords(response.total || 0);
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+        if (searchVisitorId) {
+            const updatedFilters = {
+                visitorId: searchVisitorId,
+                visitId: "",
+                product_name: "",
+            };
+            setPage(0);
+            setFilters(updatedFilters);
+            fetchData(updatedFilters);
+        }
+    }, [searchVisitorId]);
 
-        fetchData();
-    }, [page, rowsPerPage]);
+    useEffect(() => {
+        if (!searchVisitorId) {
+            fetchData();
+        }
+    }, [page, rowsPerPage, filters]);
+
+    const handleFilterChange = (field: keyof typeof filters, value: string) => {
+        setPage(0);
+        setFilters(prev => ({ ...prev, [field]: value }));
+    };
+
+
+
 
     // const handleOpenDialog = (data: object) => {
     //     setSelectedRawData(data);
@@ -92,9 +122,33 @@ const ConversionTable = () => {
                             <TableHead>
                                 <TableRow>
                                     <TableCell><strong>Sr Num.</strong></TableCell>
-                                    <TableCell><strong>Visitor ID</strong></TableCell>
-                                    <TableCell><strong>Visit ID</strong></TableCell>
-                                    <TableCell><strong>Product Name</strong></TableCell>
+                                    <TableCell><strong>Visitor ID</strong>
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Visitor ID"
+                                            value={filters.visitorId}
+                                            onChange={(e) => handleFilterChange("visitorId", e.target.value)}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell><strong>Visit ID</strong>
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Visit ID"
+                                            value={filters.visitId}
+                                            onChange={(e) => handleFilterChange("visitId", e.target.value)}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell><strong>Product Name</strong>
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Product Name"
+                                            value={filters.product_name}
+                                            onChange={(e) => handleFilterChange("product_name", e.target.value)}
+                                            fullWidth
+                                        />
+                                    </TableCell>
                                     <TableCell><strong>Conversion Value</strong></TableCell>
                                     <TableCell><strong>Currency</strong></TableCell>
                                     <TableCell><strong>Created At</strong></TableCell>

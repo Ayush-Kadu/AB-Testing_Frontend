@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { Box, Paper, Typography, CircularProgress, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, Card, CardContent, Grid, Divider, Tooltip, Button } from "@mui/material";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import apiCall from "../../utils/apiInterceptor";
@@ -110,8 +110,9 @@ const ContactDetails = () => {
     const [contact, setContact] = useState<Contact | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [tabIndex, setTabIndex] = useState<number>(0);
-    const [showAllConversions, setShowAllConversions] = useState(false);
-    const [showAllVisitors, setShowAllVisitors] = useState(false);
+    const [showAllConversions] = useState(false);
+    const [showAllVisitors] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchContact = async () => {
@@ -235,9 +236,16 @@ const ContactDetails = () => {
                         {formatName(contact.firstName)} {formatName(contact.lastName)}
                     </Typography>
 
-                    <Typography variant="body1" sx={{ mt: 2, mb: 3, color: "#5F6368" }}>
-                        {contact.location?.city}, {contact.location?.state}, {contact.location?.country}
+                    <Typography variant="body1" sx={{ mt: 2, mb: 3 }}>
+                        <Box component="span" sx={{ color: "#202124", fontWeight: 500 }}>
+                            Latest location:
+                        </Box>{" "}
+                        <Box component="span" sx={{ color: "#5F6368" }}>
+                            {contact.location?.city}, {contact.location?.state}, {contact.location?.country}
+                        </Box>
                     </Typography>
+
+
 
                     {/* Insights */}
                     <Card
@@ -259,7 +267,7 @@ const ContactDetails = () => {
                                     ['📞 Phone', formatPhoneNumber(contact.phone)],
                                     ['📧 Email', contact.email],
                                     ['⚤ Gender', 'Male'],
-                                    ['📅 DOB', '10/10/2000'],
+                                    ['📅 DOB (dd/mm/yyyy)', '10/10/2000'],
                                     ['🆔 Visitor ID', contact.visitorId],
                                     ['🔑 GA Client ID', contact.gaClientId],
                                     ['⏱️ First Visit', formatDateToIST(contact.firstVisit || 'N/A')],
@@ -366,8 +374,18 @@ const ContactDetails = () => {
                                         </Table>
                                         {contact.conversions.length > 3 && (
                                             <Box mt={1}>
-                                                <Button onClick={() => setShowAllConversions(!showAllConversions)}>
+                                                {/* <Button onClick={() => setShowAllConversions(!showAllConversions)}>
                                                     {showAllConversions ? 'View Less' : 'View More'}
+                                                </Button> */}
+                                                <Button
+                                                    onClick={() => {
+                                                        if (contact.userVisitors && contact.userVisitors.length > 0) {
+                                                            const firstVisitorId = contact.userVisitors[0].visitorId;
+                                                            navigate('/conversion', { state: { visitorId: firstVisitorId } });
+                                                        }
+                                                    }}
+                                                >
+                                                    View More
                                                 </Button>
                                             </Box>
                                         )}
@@ -477,9 +495,18 @@ const ContactDetails = () => {
                                         </Box>
                                         {contact.userVisitors.length > 3 && (
                                             <Box mt={1}>
-                                                <Button onClick={() => setShowAllVisitors(!showAllVisitors)}>
-                                                    {showAllVisitors ? 'View Less' : 'View More'}
+                                                <Button
+                                                    onClick={() => {
+                                                        if (contact.userVisitors && contact.userVisitors.length > 0) {
+                                                            const firstVisitorId = contact.userVisitors[0].visitorId;
+                                                            navigate('/visitors', { state: { visitorId: firstVisitorId } });
+                                                        }
+                                                    }}
+                                                >
+                                                    View More
                                                 </Button>
+
+
                                             </Box>
                                         )}
                                     </>
