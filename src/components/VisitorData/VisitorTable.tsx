@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
+import { useLocation } from 'react-router-dom';
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -71,9 +72,9 @@ const columns: readonly Column[] = [
     { id: "visitorId", label: "Visitor ID", minWidth: 150, searchable: true },
     { id: "visitId", label: "Visit ID", minWidth: 150, searchable: true },
     { id: "urlpt_ip", label: "User IP", minWidth: 150, searchable: true },
-    { id: "name", label: "User Name", minWidth: 150, searchable: true },
-    { id: "email", label: "User Email", minWidth: 150, searchable: true },
-    { id: "mobile", label: "User Mob.", minWidth: 150, searchable: true },
+    // { id: "name", label: "User Name", minWidth: 150, searchable: true },
+    // { id: "email", label: "User Email", minWidth: 150, searchable: true },
+    // { id: "mobile", label: "User Mob.", minWidth: 150, searchable: true },
     { id: "traffic_source", label: "Traffic Source", minWidth: 150, searchable: true },
     { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150, searchable: true },
     { id: "organic_source", label: "Organic Source", minWidth: 150, searchable: true },
@@ -115,6 +116,9 @@ const VisitorsTable = () => {
     const [visitorData, setVisitorData] = useState<VisitorData[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState(false);
+    const location = useLocation();
+    const prefilterVisitorId = location.state?.visitorId || '';
+    const [searchVisitorId] = useState(prefilterVisitorId);
 
     const searchableFields = columns.filter(c => c.searchable).map(c => c.id as keyof VisitorData);
 
@@ -126,12 +130,23 @@ const VisitorsTable = () => {
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
 
+    // useEffect(() => {
+    //     const debounceTimer = setTimeout(() => {
+    //         setSearchQuery(tempSearch);
+    //     }, 800);
+    //     return () => clearTimeout(debounceTimer);
+    // }, [tempSearch]);
+
     useEffect(() => {
-        const debounceTimer = setTimeout(() => {
-            setSearchQuery(tempSearch);
-        }, 800);
-        return () => clearTimeout(debounceTimer);
-    }, [tempSearch]);
+        if (searchVisitorId && tempSearch.visitorId !== searchVisitorId) {
+            setTempSearch(prev => ({ ...prev, visitorId: searchVisitorId }));
+            setSearchQuery(prev => ({ ...prev, visitorId: searchVisitorId }));
+
+        }
+        setSearchQuery(tempSearch)
+    }, [searchVisitorId, tempSearch]);
+
+
 
     useEffect(() => {
         fetchVisitorData();
