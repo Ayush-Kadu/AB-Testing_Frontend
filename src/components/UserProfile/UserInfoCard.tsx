@@ -18,15 +18,6 @@ const UserInfoCard: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const user = useSelector((state: RootState) => state.user.user);
 
-  const formatValue = (role: string) => {
-    return role
-      .replace(/[_-]/g, ' ')
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ');
-  };
-
-
   const [userData, setUserData] = useState({
     firstName: "",
     lastName: "",
@@ -43,7 +34,7 @@ const UserInfoCard: React.FC = () => {
         lastName: user.lastName || "",
         email: user.email || "",
         mobileNumber: user.mobileNumber || "",
-        role: formatValue(user.role || ""),
+        role: user.role || "",
         clientId: user._id
       });
     }
@@ -91,13 +82,13 @@ const UserInfoCard: React.FC = () => {
               <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">First Name</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {user?.firstName ? formatValue(user.firstName) : ""}
+                  {user?.firstName.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
                 </p>
               </div>
               <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Last Name</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {user?.lastName ? formatValue(user.lastName) : ""}
+                  {user?.lastName.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
                 </p>
               </div>
               <div>
@@ -117,7 +108,7 @@ const UserInfoCard: React.FC = () => {
               <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Role</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {user?.role ? formatValue(user.role) : ""}
+                  {user?.role.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
 
                 </p>
               </div>
@@ -183,7 +174,7 @@ const UserInfoCard: React.FC = () => {
 
                       <div>
                         <Label>Role</Label>
-                        <Field type="text" name="role" as={Input} value={formatValue(values.role)} disabled />
+                        <Field type="text" name="role" as={Input} disabled />
                         <ErrorMessage name="role" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
