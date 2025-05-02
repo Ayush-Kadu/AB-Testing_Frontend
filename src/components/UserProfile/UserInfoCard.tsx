@@ -24,6 +24,7 @@ const UserInfoCard: React.FC = () => {
     email: "",
     mobileNumber: "",
     role: "",
+    clientId: "",
   });
 
   useEffect(() => {
@@ -34,6 +35,7 @@ const UserInfoCard: React.FC = () => {
         email: user.email || "",
         mobileNumber: user.mobileNumber || "",
         role: user.role || "",
+        clientId: user._id
       });
     }
   }, [user]);
@@ -107,6 +109,14 @@ const UserInfoCard: React.FC = () => {
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Role</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                   {user?.role.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
+
+                </p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Client Id</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                  {user?._id}
                 </p>
               </div>
             </div>
@@ -168,7 +178,11 @@ const UserInfoCard: React.FC = () => {
                         <ErrorMessage name="role" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
-
+                      <div>
+                        <Label>Client Id</Label>
+                        <Field type="text" name="clientId" as={Input} disabled />
+                        <ErrorMessage name="clientId" component="div" className="text-red-500 text-xs mt-1" />
+                      </div>
                     </div>
                   </div>
                   <div className="mt-6 px-2">
