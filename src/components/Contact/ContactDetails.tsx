@@ -13,6 +13,8 @@ interface Contact {
     lastName: string;
     email: string;
     phone: string;
+    gender: string;
+    dob: string;
     gaClientId: string;
     createdAt?: string;
     updatedAt?: string;
@@ -129,6 +131,10 @@ const ContactDetails = () => {
         fetchContact();
     }, [id]);
 
+    const handleAddPackage = () => {
+        navigate("/add-contact");
+    }
+
     const formatPhoneNumber = (phone: string | undefined) => {
         if (!phone) return "N/A";
         const phoneNumber = parsePhoneNumberFromString(phone, "IN");
@@ -171,356 +177,373 @@ const ContactDetails = () => {
     }
 
     return (
-        <Box
-            sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                minHeight: "100vh",
-                backgroundColor: "#f4f7fa",
-                padding: 2,
-            }}
-        >
-            <Paper
-                elevation={3}
+        <>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2, px: 2 }}>
+                <Button
+                    onClick={handleAddPackage}
+                    sx={{
+                        backgroundColor: "#5856d6",
+                        "&:hover": { backgroundColor: "#4844b3" },
+                    }}
+                    variant="contained"
+                    color="primary"
+                >
+                    Add Contact
+                </Button>
+            </Box>
+
+
+            <Box
                 sx={{
-                    width: "100%",
-                    maxWidth: 800,
-                    borderRadius: 3,
-                    overflow: "hidden",
-                    boxShadow: 3,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    minHeight: "100vh",
+                    backgroundColor: "#f4f7fa",
+                    padding: 2,
                 }}
             >
-                {/* Header */}
-                <Box
+                <Paper
+                    elevation={3}
                     sx={{
-                        height: 100,
-                        backgroundColor: "#4285F4",
-                        position: "relative",
+                        width: "100%",
+                        maxWidth: 800,
+                        borderRadius: 3,
+                        overflow: "hidden",
+                        boxShadow: 3,
                     }}
                 >
+                    {/* Header */}
                     <Box
                         sx={{
-                            width: 120,
-                            height: 120,
-                            borderRadius: "50%",
-                            backgroundColor: "#fff",
-                            border: "4px solid #fff",
-                            position: "absolute",
-                            bottom: -60,
-                            left: "50%",
-                            transform: "translateX(-50%)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            boxShadow: 2,
-                            overflow: "hidden",
+                            height: 100,
+                            backgroundColor: "#4285F4",
+                            position: "relative",
                         }}
                     >
-                        <img
-                            src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/avtar.jpg"
-                            alt="Contact Avatar"
-                            style={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover",
+                        <Box
+                            sx={{
+                                width: 120,
+                                height: 120,
+                                borderRadius: "50%",
+                                backgroundColor: "#fff",
+                                border: "4px solid #fff",
+                                position: "absolute",
+                                bottom: -60,
+                                left: "50%",
+                                transform: "translateX(-50%)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                boxShadow: 2,
+                                overflow: "hidden",
                             }}
-                        />
-                    </Box>
-                </Box>
-
-
-                {/* Content */}
-                <Box sx={{ padding: 4, paddingTop: 10, textAlign: "center" }}>
-                    <Typography variant="h5" fontWeight={600}>
-                        {formatName(contact.firstName)} {formatName(contact.lastName)}
-                    </Typography>
-
-                    <Typography variant="body1" sx={{ mt: 2, mb: 3 }}>
-                        <Box component="span" sx={{ color: "#202124", fontWeight: 500 }}>
-                            Latest location:
-                        </Box>{" "}
-                        <Box component="span" sx={{ color: "#5F6368" }}>
-                            {contact.location?.city}, {contact.location?.state}, {contact.location?.country}
+                        >
+                            <img
+                                src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/avtar.jpg"
+                                alt="Contact Avatar"
+                                style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    objectFit: "cover",
+                                }}
+                            />
                         </Box>
-                    </Typography>
+                    </Box>
+
+
+                    {/* Content */}
+                    <Box sx={{ padding: 4, paddingTop: 10, textAlign: "center" }}>
+                        <Typography variant="h5" fontWeight={600}>
+                            {formatName(contact.firstName)} {formatName(contact.lastName)}
+                        </Typography>
+
+                        <Typography variant="body1" sx={{ mt: 2, mb: 3 }}>
+                            <Box component="span" sx={{ color: "#202124", fontWeight: 500 }}>
+                                Latest location:
+                            </Box>{" "}
+                            <Box component="span" sx={{ color: "#5F6368" }}>
+                                {contact.location?.city}, {contact.location?.state}, {contact.location?.country}
+                            </Box>
+                        </Typography>
 
 
 
-                    {/* Insights */}
-                    <Card
-                        variant="outlined"
-                        sx={{
-                            borderRadius: 3,
-                            mb: 3,
-                            boxShadow: 3,
-                            backgroundColor: '#f9f9fb',
-                            p: 2
-                        }}
-                    >
-                        <CardContent>
+                        {/* Insights */}
+                        <Card
+                            variant="outlined"
+                            sx={{
+                                borderRadius: 3,
+                                mb: 3,
+                                boxShadow: 3,
+                                backgroundColor: '#f9f9fb',
+                                p: 2
+                            }}
+                        >
+                            <CardContent>
 
-                            <Divider sx={{ mb: 2 }} />
+                                <Divider sx={{ mb: 2 }} />
 
-                            <Grid container spacing={2}>
-                                {[
-                                    ['📞 Phone', formatPhoneNumber(contact.phone)],
-                                    ['📧 Email', contact.email],
-                                    ['⚤ Gender', 'Male'],
-                                    ['📅 DOB (dd/mm/yyyy)', '10/10/2000'],
-                                    ['🆔 Visitor ID', contact.visitorId],
-                                    ['🔑 GA Client ID', contact.gaClientId],
-                                    ['⏱️ First Visit', formatDateToIST(contact.firstVisit || 'N/A')],
-                                    ['⏱️ Last Visit', formatDateToIST(contact.lastVisit || 'N/A')],
-                                    ['🔄 Last Conversion', formatDateToIST(contact.lastConversion || 'N/A')],
-                                ].map(([label, value]) => (
-                                    <Grid item xs={12} sm={6} md={4} key={label}>
-                                        <Box
-                                            sx={{
-                                                backgroundColor: '#fff',
-                                                borderRadius: 2,
-                                                p: 2,
-                                                boxShadow: 1,
-                                                height: '100%',
-                                            }}
-                                        >
-                                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                                                {label}
-                                            </Typography>
-                                            <Typography
-                                                variant="body1"
-                                                color="text.primary"
-                                                fontWeight={500}
+                                <Grid container spacing={2}>
+                                    {[
+                                        ['📞 Phone', formatPhoneNumber(contact.phone || 'N/A')],
+                                        ['📧 Email', contact.email || 'N/A'],
+                                        ['⚤ Gender', contact.gender || 'N/A'],
+                                        ['📅 DOB (dd/mm/yyyy)', contact.dob || 'N/A'],
+                                        ['🆔 Visitor ID', contact.visitorId || 'N/A'],
+                                        ['🔑 GA Client ID', contact.gaClientId || 'N/A'],
+                                        ['⏱️ First Visit', formatDateToIST(contact.firstVisit || 'N/A')],
+                                        ['⏱️ Last Visit', formatDateToIST(contact.lastVisit || 'N/A')],
+                                        ['🔄 Last Conversion', formatDateToIST(contact.lastConversion || 'N/A')],
+                                    ].map(([label, value]) => (
+                                        <Grid item xs={12} sm={6} md={4} key={label}>
+                                            <Box
                                                 sx={{
-                                                    wordBreak: 'break-word',
-                                                    whiteSpace: 'normal',
+                                                    backgroundColor: '#fff',
+                                                    borderRadius: 2,
+                                                    p: 2,
+                                                    boxShadow: 1,
+                                                    height: '100%',
                                                 }}
                                             >
-                                                {value || 'N/A'}
-                                            </Typography>
-
-                                        </Box>
-                                    </Grid>
-                                ))}
-                            </Grid>
-                        </CardContent>
-                    </Card>
-
-
-                    {/* Tabs */}
-                    <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-                        <Tabs
-                            value={tabIndex}
-                            onChange={(e, newValue) => setTabIndex(newValue)}
-                            sx={{ justifyContent: "flex-start" }}
-                        >
-                            <Tab label="Conversions" sx={{ fontWeight: "bold", color: "black" }} />
-                            <Tab label="Visitors" sx={{ fontWeight: "bold", color: "black" }} />
-                        </Tabs>
-                    </Box>
-
-
-
-
-                    {/* Tab Panels */}
-                    <Box sx={{ mt: 2 }}>
-                        {tabIndex === 0 && (
-                            <Box>
-                                {contact.conversions && contact.conversions.length > 0 ? (
-                                    <>
-                                        <Table>
-                                            <TableHead>
-                                                <TableRow>
-                                                    <TableCell>Visitor ID</TableCell>
-                                                    <TableCell>Visit ID</TableCell>
-                                                    <TableCell>Product Name</TableCell>
-                                                    <TableCell>Conversion Value</TableCell>
-                                                    <TableCell>Currency</TableCell>
-                                                    <TableCell>Created At</TableCell>
-
-                                                </TableRow>
-                                            </TableHead>
-                                            <TableBody>
-                                                {(showAllConversions ? contact.conversions : contact.conversions.slice(0, 3)).map((conversion) => (
-                                                    <TableRow key={conversion._id}>
-                                                        <TableCell>{conversion.visitorId}</TableCell>
-                                                        <TableCell>{conversion.visitId}</TableCell>
-                                                        <TableCell>{conversion.product_name || "N/A"}</TableCell>
-                                                        <TableCell>{conversion.conversion_value || "N/A"}</TableCell>
-                                                        <TableCell>
-                                                            {typeof conversion.currency === 'string' && typeof conversion.conversion_value === 'number' ? (
-                                                                new Intl.NumberFormat('en-US', {
-                                                                    style: 'currency',
-                                                                    currency: conversion.currency,
-                                                                }).format(conversion.conversion_value)
-                                                            ) : (
-                                                                'N/A'
-                                                            )}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {conversion.createdAt ? (
-                                                                <Tooltip title={format(parseISO(conversion.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
-                                                                    <span>
-                                                                        {formatDistanceToNow(parseISO(conversion.createdAt), { addSuffix: true })}
-                                                                    </span>
-                                                                </Tooltip>
-                                                            ) : (
-                                                                'N/A'
-                                                            )}
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ))}
-                                            </TableBody>
-                                        </Table>
-                                        {contact.conversions.length > 3 && (
-                                            <Box mt={1}>
-                                                {/* <Button onClick={() => setShowAllConversions(!showAllConversions)}>
-                                                    {showAllConversions ? 'View Less' : 'View More'}
-                                                </Button> */}
-                                                <Button
-                                                    onClick={() => {
-                                                        if (contact.userVisitors && contact.userVisitors.length > 0) {
-                                                            const firstVisitorId = contact.userVisitors[0].visitorId;
-                                                            navigate('/conversion', { state: { visitorId: firstVisitorId } });
-                                                        }
+                                                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                                    {label}
+                                                </Typography>
+                                                <Typography
+                                                    variant="body1"
+                                                    color="text.primary"
+                                                    fontWeight={500}
+                                                    sx={{
+                                                        wordBreak: 'break-word',
+                                                        whiteSpace: 'normal',
                                                     }}
                                                 >
-                                                    View More
-                                                </Button>
+                                                    {value || 'N/A'}
+                                                </Typography>
+
                                             </Box>
-                                        )}
-                                    </>
-                                ) : (
-                                    <Typography>No conversions available.</Typography>
-                                )}
-                            </Box>
-                        )}
+                                        </Grid>
+                                    ))}
+                                </Grid>
+                            </CardContent>
+                        </Card>
 
 
-                        {tabIndex === 1 && (
-                            <Box>
-                                {contact.userVisitors && contact.userVisitors.length > 0 ? (
-                                    <>
-                                        <Box sx={{ overflowX: 'auto' }}>
-                                            <Table sx={{ minWidth: 2000 }}>
+                        {/* Tabs */}
+                        <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+                            <Tabs
+                                value={tabIndex}
+                                onChange={(e, newValue) => setTabIndex(newValue)}
+                                sx={{ justifyContent: "flex-start" }}
+                            >
+                                <Tab label="Conversions" sx={{ fontWeight: "bold", color: "black" }} />
+                                <Tab label="Visitors" sx={{ fontWeight: "bold", color: "black" }} />
+                            </Tabs>
+                        </Box>
+
+
+
+
+                        {/* Tab Panels */}
+                        <Box sx={{ mt: 2 }}>
+                            {tabIndex === 0 && (
+                                <Box>
+                                    {contact.conversions && contact.conversions.length > 0 ? (
+                                        <>
+                                            <Table>
                                                 <TableHead>
                                                     <TableRow>
                                                         <TableCell>Visitor ID</TableCell>
                                                         <TableCell>Visit ID</TableCell>
-                                                        <TableCell>User IP</TableCell>
-                                                        <TableCell>User Name</TableCell>
-                                                        <TableCell>User Email</TableCell>
-                                                        <TableCell>User Mob.</TableCell>
-                                                        <TableCell>Traffic Source</TableCell>
-                                                        <TableCell>First Traffic Source</TableCell>
-                                                        <TableCell>Organic Source</TableCell>
-                                                        <TableCell>Organic Source Str</TableCell>
-                                                        <TableCell>UTM Source</TableCell>
-                                                        <TableCell>UTM Medium</TableCell>
-                                                        <TableCell>UTM Campaign</TableCell>
-                                                        <TableCell>UTM Content</TableCell>
-                                                        <TableCell>UTM Term</TableCell>
-                                                        <TableCell>First UTM Source</TableCell>
-                                                        <TableCell>First UTM Medium</TableCell>
-                                                        <TableCell>First UTM Campaign</TableCell>
-                                                        <TableCell>First UTM Term</TableCell>
-                                                        <TableCell>First UTM Content</TableCell>
-                                                        <TableCell>GA Client ID</TableCell>
-                                                        <TableCell>FB Click ID</TableCell>
-                                                        <TableCell>MS Click ID</TableCell>
-                                                        <TableCell>Google Click ID</TableCell>
-                                                        <TableCell>Facebook _fbc</TableCell>
-                                                        <TableCell>Facebook _fbp</TableCell>
-                                                        <TableCell>Referrer URL</TableCell>
-                                                        <TableCell>Referrer Domain</TableCell>
-                                                        <TableCell>Original Referrer</TableCell>
-                                                        <TableCell>URL</TableCell>
-                                                        <TableCell>URL Base</TableCell>
-                                                        <TableCell>Landing Page</TableCell>
-                                                        <TableCell>Landing Page Base</TableCell>
-                                                        <TableCell>Country</TableCell>
-                                                        <TableCell>State</TableCell>
-                                                        <TableCell>City</TableCell>
-                                                        <TableCell>Device Type</TableCell>
-                                                        <TableCell>Device Model</TableCell>
-                                                        <TableCell>User Agent</TableCell>
+                                                        <TableCell>Product Name</TableCell>
+                                                        <TableCell>Conversion Value</TableCell>
+                                                        <TableCell>Currency</TableCell>
+                                                        <TableCell>Created At</TableCell>
+
                                                     </TableRow>
                                                 </TableHead>
                                                 <TableBody>
-                                                    {(showAllVisitors ? contact.userVisitors : contact.userVisitors.slice(0, 3)).map((visitor) => (
-                                                        <TableRow key={visitor._id}>
-                                                            <TableCell>{visitor.visitorId}</TableCell>
-                                                            <TableCell>{visitor.visitId}</TableCell>
-                                                            <TableCell>{visitor.urlpt_ip}</TableCell>
-                                                            <TableCell>{visitor.fname || "N/A"}</TableCell>
-                                                            <TableCell>{visitor.email || "N/A"}</TableCell>
-                                                            <TableCell>{visitor.phone || "N/A"}</TableCell>
-                                                            <TableCell>{visitor.traffic_source}</TableCell>
-                                                            <TableCell>{visitor.first_traffic_source}</TableCell>
-                                                            <TableCell>{visitor.organic_source}</TableCell>
-                                                            <TableCell>{visitor.organic_source_str}</TableCell>
-                                                            <TableCell>{visitor.utm_source}</TableCell>
-                                                            <TableCell>{visitor.utm_medium}</TableCell>
-                                                            <TableCell>{visitor.utm_campaign}</TableCell>
-                                                            <TableCell>{visitor.utm_content}</TableCell>
-                                                            <TableCell>{visitor.utm_term}</TableCell>
-                                                            <TableCell>{visitor.first_utm_source}</TableCell>
-                                                            <TableCell>{visitor.first_utm_medium}</TableCell>
-                                                            <TableCell>{visitor.first_utm_campaign}</TableCell>
-                                                            <TableCell>{visitor.first_utm_term}</TableCell>
-                                                            <TableCell>{visitor.first_utm_content}</TableCell>
-                                                            <TableCell>{visitor.gaclientid}</TableCell>
-                                                            <TableCell>{visitor.fbclid}</TableCell>
-                                                            <TableCell>{visitor.msclkid}</TableCell>
-                                                            <TableCell>{visitor.gclid}</TableCell>
-                                                            <TableCell>{visitor._fbc}</TableCell>
-                                                            <TableCell>{visitor._fbp}</TableCell>
-                                                            <TableCell>{visitor.urlpt_ref}</TableCell>
-                                                            <TableCell>{visitor.urlpt_ref_domain}</TableCell>
-                                                            <TableCell>{visitor.urlpt_original_ref}</TableCell>
-                                                            <TableCell>{visitor.urlpt_url}</TableCell>
-                                                            <TableCell>{visitor.urlpt_url_base}</TableCell>
-                                                            <TableCell>{visitor.urlpt_landing_page}</TableCell>
-                                                            <TableCell>{visitor.urlpt_landing_page_base}</TableCell>
-                                                            <TableCell>{visitor.country}</TableCell>
-                                                            <TableCell>{visitor.state}</TableCell>
-                                                            <TableCell>{visitor.city}</TableCell>
-                                                            <TableCell>{visitor.deviceInfo?.deviceType}</TableCell>
-                                                            <TableCell>{visitor.deviceInfo?.deviceModel}</TableCell>
-                                                            <TableCell>{visitor.deviceInfo?.userAgent}</TableCell>
+                                                    {(showAllConversions ? contact.conversions : contact.conversions.slice(0, 3)).map((conversion) => (
+                                                        <TableRow key={conversion._id}>
+                                                            <TableCell>{conversion.visitorId}</TableCell>
+                                                            <TableCell>{conversion.visitId}</TableCell>
+                                                            <TableCell>{conversion.product_name || "N/A"}</TableCell>
+                                                            <TableCell>{conversion.conversion_value || "N/A"}</TableCell>
+                                                            <TableCell>
+                                                                {typeof conversion.currency === 'string' && typeof conversion.conversion_value === 'number' ? (
+                                                                    new Intl.NumberFormat('en-US', {
+                                                                        style: 'currency',
+                                                                        currency: conversion.currency,
+                                                                    }).format(conversion.conversion_value)
+                                                                ) : (
+                                                                    'N/A'
+                                                                )}
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                {conversion.createdAt ? (
+                                                                    <Tooltip title={format(parseISO(conversion.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
+                                                                        <span>
+                                                                            {formatDistanceToNow(parseISO(conversion.createdAt), { addSuffix: true })}
+                                                                        </span>
+                                                                    </Tooltip>
+                                                                ) : (
+                                                                    'N/A'
+                                                                )}
+                                                            </TableCell>
                                                         </TableRow>
                                                     ))}
                                                 </TableBody>
                                             </Table>
-                                        </Box>
-                                        {contact.userVisitors.length > 3 && (
-                                            <Box mt={1}>
-                                                <Button
-                                                    onClick={() => {
-                                                        if (contact.userVisitors && contact.userVisitors.length > 0) {
-                                                            const firstVisitorId = contact.userVisitors[0].visitorId;
-                                                            navigate('/visitors', { state: { visitorId: firstVisitorId } });
-                                                        }
-                                                    }}
-                                                >
-                                                    View More
-                                                </Button>
+                                            {contact.conversions.length > 3 && (
+                                                <Box mt={1}>
+                                                    {/* <Button onClick={() => setShowAllConversions(!showAllConversions)}>
+                                                    {showAllConversions ? 'View Less' : 'View More'}
+                                                </Button> */}
+                                                    <Button
+                                                        onClick={() => {
+                                                            if (contact.userVisitors && contact.userVisitors.length > 0) {
+                                                                const firstVisitorId = contact.userVisitors[0].visitorId;
+                                                                navigate('/conversion', { state: { visitorId: firstVisitorId } });
+                                                            }
+                                                        }}
+                                                    >
+                                                        View More
+                                                    </Button>
+                                                </Box>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <Typography>No conversions available.</Typography>
+                                    )}
+                                </Box>
+                            )}
 
 
+                            {tabIndex === 1 && (
+                                <Box>
+                                    {contact.userVisitors && contact.userVisitors.length > 0 ? (
+                                        <>
+                                            <Box sx={{ overflowX: 'auto' }}>
+                                                <Table sx={{ minWidth: 2000 }}>
+                                                    <TableHead>
+                                                        <TableRow>
+                                                            <TableCell>Visitor ID</TableCell>
+                                                            <TableCell>Visit ID</TableCell>
+                                                            <TableCell>User IP</TableCell>
+                                                            <TableCell>User Name</TableCell>
+                                                            <TableCell>User Email</TableCell>
+                                                            <TableCell>User Mob.</TableCell>
+                                                            <TableCell>Traffic Source</TableCell>
+                                                            <TableCell>First Traffic Source</TableCell>
+                                                            <TableCell>Organic Source</TableCell>
+                                                            <TableCell>Organic Source Str</TableCell>
+                                                            <TableCell>UTM Source</TableCell>
+                                                            <TableCell>UTM Medium</TableCell>
+                                                            <TableCell>UTM Campaign</TableCell>
+                                                            <TableCell>UTM Content</TableCell>
+                                                            <TableCell>UTM Term</TableCell>
+                                                            <TableCell>First UTM Source</TableCell>
+                                                            <TableCell>First UTM Medium</TableCell>
+                                                            <TableCell>First UTM Campaign</TableCell>
+                                                            <TableCell>First UTM Term</TableCell>
+                                                            <TableCell>First UTM Content</TableCell>
+                                                            <TableCell>GA Client ID</TableCell>
+                                                            <TableCell>FB Click ID</TableCell>
+                                                            <TableCell>MS Click ID</TableCell>
+                                                            <TableCell>Google Click ID</TableCell>
+                                                            <TableCell>Facebook _fbc</TableCell>
+                                                            <TableCell>Facebook _fbp</TableCell>
+                                                            <TableCell>Referrer URL</TableCell>
+                                                            <TableCell>Referrer Domain</TableCell>
+                                                            <TableCell>Original Referrer</TableCell>
+                                                            <TableCell>URL</TableCell>
+                                                            <TableCell>URL Base</TableCell>
+                                                            <TableCell>Landing Page</TableCell>
+                                                            <TableCell>Landing Page Base</TableCell>
+                                                            <TableCell>Country</TableCell>
+                                                            <TableCell>State</TableCell>
+                                                            <TableCell>City</TableCell>
+                                                            <TableCell>Device Type</TableCell>
+                                                            <TableCell>Device Model</TableCell>
+                                                            <TableCell>User Agent</TableCell>
+                                                        </TableRow>
+                                                    </TableHead>
+                                                    <TableBody>
+                                                        {(showAllVisitors ? contact.userVisitors : contact.userVisitors.slice(0, 3)).map((visitor) => (
+                                                            <TableRow key={visitor._id}>
+                                                                <TableCell>{visitor.visitorId}</TableCell>
+                                                                <TableCell>{visitor.visitId}</TableCell>
+                                                                <TableCell>{visitor.urlpt_ip}</TableCell>
+                                                                <TableCell>{visitor.fname || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.email || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.phone || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.traffic_source}</TableCell>
+                                                                <TableCell>{visitor.first_traffic_source}</TableCell>
+                                                                <TableCell>{visitor.organic_source}</TableCell>
+                                                                <TableCell>{visitor.organic_source_str}</TableCell>
+                                                                <TableCell>{visitor.utm_source}</TableCell>
+                                                                <TableCell>{visitor.utm_medium}</TableCell>
+                                                                <TableCell>{visitor.utm_campaign}</TableCell>
+                                                                <TableCell>{visitor.utm_content}</TableCell>
+                                                                <TableCell>{visitor.utm_term}</TableCell>
+                                                                <TableCell>{visitor.first_utm_source}</TableCell>
+                                                                <TableCell>{visitor.first_utm_medium}</TableCell>
+                                                                <TableCell>{visitor.first_utm_campaign}</TableCell>
+                                                                <TableCell>{visitor.first_utm_term}</TableCell>
+                                                                <TableCell>{visitor.first_utm_content}</TableCell>
+                                                                <TableCell>{visitor.gaclientid}</TableCell>
+                                                                <TableCell>{visitor.fbclid}</TableCell>
+                                                                <TableCell>{visitor.msclkid}</TableCell>
+                                                                <TableCell>{visitor.gclid}</TableCell>
+                                                                <TableCell>{visitor._fbc}</TableCell>
+                                                                <TableCell>{visitor._fbp}</TableCell>
+                                                                <TableCell>{visitor.urlpt_ref}</TableCell>
+                                                                <TableCell>{visitor.urlpt_ref_domain}</TableCell>
+                                                                <TableCell>{visitor.urlpt_original_ref}</TableCell>
+                                                                <TableCell>{visitor.urlpt_url}</TableCell>
+                                                                <TableCell>{visitor.urlpt_url_base}</TableCell>
+                                                                <TableCell>{visitor.urlpt_landing_page}</TableCell>
+                                                                <TableCell>{visitor.urlpt_landing_page_base}</TableCell>
+                                                                <TableCell>{visitor.country}</TableCell>
+                                                                <TableCell>{visitor.state}</TableCell>
+                                                                <TableCell>{visitor.city}</TableCell>
+                                                                <TableCell>{visitor.deviceInfo?.deviceType}</TableCell>
+                                                                <TableCell>{visitor.deviceInfo?.deviceModel}</TableCell>
+                                                                <TableCell>{visitor.deviceInfo?.userAgent}</TableCell>
+                                                            </TableRow>
+                                                        ))}
+                                                    </TableBody>
+                                                </Table>
                                             </Box>
-                                        )}
-                                    </>
-                                ) : (
-                                    <Typography>No visitors available.</Typography>
-                                )}
-                            </Box>
-                        )}
+                                            {contact.userVisitors.length > 3 && (
+                                                <Box mt={1}>
+                                                    <Button
+                                                        onClick={() => {
+                                                            if (contact.userVisitors && contact.userVisitors.length > 0) {
+                                                                const firstVisitorId = contact.userVisitors[0].visitorId;
+                                                                navigate('/visitors', { state: { visitorId: firstVisitorId } });
+                                                            }
+                                                        }}
+                                                    >
+                                                        View More
+                                                    </Button>
 
 
+                                                </Box>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <Typography>No visitors available.</Typography>
+                                    )}
+                                </Box>
+                            )}
+
+
+                        </Box>
                     </Box>
-                </Box>
-            </Paper>
-        </Box>
+                </Paper>
+            </Box>
+        </>
     );
 };
 

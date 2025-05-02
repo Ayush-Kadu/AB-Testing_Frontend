@@ -32,6 +32,8 @@ const AddContact = () => {
             setValue('lastName', contactData.lastName);
             setValue('email', contactData.email);
             setValue('phone', contactData.phone);
+            setValue('gender', contactData.gender);
+            setValue('dob', contactData.dob);
 
 
         } catch (error: any) {
@@ -126,7 +128,7 @@ const AddContact = () => {
                             Phone <span className="text-red-500">*</span>
                         </label>
                         <input
-                            type="tel"
+                            type="text"
                             {...register('phone', {
                                 required: 'Phone number is required',
                                 pattern: {
@@ -138,6 +140,34 @@ const AddContact = () => {
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
                         {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone.message as string}</p>}
+                    </div>
+
+                    {/* Gender */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Gender <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            {...register('gender', { required: 'Gender is required' })}
+                            placeholder="Enter Gender"
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                        {errors.gender && <p className="text-red-500 text-sm mt-1">{errors.gender.message as string}</p>}
+                    </div>
+
+                    {/* DOB */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            DOB (dd/mm/yyyy) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            {...register('dob', { required: 'DOB is required' })}
+                            placeholder="Enter DOB"
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                        {errors.dob && <p className="text-red-500 text-sm mt-1">{errors.dob.message as string}</p>}
                     </div>
 
                     <button
