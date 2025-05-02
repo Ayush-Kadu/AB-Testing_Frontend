@@ -1,20 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Paper,
-    IconButton,
-    Menu,
-    MenuItem,
-    TextField,
-    Button,
-    Checkbox,
-    FormControlLabel
-} from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Menu, MenuItem, TextField, Button, Checkbox, FormControlLabel } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../../slices/userSlice";
@@ -24,7 +9,6 @@ import Me from "../../services/authServices";
 
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);
-    console.log('user: ', user);
     const dispatch = useDispatch();
     const [websites, setWebsites] = useState(user?.websites || []);
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -32,17 +16,14 @@ const Websites = () => {
     const [newWebsite, setNewWebsite] = useState("");
     const [isPrimary, setIsPrimary] = useState(false);
     const [isActive, setIsActive] = useState(false);
+    const [newWebsiteError, setNewWebsiteError] = useState("");
 
     const fetchUserData = async () => {
         try {
-            // const response: any = await apiCall.get(`/auth/websites`);
-            // setWebsites(response.websites);
-            // if (response?.success) {
             const updatedUser: any = await Me();
             if (updatedUser?.user) {
                 dispatch(setUser(updatedUser?.user));
             }
-            // }
         } catch (error) {
             console.error("Error fetching websites:", error);
         }
@@ -98,10 +79,14 @@ const Websites = () => {
     };
 
     const handleAddWebsite = async () => {
-        if (!newWebsite) return;
+        if (!newWebsite.trim()) {
+            setNewWebsiteError("Website URL is required");
+            return;
+        }
+
         try {
             await apiCall.post(`/auth/add/websites`, {
-                website: newWebsite,
+                website: newWebsite.trim(),
                 isPrimary,
                 isActive
             });
@@ -109,10 +94,13 @@ const Websites = () => {
             setNewWebsite("");
             setIsPrimary(false);
             setIsActive(false);
+            setNewWebsiteError("");
         } catch (error) {
             console.error("Error adding website:", error);
+            setNewWebsiteError("Failed to add website");
         }
     };
+    ;
 
     return (
         <div>
@@ -169,7 +157,12 @@ const Websites = () => {
                         label="Add Website"
                         variant="outlined"
                         value={newWebsite}
-                        onChange={(e) => setNewWebsite(e.target.value)}
+                        onChange={(e) => {
+                            setNewWebsite(e.target.value);
+                            if (newWebsiteError) setNewWebsiteError("");
+                        }}
+                        error={!!newWebsiteError}
+                        helperText={newWebsiteError}
                         fullWidth
                     />
                     <FormControlLabel
