@@ -3,13 +3,13 @@ import { RootState } from "../../store/store";
 import { ToastContainer, toast } from "react-toastify";
 
 
-
+const baseURL = import.meta.env.VITE_API_URL
 export const ScriptActions: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
 
   const scriptData = async () => {
     const clientId = user?._id;
-    const campaignScriptUrl = `https://urlptapi.technians.in/api/script?clientId=${clientId}`
+    const campaignScriptUrl = `${baseURL}/api/script?clientId=${clientId}`
 
     navigator.clipboard
       .writeText(
