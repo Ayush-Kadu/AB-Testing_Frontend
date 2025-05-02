@@ -265,7 +265,7 @@ const CampaignBuilder: React.FC = () => {
                 isActive: false,
                 templateId,
                 mainColor,
-                popUpContent: generateWidgetScript(updatedElements, currentTemplate, user),
+                popUpContent: generateWidgetScript(updatedElements, currentTemplate, user, mainColor),
                 status: status
             };
             let res: any;
