@@ -9,7 +9,7 @@ export const ScriptActions: React.FC = () => {
 
   const scriptData = async () => {
     const clientId = user?._id;
-    const campaignScriptUrl = `https://urlptapi.technians.in/script?clientId=${clientId}`
+    const campaignScriptUrl = `https://urlptapi.technians.in/api/script?clientId=${clientId}`
 
     navigator.clipboard
       .writeText(
