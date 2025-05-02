@@ -9,16 +9,15 @@ export const ScriptActions: React.FC = () => {
 
   const scriptData = async () => {
     const clientId = user?._id;
-    const campaignScriptUrl = `https://urlptapi.technians.in/scripts/client/${clientId}`
+    const campaignScriptUrl = `https://urlptapi.technians.in/script?clientId=${clientId}`
 
     navigator.clipboard
       .writeText(
-        `<script src='${campaignScriptUrl}'></script>
-        <script src="https://urlptapi.technians.in/api/v2/script?clientId=postScript"></script>
-        
+        `<script src='${campaignScriptUrl}'></script>        
         `
       )
       .then(() => {
+        toast.success('Script Copied')
         console.log("URL copied to clipboard:", campaignScriptUrl);
       })
       .catch((error) => {
