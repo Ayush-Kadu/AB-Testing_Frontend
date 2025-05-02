@@ -17,7 +17,6 @@ export const ScriptActions: React.FC = () => {
         `
       )
       .then(() => {
-        toast.success('Script Copied')
         console.log("URL copied to clipboard:", campaignScriptUrl);
       })
       .catch((error) => {
