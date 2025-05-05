@@ -265,7 +265,7 @@ const CampaignBuilder: React.FC = () => {
                 isActive: false,
                 templateId,
                 mainColor,
-                popUpContent: generateWidgetScript(updatedElements, currentTemplate, user),
+                popUpContent: generateWidgetScript(updatedElements, currentTemplate, user, mainColor),
                 status: status
             };
             let res: any;
@@ -338,7 +338,6 @@ const CampaignBuilder: React.FC = () => {
     return (
         <>
             <ToastContainer />
-            {console.log('alksdjfklalfjklajsfk', currentTemplate.category === 'Onsite Action')}
             <span>{`${currentTemplate.category}/${currentTemplate.subCategory}`}</span>
             {currentTemplate.category === 'Onsite Action' && (
                 <div className="flex h-screen bg-gray-100">

@@ -37,7 +37,7 @@ export const postVisitorData = () => {
 
 
 
-export const generateWidgetScript = (elements: any, currentTemplate: any, user: any) => {
+export const generateWidgetScript = (elements: any, currentTemplate: any, user: any, mainColor: any) => {
     const safeJson = JSON.stringify(elements);
     const trigger = getTriggerCode(currentTemplate)
 
@@ -69,7 +69,7 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
                 container.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
                 container.style.borderRadius = '8px';
                 container.style.fontFamily = 'Arial, sans-serif';
-                container.style.backgroundColor = '${currentTemplate.mainColor}';
+                container.style.backgroundColor = '${mainColor}';
     
                 const applyStyles = (el, styles) => {
                     for (let key in styles) {

@@ -30,7 +30,9 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
     };
 
     useEffect(() => {
-        console.log('template: ', template);
+        if(template._id){
+            setStatus(template.status)
+        }
         if (template?.elements) {
             const transformedBody = template.elements.map((element: any) => {
                 // Remove '_id' from the element
