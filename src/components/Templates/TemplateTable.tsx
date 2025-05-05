@@ -54,7 +54,7 @@ const TemplateTable: React.FC = () => {
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
-    const { category, subCategory} = useParams()
+    const { category, subCategory } = useParams()
 
 
     // const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
@@ -69,12 +69,15 @@ const TemplateTable: React.FC = () => {
         try {
             setLoading(true);
             let endpoint = 'templates/get-templates'
-            if(category && subCategory){
+            if (category && subCategory) {
                 endpoint = `${endpoint}?category=${category}&subCategory=${subCategory}`
             }
-            const response = await apiCall.get(endpoint);
-            setTemplates(response.data);
-            setLoading(false);
+            const response: any = await apiCall.get(endpoint);
+            if (response.success) {
+                setTemplates(response.data);
+                setLoading(false);
+            }
+
         } catch (error) {
             console.error('Failed to fetch templates:', error);
             setLoading(false);
@@ -82,9 +85,11 @@ const TemplateTable: React.FC = () => {
     };
 
 
-    const handleUse = (templateId: any)=>{
-        if(campaignId){
-            navigate(`/campaign/${campaignId}/builder`, {state: {templateId}})
+
+
+    const handleUse = (templateId: any) => {
+        if (campaignId) {
+            navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
         }
     }
 
@@ -178,7 +183,7 @@ const TemplateTable: React.FC = () => {
                                         ) : (
                                             <button
                                                 className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                                                onClick={()=>handleUse(template._id)}
+                                                onClick={() => handleUse(template._id)}
                                             >
                                                 Use <ArrowRight size={16} className="ml-1" />
                                             </button>

@@ -230,7 +230,7 @@ const CampaignDetails = () => {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
-                if (res.data?.templateId) {
+                if (res.data?.elements?.length) {
                     navigate(`/campaign/${res.data?._id}/builder`)
                 } else {
                     navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } })
