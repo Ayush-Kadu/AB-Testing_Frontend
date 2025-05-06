@@ -3,9 +3,15 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useLocation } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
 import apiCall from '../../utils/apiInterceptor';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { FaCalendarDays } from "react-icons/fa6";
+import { parse, isValid } from 'date-fns';
 
 const AddContact = () => {
-    const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, setValue, formState: { errors }, watch } = useForm();
     const navigate = useNavigate();
     const { search } = useLocation();
     const queryParams = new URLSearchParams(search);
@@ -26,14 +32,16 @@ const AddContact = () => {
 
             const contactData = res.data;
             setcontactId(contactData._id);
+            const parsedDob = contactData.dob
+                ? parse(contactData.dob, 'dd/MM/yyyy', new Date())
+                : null;
 
-            // Prefill form fields
             setValue('firstName', contactData.firstName);
             setValue('lastName', contactData.lastName);
             setValue('email', contactData.email);
             setValue('phone', contactData.phone);
             setValue('gender', contactData.gender);
-            setValue('dob', contactData.dob);
+            setValue('dob', isValid(parsedDob) ? parsedDob : null);
 
 
         } catch (error: any) {
@@ -43,11 +51,20 @@ const AddContact = () => {
 
     const onSubmit = async (data: any) => {
         try {
+            const formattedDob = data.dob
+                ? new Date(data.dob).toLocaleDateString('en-GB')
+                : '';
+
+            const formattedData = {
+                ...data,
+                dob: formattedDob,
+            };
+
             let res: any;
             if (isUpdating) {
-                res = await apiCall.put(`/conversion/contact/${contactId}`, data);
+                res = await apiCall.put(`/conversion/contact/${contactId}`, formattedData);
             } else {
-                res = await apiCall.post('/conversion/contact', data);
+                res = await apiCall.post('/conversion/contact', formattedData);
             }
 
             if (res.success) {
@@ -127,17 +144,31 @@ const AddContact = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Phone <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="text"
-                            {...register('phone', {
-                                required: 'Phone number is required',
-                                pattern: {
-                                    value: /^[0-9]{10,15}$/,
-                                    message: 'Invalid phone number',
-                                },
-                            })}
-                            placeholder="Enter Phone Number"
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        <PhoneInput
+                            country={'in'}
+                            value={watch('phone')}
+                            onChange={(phone) => setValue('phone', `+${phone}`)}
+                            inputProps={{
+                                name: 'phone',
+                                required: true,
+                            }}
+                            specialLabel=""
+                            containerStyle={{ width: '100%' }}
+                            inputStyle={{
+                                width: '100%',
+                                height: '48px',
+                                paddingLeft: '50px',
+                                border: '1px solid #d1d5db',
+                                borderRadius: '0.5rem',
+                                backgroundColor: '#f3f4f6',
+                                fontSize: '1rem',
+                            }}
+                            buttonStyle={{
+                                border: 'none',
+                                backgroundColor: '#f3f4f6',
+                                borderTopLeftRadius: '0.5rem',
+                                borderBottomLeftRadius: '0.5rem',
+                            }}
                         />
                         {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone.message as string}</p>}
                     </div>
@@ -157,18 +188,36 @@ const AddContact = () => {
                     </div>
 
                     {/* DOB */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            DOB (dd/mm/yyyy) <span className="text-red-500">*</span>
+                    <div className="relative">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            DOB <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="text"
-                            {...register('dob', { required: 'DOB is required' })}
-                            placeholder="Enter DOB"
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+
+                        <DatePicker
+                            selected={watch('dob') ? new Date(watch('dob')) : null}
+                            onChange={(date: Date | null) => {
+                                if (date) {
+                                    setValue('dob', date);
+                                }
+                            }}
+                            dateFormat="dd/MM/yyyy"
+                            placeholderText="Select DOB"
+                            maxDate={new Date()}
+                            showMonthDropdown
+                            showYearDropdown
+                            dropdownMode="select"
+                            className="mt-1 block w-[528px] pl-10 pr-4 py-3 text-base border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
+
+                        <div className="absolute inset-y-0 mt-6 left-0 pl-3 flex items-center pointer-events-none">
+                            <FaCalendarDays style={{ color: '#7f8387' }} className="text-xl" />
+                        </div>
+
                         {errors.dob && <p className="text-red-500 text-sm mt-1">{errors.dob.message as string}</p>}
                     </div>
+
+
+
 
                     <button
                         type="submit"
