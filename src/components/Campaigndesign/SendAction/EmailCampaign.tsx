@@ -60,7 +60,7 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
                 payload['popUpContent'] = generateSMSScript(template)
             }
 
-            if(payload.subCategory === 'Email'){
+            if(template.subCategory === 'Email'){
                 payload['popUpContent'] = generateMailScript(template)
             }
             if (template?._id) {
