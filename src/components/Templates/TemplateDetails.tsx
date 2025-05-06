@@ -158,7 +158,7 @@ const TemplateDetails = () => {
             });
 
             if (response.success) {
-                toast.success("Template created successfully!");
+                toast.success(`Template ${currentTemplate?._id ? 'Updated' : 'Created'} successfully!`);
                 const tempId = response?.data?._id
                 navigate('/create-template/'+tempId)
             } else {

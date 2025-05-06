@@ -6,7 +6,7 @@ import apiCall from '../../../utils/apiInterceptor';
 import { generateMailScript } from '../CampaignUtils/campaignUtils';
 
 const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
-    const navigate = useNavigate()
+    const navigate = useNavigate();
     const [subject, setSubject] = useState(template?.subject || '');
     const [body, setBody] = useState([
         {
@@ -16,7 +16,6 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
     ]);
     const [status, setStatus] = useState(template?.status || 'Draft');
     const [errors, setErrors] = useState<{ subject?: string; body?: string }>({});
-    // Use this to force re-renders of the SlateEditor component
     const [editorKey, setEditorKey] = useState(0);
 
     const validate = () => {
@@ -30,12 +29,11 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
     };
 
     useEffect(() => {
-        if(template._id){
-            setStatus(template.status)
+        if (template._id) {
+            setStatus(template.status);
         }
         if (template?.elements) {
             const transformedBody = template.elements.map((element: any) => {
-                // Remove '_id' from the element
                 const { _id, ...rest } = element;
                 return rest;
             });
@@ -43,26 +41,22 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
         }
     }, [template]);
 
-
-    
-
     const handleSave = async () => {
         try {
             if (!validate()) return;
             if (!status) {
-                toast.warn('Please select status.')
+                toast.warn('Please select status.');
                 return;
             }
             const payload = {
                 popUpContent: generateMailScript(template),
-                "elements": body,
+                elements: body,
                 status: status,
-                subject: subject
+                subject: subject,
             };
             if (template?._id) {
                 const endpoint = `/campaign/update-campaign/${template?._id}`;
                 const res: any = await apiCall.put(endpoint, payload);
-                console.log('res: ', res);
                 if (res.success) {
                     toast.success('Campaign Saved.');
                     setTimeout(() => {
@@ -71,12 +65,10 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
                 }
             }
         } catch (err) {
-            console.error("Save failed:", err);
-            toast.error("Failed to save layout.");
+            console.error('Save failed:', err);
+            toast.error('Failed to save layout.');
         }
     };
-
-    
 
     const handleBodyChange = (newValue: any) => {
         setBody(newValue);
@@ -84,9 +76,7 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
 
     return (
         <div className="p-4 space-y-6">
-            
-            
-            {/* Top bar with Save button and status dropdown */}
+            {/* Top bar */}
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold">Email Template Builder</h2>
                 <div className="flex items-center gap-3">
@@ -107,9 +97,11 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
                 </div>
             </div>
 
-            {/* Subject Input */}
+            {/* Subject */}
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Subject <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Subject <span className="text-red-500">*</span>
+                </label>
                 <input
                     type="text"
                     className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -120,20 +112,56 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
                 {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
             </div>
 
-            
-
-            {/* Body Editor */}
-            <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Body <span className="text-red-500">*</span></label>
-                <div className="border rounded-md p-2 shadow-sm">
-                    {/* Using key to force re-render when content changes */}
-                    <SlateEditor 
-                        key={editorKey}
-                        initialValue={body} 
-                        onChange={handleBodyChange} 
-                    />
+            {/* Editor and Preview Side by Side */}
+            <div className="flex gap-4">
+                {/* Editor - 3/4 */}
+                <div className="w-3/4">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Body <span className="text-red-500">*</span>
+                    </label>
+                    <div className="border rounded-md p-2 shadow-sm">
+                        <SlateEditor
+                            key={editorKey}
+                            initialValue={body}
+                            onChange={handleBodyChange}
+                        />
+                    </div>
+                    {errors.body && <p className="text-red-500 text-sm mt-1">{errors.body}</p>}
                 </div>
-                {errors.body && <p className="text-red-500 text-sm mt-1">{errors.body}</p>}
+
+                {/* Preview - 1/4 */}
+                <div className="w-1/2">
+                    <h3 className="text-lg font-semibold mb-2">Preview</h3>
+                    <div className="p-4 shadow-lg rounded-lg">
+                        {body && body.length > 0 ? (
+                            body.map((node, index) => (
+                                <p key={index} className="mb-2 text-gray-800 leading-relaxed">
+                                    {node.children.map((child: any, i: number) => {
+                                        let content = <>{child.text}</>;
+
+                                        if (child.bold) {
+                                            content = <strong key={i}>{content}</strong>;
+                                        }
+                                        if (child.italic) {
+                                            content = <em key={i}>{content}</em>;
+                                        }
+                                        if (child.underline) {
+                                            content = <u key={i}>{content}</u>;
+                                        }
+
+                                        return <React.Fragment key={i}>{content}</React.Fragment>;
+                                    })}
+                                </p>
+                            ))
+                        ) : (
+                            <p className="text-gray-500 italic">No content to preview.</p>
+                        )}
+                    </div>
+                </div>
+
+
+
+
             </div>
         </div>
     );

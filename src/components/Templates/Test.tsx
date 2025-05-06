@@ -740,9 +740,12 @@ const UIBuilder: React.FC = () => {
                     </div>
                 </div>
             )}
-            {console.log('afdasfdafs',currentTemplate?.category)}
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'Email') && (
-                <EmailTemplateBuilder template={currentTemplate}/>
+                <EmailTemplateBuilder template={currentTemplate} />
+            )}
+
+            {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
+                <EmailTemplateBuilder template={currentTemplate} />
             )}
         </>
     );

@@ -3,6 +3,11 @@ import { createEditor, Transforms, Editor, Text, Element as SlateElement, BaseEd
 import { Slate, Editable, withReact, ReactEditor, useSlate } from 'slate-react';
 import { css } from '@emotion/css';
 import isEqual from 'lodash/isEqual';
+import {
+  FaBold, FaItalic, FaUnderline, FaStrikethrough, FaCode,
+  FaHeading, FaQuoteLeft, FaListOl, FaListUl,
+  FaAlignLeft, FaAlignCenter, FaAlignRight
+} from 'react-icons/fa';
 
 type CustomElement = {
   type: string;
@@ -28,22 +33,14 @@ declare module 'slate' {
 }
 
 const SlateEditor = ({ initialValue, onChange }: { initialValue: any; onChange: (value: any) => void }) => {
-  // Create a memoized editor instance that won't change across renders
   const editor = useMemo(() => withReact(createEditor()), []);
-  
-  // Reset editor content when initialValue changes
+
   useEffect(() => {
-    // Don't reset if nothing has changed
     const currentContent = JSON.stringify(editor.children);
     const newContent = JSON.stringify(initialValue);
-    
+
     if (currentContent !== newContent) {
-      console.log('Resetting editor with new content:', initialValue);
-      
-      // This is the key fix - reset the editor when initialValue changes
       editor.children = initialValue;
-      
-      // Move selection to the start to ensure consistent behavior
       Transforms.select(editor, Editor.start(editor, []));
     }
   }, [editor, initialValue]);
@@ -52,11 +49,10 @@ const SlateEditor = ({ initialValue, onChange }: { initialValue: any; onChange: 
   const renderLeaf = useCallback((props: any) => <Leaf {...props} />, []);
 
   return (
-    <Slate 
-      editor={editor} 
+    <Slate
+      editor={editor}
       initialValue={initialValue}
       onChange={value => {
-        // Only trigger onChange when content actually changes
         if (!isEqual(value, initialValue)) {
           onChange(value);
         }
@@ -76,30 +72,28 @@ const SlateEditor = ({ initialValue, onChange }: { initialValue: any; onChange: 
 };
 
 const Toolbar = () => {
-
   return (
     <div className="flex flex-wrap gap-2 mb-2 border-b pb-2">
-      <MarkButton format="bold" label="Bold" />
-      <MarkButton format="italic" label="Italic" />
-      <MarkButton format="underline" label="Underline" />
-      <MarkButton format="strikethrough" label="Strike" />
-      <MarkButton format="code" label="Code" />
+      <MarkButton format="bold" label={<FaBold />} />
+      <MarkButton format="italic" label={<FaItalic />} />
+      <MarkButton format="underline" label={<FaUnderline />} />
+      <MarkButton format="strikethrough" label={<FaStrikethrough />} />
+      <MarkButton format="code" label={<FaCode />} />
 
-      <BlockButton format="heading-one" label="H1" />
-      <BlockButton format="heading-two" label="H2" />
-      <BlockButton format="block-quote" label="Quote" />
-      <BlockButton format="numbered-list" label="1." />
-      <BlockButton format="bulleted-list" label="•" />
+      <BlockButton format="heading-one" label={<FaHeading />} />
+      <BlockButton format="heading-two" label={<FaHeading style={{ fontSize: '0.8em' }} />} />
+      <BlockButton format="block-quote" label={<FaQuoteLeft />} />
+      <BlockButton format="numbered-list" label={<FaListOl />} />
+      <BlockButton format="bulleted-list" label={<FaListUl />} />
 
-      <AlignButton format="left" />
-      <AlignButton format="center" />
-      <AlignButton format="right" />
+      <AlignButton format="left" icon={<FaAlignLeft />} />
+      <AlignButton format="center" icon={<FaAlignCenter />} />
+      <AlignButton format="right" icon={<FaAlignRight />} />
     </div>
   );
 };
 
-// --- Block Formatting ---
-const BlockButton = ({ format, label }: { format: string; label: string }) => {
+const BlockButton = ({ format, label }: { format: string; label: any }) => {
   const editor = useSlate();
   return (
     <Button
@@ -114,23 +108,22 @@ const BlockButton = ({ format, label }: { format: string; label: string }) => {
   );
 };
 
-const AlignButton = ({ format }: { format: string }) => {
+const AlignButton = ({ format, icon }: { format: string; icon: any }) => {
   const editor = useSlate();
   return (
     <Button
       active={isAlignActive(editor, format)}
-      onMouseDown={(e:any) => {
+      onMouseDown={(e: any) => {
         e.preventDefault();
         toggleAlign(editor, format);
       }}
     >
-      {format}
+      {icon}
     </Button>
   );
 };
 
-// --- Mark Formatting ---
-const MarkButton = ({ format, label }: { format: string; label: string }) => {
+const MarkButton = ({ format, label }: { format: string; label: any }) => {
   const editor = useSlate();
   return (
     <Button
@@ -145,7 +138,6 @@ const MarkButton = ({ format, label }: { format: string; label: string }) => {
   );
 };
 
-// --- Utility Functions ---
 const toggleBlock = (editor: Editor, format: string) => {
   const isActive = isBlockActive(editor, format);
   const isList = format === 'numbered-list' || format === 'bulleted-list';
@@ -158,7 +150,7 @@ const toggleBlock = (editor: Editor, format: string) => {
     split: true,
   });
 
-  let newType = isActive ? 'paragraph' : isList ? 'list-item' : format;
+  const newType = isActive ? 'paragraph' : isList ? 'list-item' : format;
   Transforms.setNodes<SlateElement>(editor, { type: newType });
 
   if (!isActive && isList) {
@@ -179,9 +171,7 @@ const toggleAlign = (editor: Editor, align: string) => {
 const isAlignActive = (editor: Editor, align: string) => {
   const [match] = Array.from(
     Editor.nodes(editor, {
-      match: n =>
-        SlateElement.isElement(n) &&
-        n.align === align,
+      match: n => SlateElement.isElement(n) && n.align === align,
     })
   );
   return !!match;
@@ -190,9 +180,7 @@ const isAlignActive = (editor: Editor, align: string) => {
 const isBlockActive = (editor: Editor, format: string) => {
   const [match] = Array.from(
     Editor.nodes(editor, {
-      match: n =>
-        SlateElement.isElement(n) &&
-        n.type === format,
+      match: n => SlateElement.isElement(n) && n.type === format,
     })
   );
   return !!match;
@@ -212,7 +200,6 @@ const isMarkActive = (editor: Editor, format: string) => {
   return marks ? marks[format] === true : false;
 };
 
-// --- Custom Renderers ---
 const Element = ({ attributes, children, element }: any) => {
   const style = { textAlign: element.align };
 
@@ -244,7 +231,6 @@ const Leaf = ({ attributes, children, leaf }: any) => {
   return <span {...attributes}>{children}</span>;
 };
 
-// --- Optional: Button Component ---
 export const Button = ({ active, children, ...props }: any) => {
   return (
     <button
@@ -255,6 +241,9 @@ export const Button = ({ active, children, ...props }: any) => {
         padding: 4px 8px;
         cursor: pointer;
         font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
       `}
       {...props}
     >

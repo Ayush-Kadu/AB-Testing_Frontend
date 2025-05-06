@@ -10,7 +10,7 @@ const EmailTemplateBuilder: React.FC<{ template: any }> = ({ template }) => {
     const [body, setBody] = useState([
         {
             type: 'paragraph',
-            children: [{ text: 'This is the initial value' }],
+            children: [{ text: '' }],
         },
     ]);
     const [status, setStatus] = useState(template?.status || 'Draft');
@@ -35,7 +35,9 @@ const EmailTemplateBuilder: React.FC<{ template: any }> = ({ template }) => {
                 const { _id, ...rest } = element;
                 return rest;
             });
-            setBody(transformedBody);
+            if(transformedBody.length){
+                setBody(transformedBody);
+            }
         }
     }, [template]);
 
