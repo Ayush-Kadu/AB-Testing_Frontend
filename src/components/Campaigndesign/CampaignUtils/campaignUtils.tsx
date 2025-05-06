@@ -193,3 +193,52 @@ export const generateMailScript = (template: any)=>{
     })();`;
 
 }
+
+
+export const generateSMSScript = (template: any)=>{
+    const filterScript = getFilterScript(template.filters);
+    const hasFilterScript = filterScript && filterScript.trim() !== "";
+
+    return `(function () {
+        ${hasFilterScript ? filterScript : ''}
+    
+        const main = () => {
+            function getCookie(name) {
+                const nameEQ = name + '=';
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1);
+                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                }
+                return null;
+            }
+            
+            const mobileNum = getCookie('mobileNum')
+            if (mobileNum) {
+                fetch('https://urlptapi.technians.in/api/script/send-sms', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ contact: mobileNum, templateId: "${template._id}" }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Success:', data);
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                });
+            }
+
+        };
+    
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', main);
+        } else {
+            main();
+        }
+    })();`;
+
+}

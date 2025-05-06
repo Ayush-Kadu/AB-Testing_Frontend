@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Trash2, Plus, Monitor, Smartphone, Save } from 'lucide-react';
+import { Trash2, Monitor, Smartphone } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
@@ -761,6 +761,9 @@ const CampaignBuilder: React.FC = () => {
             )}
 
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'Email') && (
+                <EmailCampaignBuilder template={currentTemplate} />
+            )}
+            {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
                 <EmailCampaignBuilder template={currentTemplate} />
             )}
         </>

@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 import SlateEditor from '../../form/input/SlateEditor';
 import { useNavigate } from 'react-router-dom';
 import apiCall from '../../../utils/apiInterceptor';
-import { generateMailScript } from '../CampaignUtils/campaignUtils';
+import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
 
 const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
     const navigate = useNavigate();
@@ -48,12 +48,21 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
                 toast.warn('Please select status.');
                 return;
             }
-            const payload = {
-                popUpContent: generateMailScript(template),
+
+            const payload: any = {
+                
                 elements: body,
                 status: status,
                 subject: subject,
             };
+
+            if(template.subCategory === 'SMS'){
+                payload['popUpContent'] = generateSMSScript(template)
+            }
+
+            if(payload.subCategory === 'Email'){
+                payload['popUpContent'] = generateMailScript(template)
+            }
             if (template?._id) {
                 const endpoint = `/campaign/update-campaign/${template?._id}`;
                 const res: any = await apiCall.put(endpoint, payload);
