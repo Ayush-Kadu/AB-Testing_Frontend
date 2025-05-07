@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 
@@ -54,23 +54,72 @@ const TemplateTable: React.FC = () => {
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
-    const { category, subCategory } = useParams()
+    // const { category, subCategory } = useParams()
+    const [campaignType, setCampaignType] = useState<any>([])
+    const [campaignActions, setCampaignActions] = useState<any>([])
+    const [selectedCategory, setSelectedCategory] = useState<any>('')
+    const [selectedSubCategory, setSelectedSubCategory] = useState<any>('')
+    const [filteredActions, setFilteredActions] = useState<any>([]);
+    const [searchTerm, setSearchTerm ] = useState<any>('')
+    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
+
 
 
     // const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
 
     useEffect(() => {
+        getType()
+        getAction()
+
+    }, [])
+
+
+    useEffect(() => {
+        // This effect will run after `searchTerm` changes.
+        const timer = setTimeout(() => {
+            setDebouncedSearchTerm(searchTerm);
+        }, 1500); // Debounce time of 1500ms
+    
+        // Cleanup the timeout if the searchTerm changes again before 1500ms.
+        return () => clearTimeout(timer);
+    }, [searchTerm]); 
+
+    useEffect(() => {
         fetchTemplates();
-    }, []);
+    }, [selectedCategory, selectedSubCategory, debouncedSearchTerm]);
+
+    
 
 
 
     const fetchTemplates = async () => {
         try {
             setLoading(true);
-            let endpoint = 'templates/get-templates'
-            if (category && subCategory) {
-                endpoint = `${endpoint}?category=${category}&subCategory=${subCategory}`
+            let endpoint = 'templates/get-templates';
+            let isFirstParam = true;
+
+            if (selectedCategory) {
+                endpoint += `?category=${selectedCategory}`;
+                isFirstParam = false;
+            }
+
+            if (selectedSubCategory) {
+                // If category already exists, append the subCategory with '&'
+                if (selectedCategory) {
+                    endpoint += `&subCategory=${selectedSubCategory}`;
+                    isFirstParam = false;
+                } else {
+                    // If category doesn't exist, start with '?'
+                    endpoint += `?subCategory=${selectedSubCategory}`;
+                }
+            }
+            if (debouncedSearchTerm) {
+                if (isFirstParam) {
+                    endpoint += `?name=${debouncedSearchTerm}`;
+                    isFirstParam = false;
+                } else {
+                    endpoint += `&name=${debouncedSearchTerm}`;
+                }
             }
             const response: any = await apiCall.get(endpoint);
             if (response.success) {
@@ -111,18 +160,95 @@ const TemplateTable: React.FC = () => {
         setSelectedTemplate(null);
     };
 
+
+    const getType = async () => {
+        try {
+            const campaignType: any = await apiCall.get('/campaign/get-campaign-type')
+            if (campaignType.success) {
+                setCampaignType(campaignType.data || [])
+            }
+        } catch (error) {
+            console.log('error: ', error);
+        }
+    }
+    const getAction = async () => {
+        try {
+            const campaignType: any = await apiCall.get('/campaign/get-campaign-action')
+            if (campaignType.success) {
+                setCampaignActions(campaignType.data || [])
+            }
+        } catch (error) {
+            console.log('error: ', error);
+        }
+    }
+
+
+
+
+    useEffect(() => {
+        setSelectedSubCategory('')
+        if (selectedCategory) {
+            const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
+            setFilteredActions(filtered);
+        } else {
+            setFilteredActions(campaignActions);
+        }
+    }, [selectedCategory, campaignActions]);
+
     return (
         <div className="min-h-screen bg-gray-100">
             {/* Filter and Search Bar */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                {user?.role === 'admin' && <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                    <button
-                        className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center ml-auto"
-                        onClick={() => navigate('/template-details')}
-                    >
-                        <Plus size={16} className="mr-2" /> New Template
-                    </button>
-                </div>}
+                {user?.role === 'admin' && (
+                    <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 mb-6">
+
+                        {/* Input + Dropdowns */}
+                        <div className="flex flex-col md:flex-row flex-grow items-start md:items-center gap-4">
+                            {/* Input */}
+                            <input
+                                value={searchTerm}
+                                onChange={(e)=>setSearchTerm(e.target.value)}
+                                type="text"
+                                placeholder="Search..."
+                                className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-60"
+                            />
+
+                            {/* Dropdown 1 */}
+                            <select className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
+                                onChange={(e) => setSelectedCategory(e.target.value)}
+                                value={selectedCategory || ""}
+                            >
+                                <option value="">Select Category</option>
+                                {campaignType?.map((el: any) => (
+                                    <option key={el._id} value={el.value}>
+                                        {el.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <select className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
+                                onChange={(e) => setSelectedSubCategory(e.target.value)}
+                                value={selectedSubCategory || ""}
+                            >
+                                <option value="">Select Subcategory</option>
+                                {filteredActions?.map((el: any) => (
+                                    <option key={el._id} value={el.value}>
+                                        {el.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Button */}
+                        <button
+                            className="px-4 py-2 bg-blue-600 text-white rounded-full flex items-center whitespace-nowrap"
+                            onClick={() => navigate('/template-details')}
+                        >
+                            <Plus size={16} className="mr-2" /> New Template
+                        </button>
+                    </div>
+                )}
+
+
 
                 {/* Templates Grid */}
                 {loading ? (

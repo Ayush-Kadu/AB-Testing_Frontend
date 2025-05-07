@@ -115,7 +115,6 @@ const TemplateDetails = () => {
                 return
             }
             const template: any = await apiCall.get('templates/get-template/' + templateId)
-            console.log('template: ', template);
             if (template.success) {
                 setCurrentTemplate(template.data)
                 setValue('templateName', template?.data?.templateName)
