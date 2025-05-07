@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 
@@ -54,7 +54,7 @@ const TemplateTable: React.FC = () => {
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
-    // const { category, subCategory } = useParams()
+    const { category, subCategory } = useParams()
     const [campaignType, setCampaignType] = useState<any>([])
     const [campaignActions, setCampaignActions] = useState<any>([])
     const [selectedCategory, setSelectedCategory] = useState<any>('')
@@ -87,6 +87,16 @@ const TemplateTable: React.FC = () => {
     useEffect(() => {
         fetchTemplates();
     }, [selectedCategory, selectedSubCategory, debouncedSearchTerm]);
+
+    useEffect(()=>{
+        if(category){
+            setSelectedCategory(category)
+        }
+
+        if(subCategory){
+            setSelectedSubCategory(selectedSubCategory)
+        }
+    }, [category, subCategory])
 
     
 
