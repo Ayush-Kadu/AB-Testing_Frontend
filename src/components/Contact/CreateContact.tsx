@@ -178,19 +178,22 @@ const AddContact = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Gender <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="text"
+                        <select
                             {...register('gender', { required: 'Gender is required' })}
-                            placeholder="Enter Gender"
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        />
+                        >
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
                         {errors.gender && <p className="text-red-500 text-sm mt-1">{errors.gender.message as string}</p>}
                     </div>
 
                     {/* DOB */}
                     <div className="relative">
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            DOB <span className="text-red-500">*</span>
+                            DOB (dd/mm/yyyy) <span className="text-red-500">*</span>
                         </label>
 
                         <DatePicker

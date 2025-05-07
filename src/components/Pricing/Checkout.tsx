@@ -50,7 +50,7 @@ const CheckoutForm: React.FC = () => {
                     };
 
                     await apiCall.post("/payment/payment-verification", verificationPayload);
-                    window.location.href = "https://urlpt-console-git-main-technians-projects.vercel.app/settings";
+                    window.location.href = "https://urlpt.technians.in/settings";
                 },
                 prefill: {
                     name: "Pawan Tripathi",
