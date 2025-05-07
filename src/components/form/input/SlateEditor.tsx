@@ -1,5 +1,5 @@
-import React, { useMemo, useEffect, useCallback } from 'react';
-import { createEditor, Transforms, Editor, Text, Element as SlateElement, BaseEditor } from 'slate';
+import { useMemo, useEffect, useCallback } from 'react';
+import { createEditor, Transforms, Editor, Element as SlateElement, BaseEditor } from 'slate';
 import { Slate, Editable, withReact, ReactEditor, useSlate } from 'slate-react';
 import { css } from '@emotion/css';
 import isEqual from 'lodash/isEqual';
@@ -32,8 +32,9 @@ declare module 'slate' {
   }
 }
 
-const SlateEditor = ({ initialValue, onChange }: { initialValue: any; onChange: (value: any) => void }) => {
+const SlateEditor = ({ initialValue, onChange, editorConfig }: { initialValue: any; onChange: (value: any) => void; editorConfig?: any }) => {
   const editor = useMemo(() => withReact(createEditor()), []);
+
 
   useEffect(() => {
     const currentContent = JSON.stringify(editor.children);
@@ -58,7 +59,7 @@ const SlateEditor = ({ initialValue, onChange }: { initialValue: any; onChange: 
         }
       }}
     >
-      <Toolbar />
+      {editorConfig.showToolBar && (<Toolbar />)}
       <Editable
         renderElement={renderElement}
         renderLeaf={renderLeaf}
