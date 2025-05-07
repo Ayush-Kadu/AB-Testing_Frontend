@@ -10,11 +10,74 @@ import { ToastContainer, toast } from 'react-toastify';
 import Me from "../../services/authServices";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import Select from "react-select";
+import { Country, State, City } from "country-state-city";
+import { useEffect, useState } from "react";
+
 
 const UserAddressCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
   const user = useSelector((state: RootState) => state.user.user);
   const dispatch = useDispatch();
+  const [countryOptions, setCountryOptions] = useState([]);
+  const [stateOptions, setStateOptions] = useState([]);
+  const [cityOptions, setCityOptions] = useState([]);
+
+  const [selectedCountry, setSelectedCountry] = useState<any>(null);
+  const [selectedState, setSelectedState] = useState<any>(null);
+  const [selectedCity, setSelectedCity] = useState<any>(null);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const countries: any = Country.getAllCountries().map((country) => ({
+      label: country.name,
+      value: country.isoCode,
+    }));
+    setCountryOptions(countries);
+
+    if (user.country) {
+      const countryMatch = countries.find((c: any) => c.label === user.country);
+      setSelectedCountry(countryMatch || null);
+    }
+  }, [user]);
+
+
+
+  useEffect(() => {
+    if (selectedCountry) {
+      const states: any = State.getStatesOfCountry(selectedCountry.value).map((state) => ({
+        label: state.name,
+        value: state.isoCode,
+      }));
+      setStateOptions(states);
+      setSelectedState(null); // reset
+      setCityOptions([]);
+
+      if (user?.state) {
+        const stateMatch = states.find((s: any) => s.label === user.state);
+        setSelectedState(stateMatch || null);
+      }
+    }
+  }, [selectedCountry]);
+
+  useEffect(() => {
+    if (selectedCountry && selectedState) {
+      const cities: any = City.getCitiesOfState(selectedCountry.value, selectedState.value).map((city) => ({
+        label: city.name,
+        value: city.name,
+      }));
+      setCityOptions(cities);
+      setSelectedCity(null); // reset
+
+      if (user?.city) {
+        const cityMatch = cities.find((c: any) => c.label === user.city);
+        setSelectedCity(cityMatch || null);
+      }
+    }
+  }, [selectedState]);
+
+
 
   const hasAddress = user?.address1 && user?.city && user?.state && user?.country && user?.pinCode;
 
@@ -115,7 +178,8 @@ const UserAddressCard: React.FC = () => {
           </div>
 
           <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSave}>
-            {({ isSubmitting }) => (
+            {({ isSubmitting, setFieldValue }) => (
+
               <Form className="flex flex-col">
                 <div className="px-2">
                   <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
@@ -133,21 +197,47 @@ const UserAddressCard: React.FC = () => {
 
                     <div>
                       <Label>Country</Label>
-                      <Field type="text" name="country" as={Input} />
+                      <Select
+                        options={countryOptions}
+                        value={selectedCountry}
+                        onChange={(val) => {
+                          setSelectedCountry(val);
+                          setFieldValue("country", val?.label || "");
+                        }}
+                      />
                       <ErrorMessage name="country" component="div" className="text-red-500 text-xs mt-1" />
                     </div>
 
                     <div>
-                      <Label>City</Label>
-                      <Field type="text" name="city" as={Input} />
-                      <ErrorMessage name="city" component="div" className="text-red-500 text-xs mt-1" />
+                      <Label>State</Label>
+                      <Select
+                        options={stateOptions}
+                        value={selectedState}
+                        onChange={(val) => {
+                          setSelectedState(val);
+                          setFieldValue("state", val?.label || "");
+                        }}
+                        isDisabled={!selectedCountry}
+                      />
+
+                      <ErrorMessage name="state" component="div" className="text-red-500 text-xs mt-1" />
                     </div>
 
                     <div>
-                      <Label>State</Label>
-                      <Field type="text" name="state" as={Input} />
-                      <ErrorMessage name="state" component="div" className="text-red-500 text-xs mt-1" />
+                      <Label>City</Label>
+                      <Select
+                        options={cityOptions}
+                        value={selectedCity}
+                        onChange={(val) => {
+                          setSelectedCity(val);
+                          setFieldValue("city", val?.label || "");
+                        }}
+                        isDisabled={!selectedState}
+                      />
+
+                      <ErrorMessage name="city" component="div" className="text-red-500 text-xs mt-1" />
                     </div>
+
 
                     <div>
                       <Label>Pin Code</Label>
