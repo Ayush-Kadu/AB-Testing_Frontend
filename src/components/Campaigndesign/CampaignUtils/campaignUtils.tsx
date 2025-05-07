@@ -50,8 +50,13 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
         const elements = ${safeJson};
 
         ${hasFilterScript ? filterScript : ''}
+        const popUpCookieName = '${currentTemplate._id}';
     
         const main = () => {
+            if (getCookie(popUpCookieName)) {
+                return;
+            }
+            
             let popUpShown = false;
             var showPopUp = () => {
                 const container = document.createElement('div');
@@ -91,6 +96,8 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
     
                 closeButton.addEventListener('click', () => {
                     container.remove();
+                    popUpShown = false;
+                    setCookie(popUpCookieName, 'true', 365); // Cookie will expire in 365 days
                     popUpShown = false;
                 });
     
