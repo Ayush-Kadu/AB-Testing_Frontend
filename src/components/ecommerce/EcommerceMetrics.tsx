@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react";
 import apiCall from "../../utils/apiInterceptor";
-import {
-  ArrowDownIcon,
-  // ArrowUpIcon,
-  BoxIconLine,
-  GroupIcon,
-} from "../../icons";
+import { ArrowDownIcon, ArrowUpIcon, BoxIconLine, GroupIcon } from "../../icons";
 import Badge from "../ui/badge/Badge";
 
 export default function EcommerceMetrics() {
-  const [visitorData, setVisitorData] = useState({
+
+  interface VisitorData {
+    totalVisitors: number;
+    uniqueVisitorCount: number;
+    totalConversions: number;
+    conversionGrowth: string;
+  }
+
+  const [visitorData, setVisitorData] = useState<VisitorData>({
     totalVisitors: 0,
     uniqueVisitorCount: 0,
+    totalConversions: 0,
+    conversionGrowth: "0",
   });
+
 
   useEffect(() => {
     const fetchVisitorData = async () => {
@@ -22,6 +28,8 @@ export default function EcommerceMetrics() {
           setVisitorData({
             totalVisitors: res.totalVisitors,
             uniqueVisitorCount: res.uniqueVisitorCount,
+            totalConversions: res.totalConversions,
+            conversionGrowth: res.conversionGrowth?.toString() || "0",
           });
         }
       } catch (error) {
@@ -68,20 +76,20 @@ export default function EcommerceMetrics() {
         </div>
         <div className="flex items-end justify-between mt-5">
           <div>
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              Orders
-            </span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">Conversions</span>
             <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90">
-              5,359
+              {visitorData?.totalConversions}
             </h4>
           </div>
 
-          <Badge color="error">
-            <ArrowDownIcon />
-            9.05%
+          <Badge color={parseFloat(visitorData.conversionGrowth) >= 0 ? "success" : "error"}>
+            {parseFloat(visitorData.conversionGrowth) >= 0 ? <ArrowUpIcon /> : <ArrowDownIcon />}
+            {Math.abs(parseFloat(visitorData.conversionGrowth))}%
           </Badge>
+
         </div>
       </div>
+
     </div>
   );
 }
