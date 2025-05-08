@@ -95,19 +95,19 @@ const columns: readonly Column[] = [
     { id: "gclid", label: "Google Click ID", minWidth: 150, searchable: true },
     { id: "_fbc", label: "Facebook Browser Cookie", minWidth: 150, searchable: true },
     { id: "_fbp", label: "Facebook Browser Pixel", minWidth: 150, searchable: true },
-    { id: "urlpt_ref", label: "Referrer URL", minWidth: 200 },
+    { id: "urlpt_ref", label: "Referrer URL", minWidth: 200, searchable: true },
     { id: "urlpt_ref_domain", label: "Referrer Domain", minWidth: 200, searchable: true },
     { id: "urlpt_original_ref", label: "Original Referrer", minWidth: 200, searchable: true },
-    { id: "urlpt_url", label: "URL", minWidth: 200 },
+    { id: "urlpt_url", label: "URL", minWidth: 200, searchable: true },
     { id: "urlpt_url_base", label: "URL Base", minWidth: 200, searchable: true },
-    { id: "urlpt_landing_page", label: "Landing Page", minWidth: 200 },
+    { id: "urlpt_landing_page", label: "Landing Page", minWidth: 200, searchable: true },
     { id: "urlpt_landing_page_base", label: "Landing Page Base", minWidth: 200, searchable: true },
     { id: "country", label: "Country", minWidth: 150, searchable: true },
     { id: "state", label: "State", minWidth: 150, searchable: true },
     { id: "city", label: "City", minWidth: 150, searchable: true },
     { id: "utm_device", label: "Device Type", minWidth: 150, searchable: true },
     { id: "utm_devicemodel", label: "Device Model", minWidth: 150, searchable: true },
-    { id: "user_agent", label: "User Agent", minWidth: 250 }
+    { id: "user_agent", label: "User Agent", minWidth: 250, searchable: true }
 ];
 
 const VisitorsTable = () => {
