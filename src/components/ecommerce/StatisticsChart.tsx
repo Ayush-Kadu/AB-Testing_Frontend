@@ -88,10 +88,6 @@ export default function StatisticsChart() {
 
   const series = [
     {
-      name: "Conversion",
-      data: chartData.conversion,
-    },
-    {
       name: "Visit",
       data: chartData.visit,
     },
@@ -99,6 +95,10 @@ export default function StatisticsChart() {
       name: "Visitors",
       data: chartData.visitors,
     },
+    {
+      name: "Conversion",
+      data: chartData.conversion,
+    }
   ];
 
   return (
