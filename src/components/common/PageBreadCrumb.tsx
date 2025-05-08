@@ -16,8 +16,10 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
   basePath.push({ title: pageTitle });
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90">
+    <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sticky top-[77px] bg-white z-[9] p-[15px] items-center">
+      <h2
+      style={{ marginBottom: 0 }}
+       className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-[0px]">
         {pageTitle}
       </h2>
       <nav>
