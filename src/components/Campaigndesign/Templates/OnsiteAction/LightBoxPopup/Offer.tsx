@@ -1,4 +1,5 @@
 import { useImperativeHandle, forwardRef, useState } from 'react';
+import EditorPanel from '../../EditorPanel';
 const Offer = forwardRef((_, contentRef) => {
     // State for content and styling
     const [selectedElement, setSelectedElement] = useState<any>(null);
@@ -244,67 +245,15 @@ const Offer = forwardRef((_, contentRef) => {
 
             {/* Editor Area */}
             <div className="w-full md:w-1/2 p-4 bg-white overflow-y-auto">
-                <div className="bg-white p-4 rounded shadow-md">
-                    <h2 className="text-xl font-bold mb-4">Edit Offer Component</h2>
-
-                    {selectedElement ? (
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-gray-700 mb-2 font-medium">Content</label>
-                                <textarea
-                                    className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
-                                    value={content[selectedElement]}
-                                    onChange={(e) => handleContentChange(selectedElement, e.target.value)}
-                                    rows={selectedElement === 'heading' ? 3 : 2}
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-gray-700 mb-2 font-medium">Font Color</label>
-                                <input
-                                    type="color"
-                                    className="w-full h-10 border rounded p-1"
-                                    value={styles[selectedElement].color}
-                                    onChange={(e) => handleStyleChange(selectedElement, 'color', e.target.value)}
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-gray-700 mb-2 font-medium">Font Size</label>
-                                <select
-                                    className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
-                                    value={styles[selectedElement].fontSize}
-                                    onChange={(e) => handleStyleChange(selectedElement, 'fontSize', e.target.value)}
-                                >
-                                    {fontSizeOptions.map((option: any) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label className="block text-gray-700 mb-2 font-medium">Font Weight</label>
-                                <select
-                                    className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
-                                    value={styles[selectedElement].fontFamily}
-                                    onChange={(e) => handleStyleChange(selectedElement, 'fontFamily', e.target.value)}
-                                >
-                                    {fontFamilyOptions.map((option: any) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="text-gray-600 italic">
-                            Click on any element in the preview to edit its properties
-                        </div>
-                    )}
-                </div>
+                <EditorPanel
+                    selectedElement={selectedElement}
+                    content={content}
+                    styles={styles}
+                    fontSizeOptions={fontSizeOptions}
+                    fontFamilyOptions={fontFamilyOptions}
+                    onContentChange={handleContentChange}
+                    onStyleChange={handleStyleChange}
+                />
             </div>
 
         </div>
