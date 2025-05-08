@@ -94,7 +94,7 @@ const Offer = forwardRef((_, contentRef) => {
                     overlay.style.display = 'flex';
                     overlay.style.alignItems = 'center';
                     overlay.style.justifyContent = 'center';
-                    overlay.style.zIndex = '9999';
+                    overlay.style.zIndex = '99999999';
 
                     // Create popup container
                     const container = document.createElement('div');
