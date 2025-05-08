@@ -9,6 +9,14 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { FaCalendarDays } from "react-icons/fa6";
 import { parse, isValid } from 'date-fns';
+import Select from 'react-select';
+
+
+const genderOptions = [
+    { value: "Male", label: "Male" },
+    { value: "Female", label: "Female" },
+    { value: "Other", label: "Other" }
+];
 
 const AddContact = () => {
     const { register, handleSubmit, reset, setValue, formState: { errors }, watch } = useForm();
@@ -17,6 +25,7 @@ const AddContact = () => {
     const queryParams = new URLSearchParams(search);
     const [contactId, setcontactId] = useState<any>(queryParams.get('id'))
     const [isUpdating, setIsUpdating] = useState(false);
+    const [selectedGender, setSelectedGender] = useState<any>(null);
 
     useEffect(() => {
         if (contactId) {
@@ -24,6 +33,15 @@ const AddContact = () => {
             setIsUpdating(true);
         }
     }, [contactId]);
+
+    useEffect(() => {
+        const subscription = watch((value) => {
+            if (value.gender !== selectedGender?.value) {
+                setSelectedGender(genderOptions.find(g => g.value === value.gender));
+            }
+        });
+        return () => subscription.unsubscribe();
+    }, [watch]);
 
     const fetchContactDetails = async (id: string) => {
         try {
@@ -178,16 +196,19 @@ const AddContact = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Gender <span className="text-red-500">*</span>
                         </label>
-                        <select
-                            {...register('gender', { required: 'Gender is required' })}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Select Gender</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        {errors.gender && <p className="text-red-500 text-sm mt-1">{errors.gender.message as string}</p>}
+                        <Select
+                            options={genderOptions}
+                            value={selectedGender}
+                            onChange={(selected: any) => {
+                                setSelectedGender(selected);
+                                setValue("gender", selected?.value, { shouldValidate: true });
+                            }}
+                            placeholder="Select Gender"
+                            className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                        {errors.gender && (
+                            <p className="text-red-500 text-sm mt-1">{errors.gender.message as string}</p>
+                        )}
                     </div>
 
                     {/* DOB */}
