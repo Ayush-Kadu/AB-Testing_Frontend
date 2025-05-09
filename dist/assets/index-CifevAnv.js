@@ -6824,6 +6824,33 @@ to {
                 }
             });
 
+            `;if((t0==null?void 0:t0.triggerType)==="Date And Time")return`
+            function checkTimeForPopup() {
+                const startTime = new Date("${t0==null?void 0:t0.startTime}").getTime();
+                const endTime = new Date("${t0==null?void 0:t0.endTime}").getTime();
+
+                function showOrHidePopup() {
+                    const currentTime = new Date().getTime();
+                    
+                    if (currentTime >= startTime && currentTime <= endTime) {
+                        if (!popUpShown) {
+                            main();
+                        }
+                    } else if (currentTime > endTime && popUpShown) {
+                        const popup = document.querySelector('[data-popup="true"]');
+                        if (popup) {
+                            document.body.removeChild(popup);
+                            popUpShown = false;
+                        }
+                    }
+                }
+
+                // Run check every second
+                setInterval(showOrHidePopup, 1000);
+            }
+
+            checkTimeForPopup();
+
             `}return"main()"},baseURL="https://urlptapi.technians.in",commonDetails=t0=>`
         const newClientId = "${t0==null?void 0:t0._id}";
     `,DOMContentLoaded=`
@@ -9451,8 +9478,8 @@ SPECIAL OFFER FOR YOU!`,subheading:"Get Your 50% Discount Now!",buttonText:"GET 
                 var popUpShown = false
                 function main() {
                     document.body.style.overflow = 'hidden';
-                    console.log('main called')
                     const overlay = document.createElement('div');
+                    overlay.setAttribute('data-popup', 'true');
                     overlay.style.position = 'fixed';
                     overlay.style.top = '0';
                     overlay.style.left = '0';
