@@ -98,10 +98,10 @@ type OfferProps = {
         const trigger = getTrigger(currentTemplate)
         
         const scriptData = `
-            document.addEventListener('DOMContentLoaded', function () {
+            (function () {
                 function main() {
                     document.body.style.overflow = 'hidden';
-                
+                    console.log('main called')
                     const overlay = document.createElement('div');
                     overlay.style.position = 'fixed';
                     overlay.style.top = '0';
@@ -167,7 +167,7 @@ type OfferProps = {
                 
                     // CTA Button
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.textContent = '${content.buttonText}';;
                     ctaBtn.style.backgroundColor = '#FACC15';
                     ctaBtn.style.color = '#4C1D95';
                     ctaBtn.style.fontSize = '1rem';
@@ -197,8 +197,8 @@ type OfferProps = {
                     closeBtn.style.color = '#fff';
                 
                     closeBtn.onclick = () => {
-                        document.body.style.overflow = '';
-                        overlay.remove();
+                    document.body.style.overflow = '';
+                    overlay.remove();
                     };
                 
                     // Assemble popup
@@ -213,8 +213,17 @@ type OfferProps = {
                     document.body.appendChild(overlay);
                 }
 
-                ${trigger}
-                });
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function () {
+                        ${trigger}
+                    });
+                } else {
+                    ${trigger}
+                }
+            })();
+
+
+
 
         `
         return scriptData
