@@ -37,14 +37,6 @@ const CampaignDetails = () => {
         setFilters([defFilter])
     };
 
-    // const handleDateTimeChange = (key: 'start' | 'end', value: string) => {
-    //     setDateTimeRange((prev) => ({
-    //         ...prev,
-    //         [key]: value
-    //     }));
-    // };
-
-
     const getFilters = async () => {
         try {
             const filters: any = await apiCall.get('filters')
@@ -150,6 +142,7 @@ const CampaignDetails = () => {
                 if (temp?.triggerType) {
                     setTriggerType(temp.triggerType); // updates which input shows
                     setTriggerInputs(temp.triggerType);
+                    setValue('triggerType', temp?.triggerType);
 
                     switch (temp.triggerType) {
                         case 'Time On Page':
@@ -254,7 +247,7 @@ const CampaignDetails = () => {
                             type="text"
                             {...register("campaignName", { required: "Campaign Name is required" })}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Enter Package Name"
+                            placeholder="Enter Campaign Name"
                         />
                         {errors.campaignName && <p className="text-red-500 text-sm mt-1">{errors.campaignName.message as string}</p>}
                     </div>
@@ -330,7 +323,7 @@ const CampaignDetails = () => {
                                 type="number"
                                 {...register("timeOnPage", { required: triggerType ? "Please enter the value" : false })}
                                 className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                                placeholder="Enter Package Name"
+                                placeholder="Enter Time On Page"
                             />
                             {errors.timeOnPage && <p className="text-red-500 text-sm mt-1">{errors.timeOnPage.message as string}</p>}
                         </div>
@@ -345,7 +338,7 @@ const CampaignDetails = () => {
                                 type="number"
                                 {...register("scroll", { required: triggerType ? "Please enter the value" : false })}
                                 className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                                placeholder="Enter Package Name"
+                                placeholder="Enter Scroll Percentage"
                             />
                             {errors.scroll && <p className="text-red-500 text-sm mt-1">{errors.scroll.message as string}</p>}
                         </div>

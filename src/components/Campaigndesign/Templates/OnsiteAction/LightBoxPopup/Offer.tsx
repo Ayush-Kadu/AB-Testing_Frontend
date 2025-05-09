@@ -1,5 +1,6 @@
 import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
 import EditorPanel from '../../EditorPanel';
+import { getTrigger } from '../../../CampaignUtils/triggers';
 
 
 type OfferProps = {
@@ -94,13 +95,13 @@ type OfferProps = {
     };
 
     const getScript = () => {
+        const trigger = getTrigger(currentTemplate)
+        
         const scriptData = `
             document.addEventListener('DOMContentLoaded', function () {
-                (function () {
-                    // Disable scroll
+                function main() {
                     document.body.style.overflow = 'hidden';
-
-                    // Create overlay
+                
                     const overlay = document.createElement('div');
                     overlay.style.position = 'fixed';
                     overlay.style.top = '0';
@@ -112,7 +113,7 @@ type OfferProps = {
                     overlay.style.alignItems = 'center';
                     overlay.style.justifyContent = 'center';
                     overlay.style.zIndex = '99999999';
-
+                
                     // Create popup container
                     const container = document.createElement('div');
                     container.style.backgroundColor = '#6B21A8';
@@ -125,7 +126,7 @@ type OfferProps = {
                     container.style.position = 'relative';
                     container.style.overflow = 'hidden';
                     container.style.boxShadow = '0 0 20px rgba(0, 0, 0, 0.3)';
-
+                
                     // Decorative circles
                     const circleTopLeft = document.createElement('div');
                     circleTopLeft.style.position = 'absolute';
@@ -137,7 +138,7 @@ type OfferProps = {
                     circleTopLeft.style.borderRadius = '9999px';
                     circleTopLeft.style.transform = 'translate(-50%, -50%)';
                     circleTopLeft.style.opacity = '0.5';
-
+                
                     const circleBottomRight = document.createElement('div');
                     circleBottomRight.style.position = 'absolute';
                     circleBottomRight.style.bottom = '0';
@@ -148,22 +149,22 @@ type OfferProps = {
                     circleBottomRight.style.borderBottomLeftRadius = '100%';
                     circleBottomRight.style.transform = 'translate(25%, 25%)';
                     circleBottomRight.style.opacity = '0.5';
-
+                
                     // Headline text
                     const headline = document.createElement('div');
                     headline.style.whiteSpace = 'pre-wrap';
                     headline.style.fontSize = '1.5rem';
                     headline.style.fontWeight = 'bold';
                     headline.style.marginBottom = '1rem';
-                    headline.innerHTML = '${content.heading.replace(/\n/g, '<br>')}';
-
+                    headline.innerHTML = '${content.heading}';
+                
                     // Subtext
                     const subtext = document.createElement('div');
                     subtext.style.fontSize = '1rem';
                     subtext.style.fontWeight = 'normal';
                     subtext.style.marginBottom = '1.5rem';
                     subtext.textContent = '${content.subheading}';
-
+                
                     // CTA Button
                     const ctaBtn = document.createElement('button');
                     ctaBtn.textContent = '${content.buttonText}';
@@ -176,7 +177,7 @@ type OfferProps = {
                     ctaBtn.style.marginBottom = '1rem';
                     ctaBtn.style.border = 'none';
                     ctaBtn.style.cursor = 'pointer';
-
+                
                     // No Thanks Link
                     const noThanks = document.createElement('div');
                     noThanks.textContent = "${content.linkText}";
@@ -184,7 +185,7 @@ type OfferProps = {
                     noThanks.style.fontWeight = 'normal';
                     noThanks.style.textDecoration = 'underline';
                     noThanks.style.cursor = 'pointer';
-
+                
                     // Close Button
                     const closeBtn = document.createElement('div');
                     closeBtn.innerHTML = '&times;';
@@ -194,12 +195,12 @@ type OfferProps = {
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
-
+                
                     closeBtn.onclick = () => {
-                    document.body.style.overflow = '';
-                    overlay.remove();
+                        document.body.style.overflow = '';
+                        overlay.remove();
                     };
-
+                
                     // Assemble popup
                     container.appendChild(circleTopLeft);
                     container.appendChild(circleBottomRight);
@@ -210,8 +211,11 @@ type OfferProps = {
                     container.appendChild(noThanks);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                })();
+                }
+
+                ${trigger}
                 });
+
         `
         return scriptData
     }
