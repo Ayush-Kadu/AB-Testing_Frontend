@@ -162,6 +162,21 @@ export const getTrigger = (campaign: any)=>{
 
             `
         }
+        if(campaign?.triggerType === "scroll"){
+            return `
+            window.addEventListener("scroll", () => {
+                if (popUpShown) return;
+                const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+                if (!popUpShown && scrollPercentage >= ${campaign.scroll})) {
+                    popUpShown = true; // Prevent it from showing again
+                    main();
+                }
+            });
+
+            `
+        }
 
 
 
