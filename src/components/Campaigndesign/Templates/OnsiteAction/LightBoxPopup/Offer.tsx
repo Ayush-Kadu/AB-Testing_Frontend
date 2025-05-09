@@ -99,6 +99,7 @@ type OfferProps = {
         
         const scriptData = `
             (function () {
+                var popUpShown = false
                 function main() {
                     document.body.style.overflow = 'hidden';
                     console.log('main called')
@@ -211,6 +212,7 @@ type OfferProps = {
                     container.appendChild(noThanks);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
+                    popUpShown = true
                 }
 
                 if (document.readyState === 'loading') {

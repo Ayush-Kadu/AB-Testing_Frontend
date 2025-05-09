@@ -145,10 +145,25 @@ export const getTrigger = (campaign: any)=>{
         if(campaign?.triggerType === 'Time On Page'){
             return `
             setTimeout(() => {
+                if (popUpShown) return;
                 main()
             }, Number("${campaign?.timeOnPage}") * 1000);
             `
         }
+        if(campaign?.triggerType === "Exit intent"){
+            return `
+            document.addEventListener("mouseout", function (evt) {
+                if (popUpShown) return;
+                if (evt.toElement == null && evt.relatedTarget == null) {
+                    popUpShown = true;
+                    showPopUp();
+                }
+            });
+
+            `
+        }
+
+
 
     }
     return `main()`
