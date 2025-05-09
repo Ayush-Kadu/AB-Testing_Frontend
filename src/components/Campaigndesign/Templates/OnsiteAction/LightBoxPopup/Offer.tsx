@@ -1,7 +1,12 @@
-import { useImperativeHandle, forwardRef, useState } from 'react';
+import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
 import EditorPanel from '../../EditorPanel';
-const Offer = forwardRef((_, contentRef) => {
-    // State for content and styling
+
+
+type OfferProps = {
+    currentTemplate: any; // You can replace `any` with the proper type
+  };
+
+  const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({
         heading: "WAIT, WE HAVE A\nSPECIAL OFFER FOR YOU!",
@@ -51,6 +56,17 @@ const Offer = forwardRef((_, contentRef) => {
         { label: "Bold", value: "font-bold" },
         { label: "Extra Bold", value: "font-extrabold" }
     ];
+
+    useEffect(()=>{
+        if(currentTemplate.hasContent){
+            if(currentTemplate.content){
+                setContent(currentTemplate.content)
+            }
+            if(currentTemplate.styles){
+                setStyles(currentTemplate.styles)
+            }
+        }
+    },[])
 
     useImperativeHandle(contentRef, () => ({
         getData: () => ({ content, styles, popUpContent: getScript() })

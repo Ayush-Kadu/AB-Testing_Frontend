@@ -3,8 +3,6 @@ import { useForm } from 'react-hook-form';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
-import { getFilterScript } from './CampaignUtils/campaignFilters';
-// import Select from 'react-select';
 
 const CampaignDetails = () => {
     const { id } = useParams();
@@ -15,7 +13,6 @@ const CampaignDetails = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>("");
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>("");
-    const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const [show, setShow] = useState<any>(false)
     const [filters, setFilters] = useState<any>([]);
     const [dropDownData, setDropDownData] = useState<any>([])
@@ -64,38 +61,6 @@ const CampaignDetails = () => {
     useEffect(() => {
         getFilters()
     }, [])
-
-
-
-
-
-
-
-
-    // const onSubmit = async (data: any) => {
-    //     const formData = new FormData();
-    //     formData.append("templateName", data.templateName);
-    //     formData.append("category", data.category);
-    //     formData.append("subCategory", data.subCategory);
-    //     if (selectedImage) {
-    //         formData.append("image", selectedImage);
-    //     }
-
-    //     try {
-    //         const response = await fetch("/your-api-endpoint", {
-    //             method: "POST",
-    //             body: formData,
-    //         });
-
-    //         if (!response.ok) throw new Error("Something went wrong");
-
-    //         const result = await response.json();
-    //         console.log("Success:", result);
-    //         toast.success("Template saved successfully!");
-    //     } catch (err) {
-    //         toast.error("Failed to submit template");
-    //     }
-    // };
 
 
     const SelectriggerSelectOptions = [
@@ -171,9 +136,6 @@ const CampaignDetails = () => {
             const template: any = await apiCall.get('/campaign/get-campaign/' + templateId);
             if (template.success) {
                 const temp = template?.data;
-                setCurrentTemplate(temp);
-
-                // Set common form values
                 setValue('campaignName', temp?.campaignName);
                 setValue('subCategory', temp?.subCategory);
                 setValue('category', temp?.category);
@@ -230,7 +192,7 @@ const CampaignDetails = () => {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
-                if (res.data?.elements?.length) {
+                if (res.data?.hasContent) {
                     navigate(`/campaign/${res.data?._id}/builder`)
                 } else {
                     navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } })
@@ -240,7 +202,6 @@ const CampaignDetails = () => {
             const endpoint = `/campaign/create-campaign`
             const res: any = await apiCall.post(endpoint, data)
             if (res.success) {
-                setCurrentTemplate(res.data)
                 if (res.data?.templateId) {
                     navigate(`/campaign/${res.data?._id}/builder`)
                 } else {

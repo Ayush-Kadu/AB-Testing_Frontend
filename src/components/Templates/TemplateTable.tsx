@@ -146,9 +146,18 @@ const TemplateTable: React.FC = () => {
 
 
 
-    const handleUse = (templateId: any) => {
+    const handleUse = async(templateId: any) => {
         if (campaignId) {
-            navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
+                const data = {
+                    templateId: templateId
+                }
+                const endpoint = `/campaign/update-campaign/${campaignId}`
+                const res: any = await apiCall.put(endpoint, data)
+                if (res.success) {
+                    navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
+                }
+            
+            
         }
     }
 
