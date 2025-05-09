@@ -264,9 +264,9 @@ const AccountSettingUI: React.FC = () => {
                                         onClick={() => navigate("/pricing")}
                                         className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
                                     >
-                                        {activePlan ? "Upgrade Plan" : "Get a Plan"}
+                                        {activePlan?.status === "active" ? "Upgrade Plan" : "Get a Plan"}
                                     </button>
-                                    {activePlan && (
+                                    {activePlan?.status === "active" && (
                                         <button
                                             onClick={handleCancelClick}
                                             className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
