@@ -141,7 +141,6 @@ export const getTriggerCode = (triggerData: any) => {
 
 export const getTrigger = (campaign: any)=>{
     if(campaign && campaign?.triggerType){
-        console.log('campaign?.triggerType ==', campaign?.triggerType === 'Time On Page');
         if(campaign?.triggerType === 'Time On Page'){
             return `
             setTimeout(() => {
@@ -169,7 +168,7 @@ export const getTrigger = (campaign: any)=>{
                 const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
 
-                if (!popUpShown && scrollPercentage >= ${campaign.scroll})) {
+                if (!popUpShown && scrollPercentage >= ${campaign.scroll}) {
                     popUpShown = true; // Prevent it from showing again
                     main();
                 }
