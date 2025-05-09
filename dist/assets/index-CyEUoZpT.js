@@ -6812,6 +6812,18 @@ to {
                 }
             });
 
+            `;if((t0==null?void 0:t0.triggerType)==="scroll")return`
+            window.addEventListener("scroll", () => {
+                if (popUpShown) return;
+                const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+                if (!popUpShown && scrollPercentage >= ${t0.scroll})) {
+                    popUpShown = true; // Prevent it from showing again
+                    main();
+                }
+            });
+
             `}return"main()"},baseURL="https://urlptapi.technians.in",commonDetails=t0=>`
         const newClientId = "${t0==null?void 0:t0._id}";
     `,DOMContentLoaded=`
