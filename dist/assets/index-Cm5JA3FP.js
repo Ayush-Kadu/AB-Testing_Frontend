@@ -6798,7 +6798,7 @@ to {
 
 }
         })();
-    `,getTrigger=t0=>{if(t0&&(t0!=null&&t0.triggerType)){if(console.log("campaign?.triggerType ==",(t0==null?void 0:t0.triggerType)==="Time On Page"),(t0==null?void 0:t0.triggerType)==="Time On Page")return`
+    `,getTrigger=t0=>{if(t0&&(t0!=null&&t0.triggerType)){if((t0==null?void 0:t0.triggerType)==="Time On Page")return`
             setTimeout(() => {
                 if (popUpShown) return;
                 main()
@@ -6818,7 +6818,7 @@ to {
                 const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
 
-                if (!popUpShown && scrollPercentage >= ${t0.scroll})) {
+                if (!popUpShown && scrollPercentage >= ${t0.scroll}) {
                     popUpShown = true; // Prevent it from showing again
                     main();
                 }
