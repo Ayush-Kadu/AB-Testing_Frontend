@@ -10,6 +10,7 @@ const PricingUI: React.FC = () => {
     const [activeTab, setActiveTab] = useState<"monthly" | "yearly">("monthly");
     const [pricingPlans, setPricingPlans] = useState([]);
     const [activeSubscription, setActiveSubscription] = useState<string | null>(null);
+    const [activeDuration, setActiveDuration] = useState<string | null>(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -27,6 +28,7 @@ const PricingUI: React.FC = () => {
                 const user: any = await Me();
                 if (user?.user?.subscription && user?.user?.subscription?.status == "active") {
                     setActiveSubscription(user?.user?.subscription?.subCriptionType);
+                    setActiveDuration(user?.user?.subscription?.duration);
                 }
             } catch (error) {
                 console.error("Error fetching active subscription:", error);
@@ -74,7 +76,9 @@ const PricingUI: React.FC = () => {
 
                 <div className="grid gap-y-10 lg:grid-cols-3 lg:gap-x-6">
                     {filteredPlans.map((plan: any) => {
-                        const isActive = plan.name === activeSubscription;
+                        const isActive =
+                            plan.name === activeSubscription &&
+                            plan.billingCycle === activeDuration;
                         return (
                             <Card
                                 key={plan._id}
