@@ -6808,7 +6808,7 @@ to {
                 if (popUpShown) return;
                 if (evt.toElement == null && evt.relatedTarget == null) {
                     popUpShown = true;
-                    showPopUp();
+                    main();
                 }
             });
 
