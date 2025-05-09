@@ -61,7 +61,8 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLogin = async () => {
-    window.location.href = `${baseURL}/api/auth/auth/google`;
+    // window.location.href = `${baseURL}/api/auth/auth/google`;
+    window.location.href = `https://urlptapi.technians.in/api/auth/auth/google`;
   };
 
   const handleUserActive = async () => {
