@@ -102,8 +102,8 @@ type OfferProps = {
                 var popUpShown = false
                 function main() {
                     document.body.style.overflow = 'hidden';
-                    console.log('main called')
                     const overlay = document.createElement('div');
+                    overlay.setAttribute('data-popup', 'true');
                     overlay.style.position = 'fixed';
                     overlay.style.top = '0';
                     overlay.style.left = '0';
