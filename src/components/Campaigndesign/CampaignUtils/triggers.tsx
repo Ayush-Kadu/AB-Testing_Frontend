@@ -138,3 +138,18 @@ export const getTriggerCode = (triggerData: any) => {
         if (popUpShown) return;
         showPopUp()`
 }
+
+export const getTrigger = (campaign: any)=>{
+    if(campaign && campaign?.triggerType){
+        console.log('campaign?.triggerType ==', campaign?.triggerType === 'Time On Page');
+        if(campaign?.triggerType === 'Time On Page'){
+            return `
+            setTimeout(() => {
+                main()
+            }, Number("${campaign?.timeOnPage}") * 1000);
+            `
+        }
+
+    }
+    return `main()`
+}
