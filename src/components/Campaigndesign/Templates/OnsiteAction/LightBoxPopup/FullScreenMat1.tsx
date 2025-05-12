@@ -2,37 +2,37 @@ import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
 import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 
-type WelcomeMatProps = {
+type ContentUnlockProps = {
     currentTemplate: any; // Replace `any` with the proper type
 };
 
-const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, contentRef) => {
+const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, contentRef) => {
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({
-        heading: "Welcome to Our Website!",
-        subheading: "Explore Our Features and Start Your Journey Today!",
-        buttonText: "Discover Now!",
-        linkText: "Continue to Site"
+        heading: "Unlock Exclusive Content!",
+        subheading: "Enter your email to access premium resources.",
+        buttonText: "Unlock Now!",
+        linkText: "Continue without unlocking"
     });
 
     const [styles, setStyles] = useState<any>({
         heading: {
-            color: "#1F2937",
+            color: "#00F5FF",
             fontSize: "text-4xl",
             fontFamily: "font-bold"
         },
         subheading: {
-            color: "#4B5563",
+            color: "#E0E0E0",
             fontSize: "text-xl",
             fontFamily: "font-normal"
         },
         buttonText: {
-            color: "#FFFFFF",
+            color: "#000000",
             fontSize: "text-lg",
             fontFamily: "font-semibold"
         },
         linkText: {
-            color: "#3B82F6",
+            color: "#FF2E63",
             fontSize: "text-base",
             fontFamily: "font-normal"
         }
@@ -100,17 +100,17 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
 
         const scriptData = `
             (function () {
-                var popUpShown = false;
+                var contentUnlockShown = false;
                 function main() {
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
-                    overlay.setAttribute('data-welcome-mat', 'true');
+                    overlay.setAttribute('data-content-unlock', 'true');
                     overlay.style.position = 'fixed';
                     overlay.style.top = '0';
                     overlay.style.left = '0';
                     overlay.style.width = '100vw';
                     overlay.style.height = '100vh';
-                    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                    overlay.style.background = 'linear-gradient(135deg, #1E1E2F 0%, #2A2A3D 100%)';
                     overlay.style.display = 'flex';
                     overlay.style.alignItems = 'center';
                     overlay.style.justifyContent = 'center';
@@ -118,14 +118,15 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
 
                     // Create content container
                     const container = document.createElement('div');
-                    container.style.backgroundColor = '#FFFFFF';
+                    container.style.backgroundColor = '#2D2D44';
                     container.style.borderRadius = '1rem';
                     container.style.padding = '3rem';
                     container.style.width = '90%';
                     container.style.maxWidth = '600px';
                     container.style.textAlign = 'center';
                     container.style.position = 'relative';
-                    container.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+                    container.style.boxShadow = '0 0 20px rgba(0, 245, 255, 0.3)';
+                    container.style.border = '1px solid #00F5FF';
 
                     // Headline text
                     const headline = document.createElement('div');
@@ -144,10 +145,23 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
                     subtext.style.color = '${styles.subheading.color}';
                     subtext.textContent = '${content.subheading}';
 
+                    // Email Input
+                    const emailInput = document.createElement('input');
+                    emailInput.type = 'email';
+                    emailInput.placeholder = 'Enter your email';
+                    emailInput.style.width = '100%';
+                    emailInput.style.padding = '0.75rem';
+                    emailInput.style.marginBottom = '1.5rem';
+                    emailInput.style.border = '1px solid #00F5FF';
+                    emailInput.style.borderRadius = '0.5rem';
+                    emailInput.style.backgroundColor = '#3A3A55';
+                    emailInput.style.color = '#FFFFFF';
+                    emailInput.style.fontSize = '1rem';
+
                     // CTA Button
                     const ctaBtn = document.createElement('button');
                     ctaBtn.textContent = '${content.buttonText}';
-                    ctaBtn.style.background = 'linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)';
+                    ctaBtn.style.background = 'linear-gradient(90deg, #00F5FF 0%, #FF2E63 100%)';
                     ctaBtn.style.color = '${styles.buttonText.color}';
                     ctaBtn.style.fontSize = '1.125rem';
                     ctaBtn.style.fontWeight = '600';
@@ -156,9 +170,28 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
                     ctaBtn.style.marginBottom = '1.5rem';
                     ctaBtn.style.border = 'none';
                     ctaBtn.style.cursor = 'pointer';
-                    ctaBtn.style.transition = 'transform 0.2s';
-                    ctaBtn.onmouseover = () => { ctaBtn.style.transform = 'scale(1.05)'; };
-                    ctaBtn.onmouseout = () => { ctaBtn.style.transform = 'scale(1)'; };
+                    ctaBtn.style.transition = 'transform 0.2s, box-shadow 0.2s';
+                    ctaBtn.onmouseover = () => { 
+                        ctaBtn.style.transform = 'scale(1.05)'; 
+                        ctaBtn.style.boxShadow = '0 0 15px rgba(0, 245, 255, 0.5)';
+                    };
+                    ctaBtn.onmouseout = () => { 
+                        ctaBtn.style.transform = 'scale(1)'; 
+                        ctaBtn.style.boxShadow = 'none';
+                    };
+
+                    ctaBtn.onclick = () => {
+                        const email = emailInput.value;
+                        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                            // Simulate content unlock (e.g., redirect or reveal content)
+                            console.log('Content unlocked for:', email);
+                        } else {
+                            emailInput.style.borderColor = '#FF2E63';
+                            emailInput.placeholder = 'Please enter a valid email';
+                        }
+                    };
 
                     // Continue Link
                     const continueLink = document.createElement('div');
@@ -177,7 +210,7 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
                     closeBtn.style.right = '1rem';
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.color = '#6B7280';
+                    closeBtn.style.color = '#00F5FF';
 
                     closeBtn.onclick = () => {
                         document.body.style.overflow = '';
@@ -185,15 +218,16 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
                     };
                     continueLink.onclick = closeBtn.onclick;
 
-                    // Assemble welcome mat
+                    // Assemble content unlock
                     container.appendChild(closeBtn);
                     container.appendChild(headline);
                     container.appendChild(subtext);
+                    container.appendChild(emailInput);
                     container.appendChild(ctaBtn);
                     container.appendChild(continueLink);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                    welcomeMatShown = true;
+                    contentUnlockShown = true;
                 }
 
                 if (document.readyState === 'loading') {
@@ -212,11 +246,11 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
         <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-100">
             {/* Preview Area */}
             <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
-                <div className="relative bg-white rounded-lg shadow-lg p-12 w-full max-w-lg text-center">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-100 to-purple-100 opacity-30 rounded-lg pointer-events-none"></div>
+                <div className="relative bg-gray-800 rounded-lg shadow-lg p-12 w-full max-w-lg text-center">
+                    <div className="absolute inset-0 bg-gradient-to-br from-cyan-500 to-pink-500 opacity-20 rounded-lg pointer-events-none"></div>
 
                     <div
-                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-6 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-blue-500' : ''}`}
+                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-6 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-cyan-500' : ''}`}
                         style={{ color: styles.heading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={handleSelect('heading')}
                     >
@@ -224,15 +258,22 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
                     </div>
 
                     <div
-                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-8 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-blue-500' : ''}`}
+                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-8 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-cyan-500' : ''}`}
                         style={{ color: styles.subheading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={handleSelect('subheading')}
                     >
                         {content.subheading}
                     </div>
 
+                    <input
+                        type="email"
+                        placeholder="Enter your email"
+                        className="w-full p-3 mb-6 border border-cyan-500 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                        disabled
+                    />
+
                     <button
-                        className={`w-full bg-gradient-to-r from-blue-500 to-purple-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-4 px-8 rounded-full mb-6 hover:from-blue-600 hover:to-purple-600 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-blue-500' : ''}`}
+                        className={`w-full bg-gradient-to-r from-cyan-500 to-pink-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-4 px-8 rounded-full mb-6 hover:from-cyan-600 hover:to-pink-600 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-cyan-500' : ''}`}
                         style={{ color: styles.buttonText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={handleSelect('buttonText')}
                     >
@@ -240,7 +281,7 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
                     </button>
 
                     <div
-                        className={`w-full ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${selectedElement === 'linkText' ? 'ring-2 ring-blue-500' : ''}`}
+                        className={`w-full ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${selectedElement === 'linkText' ? 'ring-2 ring-cyan-500' : ''}`}
                         style={{ color: styles.linkText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={handleSelect('linkText')}
                     >
@@ -265,4 +306,4 @@ const WelcomeMat = forwardRef<any, WelcomeMatProps>(({ currentTemplate }, conten
     );
 });
 
-export default WelcomeMat;
+export default ContentUnlock;

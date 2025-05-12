@@ -6,6 +6,7 @@ import EmailCampaignBuilder from './SendAction/EmailCampaign';
 import Offer from './Templates/OnsiteAction/LightBoxPopup/Offer';
 import SidebarOffer from './Templates/OnsiteAction/LightBoxPopup/SidebarOffer';
 import WelcomeMat from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
+import ContentUnlock from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -102,6 +103,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'welcome_screen_mat' && <WelcomeMat 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'content_unlock' && <ContentUnlock 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}
