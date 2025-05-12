@@ -330,7 +330,7 @@ const AccountSettingUI: React.FC = () => {
                             <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg">
                                 <h3 className="text-lg font-medium text-black dark:text-white">Delete Account</h3>
                                 <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
-                                    Are you sure you want to cancel your subscription?
+                                    Are you sure you want to delete your account?
                                 </p>
                                 <div className="flex justify-end mt-4">
                                     <button
