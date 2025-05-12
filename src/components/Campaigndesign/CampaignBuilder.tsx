@@ -7,6 +7,7 @@ import Offer from './Templates/OnsiteAction/LightBoxPopup/Offer';
 import SidebarOffer from './Templates/OnsiteAction/LightBoxPopup/SidebarOffer';
 import WelcomeMat from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
 import ContentUnlock from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
+import FloatingBar from './Templates/OnsiteAction/LightBoxPopup/FloatingBar';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -107,6 +108,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'content_unlock' && <ContentUnlock 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'floating_bar' && <FloatingBar 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}
