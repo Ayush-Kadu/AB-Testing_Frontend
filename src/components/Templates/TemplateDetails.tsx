@@ -228,7 +228,7 @@ const TemplateDetails = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Upload Image <span className="text-red-500"></span>
+                            Preview Image <span className="text-red-500"></span>
                         </label>
                         {/* Hidden file input */}
                         <input
@@ -240,13 +240,18 @@ const TemplateDetails = () => {
                         />
 
                         {previewUrl ? (
-                            <div className="mt-4 cursor-pointer" onClick={() => document.getElementById("hidden-file-input")?.click()}>
+                            <div
+                                className="mt-4 cursor-pointer"
+                                onClick={() => document.getElementById("hidden-file-input")?.click()}
+                            >
                                 <p className="text-sm text-gray-600 mb-2">Click image to replace</p>
-                                <img
-                                    src={previewUrl}
-                                    alt="Preview"
-                                    className="w-full max-h-60 object-cover rounded-lg border hover:opacity-80 transition-opacity duration-200"
-                                />
+                                <div className="w-full flex items-center justify-center rounded-lg border bg-gray-100 p-4">
+                                    <img
+                                        src={previewUrl}
+                                        alt="Preview"
+                                        className="max-w-full max-h-60 object-contain rounded-lg"
+                                    />
+                                </div>
                             </div>
                         ) : (
                             <input
@@ -256,6 +261,8 @@ const TemplateDetails = () => {
                                 className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                             />
                         )}
+
+
 
                         {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
                     </div>
