@@ -9,7 +9,6 @@ const TemplateDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
-    const [isUpdating, setIsUpdating] = useState(false);
     const [campaignType, setCampaignType] = useState([])
     const [campaignActions, setCampaignActions] = useState<any>([])
     const [filteredActions, setFilteredActions] = useState<any>([]);
@@ -103,7 +102,6 @@ const TemplateDetails = () => {
 
     useEffect(() => {
         if (id) {
-            setIsUpdating(true);
             fetchTemplate(id);
         }
     }, [id]);
@@ -133,20 +131,20 @@ const TemplateDetails = () => {
     }
     //changes live
 
-    const onSubmit = async (data: any) => {
+    const onSubmit = async (data: any, status: string) => {
         const formData = new FormData();
         formData.append("templateName", data.templateName);
         formData.append("category", selectedCategory);
         formData.append("subCategory", selectedSubCategory);
         formData.append('previewImage', previewUrl || "")
+        formData.append('status', status || "")
 
         if (selectedImage) {
             formData.append("templateImage", selectedImage);
         }
 
-        if(currentTemplate?._id){
+        if (currentTemplate?._id) {
             formData.append("templateId", currentTemplate?._id);
-
         }
 
         try {
@@ -158,8 +156,7 @@ const TemplateDetails = () => {
 
             if (response.success) {
                 toast.success(`Template ${currentTemplate?._id ? 'Updated' : 'Created'} successfully!`);
-                const tempId = response?.data?._id
-                navigate('/create-template/'+tempId)
+                navigate('/templates')
             } else {
                 toast.error("Failed to update template.");
             }
@@ -175,7 +172,7 @@ const TemplateDetails = () => {
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
                     Template Details
                 </h2>
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                <form onSubmit={handleSubmit((data) => onSubmit(data, "published"))} className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Template Name <span className="text-red-500">*</span>
@@ -208,6 +205,7 @@ const TemplateDetails = () => {
                         </select>
                         {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category.message as string}</p>}
                     </div>
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Sub Category <span className="text-red-500">*</span>
@@ -232,7 +230,6 @@ const TemplateDetails = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Upload Image <span className="text-red-500"></span>
                         </label>
-
                         {/* Hidden file input */}
                         <input
                             type="file"
@@ -263,13 +260,27 @@ const TemplateDetails = () => {
                         {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
                     </div>
 
+                    <div className="flex space-x-4">
+                        {/* Save as Draft Button */}
+                        <button
+                            type="button"
+                            className="w-full bg-gray-600 text-white font-semibold p-3 rounded-lg hover:bg-gray-700 transition duration-300"
+                            onClick={handleSubmit((data) => onSubmit(data, "draft"))} // Pass 'draft' when clicked
+                        >
+                            Save as Draft
+                        </button>
 
+                        {/* Publish Button */}
+                        <button
+                            type="submit"
+                            className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300"
+                        >
+                            Publish
+                        </button>
+                    </div>
 
-
-                    <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">
-                        {isUpdating ? 'Next' : 'Next'}
-                    </button>
                 </form>
+
             </div>
         </>
     );
