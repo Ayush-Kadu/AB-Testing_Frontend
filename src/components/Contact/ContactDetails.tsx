@@ -430,9 +430,6 @@ const ContactDetails = () => {
                                                             <TableCell>Visitor ID</TableCell>
                                                             <TableCell>Visit ID</TableCell>
                                                             <TableCell>User IP</TableCell>
-                                                            <TableCell>User Name</TableCell>
-                                                            <TableCell>User Email</TableCell>
-                                                            <TableCell>User Mob.</TableCell>
                                                             <TableCell>Traffic Source</TableCell>
                                                             <TableCell>First Traffic Source</TableCell>
                                                             <TableCell>Organic Source</TableCell>
@@ -474,9 +471,6 @@ const ContactDetails = () => {
                                                                 <TableCell>{visitor.visitorId}</TableCell>
                                                                 <TableCell>{visitor.visitId}</TableCell>
                                                                 <TableCell>{visitor.urlpt_ip}</TableCell>
-                                                                <TableCell>{visitor.fname || "N/A"}</TableCell>
-                                                                <TableCell>{visitor.email || "N/A"}</TableCell>
-                                                                <TableCell>{visitor.phone || "N/A"}</TableCell>
                                                                 <TableCell>{visitor.traffic_source}</TableCell>
                                                                 <TableCell>{visitor.first_traffic_source}</TableCell>
                                                                 <TableCell>{visitor.organic_source}</TableCell>
