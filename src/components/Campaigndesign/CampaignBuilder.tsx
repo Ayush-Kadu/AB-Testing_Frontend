@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import EmailCampaignBuilder from './SendAction/EmailCampaign';
 import Offer from './Templates/OnsiteAction/LightBoxPopup/Offer';
+import SidebarOffer from './Templates/OnsiteAction/LightBoxPopup/SidebarOffer';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -92,6 +93,10 @@ const CampaignBuilder: React.FC = () => {
             {currentTemplate.category === 'Onsite Action' && (
                 <div className="flex bg-gray-100">
                     {currentTemplate?.templateId?.slug === 'offer' && <Offer 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'sidebar_offer' && <SidebarOffer 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}
