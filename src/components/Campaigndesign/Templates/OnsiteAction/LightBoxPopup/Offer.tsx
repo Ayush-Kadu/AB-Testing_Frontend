@@ -10,7 +10,7 @@ type OfferProps = {
   const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({
-        heading: "WAIT, WE HAVE A\nSPECIAL OFFER FOR YOU!",
+        heading: "WAIT, WE HAVE A SPECIAL OFFER FOR YOU!",
         subheading: "Get Your 50% Discount Now!",
         buttonText: "GET MY 50% OFF NOW!",
         linkText: "No thanks, I'd prefer to pay full price"
