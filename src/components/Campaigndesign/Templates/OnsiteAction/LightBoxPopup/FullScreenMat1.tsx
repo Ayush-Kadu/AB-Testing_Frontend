@@ -100,7 +100,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
         const scriptData = `
             (function () {
-                var contentUnlockShown = false;
+                var popUpShown = false;
                 function main() {
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
@@ -227,7 +227,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     container.appendChild(continueLink);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                    contentUnlockShown = true;
+                    popUpShown = true;
                 }
 
                 if (document.readyState === 'loading') {

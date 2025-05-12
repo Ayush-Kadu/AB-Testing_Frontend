@@ -98,7 +98,7 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
 
     const scriptData = `
       (function () {
-        var sidebarShown = false;
+        var popUpShown = false;
         function main() {
           document.body.style.overflow = 'auto';
 
@@ -227,7 +227,7 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           sidebar.appendChild(ctaBtn);
           sidebar.appendChild(noThanks);
           document.body.appendChild(sidebar);
-          sidebarShown = true;
+          popUpShown = true;
         }
 
         if (document.readyState === 'loading') {

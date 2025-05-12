@@ -101,7 +101,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
 
         const scriptData = `
             (function () {
-                var newsletterBarShown = false;
+                var popUpShown = false;
                 function main() {
                     document.body.style.overflow = 'auto';
                     const bar = document.createElement('div');
@@ -204,7 +204,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     container.appendChild(closeBtn);
                     bar.appendChild(container);
                     document.body.appendChild(bar);
-                    newsletterBarShown = true;
+                    popUpShown = true;
                 }
 
                 if (document.readyState === 'loading') {
