@@ -21,6 +21,7 @@ const CampaignBuilder: React.FC = () => {
             let campaign: any = await apiCall.get('/campaign/get-campaign/' + campaignId)
             if (campaign.success) {
                 campaign = campaign?.data
+                setStatus(campaign?.status)
                 setCurrentTemplate(campaign)
             }
         } catch (error) {
