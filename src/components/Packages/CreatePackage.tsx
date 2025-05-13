@@ -277,7 +277,7 @@ const AddPackage = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Category <span className="text-red-500">*</span>
+                            Campaign Type <span className="text-red-500">*</span>
                         </label>
                         <Select
                             {...register("category", { required: "Category is required" })}
@@ -298,7 +298,7 @@ const AddPackage = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Sub Category <span className="text-red-500">*</span>
+                            Channel <span className="text-red-500">*</span>
                         </label>
                         <Select
                             {...register("subCategory", { required: "Sub Category is required" })}

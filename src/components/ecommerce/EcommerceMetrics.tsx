@@ -10,6 +10,7 @@ export default function EcommerceMetrics() {
     uniqueVisitorCount: number;
     totalConversions: number;
     conversionGrowth: string;
+    totalContacts: number;
   }
 
   const [visitorData, setVisitorData] = useState<VisitorData>({
@@ -17,6 +18,7 @@ export default function EcommerceMetrics() {
     uniqueVisitorCount: 0,
     totalConversions: 0,
     conversionGrowth: "0",
+    totalContacts: 0,
   });
 
 
@@ -30,6 +32,7 @@ export default function EcommerceMetrics() {
             uniqueVisitorCount: res.uniqueVisitorCount,
             totalConversions: res.totalConversions,
             conversionGrowth: res.conversionGrowth?.toString() || "0",
+            totalContacts: res.totalContacts
           });
         }
       } catch (error) {
@@ -79,13 +82,21 @@ export default function EcommerceMetrics() {
             <span className="text-sm text-gray-500 dark:text-gray-400">Conversions</span>
             <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90">
               {visitorData?.totalConversions}
+              <Badge color={parseFloat(visitorData.conversionGrowth) >= 0 ? "success" : "error"}>
+                {parseFloat(visitorData.conversionGrowth) >= 0 ? <ArrowUpIcon /> : <ArrowDownIcon />}
+                {Math.abs(parseFloat(visitorData.conversionGrowth))}%
+              </Badge>
             </h4>
           </div>
 
-          <Badge color={parseFloat(visitorData.conversionGrowth) >= 0 ? "success" : "error"}>
-            {parseFloat(visitorData.conversionGrowth) >= 0 ? <ArrowUpIcon /> : <ArrowDownIcon />}
-            {Math.abs(parseFloat(visitorData.conversionGrowth))}%
-          </Badge>
+          <div>
+            <span className="text-sm text-gray-500 dark:text-gray-400">Contacts</span>
+            <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90">
+              {visitorData?.totalContacts}
+            </h4>
+          </div>
+
+
 
         </div>
       </div>
