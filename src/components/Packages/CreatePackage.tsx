@@ -268,7 +268,7 @@ const AddPackage = () => {
                                 setSelectedBillingCycle(selected);
                                 setValue("billingCycle", selected);
                             }}
-                            placeholder="Enter Billing Cycle"
+                            placeholder="Select Billing Cycle"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -288,7 +288,7 @@ const AddPackage = () => {
                                 setSelectedCategory(selected);
                                 setValue("category", selected);
                             }}
-                            placeholder="Enter Category"
+                            placeholder="Select Campaign Type"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -309,7 +309,7 @@ const AddPackage = () => {
                                 setSelectedSubCategory(selected);
                                 setValue("subCategory", selected);
                             }}
-                            placeholder="Enter Subcategory"
+                            placeholder="Select Channel"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
@@ -328,7 +328,7 @@ const AddPackage = () => {
                                 setSelectedTriggers(selected);
                                 setValue("triggerType", selected);
                             }}
-                            placeholder="Enter TriggerType"
+                            placeholder="Select TriggerType"
                             className="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
 
