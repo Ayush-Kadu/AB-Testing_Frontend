@@ -9,6 +9,7 @@ import { Eye, EyeOff } from "lucide-react"; // Or any other icon library
 type GeneralSettingsFormValues = {
     auto_timeout: number;
     auto_delete_days: number;
+    packagePercentage: number;
 };
 
 type SendGridFormValues = {
@@ -34,6 +35,9 @@ const AdminSettingUI: React.FC = () => {
                 const logoutTime = user?.user?.logoutTime;
 
                 if (logoutTime) generalForm.setValue("auto_timeout", logoutTime);
+                if(user?.user?.packagePercentage){
+                    generalForm.setValue('packagePercentage', user?.user?.packagePercentage)
+                }
 
                 const autoDeleteResponse: any = await apiCall.get("auth/get-auto-delete-days");
                 const autoDeleteDays = autoDeleteResponse?.autoDeletedDays;
@@ -68,6 +72,7 @@ const AdminSettingUI: React.FC = () => {
             // Save timeout setting
             await apiCall.post("auth/set-timeout", {
                 time: data.auto_timeout,
+                packagePercentage: data.packagePercentage
             });
 
             // Save auto delete days
@@ -153,6 +158,28 @@ const AdminSettingUI: React.FC = () => {
                             {generalForm.formState.errors.auto_timeout && (
                                 <p className="text-red-500 text-sm">
                                     {generalForm.formState.errors.auto_timeout.message}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium">
+                                Package Percentage(Yearly)
+                            </label>
+                            <input
+                                type="number"
+                                {...generalForm.register("packagePercentage", {
+                                    required: "Percentage is required",
+                                    valueAsNumber: true,
+                                    min: {
+                                        value: 1,
+                                        message: "Must be at least 1 minute",
+                                    },
+                                })}
+                                className="w-full p-2 border rounded"
+                            />
+                            {generalForm.formState.errors.packagePercentage && (
+                                <p className="text-red-500 text-sm">
+                                    {generalForm.formState.errors.packagePercentage.message}
                                 </p>
                             )}
                         </div>

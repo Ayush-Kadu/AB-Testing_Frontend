@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; // Import useNavigate
-import { Card, CardContent, Typography, Box, Tabs, Tab, Button } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import {
+    Card,
+    CardContent,
+    Typography,
+    Box,
+    Tabs,
+    Tab,
+    Button
+} from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
@@ -8,7 +16,7 @@ import Me from "../../services/authServices";
 
 const PricingUI: React.FC = () => {
     const [activeTab, setActiveTab] = useState<"monthly" | "yearly">("monthly");
-    const [pricingPlans, setPricingPlans] = useState([]);
+    const [pricingPlans, setPricingPlans] = useState<{ monthly: any[]; yearly: any[] }>({ monthly: [], yearly: [] });
     const [activeSubscription, setActiveSubscription] = useState<string | null>(null);
     const [activeDuration, setActiveDuration] = useState<string | null>(null);
     const navigate = useNavigate();
@@ -17,7 +25,10 @@ const PricingUI: React.FC = () => {
         const fetchPlans = async () => {
             try {
                 const response: any = await apiCall.get("/pricing/get-packages");
-                setPricingPlans(response.data);
+                setPricingPlans({
+                    monthly: response.monthly || [],
+                    yearly: response.yearly || []
+                });
             } catch (error) {
                 console.error("Error fetching packages:", error);
             }
@@ -26,9 +37,9 @@ const PricingUI: React.FC = () => {
         const fetchActiveSubscription = async () => {
             try {
                 const user: any = await Me();
-                if (user?.user?.subscription && user?.user?.subscription?.status == "active") {
-                    setActiveSubscription(user?.user?.subscription?.subCriptionType);
-                    setActiveDuration(user?.user?.subscription?.duration);
+                if (user?.user?.subscription && user?.user?.subscription?.status === "active") {
+                    setActiveSubscription(user.user.subscription.subCriptionType);
+                    setActiveDuration(user.user.subscription.duration);
                 }
             } catch (error) {
                 console.error("Error fetching active subscription:", error);
@@ -39,26 +50,18 @@ const PricingUI: React.FC = () => {
         fetchActiveSubscription();
     }, []);
 
-    const handleSubscribe = async (packageId: Number, packageName: string, price: Number) => {
-        try {
-            const checkoutData = {
-                plan: packageName,
-                price: price,
-                package_id: packageId,
-                duration: activeTab
-            };
+    const handleSubscribe = (packageId: string, packageName: string, price: number) => {
+        const checkoutData = {
+            plan: packageName,
+            price: price,
+            package_id: packageId,
+            duration: activeTab
+        };
 
-            navigate("/pricing/checkout", { state: checkoutData });
-
-        } catch (error) {
-            console.error("Error subscribing:", error);
-            toast.error("Subscription Failed!");
-        }
+        navigate("/pricing/checkout", { state: checkoutData });
     };
 
-    const filteredPlans = pricingPlans.filter(
-        (plan: any) => plan.billingCycle === activeTab
-    );
+    const filteredPlans = pricingPlans[activeTab];
 
     return (
         <>
@@ -79,15 +82,17 @@ const PricingUI: React.FC = () => {
                         const isActive =
                             plan.name === activeSubscription &&
                             plan.billingCycle === activeDuration;
+
                         return (
                             <Card
                                 key={plan._id}
-                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
-                                    }`}
+                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${
+                                    isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
+                                }`}
                             >
                                 <CardContent>
                                     <Typography variant="h6" className="font-bold">
-                                        <span className="text-lg"> {plan.name}</span>
+                                        <span className="text-lg">{plan.name}</span>
                                     </Typography>
                                     <Typography variant="h4" className="font-bold">
                                         ₹ {plan.price}{" "}
@@ -98,9 +103,12 @@ const PricingUI: React.FC = () => {
                                     <Button
                                         variant="contained"
                                         fullWidth
-                                        className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
-                                            } text-white`}
-                                        onClick={() => handleSubscribe(plan._id, plan.name, plan.price)}
+                                        className={`mt-4 ${
+                                            isActive ? "bg-green-600" : "bg-indigo-700"
+                                        } text-white`}
+                                        onClick={() =>
+                                            handleSubscribe(plan._id, plan.name, plan.price)
+                                        }
                                         disabled={isActive}
                                     >
                                         {isActive ? "Current Plan" : "Choose Plan"}
@@ -110,9 +118,12 @@ const PricingUI: React.FC = () => {
                                             Features:
                                         </Typography>
                                         <ul className="space-y-2 text-sm mt-2">
-                                            {plan.features.map((feature: string, i: number) => (
+                                            {plan.features?.map((feature: string, i: number) => (
                                                 <li key={i} className="flex items-center gap-2">
-                                                    <CheckCircleIcon className="text-green-500" fontSize="small" />
+                                                    <CheckCircleIcon
+                                                        className="text-green-500"
+                                                        fontSize="small"
+                                                    />
                                                     <span>{feature}</span>
                                                 </li>
                                             ))}

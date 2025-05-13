@@ -52,8 +52,8 @@ const PackagesTable = () => {
         setLoading(true);
         try {
             const response: any = await apiCall.get(`pricing/get-packages`, { params: { page: pageNumber, limit } });
-            if (response.data) {
-                setPricingData(response.data);
+            if (response) {
+                setPricingData(response?.monthly);
                 setTotalRecords(response.total);
             }
         } catch (error) {
