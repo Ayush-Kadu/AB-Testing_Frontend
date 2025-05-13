@@ -5,31 +5,36 @@ import { useEffect, useState } from "react";
 import apiCall from "../../utils/apiInterceptor";
 
 export default function StatisticsChart() {
-  const [selected, setSelected] = useState<"optionOne" | "optionTwo" | "optionThree">("optionOne");
+  const [selected, setSelected] = useState<"optionDay" | "optionOne" | "optionTwo" | "optionThree">("optionDay");
   const [chartData, setChartData] = useState({
     categories: [],
     visit: [],
     visitors: [],
     conversion: [],
   });
+  const [loading, setLoading] = useState(true);
 
-  // Fetch data based on selection
   useEffect(() => {
     const fetchData = async () => {
       const type =
-        selected === "optionOne"
-          ? "monthly"
-          : selected === "optionTwo"
-            ? "quarterly"
-            : "annually";
+        selected === "optionDay"
+          ? "daily"
+          : selected === "optionOne"
+            ? "monthly"
+            : selected === "optionTwo"
+              ? "quarterly"
+              : "annually";
 
       try {
+        setLoading(true);
         const res: any = await apiCall.get(`/dashboard/statistics?type=${type}`);
         if (res.success) {
           setChartData(res.data);
         }
       } catch (error) {
         console.error("Error fetching chart data:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -98,7 +103,7 @@ export default function StatisticsChart() {
     {
       name: "Conversion",
       data: chartData.conversion,
-    }
+    },
   ];
 
   return (
@@ -119,7 +124,11 @@ export default function StatisticsChart() {
 
       <div className="max-w-full overflow-x-auto custom-scrollbar">
         <div className="min-w-[1000px] xl:min-w-full">
-          <Chart options={options} series={series} type="area" height={310} />
+          {!loading && chartData.categories.length > 0 ? (
+            <Chart options={options} series={series} type="area" height={310} />
+          ) : (
+            <div className="text-center py-10 text-gray-400">Loading chart...</div>
+          )}
         </div>
       </div>
     </div>

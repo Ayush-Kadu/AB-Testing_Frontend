@@ -351,7 +351,7 @@ const ContactDetails = () => {
                                     {contact.conversions && contact.conversions.length > 0 ? (
                                         <>
                                             <Table>
-                                                <TableHead>
+                                                <TableHead sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
                                                     <TableRow>
                                                         <TableCell>Visitor ID</TableCell>
                                                         <TableCell>Visit ID</TableCell>
@@ -362,8 +362,8 @@ const ContactDetails = () => {
 
                                                     </TableRow>
                                                 </TableHead>
-                                                <TableBody>
-                                                    {(showAllConversions ? contact.conversions : contact.conversions.slice(0, 3)).map((conversion) => (
+                                                <TableBody sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
+                                                    {(showAllConversions ? contact.conversions : contact.conversions.slice(0, 5)).map((conversion) => (
                                                         <TableRow key={conversion._id}>
                                                             <TableCell>{conversion.visitorId}</TableCell>
                                                             <TableCell>{conversion.visitId}</TableCell>
@@ -425,7 +425,7 @@ const ContactDetails = () => {
                                         <>
                                             <Box sx={{ overflowX: 'auto' }}>
                                                 <Table sx={{ minWidth: 2000 }}>
-                                                    <TableHead>
+                                                    <TableHead sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
                                                         <TableRow>
                                                             <TableCell>Visitor ID</TableCell>
                                                             <TableCell>Visit ID</TableCell>
@@ -465,8 +465,8 @@ const ContactDetails = () => {
                                                             <TableCell>User Agent</TableCell>
                                                         </TableRow>
                                                     </TableHead>
-                                                    <TableBody>
-                                                        {(showAllVisitors ? contact.userVisitors : contact.userVisitors.slice(0, 3)).map((visitor) => (
+                                                    <TableBody sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
+                                                        {(showAllVisitors ? contact.userVisitors : contact.userVisitors.slice(0, 5)).map((visitor) => (
                                                             <TableRow key={visitor._id}>
                                                                 <TableCell>{visitor.visitorId}</TableCell>
                                                                 <TableCell>{visitor.visitId}</TableCell>
