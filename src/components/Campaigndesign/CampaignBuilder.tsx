@@ -8,6 +8,7 @@ import SidebarOffer from './Templates/OnsiteAction/LightBoxPopup/SidebarOffer';
 import WelcomeMat from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
 import ContentUnlock from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
 import FloatingBar from './Templates/OnsiteAction/LightBoxPopup/FloatingBar';
+import CountdownTimer from './Templates/OnsiteAction/LightBoxPopup/CountDownTimer';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -112,6 +113,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'floating_bar' && <FloatingBar 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'countdown_timer' && <CountdownTimer 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}

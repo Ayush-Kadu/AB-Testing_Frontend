@@ -293,7 +293,7 @@ const CampaignDetails = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Trigger <span className="text-red-500">*</span>
+                            Trigger
                         </label>
                         <select
                             {...register("triggerType")}

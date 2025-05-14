@@ -1,0 +1,388 @@
+import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
+import EditorPanel from '../../EditorPanel';
+import { getTrigger } from '../../../CampaignUtils/triggers';
+
+type CountdownTimerProps = {
+    currentTemplate: any; // Replace `any` with the proper type
+};
+
+const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }, timerRef) => {
+    const [selectedElement, setSelectedElement] = useState<any>(null);
+    const [content, setContent] = useState<any>({
+        heading: "Limited Time Offer",
+        subheading: "This special offer expires soon. Don’t miss out!",
+        buttonText: "Claim Now"
+    });
+
+    const [styles, setStyles] = useState<any>({
+        heading: {
+            color: "#FFFFFF",
+            fontSize: "text-3xl",
+            fontFamily: "font-bold"
+        },
+        subheading: {
+            color: "#FFFFFF",
+            fontSize: "text-lg",
+            fontFamily: "font-normal"
+        },
+        buttonText: {
+            color: "#FFFFFF",
+            fontSize: "text-lg",
+            fontFamily: "font-semibold"
+        }
+    });
+
+    // Calculate initial seconds based on updatedAt and timerTime
+    const getInitialSeconds = () => {
+        if (!currentTemplate?.updatedAt || !currentTemplate?.timerTime) {
+            return 600; // Fallback to 600 seconds (10 minutes) if invalid
+        }
+
+        const updatedAt = new Date(currentTemplate.updatedAt).getTime();
+        const timerTimeInSeconds = currentTemplate.timerTime * 3600; // Convert hours to seconds
+        const endTime = updatedAt + timerTimeInSeconds * 1000; // End time in milliseconds
+        const currentTime = Date.now();
+        const secondsLeft = Math.floor((endTime - currentTime) / 1000); // Remaining seconds
+
+        return secondsLeft > 0 ? secondsLeft : 0; // Return 0 if timer has expired
+    };
+
+    const [timeLeft, setTimeLeft] = useState<number>(getInitialSeconds());
+
+    const fontSizeOptions: any = [
+        { label: "Extra Small", value: "text-xs" },
+        { label: "Small", value: "text-sm" },
+        { label: "Base", value: "text-base" },
+        { label: "Large", value: "text-lg" },
+        { label: "Extra Large", value: "text-xl" },
+        { label: "2XL", value: "text-2xl" },
+        { label: "3XL", value: "text-3xl" },
+        { label: "4XL", value: "text-4xl" }
+    ];
+
+    const fontFamilyOptions: any = [
+        { label: "Normal", value: "font-normal" },
+        { label: "Medium", value: "font-medium" },
+        { label: "Semi Bold", value: "font-semibold" },
+        { label: "Bold", value: "font-bold" },
+        { label: "Extra Bold", value: "font-extrabold" }
+    ];
+
+    // Update content, styles, and timeLeft when currentTemplate changes
+    useEffect(() => {
+        if (currentTemplate?.hasContent) {
+            if (currentTemplate.content) {
+                console.log('currentTemplate: ', currentTemplate);
+                setContent(currentTemplate.content);
+            }
+            if (currentTemplate.styles) {
+                setStyles(currentTemplate.styles);
+            }
+        }
+        // Update timeLeft based on updatedAt and timerTime
+        setTimeLeft(getInitialSeconds());
+    }, [currentTemplate]);
+
+    // Timer countdown logic
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    // Format time as DD:HH:MM:SS
+    const formatTime = (seconds: number) => {
+        const days = Math.floor(seconds / (3600 * 24));
+        const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return {
+            days: days.toString().padStart(2, '0'),
+            hours: hours.toString().padStart(2, '0'),
+            minutes: minutes.toString().padStart(2, '0'),
+            seconds: secs.toString().padStart(2, '0')
+        };
+    };
+
+    const { days, hours, minutes, seconds } = formatTime(timeLeft);
+
+    useImperativeHandle(timerRef, () => ({
+        getData: () => ({ content, styles, popUpContent: getScript() })
+    }));
+
+    const handleSelect = (element: any) => (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setSelectedElement(element);
+    };
+
+    const handleContentChange = (element: any, value: any) => {
+        setContent((prev: any) => ({
+            ...prev,
+            [element]: value
+        }));
+    };
+
+    const handleStyleChange = (element: any, styleType: any, value: any) => {
+        setStyles((prev: any) => ({
+            ...prev,
+            [element]: {
+                ...prev[element],
+                [styleType]: value
+            }
+        }));
+    };
+
+    const getScript = () => {
+        const trigger = getTrigger(currentTemplate);
+
+        const scriptData = `
+        (function () {
+            var popUpShown = false;
+            function main() {
+                document.body.style.overflow = 'hidden';
+                const overlay = document.createElement('div');
+                overlay.setAttribute('data-countdown-timer', 'true');
+                overlay.style.position = 'fixed';
+                overlay.style.top = '0';
+                overlay.style.left = '0';
+                overlay.style.width = '100vw';
+                overlay.style.height = '100vh';
+                overlay.style.background = 'rgba(0, 0, 0, 0.5)';
+                overlay.style.display = 'flex';
+                overlay.style.alignItems = 'center';
+                overlay.style.justifyContent = 'center';
+                overlay.style.zIndex = '99999999';
+
+                // Create content container
+                const container = document.createElement('div');
+                container.style.backgroundColor = '#2A1A36';
+                container.style.borderRadius = '1rem';
+                container.style.padding = '2rem';
+                container.style.width = '90%';
+                container.style.maxWidth = '400px';
+                container.style.textAlign = 'center';
+                container.style.position = 'relative';
+
+                // Close Button
+                const closeBtn = document.createElement('div');
+                closeBtn.innerHTML = '×';
+                closeBtn.style.position = 'absolute';
+                closeBtn.style.top = '1rem';
+                closeBtn.style.right = '1rem';
+                closeBtn.style.fontSize = '1.5rem';
+                closeBtn.style.cursor = 'pointer';
+                closeBtn.style.color = '#FFFFFF';
+
+                closeBtn.onclick = () => {
+                    document.body.style.overflow = '';
+                    overlay.remove();
+                };
+
+                // Headline text
+                const headline = document.createElement('div');
+                headline.style.whiteSpace = 'pre-wrap';
+                headline.style.fontSize = '1.875rem';
+                headline.style.fontWeight = 'bold';
+                headline.style.marginBottom = '1rem';
+                headline.style.color = '${styles.heading.color}';
+                headline.innerHTML = '${content.heading}';
+
+                // Subtext
+                const subtext = document.createElement('div');
+                subtext.style.fontSize = '1rem';
+                subtext.style.fontWeight = 'normal';
+                subtext.style.marginBottom = '1.5rem';
+                subtext.style.color = '${styles.subheading.color}';
+                subtext.textContent = '${content.subheading}';
+
+                // Timer Container
+                const timerContainer = document.createElement('div');
+                timerContainer.style.display = 'flex';
+                timerContainer.style.justifyContent = 'center';
+                timerContainer.style.gap = '0.5rem';
+                timerContainer.style.marginBottom = '2rem';
+
+                // Timer Boxes
+                const timeUnits = ['days', 'hours', 'minutes', 'seconds'];
+                const timeLabels = ['Days', 'Hours', 'Minutes', 'Seconds'];
+
+                // Calculate initial timeLeft based on updatedAt and timerTime
+                const updatedAt = new Date('${currentTemplate.updatedAt}').getTime();
+                const timerTimeInSeconds = ${currentTemplate.timerTime} * 3600; // Convert hours to seconds
+                const endTime = updatedAt + timerTimeInSeconds * 1000; // End time in milliseconds
+                let timeLeft = Math.floor((endTime - Date.now()) / 1000); // Remaining seconds
+                if (isNaN(timeLeft) || timeLeft < 0) timeLeft = 0; // Handle invalid or expired timer
+
+                const timerElements = timeUnits.map((unit, index) => {
+                    const box = document.createElement('div');
+                    box.style.backgroundColor = '#1F1327';
+                    box.style.borderRadius = '0.5rem';
+                    box.style.padding = '0.5rem';
+                    box.style.minWidth = '60px';
+
+                    const value = document.createElement('div');
+                    value.style.fontSize = '1.5rem';
+                    value.style.fontWeight = 'bold';
+                    value.style.color = '#FFFFFF';
+
+                    const label = document.createElement('div');
+                    label.style.fontSize = '0.75rem';
+                    label.style.color = '#FFFFFF';
+                    label.textContent = timeLabels[index];
+
+                    box.appendChild(value);
+                    box.appendChild(label);
+                    return { box, value };
+                });
+
+                function updateTimer() {
+                    const time = formatTime(timeLeft);
+                    timerElements[0].value.textContent = time.days;
+                    timerElements[1].value.textContent = time.hours;
+                    timerElements[2].value.textContent = time.minutes;
+                    timerElements[3].value.textContent = time.seconds;
+                }
+
+                function formatTime(seconds) {
+                    const days = Math.floor(seconds / (3600 * 24));
+                    const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+                    const minutes = Math.floor((seconds % 3600) / 60);
+                    const secs = seconds % 60;
+                    return {
+                        days: days.toString().padStart(2, '0'),
+                        hours: hours.toString().padStart(2, '0'),
+                        minutes: minutes.toString().padStart(2, '0'),
+                        seconds: secs.toString().padStart(2, '0')
+                    };
+                }
+
+                updateTimer();
+                const timerInterval = setInterval(() => {
+                    timeLeft = timeLeft > 0 ? timeLeft - 1 : 0;
+                    updateTimer();
+                    if (timeLeft === 0) clearInterval(timerInterval);
+                }, 1000);
+
+                timerElements.forEach(({ box }) => timerContainer.appendChild(box));
+
+                // CTA Button
+                const ctaBtn = document.createElement('button');
+                ctaBtn.textContent = '${content.buttonText}';
+                ctaBtn.style.backgroundColor = '#FF5733';
+                ctaBtn.style.color = '${styles.buttonText.color}';
+                ctaBtn.style.fontSize = '1.125rem';
+                ctaBtn.style.fontWeight = '600';
+                ctaBtn.style.padding = '0.75rem 2rem';
+                ctaBtn.style.borderRadius = '0.5rem';
+                ctaBtn.style.border = 'none';
+                ctaBtn.style.cursor = 'pointer';
+                ctaBtn.style.transition = 'background-color 0.2s';
+                ctaBtn.onmouseover = () => { 
+                    ctaBtn.style.backgroundColor = '#E04E2D';
+                };
+                ctaBtn.onmouseout = () => { 
+                    ctaBtn.style.backgroundColor = '#FF5733';
+                };
+                ctaBtn.onclick = () => {
+                    console.log('CTA clicked');
+                    // Add action, e.g., redirect to offer page
+                };
+
+                // Assemble countdown timer
+                container.appendChild(closeBtn);
+                container.appendChild(headline);
+                container.appendChild(subtext);
+                container.appendChild(timerContainer);
+                container.appendChild(ctaBtn);
+                overlay.appendChild(container);
+                document.body.appendChild(overlay);
+                popUpShown = true;
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    ${trigger}
+                });
+            } else {
+                ${trigger}
+            }
+        })();
+    `;
+        return scriptData;
+    };
+
+    return (
+        <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-100">
+            {/* Preview Area */}
+            <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
+                <div className="relative bg-[#2A1A36] rounded-lg shadow-lg p-8 w-full max-w-sm text-center">
+                    <div
+                        className="absolute top-4 right-4 text-white text-2xl cursor-pointer"
+                        style={{ pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                    >
+                        ×
+                    </div>
+
+                    <div
+                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-4 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-white' : ''}`}
+                        style={{ color: styles.heading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('heading')}
+                    >
+                        {content.heading}
+                    </div>
+
+                    <div
+                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-6 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-white' : ''}`}
+                        style={{ color: styles.subheading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('subheading')}
+                    >
+                        {content.subheading}
+                    </div>
+
+                    <div className="flex justify-center gap-2 mb-8">
+                        <div className="bg-[#1F1327] rounded-lg p-2 min-w-[60px]">
+                            <div className="text-white text-2xl font-bold">{days}</div>
+                            <div className="text-white text-xs">Days</div>
+                        </div>
+                        <div className="bg-[#1F1327] rounded-lg p-2 min-w-[60px]">
+                            <div className="text-white text-2xl font-bold">{hours}</div>
+                            <div className="text-white text-xs">Hours</div>
+                        </div>
+                        <div className="bg-[#1F1327] rounded-lg p-2 min-w-[60px]">
+                            <div className="text-white text-2xl font-bold">{minutes}</div>
+                            <div className="text-white text-xs">Minutes</div>
+                        </div>
+                        <div className="bg-[#1F1327] rounded-lg p-2 min-w-[60px]">
+                            <div className="text-white text-2xl font-bold">{seconds}</div>
+                            <div className="text-white text-xs">Seconds</div>
+                        </div>
+                    </div>
+
+                    <button
+                        className={`w-full bg-[#FF5733] ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-3 px-6 rounded-lg hover:bg-[#E04E2D] transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-white' : ''}`}
+                        style={{ color: styles.buttonText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('buttonText')}
+                    >
+                        {content.buttonText}
+                    </button>
+                </div>
+            </div>
+
+            {/* Editor Area */}
+            <div className="w-full md:w-1/2 p-4 bg-white overflow-y-auto">
+                <EditorPanel
+                    selectedElement={selectedElement}
+                    content={content}
+                    styles={styles}
+                    fontSizeOptions={fontSizeOptions}
+                    fontFamilyOptions={fontFamilyOptions}
+                    onContentChange={handleContentChange}
+                    onStyleChange={handleStyleChange}
+                />
+            </div>
+        </div>
+    );
+});
+
+export default CountdownTimer;
