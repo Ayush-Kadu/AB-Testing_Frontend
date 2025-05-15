@@ -1,6 +1,7 @@
 import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
 import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
+import WireFrame from '../../WireFrame';
 
 type NewsletterBarProps = {
     currentTemplate: any; // Replace `any` with the proper type
@@ -222,51 +223,53 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
     return (
         <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-100">
             {/* Preview Area */}
-            <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
-                <div className="w-full max-w-md bg-white p-3 flex items-center justify-center gap-3 shadow-lg flex-wrap">
-                    <div
-                        className={`flex-shrink-0 ${styles.heading.fontSize} ${styles.heading.fontFamily} whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-blue-500' : ''}`}
-                        style={{ color: styles.heading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
-                        onClick={handleSelect('heading')}
-                    >
-                        {content.heading}
-                    </div>
+            <WireFrame>
+                <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
+                    <div className="w-full max-w-md bg-white p-3 flex items-center justify-center gap-3 shadow-lg flex-wrap">
+                        <div
+                            className={`flex-shrink-0 ${styles.heading.fontSize} ${styles.heading.fontFamily} whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-blue-500' : ''}`}
+                            style={{ color: styles.heading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                            onClick={handleSelect('heading')}
+                        >
+                            {content.heading}
+                        </div>
 
-                    <input
-                        type="email"
-                        placeholder="Your email"
-                        className="p-2 border border-gray-300 rounded bg-gray-50 text-sm max-w-[180px] w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        disabled
-                    />
+                        <input
+                            type="email"
+                            placeholder="Your email"
+                            className="p-2 border border-gray-300 rounded bg-gray-50 text-sm max-w-[180px] w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            disabled
+                        />
 
-                    <button
-                        className={`bg-blue-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-2 px-4 rounded hover:bg-blue-600 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-blue-500' : ''}`}
-                        style={{ color: styles.buttonText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
-                        onClick={handleSelect('buttonText')}
-                    >
-                        {content.buttonText}
-                    </button>
+                        <button
+                            className={`bg-blue-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-2 px-4 rounded hover:bg-blue-600 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-blue-500' : ''}`}
+                            style={{ color: styles.buttonText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                            onClick={handleSelect('buttonText')}
+                        >
+                            {content.buttonText}
+                        </button>
 
-                    <div
-                        className={`ml-2 ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${selectedElement === 'linkText' ? 'ring-2 ring-blue-500' : ''}`}
-                        style={{ color: styles.linkText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
-                        onClick={handleSelect('linkText')}
-                    >
-                        {content.linkText}
-                    </div>
+                        <div
+                            className={`ml-2 ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${selectedElement === 'linkText' ? 'ring-2 ring-blue-500' : ''}`}
+                            style={{ color: styles.linkText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                            onClick={handleSelect('linkText')}
+                        >
+                            {content.linkText}
+                        </div>
 
-                    <div
-                        className="ml-2 text-gray-500 cursor-pointer"
-                        style={{ pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
-                        onClick={() => console.log('Close clicked')} // Non-editable close button
-                    >
-                        ×
+                        <div
+                            className="ml-2 text-gray-500 cursor-pointer"
+                            style={{ pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                            onClick={() => console.log('Close clicked')} // Non-editable close button
+                        >
+                            ×
+                        </div>
                     </div>
                 </div>
-            </div>
+            </WireFrame>
 
             {/* Editor Area */}
-            <div className="w-full md:w-1/2 p-4 bg-white overflow-y-auto">
+            <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
                 <EditorPanel
                     selectedElement={selectedElement}
                     content={content}

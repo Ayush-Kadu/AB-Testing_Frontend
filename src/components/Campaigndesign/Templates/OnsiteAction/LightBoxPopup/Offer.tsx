@@ -1,13 +1,14 @@
 import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
 import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
+import WireFrame from '../../WireFrame';
 
 
 type OfferProps = {
     currentTemplate: any; // You can replace `any` with the proper type
-  };
+};
 
-  const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
+const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({
         heading: "WAIT, WE HAVE A SPECIAL OFFER FOR YOU!",
@@ -58,16 +59,16 @@ type OfferProps = {
         { label: "Extra Bold", value: "font-extrabold" }
     ];
 
-    useEffect(()=>{
-        if(currentTemplate.hasContent){
-            if(currentTemplate.content){
+    useEffect(() => {
+        if (currentTemplate.hasContent) {
+            if (currentTemplate.content) {
                 setContent(currentTemplate.content)
             }
-            if(currentTemplate.styles){
+            if (currentTemplate.styles) {
                 setStyles(currentTemplate.styles)
             }
         }
-    },[])
+    }, [])
 
     useImperativeHandle(contentRef, () => ({
         getData: () => ({ content, styles, popUpContent: getScript() })
@@ -96,7 +97,7 @@ type OfferProps = {
 
     const getScript = () => {
         const trigger = getTrigger(currentTemplate)
-        
+
         const scriptData = `
             (function () {
                 var popUpShown = false
@@ -233,9 +234,9 @@ type OfferProps = {
 
 
     return (
-        <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-100">
+        <div className="flex flex-col md:flex-row w-full">
             {/* Preview Area */}
-            <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
+            <WireFrame>
                 <div className="relative bg-purple-700 rounded-lg shadow-lg p-8 w-96 text-center overflow-hidden">
                     <div className="absolute top-0 left-0 w-32 h-32 bg-orange-400 rounded-full -translate-x-16 -translate-y-16 opacity-50"></div>
                     <div className="absolute bottom-0 right-0 w-40 h-40 bg-pink-400 rounded-bl-full translate-x-12 translate-y-12 opacity-50"></div>
@@ -272,10 +273,11 @@ type OfferProps = {
                         {content.linkText}
                     </div>
                 </div>
-            </div>
+            </WireFrame>
+
 
             {/* Editor Area */}
-            <div className="w-full md:w-1/2 p-4 bg-white overflow-y-auto">
+            <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
                 <EditorPanel
                     selectedElement={selectedElement}
                     content={content}

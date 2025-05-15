@@ -68,8 +68,7 @@ const CampaignBuilder: React.FC = () => {
 
     return (
         <>
-            <ToastContainer />
-            <div className="sticky top-16 z-50 h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4">
+            <div className="sticky top-16 z-50 h-1rem bg-white border-b border-gray-200 flex items-center justify-between px-4 border-t-1 border-[#ddd]">
                 <span className="text-sm font-medium text-gray-800">
                     {`${currentTemplate.category}/${currentTemplate.subCategory}`}
                 </span>
@@ -95,7 +94,7 @@ const CampaignBuilder: React.FC = () => {
 
 
             {currentTemplate.category === 'Onsite Action' && (
-                <div className="flex bg-gray-100">
+                <div className="flex bg-gray-100 h-[100vh]">
                     {currentTemplate?.templateId?.slug === 'offer' && <Offer 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
