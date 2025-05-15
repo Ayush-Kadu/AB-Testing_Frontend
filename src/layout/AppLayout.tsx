@@ -19,7 +19,7 @@ const LayoutContent: React.FC = () => {
         } ${isMobileOpen ? "ml-0" : ""}`}
       >
         <AppHeader />
-        <div className=" mx-auto max-w-(--breakpoint-2xl) ">
+        <div className=" mx-auto max-w-[1050px] ">
           <Outlet />
         </div>
       </div>
