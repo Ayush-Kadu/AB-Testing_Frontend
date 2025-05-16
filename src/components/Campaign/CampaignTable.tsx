@@ -48,6 +48,7 @@ const CampaignTable = () => {
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: null | HTMLElement }>({});
     const [campaignLimit, setCampaignLimit] = useState<number>(0);
+    const [userRole, setUserRole] = useState<string>("");
 
 
     useEffect(() => {
@@ -56,6 +57,7 @@ const CampaignTable = () => {
                 const user: any = await Me();
                 const NoOfCompaign = user?.user?.subscription?.packageDetails?.noOfCampaign;
                 setCampaignLimit(NoOfCompaign);
+                setUserRole(user?.user?.role);
             } catch (error) {
                 console.error("Error fetching user info:", error);
             }
@@ -96,7 +98,7 @@ const CampaignTable = () => {
     };
 
     const handleCreateCampaign = () => {
-        if (totalRecords >= campaignLimit) {
+        if (userRole === "user" && totalRecords >= campaignLimit) {
             toast.error("Your limit is over to create a campaign.");
             return;
         }
