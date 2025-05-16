@@ -95,173 +95,259 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     };
 
     const getScript = () => {
-        try {
-            const trigger = getTrigger(currentTemplate);
-            // Map Tailwind classes to CSS values
-            const fontSizeMap: { [key: string]: string } = {
-                'text-xs': '0.75rem',
-                'text-sm': '0.875rem',
-                'text-base': '1rem',
-                'text-lg': '1.125rem',
-                'text-xl': '1.25rem',
-                'text-2xl': '1.5rem',
-                'text-3xl': '1.875rem',
-                'text-4xl': '2.25rem',
-            };
+    try {
+        const trigger = getTrigger(currentTemplate);
+        // Map Tailwind classes to CSS values
+        const fontSizeMap: { [key: string]: string } = {
+            'text-xs': '0.75rem',
+            'text-sm': '0.875rem',
+            'text-base': '1rem',
+            'text-lg': '1.125rem',
+            'text-xl': '1.25rem',
+            'text-2xl': '1.5rem',
+            'text-3xl': '1.875rem',
+            'text-4xl': '2.25rem',
+        };
 
-            const fontWeightMap: { [key: string]: string } = {
-                'font-normal': '400',
-                'font-medium': '500',
-                'font-semibold': '600',
-                'font-bold': '700',
-                'font-extrabold': '800',
-            };
+        const fontWeightMap: { [key: string]: string } = {
+            'font-normal': '400',
+            'font-medium': '500',
+            'font-semibold': '600',
+            'font-bold': '700',
+            'font-extrabold': '800',
+        };
 
-            // Escape content strings to prevent XSS
-            const escapeString = (str: string) => {
-                return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
-            };
-            return `
-                (function () {
-                    try {
-                        var popUpShown = false;
-                        function main() {
-                            if (popUpShown) return;
-                            popUpShown = true;
-                            
-                            document.body.style.overflow = 'hidden';
-                            const overlay = document.createElement('div');
-                            overlay.setAttribute('data-popup', 'true');
-                            overlay.style.cssText = \`
-                                position: fixed;
-                                top: 0;
-                                left:0;
-                                width: 100vw;
-                                height: 100vh;
-                                background-color: rgba(0, 0, 0, 0.5);
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                z-index: 99999999;
-                            \`;
-
-                            const container = document.createElement('div');
-                            container.style.cssText = \`
-                                display: flex;
-                                border-radius: 1rem;
-                                width: 90%;
-                                max-width: 600px;
-                                overflow: hidden;
-                                box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-                            \`;
-
-                            const leftSection = document.createElement('div');
-                            leftSection.style.cssText = \`
-                                width: 50%;
-                                padding: 2rem;
-                                background-color: #FFFFFF;
-                                display: flex;
-                                flex-direction: column;
-                                justify-content: space-between;
-                            \`;
-
-                            const welcomeText = document.createElement('div');
-                            welcomeText.style.cssText = \`
-                                color: ${styles.welcomeText.color};
-                                font-size: ${fontSizeMap[styles.welcomeText.fontSize] || '0.875rem'};
-                                font-weight: ${fontWeightMap[styles.welcomeText.fontFamily] || '600'};
-                                text-transform: uppercase;
-                            \`;
-                            welcomeText.textContent = '${escapeString(content.welcomeText)}';
-
-                            const headline = document.createElement('div');
-                            headline.style.cssText = \`
-                                color: ${styles.heading.color};
-                                font-size: ${fontSizeMap[styles.heading.fontSize] || '1.875rem'};
-                                font-weight: ${fontWeightMap[styles.heading.fontFamily] || styles.heading.fontWeight || '700'};
-                                margin-top: 0.5rem;
-                            \`;
-                            headline.textContent = '${escapeString(content.heading)}';
-
-                            const subtext = document.createElement('div');
-                            subtext.style.cssText = \`
-                                color: ${styles.subheading.color};
-                                font-size: ${fontSizeMap[styles.subheading.fontSize] || '1rem'};
-                                font-weight: ${fontWeightMap[styles.subheading.fontFamily] || styles.subheading.fontWeight || '300'};
-                                margin-top: 1rem;
-                                border-top: 1px dashed #E5E7EB;
-                                padding-top: 1rem;
-                            \`;
-                            subtext.textContent = '${escapeString(content.subheading)}';
-
-                            const ctaBtn = document.createElement('button');
-                            ctaBtn.textContent = '${escapeString(content.buttonText)}';
-                            ctaBtn.style.cssText = \`
-                                background-color: ${styles.buttonText.buttonColor};
-                                color: ${styles.buttonText.color};
-                                font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'};
-                                font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'};
-                                padding: 0.5rem 1rem;
-                                border-radius: 0.5rem;
-                                border: none;
-                                cursor: pointer;
-                                margin-top: 1.5rem;
-                            \`;
-
-                            const rightSection = document.createElement('div');
-                            rightSection.style.cssText = \`
-                                width: 50%;
-                                background-image: url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/new_products.jpg");
-                                background-repeat: no-repeat;
-                                background-size: cover;
-                                background-position: center;
-                            \`;
-
-                            const closeBtn = document.createElement('div');
-                            closeBtn.innerHTML = '×';
-                            closeBtn.style.cssText = \`
-                                position: absolute;
-                                top: 0.5rem;
-                                right: 0.75rem;
-                                font-size: 1.5rem;
-                                cursor: pointer;
-                                color: #fff;
-                            \`;
-
-                            closeBtn.onclick = () => {
-                                document.body.style.overflow = '';
-                                overlay.remove();
-                                popUpShown = false;
-                            };
-
-                            leftSection.appendChild(welcomeText);
-                            leftSection.appendChild(headline);
-                            leftSection.appendChild(subtext);
-                            leftSection.appendChild(ctaBtn);
-                            container.appendChild(leftSection);
-                            container.appendChild(rightSection);
-                            container.appendChild(closeBtn);
-                            overlay.appendChild(container);
-                            document.body.appendChild(overlay);
-                        }
-
-                        if (document.readyState === 'loading') {
-                            document.addEventListener('DOMContentLoaded', function () {
-                                ${trigger}
-                            });
-                        } else {
-                            ${trigger}
-                        }
-                    } catch (error) {
-                        console.error('Popup initialization failed:', error);
+        // Escape content strings to prevent XSS
+        const escapeString = (str: string) => {
+            return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
+        };
+        return `
+            (function () {
+                try {
+                    var popUpShown = false;
+                    var completelyClosed = false;
+                    
+                    // Check localStorage for completely closed state
+                    if (localStorage.getItem('popupCompletelyClosed') === 'true') {
+                        return;
                     }
-                })();
-            `;
-        } catch (error) {
-            console.error('Error generating popup script:', error);
-            return '';
-        }
-    };
+                    
+                    function createMiniButton() {
+                        const miniBtnContainer = document.createElement('div');
+                        miniBtnContainer.style.cssText = \`
+                            position: fixed;
+                            bottom: 20px;
+                            left: 20px;
+                            display: flex;
+                            align-items: center;
+                            background-color: ${styles.buttonText.buttonColor};
+                            color: ${styles.buttonText.color};
+                            border-radius: 0.5rem;
+                            overflow: hidden;
+                            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                            z-index: 99999998;
+                        \`;
+                        
+                        const miniBtn = document.createElement('button');
+                        miniBtn.textContent = 'Show new products';
+                        miniBtn.style.cssText = \`
+                            font-size: 0.875rem;
+                            font-weight: 500;
+                            padding: 0.5rem 1rem;
+                            border: none;
+                            background: transparent;
+                            color: inherit;
+                            cursor: pointer;
+                        \`;
+                        
+                        const divider = document.createElement('span');
+                        divider.style.cssText = \`
+                            width: 1px;
+                            height: 20px;
+                            background-color: rgba(255,255,255,0.3);
+                        \`;
+                        
+                        const permanentCloseBtn = document.createElement('button');
+                        permanentCloseBtn.innerHTML = '×';
+                        permanentCloseBtn.style.cssText = \`
+                            font-size: 1rem;
+                            font-weight: bold;
+                            padding: 0 0.75rem;
+                            height: 100%;
+                            border: none;
+                            background: transparent;
+                            color: inherit;
+                            cursor: pointer;
+                            display: flex;
+                            align-items: center;
+                        \`;
+                        permanentCloseBtn.title = 'Permanently close';
+                        
+                        miniBtn.onclick = () => {
+                            main();
+                            miniBtnContainer.remove();
+                        };
+                        
+                        permanentCloseBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            completelyClosePopup();
+                            miniBtnContainer.remove();
+                        };
+                        
+                        miniBtnContainer.appendChild(miniBtn);
+                        miniBtnContainer.appendChild(divider);
+                        miniBtnContainer.appendChild(permanentCloseBtn);
+                        document.body.appendChild(miniBtnContainer);
+                    }
+                    
+                    function completelyClosePopup() {
+                        completelyClosed = true;
+                        localStorage.setItem('popupCompletelyClosed', 'true');
+                        const overlay = document.querySelector('div[data-popup="true"]');
+                        if (overlay) overlay.remove();
+                        document.body.style.overflow = '';
+                    }
+                    
+                    function main() {
+                        if (popUpShown || completelyClosed) return;
+                        popUpShown = true;
+                        
+                        document.body.style.overflow = 'hidden';
+                        const overlay = document.createElement('div');
+                        overlay.setAttribute('data-popup', 'true');
+                        overlay.style.cssText = \`
+                            position: fixed;
+                            top: 0;
+                            left:0;
+                            width: 100vw;
+                            height: 100vh;
+                            background-color: rgba(0, 0, 0, 0.5);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            z-index: 99999999;
+                        \`;
+
+                        const container = document.createElement('div');
+                        container.style.cssText = \`
+                            display: flex;
+                            border-radius: 1rem;
+                            width: 90%;
+                            max-width: 600px;
+                            overflow: hidden;
+                            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+                            position: relative;
+                        \`;
+
+                        const leftSection = document.createElement('div');
+                        leftSection.style.cssText = \`
+                            width: 50%;
+                            padding: 2rem;
+                            background-color: #FFFFFF;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                        \`;
+
+                        const welcomeText = document.createElement('div');
+                        welcomeText.style.cssText = \`
+                            color: ${styles.welcomeText.color};
+                            font-size: ${fontSizeMap[styles.welcomeText.fontSize] || '0.875rem'};
+                            font-weight: ${fontWeightMap[styles.welcomeText.fontFamily] || '600'};
+                            text-transform: uppercase;
+                        \`;
+                        welcomeText.textContent = '${escapeString(content.welcomeText)}';
+
+                        const headline = document.createElement('div');
+                        headline.style.cssText = \`
+                            color: ${styles.heading.color};
+                            font-size: ${fontSizeMap[styles.heading.fontSize] || '1.875rem'};
+                            font-weight: ${fontWeightMap[styles.heading.fontFamily] || styles.heading.fontWeight || '700'};
+                            margin-top: 0.5rem;
+                        \`;
+                        headline.textContent = '${escapeString(content.heading)}';
+
+                        const subtext = document.createElement('div');
+                        subtext.style.cssText = \`
+                            color: ${styles.subheading.color};
+                            font-size: ${fontSizeMap[styles.subheading.fontSize] || '1rem'};
+                            font-weight: ${fontWeightMap[styles.subheading.fontFamily] || styles.subheading.fontWeight || '300'};
+                            margin-top: 1rem;
+                            border-top: 1px dashed #E5E7EB;
+                            padding-top: 1rem;
+                        \`;
+                        subtext.textContent = '${escapeString(content.subheading)}';
+
+                        const ctaBtn = document.createElement('button');
+                        ctaBtn.textContent = '${escapeString(content.buttonText)}';
+                        ctaBtn.style.cssText = \`
+                            background-color: ${styles.buttonText.buttonColor};
+                            color: ${styles.buttonText.color};
+                            font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'};
+                            font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'};
+                            padding: 0.5rem 1rem;
+                            border-radius: 0.5rem;
+                            border: none;
+                            cursor: pointer;
+                            margin-top: 1.5rem;
+                        \`;
+
+                        const rightSection = document.createElement('div');
+                        rightSection.style.cssText = \`
+                            width: 50%;
+                            background-image: url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/new_products.jpg");
+                            background-repeat: no-repeat;
+                            background-size: cover;
+                            background-position: center;
+                        \`;
+
+                        const closeBtn = document.createElement('div');
+                        closeBtn.innerHTML = '×';
+                        closeBtn.style.cssText = \`
+                            position: absolute;
+                            top: 0.75rem;
+                            right: 0.75rem;
+                            font-size: 1.5rem;
+                            cursor: pointer;
+                            color: #6B7280;
+                            z-index: 10;
+                        \`;
+
+                        closeBtn.onclick = () => {
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                            popUpShown = false;
+                            createMiniButton();
+                        };
+
+                        leftSection.appendChild(welcomeText);
+                        leftSection.appendChild(headline);
+                        leftSection.appendChild(subtext);
+                        leftSection.appendChild(ctaBtn);
+                        container.appendChild(leftSection);
+                        container.appendChild(rightSection);
+                        container.appendChild(closeBtn);
+                        overlay.appendChild(container);
+                        document.body.appendChild(overlay);
+                    }
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', function () {
+                            ${trigger}
+                        });
+                    } else {
+                        ${trigger}
+                    }
+                } catch (error) {
+                    console.error('Popup initialization failed:', error);
+                }
+            })();
+        `;
+    } catch (error) {
+        console.error('Error generating popup script:', error);
+        return '';
+    }
+};
 
     return (
         <div className="flex flex-col md:flex-row w-full">
