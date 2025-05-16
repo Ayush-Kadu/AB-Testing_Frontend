@@ -1,0 +1,284 @@
+import { useImperativeHandle, forwardRef, useState, useEffect, ForwardedRef } from 'react';
+import EditorPanel from '../../EditorPanel';
+import { getTrigger } from '../../../CampaignUtils/triggers';
+import WireFrame from '../../WireFrame';
+
+const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
+    const { currentTemplate } = props;
+    const [selectedElement, setSelectedElement] = useState<any>(null);
+    const [content, setContent] = useState<any>({
+        paintHeading: "BLACK FRIDAY",
+        heading: "DEALS HAVE ARRIVED",
+        subheading: "SPECIAL OFFERS UP TO 50% OFF",
+        buttonText: "Explore Offers",
+        secondaryButtonText: "Get Your 50% Discount Now!"
+    });
+
+    const [styles, setStyles] = useState<any>({
+        paintHeading: {
+            color: "#FFFFFF",
+            fontSize: "text-5xl",
+            fontFamily: "custom-bernard"
+        },
+        heading: {
+            color: "#FFFFFF",
+            fontSize: "text-5xl",
+            fontFamily: "custom-bernard"
+        },
+        subheading: {
+            color: "#FFFFFF",
+            fontSize: "text-base",
+            fontFamily: "font-normal"
+        },
+        buttonText: {
+            color: "#FFFFFF",
+            fontSize: "text-base",
+            fontFamily: "font-semibold"
+        },
+        secondaryButtonText: {
+            color: "#FFFFFF",
+            fontSize: "text-base",
+            fontFamily: "font-semibold"
+        }
+    });
+
+    const fontSizeOptions: any = [
+        { label: "Extra Small", value: "text-xs" },
+        { label: "Small", value: "text-sm" },
+        { label: "Base", value: "text-base" },
+        { label: "Large", value: "text-lg" },
+        { label: "Extra Large", value: "text-xl" },
+        { label: "2XL", value: "text-2xl" },
+        { label: "3XL", value: "text-3xl" },
+        { label: "4XL", value: "text-4xl" }
+    ];
+
+    const fontFamilyOptions: any = [
+        { label: "Normal", value: "font-normal" },
+        { label: "Medium", value: "font-medium" },
+        { label: "Semi Bold", value: "font-semibold" },
+        { label: "Bold", value: "font-bold" },
+        { label: "Extra Bold", value: "font-extrabold" }
+    ];
+
+    useEffect(() => {
+        if (currentTemplate.hasContent) {
+            if (currentTemplate.content) {
+                setContent(currentTemplate.content);
+            }
+            if (currentTemplate.styles) {
+                setStyles(currentTemplate.styles);
+            }
+        }
+    }, [currentTemplate]);
+
+    useImperativeHandle(contentRef, () => ({
+        getData: () => ({ content, styles, popUpContent: getScript() })
+    }));
+
+    const handleSelect = (element: any) => {
+        setSelectedElement(element);
+    };
+
+    const handleContentChange = (element: any, value: any) => {
+        setContent((prev: any) => ({
+            ...prev,
+            [element]: value
+        }));
+    };
+
+    const handleStyleChange = (element: any, styleType: any, value: any) => {
+        setStyles((prev: any) => ({
+            ...prev,
+            [element]: {
+                ...prev[element],
+                [styleType]: value
+            }
+        }));
+    };
+
+    const getScript = (): string => {
+        const trigger = getTrigger(currentTemplate);
+
+        const scriptData = `
+            (function () {
+                var popUpShown = false;
+                function main() {
+                    document.body.style.overflow = 'hidden';
+                    const overlay = document.createElement('div');
+                    overlay.setAttribute('data-popup', 'true');
+                    overlay.style.position = 'fixed';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100vw';
+                    overlay.style.height = '100vh';
+                    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                    overlay.style.display = 'flex';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.zIndex = '99999999';
+
+                    const container = document.createElement('div');
+                    container.style.backgroundImage = 'url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/693e81f12d39ec28b2f3fc913a47acfaddb7ac70.jpg")';
+                    container.style.backgroundRepeat = 'no-repeat';
+                    container.style.backgroundSize = 'cover';
+                    container.style.backgroundPosition = 'center';
+                    container.style.borderRadius = '1rem';
+                    container.style.padding = '2rem';
+                    container.style.width = '90%';
+                    container.style.maxWidth = '400px';
+                    container.style.textAlign = 'center';
+                    container.style.position = 'relative';
+                    container.style.overflow = 'hidden';
+                    container.style.boxShadow = '0 0 20px rgba(0, 0, 0, 0.3)';
+
+                    const paintHeading = document.createElement('div');
+                    paintHeading.style.whiteSpace = 'pre-wrap';
+                    paintHeading.style.color = '${styles.paintHeading.color}';
+                    paintHeading.style.fontSize = '2.5rem';
+                    paintHeading.style.fontFamily = '${styles.paintHeading.fontFamily === 'custom-bernard' ? 'Bernard MT Condensed, sans-serif' : 'inherit'}';
+                    paintHeading.style.marginBottom = '1rem';
+                    paintHeading.style.marginTop = '3rem';
+                    paintHeading.style.backgroundImage = 'url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/svgviewer-output.svg")';
+                    paintHeading.style.backgroundRepeat = 'no-repeat';
+                    paintHeading.style.backgroundSize = 'cover';
+                    paintHeading.style.backgroundPosition = 'center';
+                    paintHeading.innerHTML = '${content.paintHeading}';
+
+                    const headline = document.createElement('div');
+                    headline.style.whiteSpace = 'pre-wrap';
+                    headline.style.color = '${styles.heading.color}';
+                    headline.style.fontSize = '2.5rem';
+                    headline.style.fontFamily = '${styles.heading.fontFamily === 'custom-bernard' ? 'Bernard MT Condensed, sans-serif' : 'inherit'}';
+                    headline.style.marginBottom = '1rem';
+                    headline.innerHTML = '${content.heading}';
+
+                    const subtext = document.createElement('div');
+                    subtext.style.color = '${styles.subheading.color}';
+                    subtext.style.fontSize = '1rem';
+                    subtext.style.fontFamily = 'Poppins, sans-serif';
+                    subtext.style.marginBottom = '1.5rem';
+                    subtext.textContent = '${content.subheading}';
+
+                    const ctaBtn = document.createElement('button');
+                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.style.backgroundColor = '#5CE1E6';
+                    ctaBtn.style.color = '${styles.buttonText.color}';
+                    ctaBtn.style.fontSize = '1rem';
+                    ctaBtn.style.fontWeight = '600';
+                    ctaBtn.style.padding = '0.75rem 1.5rem';
+                    ctaBtn.style.borderRadius = '0.5rem';
+                    ctaBtn.style.border = 'none';
+                    ctaBtn.style.cursor = 'pointer';
+                    ctaBtn.style.width = '100%';
+
+                    const closeBtn = document.createElement('div');
+                    closeBtn.innerHTML = '×';
+                    closeBtn.style.position = 'absolute';
+                    closeBtn.style.top = '0.5rem';
+                    closeBtn.style.right = '0.75rem';
+                    closeBtn.style.fontSize = '1.5rem';
+                    closeBtn.style.cursor = 'pointer';
+                    closeBtn.style.color = '#fff';
+
+                    closeBtn.onclick = () => {
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                    };
+
+                    container.appendChild(paintHeading);
+                    container.appendChild(headline);
+                    container.appendChild(subtext);
+                    container.appendChild(secondaryButton);
+                    container.appendChild(ctaBtn);
+                    container.appendChild(closeBtn);
+                    overlay.appendChild(container);
+                    document.body.appendChild(overlay);
+                    popUpShown = true;
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function () {
+                        ${trigger}
+                    });
+                } else {
+                    ${trigger}
+                }
+            })();
+        `;
+        return scriptData;
+    };
+
+    return (
+        <div className="flex flex-col md:flex-row w-full">
+            <WireFrame>
+                <div className="relative bg-black rounded-lg shadow-lg p-8 w-96 text-center overflow-hidden"
+                    style={{
+                        backgroundImage: `url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/693e81f12d39ec28b2f3fc913a47acfaddb7ac70.jpg")`,
+                        backgroundRepeat: 'no-repeat',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                    }}
+                >
+                    <div
+                        className={`w-full ${styles.paintHeading.fontSize} ${styles.paintHeading.fontFamily} mb-2 mt-6 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'paintHeading' ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{
+                            color: styles.paintHeading.color,
+                            width: '334.76px',
+                            left: 'calc(50% - 334.76px/2 - 0.07px)',
+                            top: '36.06%',
+                            backgroundImage: `url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/svgviewer-output.svg")`,
+                            backgroundRepeat: 'no-repeat',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}
+                        onClick={() => handleSelect('paintHeading')}
+                    >
+                        {content.paintHeading}
+                    </div>
+
+                    <div
+                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-2 mt-6 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{ color: styles.heading.color }}
+                        onClick={() => handleSelect('heading')}
+                    >
+                        {content.heading}
+                    </div>
+
+                    <div
+                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-6 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{
+                            color: styles.subheading.color,
+                            fontFamily: 'Poppins, sans-serif',
+                        }}
+                        onClick={() => handleSelect('subheading')}
+                    >
+                        {content.subheading}
+                    </div>
+
+                    <button
+                        className={`w-full bg-teal-400 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-3 px-6 rounded-lg hover:bg-teal-500 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{ color: styles.buttonText.color }}
+                        onClick={() => handleSelect('buttonText')}
+                    >
+                        {content.buttonText}
+                    </button>
+                </div>
+            </WireFrame>
+
+            <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
+                <EditorPanel
+                    selectedElement={selectedElement}
+                    content={content}
+                    styles={styles}
+                    fontSizeOptions={fontSizeOptions}
+                    fontFamilyOptions={fontFamilyOptions}
+                    onContentChange={handleContentChange}
+                    onStyleChange={handleStyleChange}
+                />
+            </div>
+        </div>
+    );
+});
+
+export default BlackFriday;

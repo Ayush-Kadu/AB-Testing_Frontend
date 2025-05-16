@@ -783,3 +783,16 @@ span.flatpickr-weekday,
 }
 
 .css-1eesao3{overflow-y:hidden;} */
+
+
+
+
+@font-face {
+  font-family: 'Bernard MT Condensed';
+  src: url('/fonts/bernard-mt-condensed.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+.custom-bernard {
+  font-family: 'Bernard MT Condensed', sans-serif;
+}

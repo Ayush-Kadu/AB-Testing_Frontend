@@ -14,10 +14,35 @@ const TemplateDetails = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>("");
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>("");
+    const [selectedGoal, setSelectedGoal] = useState<any>("");
+    const [selectedIndustry, setSelectedIndustry] = useState<any>("");
     const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [imageError, setImageError] = useState<string | null>(null);
+
+    const goals = [
+        { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
+        { display: "Grow average order value", value: "grow-average-order-value" },
+        { display: "Collect feedback", value: "collect-feedback" },
+        { display: "Guide your visitors", value: "guide-your-visitors" },
+        { display: "Boost conversions", value: "boost-conversions" },
+        { display: "Increase sales", value: "increase-sales" }
+    ];
+
+    const industries = [
+        { display: "E-commerce", value: "ecommerce" },
+        { display: "Healthcare", value: "healthcare" },
+        { display: "Education", value: "education" },
+        { display: "Real Estate", value: "real-estate" },
+        { display: "Finance", value: "finance" },
+        { display: "Travel & Hospitality", value: "travel-hospitality" },
+        { display: "Fitness & Wellness", value: "fitness-wellness" },
+        { display: "Food & Beverage", value: "food-beverage" },
+        { display: "Marketing & Advertising", value: "marketing-advertising" }
+    ];
+
+
 
     const onImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -118,8 +143,12 @@ const TemplateDetails = () => {
                 setValue('templateName', template?.data?.templateName)
                 setValue('subCategory', template?.data?.subCategory)
                 setValue('category', template?.data?.category)
+                setValue('goal', template?.data?.goal)
+                setValue('industry', template?.data?.industry)
                 setSelectedCategory(template?.data?.category)
                 setSelectedSubCategory(template?.data?.subCategory)
+                setSelectedGoal(template?.data?.goal)
+                setSelectedIndustry(template?.data?.industry)
                 if (template?.data?.previewImage) {
                     setPreviewUrl(template.data.previewImage);
                 }
@@ -138,6 +167,13 @@ const TemplateDetails = () => {
         formData.append("subCategory", selectedSubCategory);
         formData.append('previewImage', previewUrl || "")
         formData.append('status', status || "")
+
+        if(selectedGoal){
+            formData.append('goal', selectedGoal)
+        }
+        if(selectedIndustry){
+            formData.append('industry', selectedIndustry)
+        }
 
         if (selectedImage) {
             formData.append("templateImage", selectedImage);
@@ -224,6 +260,47 @@ const TemplateDetails = () => {
                             ))}
                         </select>
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
+                    </div>
+
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Goal
+                        </label>
+                        <select
+                            {...register("goal")}
+                            value={selectedGoal || ""}
+                            onChange={(e) => setSelectedGoal(e.target.value)}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Goal</option>
+                            {goals.map((goal: any) => (
+                                <option key={goal.value} value={goal.value}>
+                                    {goal.display}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.goal && <p className="text-red-500 text-sm mt-1">{errors.goal.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Industry
+                        </label>
+                        <select
+                            {...register("industry", { required: "Subcategory is required" })}
+                            value={selectedIndustry || ""}
+                            onChange={(e) => setSelectedIndustry(e.target.value)}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Industry</option>
+                            {industries.map((industry: any) => (
+                                <option key={industry.value} value={industry.value}>
+                                    {industry.display}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.industry && <p className="text-red-500 text-sm mt-1">{errors.industry.message as string}</p>}
                     </div>
 
                     <div>

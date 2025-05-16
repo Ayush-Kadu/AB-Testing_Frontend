@@ -9,6 +9,7 @@ import WelcomeMat from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
 import ContentUnlock from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1';
 import FloatingBar from './Templates/OnsiteAction/LightBoxPopup/FloatingBar';
 import CountdownTimer from './Templates/OnsiteAction/LightBoxPopup/CountDownTimer';
+import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -116,6 +117,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'countdown_timer' && <CountdownTimer 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'black_friday' && <BlackFriday 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}

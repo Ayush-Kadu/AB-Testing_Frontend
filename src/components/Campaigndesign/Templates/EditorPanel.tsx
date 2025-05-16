@@ -32,7 +32,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
               value={content[selectedElement]}
               onChange={(e) => onContentChange(selectedElement, e.target.value)}
-              rows={selectedElement === "heading" ? 3 : 2}
+              rows={3}
             />
           </div>
 
