@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {  ArrowRight, Tag } from 'lucide-react';
+import { ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -60,7 +60,7 @@ const TemplateTable: React.FC = () => {
     const [selectedCategory, setSelectedCategory] = useState<any>('')
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>('')
     const [filteredActions, setFilteredActions] = useState<any>([]);
-    const [searchTerm, setSearchTerm ] = useState<any>('')
+    const [searchTerm, setSearchTerm] = useState<any>('')
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
 
 
@@ -79,26 +79,26 @@ const TemplateTable: React.FC = () => {
         const timer = setTimeout(() => {
             setDebouncedSearchTerm(searchTerm);
         }, 1500); // Debounce time of 1500ms
-    
+
         // Cleanup the timeout if the searchTerm changes again before 1500ms.
         return () => clearTimeout(timer);
-    }, [searchTerm]); 
+    }, [searchTerm]);
 
     useEffect(() => {
         fetchTemplates();
     }, [selectedCategory, selectedSubCategory, debouncedSearchTerm]);
 
-    useEffect(()=>{
-        if(category){
+    useEffect(() => {
+        if (category) {
             setSelectedCategory(category)
         }
 
-        if(subCategory){
+        if (subCategory) {
             setSelectedSubCategory(selectedSubCategory)
         }
     }, [category, subCategory])
 
-    
+
 
 
 
@@ -146,18 +146,18 @@ const TemplateTable: React.FC = () => {
 
 
 
-    const handleUse = async(templateId: any) => {
+    const handleUse = async (templateId: any) => {
         if (campaignId) {
-                const data = {
-                    templateId: templateId
-                }
-                const endpoint = `/campaign/update-campaign/${campaignId}`
-                const res: any = await apiCall.put(endpoint, data)
-                if (res.success) {
-                    navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
-                }
-            
-            
+            const data = {
+                templateId: templateId
+            }
+            const endpoint = `/campaign/update-campaign/${campaignId}`
+            const res: any = await apiCall.put(endpoint, data)
+            if (res.success) {
+                navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
+            }
+
+
         }
     }
 
@@ -226,7 +226,7 @@ const TemplateTable: React.FC = () => {
                             {/* Input */}
                             <input
                                 value={searchTerm}
-                                onChange={(e)=>setSearchTerm(e.target.value)}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 type="text"
                                 placeholder="Search..."
                                 className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-60"
@@ -344,20 +344,41 @@ const TemplateTable: React.FC = () => {
 
             {/* Modal for larger preview */}
             {selectedTemplate && (
-                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white p-8 rounded-lg shadow-lg max-w-4xl w-full">
-                        <div className="relative">
+                <div className="fixed inset-0 flex items-center justify-center z-[2147483647] p-4">
+                    {/* Blurred backdrop */}
+                    <div
+                        className="fixed inset-0"
+                        style={{
+                            backdropFilter: 'blur(4px)',
+                            WebkitBackdropFilter: 'blur(4px)',
+                            backgroundColor: 'rgba(0, 0, 0, 0.3)'
+                        }}
+                    ></div>
+
+                    {/* Modal content */}
+                    <div className="relative z-[2147483647] bg-white rounded-lg shadow-lg w-[90vw] max-w-3xl h-[80vh] flex flex-col">
+                        <div className="p-4 border-b flex justify-between items-center">
+                            <h3 className="text-lg font-medium">{selectedTemplate.templateName}</h3>
                             <button
-                                className="absolute top-2 right-2 text-white bg-gray-700 hover:bg-gray-600 rounded-full p-2"
+                                className="text-gray-500 hover:text-gray-700 rounded-full p-1"
                                 onClick={closePreview}
                             >
-                                &times;
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                             </button>
-                            <img
-                                src={selectedTemplate.previewImage}
-                                alt={selectedTemplate.templateName}
-                                className="w-full h-auto"
-                            />
+                        </div>
+                        {/* Image container with rounded corners */}
+                        <div className="overflow-auto p-4 flex-grow flex items-center justify-center rounded-lg bg-gray-50 m-4">
+                            {selectedTemplate.previewImage ? (
+                                <img
+                                    src={selectedTemplate.previewImage}
+                                    alt={selectedTemplate.templateName}
+                                    className="max-w-full max-h-full object-contain rounded-lg"
+                                />
+                            ) : (
+                                <div className="text-gray-500">No preview available</div>
+                            )}
                         </div>
                     </div>
                 </div>
