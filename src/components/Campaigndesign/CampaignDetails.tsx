@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
+import Me from "../../services/authServices";
 
 const CampaignDetails = () => {
     const { id } = useParams();
@@ -18,6 +19,7 @@ const CampaignDetails = () => {
     const [dropDownData, setDropDownData] = useState<any>([])
     const [triggerType, setTriggerType] = useState<any>('')
     const [triggerInputs, setTriggerInputs] = useState<any>({});
+    const [triggerOptions, setTriggerOptions] = useState<{ value: string; label: string }[]>([]);
     // const [dateTimeRange, setDateTimeRange] = useState({
     //     start: '',
     //     end: ''
@@ -54,43 +56,44 @@ const CampaignDetails = () => {
         getFilters()
     }, [])
 
-
-    const SelectriggerSelectOptions = [
-        { value: "Time On Page", label: "Time On Page" },
-        { value: "scroll", label: "Scroll" },
-        { value: "Exit intent", label: "Exit intent" },
-        { value: "Time On Site", label: "Time On Site" },
-        { value: "Intractive Sensor", label: "Intractive Sensor" },
-        { value: "Date And Time", label: "Date And Time" },
-    ];
-
-
-
-
-
-    const getType = async () => {
+    const getUserDataAndCampaigns = async () => {
         try {
-            const campaignType: any = await apiCall.get('/campaign/get-campaign-type')
-            if (campaignType.success) {
-                setCampaignType(campaignType.data || [])
+            const [campaignTypeRes, campaignActionRes, userRes]: any = await Promise.all([
+                apiCall.get('/campaign/get-campaign-type'),
+                apiCall.get('/campaign/get-campaign-action'),
+                Me()
+            ]);
+
+            if (campaignTypeRes.success && campaignActionRes.success) {
+                const user = userRes?.user;
+                const packageDetails = user?.subscription?.packageDetails;
+
+                // Filter campaign types
+                const category = packageDetails?.category || [];
+                const campaignTypeFiltered = campaignTypeRes.data.filter((el: any) =>
+                    category.includes(el.label)
+                );
+                setCampaignType(campaignTypeFiltered);
+
+                // Set trigger options
+                const triggerList = packageDetails?.triggerType || [];
+                const formattedTriggers = triggerList.map((type: string) => ({
+                    value: type,
+                    label: type,
+                }));
+                setTriggerOptions(formattedTriggers);
+
+                // Filter campaign actions
+                const subCategory = packageDetails?.subCategory || [];
+                const campaignActionsFiltered = campaignActionRes.data.filter((el: any) =>
+                    subCategory.includes(el.label)
+                );
+                setCampaignActions(campaignActionsFiltered);
             }
         } catch (error) {
             toast.error('Error fetching package details.');
         }
-    }
-    const getTAction = async () => {
-        try {
-            const campaignType: any = await apiCall.get('/campaign/get-campaign-action')
-            if (campaignType.success) {
-                setCampaignActions(campaignType.data || [])
-            }
-        } catch (error) {
-            toast.error('Error fetching package details.');
-        }
-    }
-
-
-
+    };
 
 
 
@@ -105,9 +108,9 @@ const CampaignDetails = () => {
 
 
     useEffect(() => {
-        getType()
-        getTAction()
-    }, [])
+        getUserDataAndCampaigns();
+    }, []);
+
 
 
     useEffect(() => {
@@ -296,13 +299,13 @@ const CampaignDetails = () => {
                             Trigger
                         </label>
                         <select
-                            {...register("triggerType")}
+                            {...register("triggerType", { required: "Trigger Type is required" })}
                             value={triggerType || ""}
                             onChange={(e) => setTriggerType(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
                             <option value="">Select Trigger Type</option>
-                            {SelectriggerSelectOptions.map((option) => (
+                            {triggerOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
                                     {option.label}
                                 </option>
@@ -314,6 +317,7 @@ const CampaignDetails = () => {
                             </p>
                         )}
                     </div>
+
                     {triggerType === 'Time On Page' && (
                         <div>
                             <label className="block text-sm font-medium text-gray-700">

@@ -14,6 +14,7 @@ import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
+import Me from "../../services/authServices";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory";
@@ -46,6 +47,22 @@ const CampaignTable = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: null | HTMLElement }>({});
+    const [campaignLimit, setCampaignLimit] = useState<number>(0);
+
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const user: any = await Me();
+                const NoOfCompaign = user?.user?.subscription?.packageDetails?.noOfCampaign;
+                setCampaignLimit(NoOfCompaign);
+            } catch (error) {
+                console.error("Error fetching user info:", error);
+            }
+        };
+        fetchUser();
+    }, []);
+
 
     useEffect(() => {
         fetchCampaignData(page + 1, rowsPerPage);
@@ -79,8 +96,13 @@ const CampaignTable = () => {
     };
 
     const handleCreateCampaign = () => {
+        if (totalRecords >= campaignLimit) {
+            toast.error("Your limit is over to create a campaign.");
+            return;
+        }
         navigate("/campaign-details");
     };
+
 
     const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, id: string) => {
         setAnchorEl({ ...anchorEl, [id]: event.currentTarget });
