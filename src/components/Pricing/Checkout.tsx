@@ -46,7 +46,8 @@ const CheckoutForm: React.FC = () => {
                         package_id: checkoutData.package_id,
                         package_name: checkoutData.plan,
                         duration: checkoutData.duration,
-                        userId: user?.user._id
+                        userId: user?.user._id,
+                        amount: checkoutData.price,
                     };
 
                     await apiCall.post("/payment/payment-verification", verificationPayload);

@@ -62,9 +62,10 @@ const PricingUI: React.FC = () => {
     };
 
     const filteredPlans = pricingPlans[activeTab].filter(plan => {
-        if (activeTab === "yearly" && plan.name === 'Free') return false;
-        return true;
-    });
+    // Hide free plans only in yearly tab
+    if (activeTab === "yearly" && plan.price === 0) return false;
+    return true;
+});
 
 
     return (
@@ -90,8 +91,9 @@ const PricingUI: React.FC = () => {
                         return (
                             <Card
                                 key={plan._id}
-                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
-                                    }`}
+                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${
+                                    isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
+                                }`}
                             >
                                 <CardContent>
                                     <Typography variant="h6" className="font-bold">
@@ -106,8 +108,9 @@ const PricingUI: React.FC = () => {
                                     <Button
                                         variant="contained"
                                         fullWidth
-                                        className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
-                                            } text-white`}
+                                        className={`mt-4 ${
+                                            isActive ? "bg-green-600" : "bg-indigo-700"
+                                        } text-white`}
                                         onClick={() =>
                                             handleSubscribe(plan._id, plan.name, plan.price)
                                         }
