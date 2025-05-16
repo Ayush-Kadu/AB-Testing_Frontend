@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef  } from 'react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import EmailCampaignBuilder from './SendAction/EmailCampaign';
 import Offer from './Templates/OnsiteAction/LightBoxPopup/Offer';
 import SidebarOffer from './Templates/OnsiteAction/LightBoxPopup/SidebarOffer';

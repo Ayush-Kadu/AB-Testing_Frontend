@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, ArrowRight, Tag } from 'lucide-react';
+import {  ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';

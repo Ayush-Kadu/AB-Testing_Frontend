@@ -62,12 +62,12 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     ];
 
     useEffect(() => {
-        if (currentTemplate.hasContent) {
-            if (currentTemplate.content) {
+        if (currentTemplate?.hasContent) {
+            if (currentTemplate?.content) {
                 setContent(currentTemplate.content);
             }
-            if (currentTemplate.styles) {
-                setStyles(currentTemplate.styles);
+            if (currentTemplate?.styles) {
+                setStyles(currentTemplate?.styles);
             }
         }
     }, [currentTemplate]);
