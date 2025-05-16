@@ -10,6 +10,7 @@ import ContentUnlock from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1
 import FloatingBar from './Templates/OnsiteAction/LightBoxPopup/FloatingBar';
 import CountdownTimer from './Templates/OnsiteAction/LightBoxPopup/CountDownTimer';
 import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
+import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -121,6 +122,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'black_friday' && <BlackFriday 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'new_products' && <NewProducts 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}
