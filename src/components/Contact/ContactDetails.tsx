@@ -265,6 +265,30 @@ const ContactDetails = () => {
                             <Box component="span" sx={{ color: "#5F6368" }}>
                                 {contact.location?.city}, {contact.location?.state}, {contact.location?.country}
                             </Box>
+
+                        </Typography>
+                        <Typography variant="body1" sx={{ mt: 2, mb: 3 }}>
+                            <Box display="flex" justifyContent="center">
+                                <Box display="flex" alignItems="center" gap={4}>
+                                    <Box display="flex" alignItems="center">
+                                        <Box component="span" sx={{ color: "#202124", fontWeight: 500, mr: 0.5 }}>
+                                            Visit:
+                                        </Box>
+                                        <Box component="span" sx={{ color: "#5F6368" }}>
+                                            {contact?.userVisitors?.length}
+                                        </Box>
+                                    </Box>
+
+                                    <Box display="flex" alignItems="center">
+                                        <Box component="span" sx={{ color: "#202124", fontWeight: 500, mr: 0.5 }}>
+                                            Conversions:
+                                        </Box>
+                                        <Box component="span" sx={{ color: "#5F6368" }}>
+                                            {contact?.conversions?.length}
+                                        </Box>
+                                    </Box>
+                                </Box>
+                            </Box>
                         </Typography>
 
 
