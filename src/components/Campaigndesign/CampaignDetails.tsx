@@ -56,6 +56,16 @@ const CampaignDetails = () => {
         getFilters()
     }, [])
 
+
+    const SelectriggerSelectOptions = [
+        { value: "Time On Page", label: "Time On Page" },
+        { value: "scroll", label: "Scroll" },
+        { value: "Exit intent", label: "Exit intent" },
+        { value: "Time On Site", label: "Time On Site" },
+        { value: "Intractive Sensor", label: "Intractive Sensor" },
+        { value: "Date And Time", label: "Date And Time" },
+    ];
+
     const getUserDataAndCampaigns = async () => {
         try {
             const [campaignTypeRes, campaignActionRes, userRes]: any = await Promise.all([
@@ -66,29 +76,37 @@ const CampaignDetails = () => {
 
             if (campaignTypeRes.success && campaignActionRes.success) {
                 const user = userRes?.user;
+                const role = user?.role;
                 const packageDetails = user?.subscription?.packageDetails;
 
-                // Filter campaign types
-                const category = packageDetails?.category || [];
-                const campaignTypeFiltered = campaignTypeRes.data.filter((el: any) =>
-                    category.includes(el.label)
-                );
-                setCampaignType(campaignTypeFiltered);
+                if (role === "admin") {
+                    setCampaignType(campaignTypeRes.data);
+                    const formattedTriggers = SelectriggerSelectOptions.map((type) => ({
+                        value: type.value,
+                        label: type.label,
+                    }));
+                    setTriggerOptions(formattedTriggers);
+                    setCampaignActions(campaignActionRes.data);
+                } else {
+                    const category = packageDetails?.category || [];
+                    const campaignTypeFiltered = campaignTypeRes.data.filter((el: any) =>
+                        category.includes(el.label)
+                    );
+                    setCampaignType(campaignTypeFiltered);
 
-                // Set trigger options
-                const triggerList = packageDetails?.triggerType || [];
-                const formattedTriggers = triggerList.map((type: string) => ({
-                    value: type,
-                    label: type,
-                }));
-                setTriggerOptions(formattedTriggers);
+                    const triggerList = packageDetails?.triggerType || [];
+                    const formattedTriggers = triggerList.map((type: string) => ({
+                        value: type,
+                        label: type,
+                    }));
+                    setTriggerOptions(formattedTriggers);
 
-                // Filter campaign actions
-                const subCategory = packageDetails?.subCategory || [];
-                const campaignActionsFiltered = campaignActionRes.data.filter((el: any) =>
-                    subCategory.includes(el.label)
-                );
-                setCampaignActions(campaignActionsFiltered);
+                    const subCategory = packageDetails?.subCategory || [];
+                    const campaignActionsFiltered = campaignActionRes.data.filter((el: any) =>
+                        subCategory.includes(el.label)
+                    );
+                    setCampaignActions(campaignActionsFiltered);
+                }
             }
         } catch (error) {
             toast.error('Error fetching package details.');
