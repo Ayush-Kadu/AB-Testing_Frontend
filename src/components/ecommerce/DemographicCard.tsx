@@ -114,7 +114,7 @@ export default function DemographicCard() {
             : 0;
 
           return (
-            <div key={index} className="flex items-center justify-between mt-4">
+            <div key={index} className="flex items-center justify-between mt-4 px-4">
               <div className="flex items-center gap-3">
                 <div>
                   <p className="font-semibold text-gray-800 text-theme-sm dark:text-white/90">
