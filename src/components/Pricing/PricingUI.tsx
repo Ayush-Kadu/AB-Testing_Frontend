@@ -18,36 +18,42 @@ const PricingUI: React.FC = () => {
     const [activeTab, setActiveTab] = useState<"monthly" | "yearly">("monthly");
     const [pricingPlans, setPricingPlans] = useState<{ monthly: any[]; yearly: any[] }>({ monthly: [], yearly: [] });
     const [activeSubscription, setActiveSubscription] = useState<string | null>(null);
+    console.log('activeSubscription: ', activeSubscription);
     const [activeDuration, setActiveDuration] = useState<string | null>(null);
+    console.log('activeDuration: ', activeDuration);
     const navigate = useNavigate();
 
     useEffect(() => {
-        const fetchPlans = async () => {
+        const fetchPlansAndSubscription = async () => {
             try {
                 const response: any = await apiCall.get("/pricing/get-packages");
-                setPricingPlans({
-                    monthly: response.monthly || [],
-                    yearly: response.yearly || []
-                });
-            } catch (error) {
-                console.error("Error fetching packages:", error);
-            }
-        };
+                const monthlyPlans = response.monthly || [];
+                const yearlyPlans = response.yearly || [];
 
-        const fetchActiveSubscription = async () => {
-            try {
+                setPricingPlans({
+                    monthly: monthlyPlans,
+                    yearly: yearlyPlans,
+                });
+
                 const user: any = await Me();
-                if (user?.user?.subscription && user?.user?.subscription?.status === "active") {
+                console.log('User data:', user);
+
+                if (user?.user?.subscription && user.user.subscription.status === "active") {
                     setActiveSubscription(user.user.subscription.subCriptionType);
                     setActiveDuration(user.user.subscription.duration);
+                } else {
+                    const defaultPlan = monthlyPlans.find((plan: any) => plan.isDefault == true);
+                    if (defaultPlan) {
+                        setActiveSubscription(defaultPlan.name);
+                        setActiveDuration(defaultPlan.billingCycle);
+                    }
                 }
             } catch (error) {
-                console.error("Error fetching active subscription:", error);
+                console.error("Error fetching plans or subscription:", error);
             }
         };
 
-        fetchPlans();
-        fetchActiveSubscription();
+        fetchPlansAndSubscription();
     }, []);
 
     const handleSubscribe = (packageId: string, packageName: string, price: number) => {
@@ -62,10 +68,9 @@ const PricingUI: React.FC = () => {
     };
 
     const filteredPlans = pricingPlans[activeTab].filter(plan => {
-    // Hide free plans only in yearly tab
-    if (activeTab === "yearly" && plan.price === 0) return false;
-    return true;
-});
+        if (activeTab === "yearly" && plan.name === "Free") return false;
+        return true;
+    });
 
 
     return (
@@ -91,9 +96,8 @@ const PricingUI: React.FC = () => {
                         return (
                             <Card
                                 key={plan._id}
-                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${
-                                    isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
-                                }`}
+                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
+                                    }`}
                             >
                                 <CardContent>
                                     <Typography variant="h6" className="font-bold">
@@ -108,9 +112,8 @@ const PricingUI: React.FC = () => {
                                     <Button
                                         variant="contained"
                                         fullWidth
-                                        className={`mt-4 ${
-                                            isActive ? "bg-green-600" : "bg-indigo-700"
-                                        } text-white`}
+                                        className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
+                                            } text-white`}
                                         onClick={() =>
                                             handleSubscribe(plan._id, plan.name, plan.price)
                                         }
