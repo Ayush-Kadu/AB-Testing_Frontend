@@ -10285,7 +10285,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     var completelyClosed = false;
                     
                     // Check localStorage for completely closed state
-                    if (localStorage.getItem('popupCompletelyClosed') === 'true') {
+                    if (localStorage.getItem('${a0}') === 'true') {
                         return;
                     }
                     
@@ -10359,7 +10359,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     
                     function completelyClosePopup() {
                         completelyClosed = true;
-                        localStorage.setItem('popupCompletelyClosed', 'true');
+                        localStorage.setItem('${a0}', 'true');
                         const overlay = document.querySelector('div[data-popup="true"]');
                         if (overlay) overlay.remove();
                         document.body.style.overflow = '';
