@@ -117,6 +117,7 @@ const AddPackage = () => {
             setValue("noOfVisitors", packageData.noOfVisitors);
             setValue("description", packageData.description);
             setValue("emailLimit", packageData.emailLimit);
+            setValue("percentage", packageData.percentage);
 
             // Prefill feature inputs
             setFeatureInputs(packageData.features.length > 0 ? packageData.features : ['']);
@@ -173,8 +174,6 @@ const AddPackage = () => {
             toast.warning('Please add at least one feature.');
             return;
         }
-
-        console.log('asfdklasjf')
 
         const payload = { ...formattedData, features: featureInputs };
 
@@ -356,14 +355,14 @@ const AddPackage = () => {
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Number of visitors <span className="text-red-500">*</span>
+                            Number of Visitors <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="number"
                             {...register("noOfVisitors", { required: "Number of visitors is required", valueAsNumber: true, min: 0 })}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
                                 appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                            placeholder="Enter Number of visitors"
+                            placeholder="Enter Number of Visitors"
                             min="0"
                             onInput={(e) => {
                                 const target = e.target as HTMLInputElement;
@@ -372,6 +371,26 @@ const AddPackage = () => {
                         />
                         {errors.noOfVisitors && <p className="text-red-500 text-sm mt-1">{errors.noOfVisitors.message as string}</p>}
                     </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Package Percentage(Yearly) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            {...register("percentage", { required: "Package Percentage is required", valueAsNumber: true, min: 0 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
+                                appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="Enter Package Percentage"
+                            min="0"
+                            onInput={(e) => {
+                                const target = e.target as HTMLInputElement;
+                                if (Number(target.value) < 0) target.value = "0";
+                            }}
+                        />
+                        {errors.percentage && <p className="text-red-500 text-sm mt-1">{errors.percentage.message as string}</p>}
+                    </div>
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Email limit <span className="text-red-500">*</span>

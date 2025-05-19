@@ -35,7 +35,7 @@ const AdminSettingUI: React.FC = () => {
                 const logoutTime = user?.user?.logoutTime;
 
                 if (logoutTime) generalForm.setValue("auto_timeout", logoutTime);
-                if(user?.user?.packagePercentage){
+                if (user?.user?.packagePercentage) {
                     generalForm.setValue('packagePercentage', user?.user?.packagePercentage)
                 }
 
@@ -96,12 +96,12 @@ const AdminSettingUI: React.FC = () => {
     const saveSendGridSettings = async (data: SendGridFormValues) => {
         console.log('data: ', data);
         try {
-            if(data?._id){
+            if (data?._id) {
                 await apiCall.put("credentials/update-cred/" + data?._id, {
                     apiKey: data.api_key,
                     fromEmail: data.from_email,
                 });
-            }else{
+            } else {
                 await apiCall.post("credentials/add-cred", {
                     apiKey: data.api_key,
                     sendEmail: data.from_email,
@@ -161,7 +161,7 @@ const AdminSettingUI: React.FC = () => {
                                 </p>
                             )}
                         </div>
-                        <div>
+                        {/* <div>
                             <label className="block text-sm font-medium">
                                 Package Percentage(Yearly)
                             </label>
@@ -182,7 +182,7 @@ const AdminSettingUI: React.FC = () => {
                                     {generalForm.formState.errors.packagePercentage.message}
                                 </p>
                             )}
-                        </div>
+                        </div> */}
 
                         {/* Auto Delete Days */}
                         <div>

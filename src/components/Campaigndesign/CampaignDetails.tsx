@@ -30,6 +30,18 @@ const CampaignDetails = () => {
         value: ''
     }
 
+    // useEffect(() => {
+    //     const fetchPlans = async () => {
+    //         try {
+    //             const response: any = await apiCall.get("/pricing/get-packages");
+    //             console.log('response: ', response);
+
+    //         } catch (error) {
+    //             console.error("Error fetching packages:", error);
+    //         }
+    //     };
+    // }, []);
+
     useEffect(() => {
 
     }, [triggerInputs, triggerType])
@@ -88,20 +100,38 @@ const CampaignDetails = () => {
                     setTriggerOptions(formattedTriggers);
                     setCampaignActions(campaignActionRes.data);
                 } else {
-                    const category = packageDetails?.category || [];
+                    let category = packageDetails?.category || [];
+                    let subCategory = packageDetails?.subCategory || [];
+                    let triggerList = packageDetails?.triggerType || [];
+
+                    if (category.length === 0 || subCategory.length === 0 || triggerList.length === 0) {
+                        try {
+                            const response: any = await apiCall.get("/pricing/get-packages");
+
+                            const freePackage = response?.monthly?.find((pkg: any) => pkg.isDefault === true);
+
+                            if (freePackage) {
+                                category = category.length ? category : freePackage.category || [];
+                                subCategory = subCategory.length ? subCategory : freePackage.subCategory || [];
+                                triggerList = triggerList.length ? triggerList : freePackage.triggerType || [];
+                            }
+
+                        } catch (error) {
+                            console.error("Error fetching Free package:", error);
+                        }
+                    }
+
                     const campaignTypeFiltered = campaignTypeRes.data.filter((el: any) =>
                         category.includes(el.label)
                     );
                     setCampaignType(campaignTypeFiltered);
 
-                    const triggerList = packageDetails?.triggerType || [];
                     const formattedTriggers = triggerList.map((type: string) => ({
                         value: type,
                         label: type,
                     }));
                     setTriggerOptions(formattedTriggers);
 
-                    const subCategory = packageDetails?.subCategory || [];
                     const campaignActionsFiltered = campaignActionRes.data.filter((el: any) =>
                         subCategory.includes(el.label)
                     );
