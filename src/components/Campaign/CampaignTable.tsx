@@ -55,13 +55,25 @@ const CampaignTable = () => {
         const fetchUser = async () => {
             try {
                 const user: any = await Me();
-                const NoOfCompaign = user?.user?.subscription?.packageDetails?.noOfCampaign;
-                setCampaignLimit(NoOfCompaign);
+                let NoOfCompaign = user?.user?.subscription?.packageDetails?.noOfCampaign;
                 setUserRole(user?.user?.role);
+
+                if (!NoOfCompaign) {
+                    const response: any = await apiCall.get("/pricing/get-packages");
+
+                    const freePackage = response?.monthly?.find((pkg: any) => pkg.isDefault === true);
+
+                    if (freePackage) {
+                        NoOfCompaign = freePackage.noOfCampaign;
+                    }
+                }
+
+                setCampaignLimit(NoOfCompaign);
             } catch (error) {
-                console.error("Error fetching user info:", error);
+                console.error("Error fetching user info or free package:", error);
             }
         };
+
         fetchUser();
     }, []);
 
