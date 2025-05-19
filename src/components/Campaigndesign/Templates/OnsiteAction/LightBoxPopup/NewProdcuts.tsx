@@ -128,7 +128,7 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     var completelyClosed = false;
                     
                     // Check localStorage for completely closed state
-                    if (localStorage.getItem('${currentTemplate}') === 'true') {
+                    if (localStorage.getItem('${currentTemplate._id}') === 'true') {
                         return;
                     }
                     
@@ -202,7 +202,7 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     
                     function completelyClosePopup() {
                         completelyClosed = true;
-                        localStorage.setItem('${currentTemplate}', 'true');
+                        localStorage.setItem('${currentTemplate._id}', 'true');
                         const overlay = document.querySelector('div[data-popup="true"]');
                         if (overlay) overlay.remove();
                         document.body.style.overflow = '';
