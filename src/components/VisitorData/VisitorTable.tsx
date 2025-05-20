@@ -16,6 +16,7 @@ import {
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
+import { ToastContainer } from "react-toastify";
 import { toast } from "react-toastify";
 
 interface Column {
@@ -196,103 +197,106 @@ const VisitorsTable = () => {
     };
 
     return (
-        <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
-            {loading ? (
-                <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
-                    <CircularProgress />
-                </Box>
-            ) : (
-                <>
-                    <TablePagination
-                        rowsPerPageOptions={[10, 25, 50]}
-                        component="div"
-                        count={totalRecords}
-                        rowsPerPage={rowsPerPage}
-                        page={page}
-                        onPageChange={(_event, newPage) => setPage(newPage)}
-                        onRowsPerPageChange={(e) => {
-                            setRowsPerPage(parseInt(e.target.value, 10));
-                            setPage(0);
-                        }}
-                    />
-                    <TableContainer sx={{ maxHeight: 600 }}>
-                        <Table stickyHeader>
-                            <TableHead>
-                                <TableRow>
-                                    {columns.map((column) => (
-                                        <TableCell key={column.id} sx={{ fontWeight: "bold", minWidth: column.minWidth }}>
-                                            {column.label}
-                                            {column.searchable && (
-                                                <TextField
-                                                    variant="standard"
-                                                    placeholder={`${column.label}`}
-                                                    value={tempSearch[column.id] || ""}
-                                                    onChange={(e: any) => handleSearchChange(e, column.id)}
-                                                    fullWidth
-                                                />
-                                            )}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {visitorData.length > 0 ? (
-                                    visitorData.map((row, index) => (
-                                        <TableRow hover key={index}>
-                                            {columns.map((column) => {
-                                                if (column.id === "srNo") {
-                                                    return (
-                                                        <TableCell key={column.id}>
-                                                            {index + 1 + page * rowsPerPage}.
-                                                        </TableCell>
-                                                    );
-                                                } else if (column.id === "createdAt") {
-                                                    return (
-                                                        <TableCell key={column.id}>
-                                                            {row.createdAt ? (
-                                                                <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
-                                                                    <span>
-                                                                        {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
-                                                                    </span>
-                                                                </Tooltip>
-                                                            ) : "N/A"}
-                                                        </TableCell>
-                                                    );
-                                                } else {
-                                                    return (
-                                                        <TableCell key={column.id}>
-                                                            {row[column.id as keyof VisitorData] || "N/A"}
-                                                        </TableCell>
-                                                    );
-                                                }
-                                            })}
-                                        </TableRow>
-                                    ))
-                                ) : (
+        <>
+            <ToastContainer />
+            <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+                {loading ? (
+                    <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
+                        <CircularProgress />
+                    </Box>
+                ) : (
+                    <>
+                        <TablePagination
+                            rowsPerPageOptions={[10, 25, 50]}
+                            component="div"
+                            count={totalRecords}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            onPageChange={(_event, newPage) => setPage(newPage)}
+                            onRowsPerPageChange={(e) => {
+                                setRowsPerPage(parseInt(e.target.value, 10));
+                                setPage(0);
+                            }}
+                        />
+                        <TableContainer sx={{ maxHeight: 600 }}>
+                            <Table stickyHeader>
+                                <TableHead>
                                     <TableRow>
-                                        <TableCell colSpan={columns.length} align="center">
-                                            No visitor data found
-                                        </TableCell>
+                                        {columns.map((column) => (
+                                            <TableCell key={column.id} sx={{ fontWeight: "bold", minWidth: column.minWidth }}>
+                                                {column.label}
+                                                {column.searchable && (
+                                                    <TextField
+                                                        variant="standard"
+                                                        placeholder={`${column.label}`}
+                                                        value={tempSearch[column.id] || ""}
+                                                        onChange={(e: any) => handleSearchChange(e, column.id)}
+                                                        fullWidth
+                                                    />
+                                                )}
+                                            </TableCell>
+                                        ))}
                                     </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                    <TablePagination
-                        rowsPerPageOptions={[10, 25, 50]}
-                        component="div"
-                        count={totalRecords}
-                        rowsPerPage={rowsPerPage}
-                        page={page}
-                        onPageChange={(_event, newPage) => setPage(newPage)}
-                        onRowsPerPageChange={(e) => {
-                            setRowsPerPage(parseInt(e.target.value, 10));
-                            setPage(0);
-                        }}
-                    />
-                </>
-            )}
-        </Paper>
+                                </TableHead>
+                                <TableBody>
+                                    {visitorData.length > 0 ? (
+                                        visitorData.map((row, index) => (
+                                            <TableRow hover key={index}>
+                                                {columns.map((column) => {
+                                                    if (column.id === "srNo") {
+                                                        return (
+                                                            <TableCell key={column.id}>
+                                                                {index + 1 + page * rowsPerPage}.
+                                                            </TableCell>
+                                                        );
+                                                    } else if (column.id === "createdAt") {
+                                                        return (
+                                                            <TableCell key={column.id}>
+                                                                {row.createdAt ? (
+                                                                    <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
+                                                                        <span>
+                                                                            {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
+                                                                        </span>
+                                                                    </Tooltip>
+                                                                ) : "N/A"}
+                                                            </TableCell>
+                                                        );
+                                                    } else {
+                                                        return (
+                                                            <TableCell key={column.id}>
+                                                                {row[column.id as keyof VisitorData] || "N/A"}
+                                                            </TableCell>
+                                                        );
+                                                    }
+                                                })}
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={columns.length} align="center">
+                                                No visitor data found
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                        <TablePagination
+                            rowsPerPageOptions={[10, 25, 50]}
+                            component="div"
+                            count={totalRecords}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            onPageChange={(_event, newPage) => setPage(newPage)}
+                            onRowsPerPageChange={(e) => {
+                                setRowsPerPage(parseInt(e.target.value, 10));
+                                setPage(0);
+                            }}
+                        />
+                    </>
+                )}
+            </Paper>
+        </>
     );
 };
 
