@@ -16,6 +16,7 @@ import {
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
+import { toast } from "react-toastify";
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -151,6 +152,23 @@ const VisitorsTable = () => {
     useEffect(() => {
         fetchVisitorData();
     }, [page, rowsPerPage, searchQuery]);
+
+    const fetchVisitorLimit = async () => {
+        try {
+            const response: any = await apiCall.get("visitors/get-visitor-limit");
+            if (response.success == false) {
+                toast.error(response.message);
+            } else {
+                toast.success(response.message);
+            }
+        } catch (error) {
+            console.error("Error fetching visitor limit:", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchVisitorLimit();
+    }, []);
 
     const fetchVisitorData = async () => {
         setLoading(true);
