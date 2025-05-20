@@ -81,9 +81,8 @@ const CampaignBuilder: React.FC = () => {
                         className="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded"
                         onChange={(e) => setStatus(e.target.value)}
                     >
-                        <option value="">Select Status</option>
-                        <option value="draft">Draft</option>
                         <option value="published">Publish</option>
+                        <option value="draft">Draft</option>
                     </select>
                     <button
                         className="px-4 py-1.5 text-sm bg-orange-500 text-white rounded"

@@ -4,54 +4,18 @@ import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
+import TemplatePreviewLayout from './Preview/PreviewLayOut';
 
-type ElementStyle = {
-    color?: string;
-    fontSize?: string;
-    fontFamily?: string;
-    fontWeight?: string;
-    backgroundColor?: string;
-    width?: string;
-    padding?: string;
-    margin?: string;
-    marginTop?: string;
-    marginRight?: string;
-    marginBottom?: string;
-    marginLeft?: string;
-    border?: string;
-    borderRadius?: string;
-    cursor?: string;
-};
 
-type BaseElement = {
-    id: string;
-    type: string;
-    style: ElementStyle;
-};
-
-type Element = BaseElement & {
-    [key: string]: any;
-};
-
-type Template = {
-    _id: string;
-    templateName: string;
-    category: string;
-    subCategory: string;
-    previewImage: string;
-    status: string;
-    elements: Element[];
-    createdAt?: string;
-};
 
 const TemplateTable: React.FC = () => {
-    const [templates, setTemplates] = useState<Template[]>([]);
+    const [templates, setTemplates] = useState<any>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const location = useLocation();
     const campaignId = location.state?.campaignId;
     // const [searchTerm, setSearchTerm] = useState<string>('');
     // const [categoryFilter, setCategoryFilter] = useState<string>('All');
-    const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+    const [selectedTemplate, setSelectedTemplate] = useState<any | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
     const { category, subCategory } = useParams()
@@ -171,13 +135,14 @@ const TemplateTable: React.FC = () => {
         navigate('/template-details/' + templateId);
     };
 
-    const handleShowPreview = (template: Template) => {
+    const handleShowPreview = (template: any) => {
+        template['campaignId'] = campaignId
         setSelectedTemplate(template);
     };
 
-    const closePreview = () => {
-        setSelectedTemplate(null);
-    };
+    // const closePreview = () => {
+    //     setSelectedTemplate(null);
+    // };
 
 
     const getType = async () => {
@@ -280,7 +245,7 @@ const TemplateTable: React.FC = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {templates.map(template => (
+                        {templates.map((template: any) => (
                             <div
                                 key={template._id}
                                 className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow duration-300"
@@ -344,44 +309,11 @@ const TemplateTable: React.FC = () => {
 
             {/* Modal for larger preview */}
             {selectedTemplate && (
-                <div className="fixed inset-0 flex items-center justify-center z-[2147483647] p-4">
-                    {/* Blurred backdrop */}
-                    <div
-                        className="fixed inset-0"
-                        style={{
-                            backdropFilter: 'blur(4px)',
-                            WebkitBackdropFilter: 'blur(4px)',
-                            backgroundColor: 'rgba(0, 0, 0, 0.3)'
-                        }}
-                    ></div>
-
-                    {/* Modal content */}
-                    <div className="relative z-[2147483647] bg-white rounded-lg shadow-lg w-[90vw] max-w-3xl h-[80vh] flex flex-col">
-                        <div className="p-4 border-b flex justify-between items-center">
-                            <h3 className="text-lg font-medium">{selectedTemplate.templateName}</h3>
-                            <button
-                                className="text-gray-500 hover:text-gray-700 rounded-full p-1"
-                                onClick={closePreview}
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                        {/* Image container with rounded corners */}
-                        <div className="overflow-auto p-4 flex-grow flex items-center justify-center rounded-lg bg-gray-50 m-4">
-                            {selectedTemplate.previewImage ? (
-                                <img
-                                    src={selectedTemplate.previewImage}
-                                    alt={selectedTemplate.templateName}
-                                    className="max-w-full max-h-full object-contain rounded-lg"
-                                />
-                            ) : (
-                                <div className="text-gray-500">No preview available</div>
-                            )}
-                        </div>
-                    </div>
-                </div>
+                <TemplatePreviewLayout
+                    selectedTemplate={selectedTemplate}
+                    setSelectedTemplate={setSelectedTemplate}
+                    campaignId={campaignId}
+                />
             )}
 
         </div>

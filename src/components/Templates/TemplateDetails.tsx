@@ -20,6 +20,9 @@ const TemplateDetails = () => {
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [imageError, setImageError] = useState<string | null>(null);
+    const [selectedTeaserImage, setSelectedTeaserImage] = useState<File | null>(null);
+    const [teaserPreviewUrl, setTeaserPreviewUrl] = useState<string | null>(null);
+    const [teaserImageError, setTeaserImageError] = useState<string | null>(null);
 
     const goals = [
         { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
@@ -152,6 +155,10 @@ const TemplateDetails = () => {
                 if (template?.data?.previewImage) {
                     setPreviewUrl(template.data.previewImage);
                 }
+                if (template?.data?.teaserImage) {
+                    setTeaserPreviewUrl(template.data.teaserImage);
+                }
+                setValue('description', template?.data?.description || '');
             }
         } catch (error) {
             console.log('error: ', error);
@@ -168,10 +175,10 @@ const TemplateDetails = () => {
         formData.append('previewImage', previewUrl || "")
         formData.append('status', status || "")
 
-        if(selectedGoal){
+        if (selectedGoal) {
             formData.append('goal', selectedGoal)
         }
-        if(selectedIndustry){
+        if (selectedIndustry) {
             formData.append('industry', selectedIndustry)
         }
 
@@ -181,6 +188,10 @@ const TemplateDetails = () => {
 
         if (currentTemplate?._id) {
             formData.append("templateId", currentTemplate?._id);
+        }
+        formData.append('description', data.description || '');
+        if (selectedTeaserImage) {
+            formData.append('teaserImage', selectedTeaserImage);
         }
 
         try {
@@ -198,6 +209,15 @@ const TemplateDetails = () => {
             }
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Something went wrong.");
+        }
+    };
+
+    const onTeaserImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedTeaserImage(file);
+            setTeaserPreviewUrl(URL.createObjectURL(file));
+            setTeaserImageError(null); // clear error if any
         }
     };
 
@@ -273,7 +293,7 @@ const TemplateDetails = () => {
                             onChange={(e) => setSelectedGoal(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
-                            <option value="">Goal</option>
+                            <option value="">Select Goal</option>
                             {goals.map((goal: any) => (
                                 <option key={goal.value} value={goal.value}>
                                     {goal.display}
@@ -293,7 +313,7 @@ const TemplateDetails = () => {
                             onChange={(e) => setSelectedIndustry(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
-                            <option value="">Industry</option>
+                            <option value="">Select Industry</option>
                             {industries.map((industry: any) => (
                                 <option key={industry.value} value={industry.value}>
                                     {industry.display}
@@ -301,6 +321,21 @@ const TemplateDetails = () => {
                             ))}
                         </select>
                         {errors.industry && <p className="text-red-500 text-sm mt-1">{errors.industry.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Description
+                        </label>
+                        <textarea
+                            {...register("description")}
+                            rows={4}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Enter template description"
+                        />
+                        {errors.description && (
+                            <p className="text-red-500 text-sm mt-1">{errors.description.message as string}</p>
+                        )}
                     </div>
 
                     <div>
@@ -342,6 +377,48 @@ const TemplateDetails = () => {
 
 
                         {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Teaser Image
+                        </label>
+
+                        {/* Hidden file input for teaser image */}
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={onTeaserImageChange}
+                            className="hidden"
+                            id="hidden-teaser-file-input"
+                        />
+
+                        {teaserPreviewUrl ? (
+                            <div
+                                className="mt-4 cursor-pointer"
+                                onClick={() => document.getElementById("hidden-teaser-file-input")?.click()}
+                            >
+                                <p className="text-sm text-gray-600 mb-2">Click image to replace</p>
+                                <div className="w-full flex items-center justify-center rounded-lg border bg-gray-100 p-4">
+                                    <img
+                                        src={teaserPreviewUrl}
+                                        alt="Teaser Preview"
+                                        className="max-w-full max-h-60 object-contain rounded-lg"
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={onTeaserImageChange}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                        )}
+
+                        {teaserImageError && (
+                            <p className="text-red-500 text-sm mt-1">{teaserImageError}</p>
+                        )}
                     </div>
 
                     <div className="flex space-x-4">
