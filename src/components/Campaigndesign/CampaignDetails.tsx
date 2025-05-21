@@ -347,7 +347,7 @@ const CampaignDetails = () => {
                             Trigger
                         </label>
                         <select
-                            {...register("triggerType", { required: "Trigger Type is required" })}
+                            {...register("triggerType")}
                             value={triggerType || ""}
                             onChange={(e) => setTriggerType(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"

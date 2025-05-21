@@ -11,6 +11,7 @@ import FloatingBar from './Templates/OnsiteAction/LightBoxPopup/FloatingBar';
 import CountdownTimer from './Templates/OnsiteAction/LightBoxPopup/CountDownTimer';
 import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
 import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
+import LeftSidebarOffer from './Templates/OnsiteAction/LightBoxPopup/LeftSidebar';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -38,6 +39,7 @@ const CampaignBuilder: React.FC = () => {
     }
 
     useEffect(() => {
+        
         if (id) {
             fetchCampaign(id)
         }
@@ -50,12 +52,20 @@ const CampaignBuilder: React.FC = () => {
         }
         if (contentRef.current && contentRef.current.getData) {
             const data = contentRef.current.getData();
-            const payload = {
+            const payload: any = {
                 popUpContent: data?.popUpContent,
                 status: status,
                 hasContent: true,
                 content: data?.content,
-                styles: data?.styles
+                styles: data?.styles,
+                imageUrl: data?.imageUrl
+            }
+
+            if(data?.productUrl){
+                payload['productUrl'] = data?.productUrl
+            }
+            if(data?.teaserText){
+                payload['teaserText'] = data?.teaserText
             }
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
             if(res.success){
@@ -125,6 +135,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'new_products' && <NewProducts 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'left_sidebar_offer' && <LeftSidebarOffer 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}
