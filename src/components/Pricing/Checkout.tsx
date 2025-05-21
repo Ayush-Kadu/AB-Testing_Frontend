@@ -16,8 +16,6 @@ const CheckoutForm: React.FC = () => {
     const location = useLocation();
     const checkoutData = location.state || {};
 
-    console.log("checkoutData", checkoutData);
-
     const { handleSubmit } = useForm<any>();
 
     const onSubmit = async (data: FormData) => {
@@ -27,7 +25,7 @@ const CheckoutForm: React.FC = () => {
         try {
             const response: any = await apiCall.post("/payment/create-order", {
                 name: checkoutData.plan,
-                amount: checkoutData.price,
+                amount: checkoutData.totalPayPrice,
                 currency: "INR"
             });
 
@@ -35,7 +33,7 @@ const CheckoutForm: React.FC = () => {
                 key: "rzp_test_V7qxkq5ILMLdAu",
                 amount: response.data.amount,
                 currency: response.data.currency,
-                name: "Technians Techsoft Private Limited",
+                name: "Technians SofTech Private Limited",
                 description: "Test Transaction",
                 image:
                     "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
@@ -48,6 +46,8 @@ const CheckoutForm: React.FC = () => {
                         duration: checkoutData.duration,
                         userId: user?.user._id,
                         amount: checkoutData.price,
+                        sDate: checkoutData.startDate,
+                        eDate: checkoutData.endDate
                     };
 
                     await apiCall.post("/payment/payment-verification", verificationPayload);

@@ -33,7 +33,7 @@ const AccountSettingUI: React.FC = () => {
             try {
                 const user: any = await Me();
 
-                if (user?.user?.subscription?.status === "active") {
+                if (user?.user?.subscription && user?.user?.subscription?.status === "active") {
                     setActivePlan(user?.user?.subscription);
                 } else {
                     await handleCancelSubscription();
