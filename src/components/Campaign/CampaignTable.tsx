@@ -48,6 +48,8 @@ const CampaignTable = () => {
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: null | HTMLElement }>({});
     const [campaignLimit, setCampaignLimit] = useState<number>(0);
+    const [subscriptionStartDate, setSubscriptionStartDate] = useState<string>("");
+    const [totalCampaignRecords, setTotalCampaignRecords] = useState<number>(0);
     const [userRole, setUserRole] = useState<string>("");
 
 
@@ -56,19 +58,20 @@ const CampaignTable = () => {
             try {
                 const user: any = await Me();
                 let NoOfCompaign = user?.user?.subscription?.packageDetails?.noOfCampaign;
+                let startDate = user?.user?.subscription?.createdAt;
                 setUserRole(user?.user?.role);
 
                 if (!NoOfCompaign) {
                     const response: any = await apiCall.get("/pricing/get-packages");
-
                     const freePackage = response?.monthly?.find((pkg: any) => pkg.isDefault === true);
-
                     if (freePackage) {
                         NoOfCompaign = freePackage.noOfCampaign;
+                        startDate = freePackage.createdAt;
                     }
                 }
 
                 setCampaignLimit(NoOfCompaign);
+                setSubscriptionStartDate(startDate);
             } catch (error) {
                 console.error("Error fetching user info or free package:", error);
             }
@@ -79,19 +82,23 @@ const CampaignTable = () => {
 
 
     useEffect(() => {
-        fetchCampaignData(page + 1, rowsPerPage);
-    }, [page, rowsPerPage]);
+        if (subscriptionStartDate) {
+            fetchCampaignData(page + 1, rowsPerPage);
+        }
+    }, [subscriptionStartDate, page, rowsPerPage]);
+
 
     const fetchCampaignData = async (pageNumber: number, limit: number) => {
         setLoading(true);
         try {
             const response: any = await apiCall.get("campaign/get-campaign", {
-                params: { page: pageNumber, limit: limit }
+                params: { page: pageNumber, limit: limit, subscriptionStartDate: subscriptionStartDate }
             });
 
             if (response.success) {
                 setCampaignData(response.data);
                 setTotalRecords(response.totalCampaigns);
+                setTotalCampaignRecords(response.campaignSinceSubscription);
             }
         } catch (error) {
             console.error("Error fetching campaign data:", error);
@@ -110,8 +117,8 @@ const CampaignTable = () => {
     };
 
     const handleCreateCampaign = () => {
-        if (userRole === "user" && totalRecords >= campaignLimit) {
-            toast.error("Your limit is over to create a campaign.");
+        if (userRole === "user" && totalCampaignRecords === campaignLimit) {
+            toast.error(`Campaign limit reached. Maximum allowed: ${campaignLimit}`);
             return;
         }
         navigate("/campaign-details");
