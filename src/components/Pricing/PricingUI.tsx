@@ -18,9 +18,11 @@ const PricingUI: React.FC = () => {
     const [activeTab, setActiveTab] = useState<"monthly" | "yearly">("monthly");
     const [pricingPlans, setPricingPlans] = useState<{ monthly: any[]; yearly: any[] }>({ monthly: [], yearly: [] });
     const [activeSubscription, setActiveSubscription] = useState<string | null>(null);
-    console.log('activeSubscription: ', activeSubscription);
     const [activeDuration, setActiveDuration] = useState<string | null>(null);
-    console.log('activeDuration: ', activeDuration);
+    const [endDate, setEndDate] = useState<string>("");
+    const [startDate, setStartDate] = useState<string>("");
+    const [remainPriceSoFar, setRemainPriceSoFar] = useState(0);
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -36,11 +38,24 @@ const PricingUI: React.FC = () => {
                 });
 
                 const user: any = await Me();
-                console.log('User data:', user);
-
                 if (user?.user?.subscription && user.user.subscription.status === "active") {
-                    setActiveSubscription(user.user.subscription.subCriptionType);
-                    setActiveDuration(user.user.subscription.duration);
+                    const { price, startDate, endDate, subCriptionType, duration } = user.user.subscription;
+
+                    setActiveSubscription(subCriptionType);
+                    setActiveDuration(duration);
+                    setStartDate(startDate);
+                    setEndDate(endDate);
+
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    const today = new Date();
+
+                    const totalSubscriptionDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    const perDayPrice: any = price / totalSubscriptionDays;
+
+                    const daysPassed = Math.ceil((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    const totalPriceUsedSoFar: any = daysPassed * perDayPrice;
+                    setRemainPriceSoFar(price - totalPriceUsedSoFar.toFixed(2));
                 } else {
                     const defaultPlan = monthlyPlans.find((plan: any) => plan.isDefault == true);
                     if (defaultPlan) {
@@ -61,7 +76,10 @@ const PricingUI: React.FC = () => {
             plan: packageName,
             price: price,
             package_id: packageId,
-            duration: activeTab
+            duration: activeTab,
+            startDate: startDate,
+            endDate: endDate,
+            totalPayPrice: price - remainPriceSoFar
         };
 
         navigate("/pricing/checkout", { state: checkoutData });
