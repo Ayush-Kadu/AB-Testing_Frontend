@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import apiCall from "../../utils/apiInterceptor";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 
 const PricingUI: React.FC = () => {
@@ -79,7 +79,7 @@ const PricingUI: React.FC = () => {
             duration: activeTab,
             startDate: startDate,
             endDate: endDate,
-            totalPayPrice: price - remainPriceSoFar
+            totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2))
         };
 
         navigate("/pricing/checkout", { state: checkoutData });
