@@ -118,6 +118,7 @@ const AddPackage = () => {
             setValue("description", packageData.description);
             setValue("emailLimit", packageData.emailLimit);
             setValue("percentage", packageData.percentage);
+            setValue("SMSLimit", packageData.SMSLimit);
 
             // Prefill feature inputs
             setFeatureInputs(packageData.features.length > 0 ? packageData.features : ['']);
@@ -393,7 +394,7 @@ const AddPackage = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Email limit <span className="text-red-500">*</span>
+                            Email Limit <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="number"
@@ -408,6 +409,25 @@ const AddPackage = () => {
                             }}
                         />
                         {errors.emailLimit && <p className="text-red-500 text-sm mt-1">{errors.emailLimit.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            SMS Limit <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            {...register("SMSLimit", { required: "SMS limit is required", valueAsNumber: true, min: 0 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500 
+                                appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="Enter SMS limit"
+                            min="0"
+                            onInput={(e) => {
+                                const target = e.target as HTMLInputElement;
+                                if (Number(target.value) < 0) target.value = "0";
+                            }}
+                        />
+                        {errors.SMSLimit && <p className="text-red-500 text-sm mt-1">{errors.SMSLimit.message as string}</p>}
                     </div>
 
                     <div className="mt-4">

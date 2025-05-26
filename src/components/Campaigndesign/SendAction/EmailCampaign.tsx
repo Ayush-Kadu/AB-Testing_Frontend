@@ -4,8 +4,11 @@ import SlateEditor from '../../form/input/SlateEditor';
 import { useNavigate } from 'react-router-dom';
 import apiCall from '../../../utils/apiInterceptor';
 import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store/store';
 
 const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
+    const user = useSelector((state: RootState) => state.user.user);
     const navigate = useNavigate();
     const [subject, setSubject] = useState(template?.subject || '');
     const [body, setBody] = useState([
@@ -66,11 +69,11 @@ const EmailCampaignBuilder: React.FC<{ template: any }> = ({ template }) => {
             };
 
             if (template.subCategory === 'SMS') {
-                payload['popUpContent'] = generateSMSScript(template)
+                payload['popUpContent'] = generateSMSScript(template, user)
             }
 
             if (template.subCategory === 'Email') {
-                payload['popUpContent'] = generateMailScript(template)
+                payload['popUpContent'] = generateMailScript(template, user)
             }
             if (template?._id) {
                 const endpoint = `/campaign/update-campaign/${template?._id}`;
