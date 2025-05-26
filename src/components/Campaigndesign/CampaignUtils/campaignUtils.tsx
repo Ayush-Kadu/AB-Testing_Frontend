@@ -153,7 +153,7 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
 }
 
 
-export const generateMailScript = (template: any)=>{
+export const generateMailScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
 
@@ -179,7 +179,7 @@ export const generateMailScript = (template: any)=>{
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ email: email, templateId: "${template._id}" }),
+                    body: JSON.stringify({ email: email, templateId: "${template._id}", userId: "${user?._id}" }),
                 })
                 .then(response => response.json())
                 .then(data => {
@@ -202,7 +202,7 @@ export const generateMailScript = (template: any)=>{
 }
 
 
-export const generateSMSScript = (template: any)=>{
+export const generateSMSScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
 
@@ -228,7 +228,7 @@ export const generateSMSScript = (template: any)=>{
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ contact: mobileNum, templateId: "${template._id}" }),
+                    body: JSON.stringify({ contact: mobileNum, templateId: "${template._id}", userId: "${user?._id}" }),
                 })
                 .then(response => response.json())
                 .then(data => {
