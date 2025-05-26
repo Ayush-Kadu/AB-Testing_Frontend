@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef  } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -19,7 +19,7 @@ const CampaignBuilder: React.FC = () => {
     const navigate = useNavigate()
     const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const contentRef: any = useRef({});
-    const [status, setStatus] = useState<any>('')
+    const [status, setStatus] = useState<any>('published')
 
     const fetchCampaign = async (campaignId: string) => {
         try {
@@ -40,18 +40,19 @@ const CampaignBuilder: React.FC = () => {
     }
 
     useEffect(() => {
-        
+
         if (id) {
             fetchCampaign(id)
         }
     }, [id])
 
     const handleSubmit = async () => {
-        if(!status){
+        if (!status) {
             toast.warn('Please select the status.')
             return
         }
         if (contentRef.current && contentRef.current.getData) {
+            console.log('contentRef.current: ', contentRef.current.getData());
             const data = contentRef.current.getData();
             const payload: any = {
                 popUpContent: data?.popUpContent,
@@ -62,14 +63,18 @@ const CampaignBuilder: React.FC = () => {
                 imageUrl: data?.imageUrl
             }
 
-            if(data?.productUrl){
+            if(data?.elements?.length){
+                payload['elements'] = data.elements
+            }
+
+            if (data?.productUrl) {
                 payload['productUrl'] = data?.productUrl
             }
-            if(data?.teaserText){
+            if (data?.teaserText) {
                 payload['teaserText'] = data?.teaserText
             }
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
-            if(res.success){
+            if (res.success) {
                 toast.success('Campaign saved successfully.')
                 setTimeout(() => {
                     navigate(`/campaign`)
@@ -107,45 +112,45 @@ const CampaignBuilder: React.FC = () => {
 
             {currentTemplate.category === 'Onsite Action' && (
                 <div className="flex bg-gray-100 h-[100vh]">
-                    {currentTemplate?.templateId?.slug === 'offer' && <Offer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'offer' && <Offer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'sidebar_offer' && <SidebarOffer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'sidebar_offer' && <SidebarOffer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'welcome_screen_mat' && <WelcomeMat 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'welcome_screen_mat' && <WelcomeMat
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'content_unlock' && <ContentUnlock 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'content_unlock' && <ContentUnlock
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'floating_bar' && <FloatingBar 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'floating_bar' && <FloatingBar
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'countdown_timer' && <CountdownTimer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'countdown_timer' && <CountdownTimer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'black_friday' && <BlackFriday 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'black_friday' && <BlackFriday
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'new_products' && <NewProducts 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'new_products' && <NewProducts
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'left_sidebar_offer' && <LeftSidebarOffer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'left_sidebar_offer' && <LeftSidebarOffer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'black_friday_bottom_bar' && <BlackFridayBottom 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'black_friday_bottom_bar' && <BlackFridayBottom
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
                 </div>
             )}
@@ -154,7 +159,10 @@ const CampaignBuilder: React.FC = () => {
                 <EmailCampaignBuilder template={currentTemplate} />
             )}
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
-                <EmailCampaignBuilder template={currentTemplate} />
+                <EmailCampaignBuilder
+                    ref={contentRef}
+                    template={currentTemplate}
+                />
             )}
         </>
 
