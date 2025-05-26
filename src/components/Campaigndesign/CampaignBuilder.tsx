@@ -12,6 +12,7 @@ import CountdownTimer from './Templates/OnsiteAction/LightBoxPopup/CountDownTime
 import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
 import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
 import LeftSidebarOffer from './Templates/OnsiteAction/LightBoxPopup/LeftSidebar';
+import BlackFridayBottom from './Templates/OnsiteAction/FloatingBars/BlackFridayBottom';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -139,6 +140,10 @@ const CampaignBuilder: React.FC = () => {
                         currentTemplate={currentTemplate} 
                     />}
                     {currentTemplate?.templateId?.slug === 'left_sidebar_offer' && <LeftSidebarOffer 
+                        ref={contentRef} 
+                        currentTemplate={currentTemplate} 
+                    />}
+                    {currentTemplate?.templateId?.slug === 'black_friday_bottom_bar' && <BlackFridayBottom 
                         ref={contentRef} 
                         currentTemplate={currentTemplate} 
                     />}
