@@ -182,6 +182,7 @@ const CampaignDetails = () => {
                 setValue('campaignName', temp?.campaignName);
                 setValue('subCategory', temp?.subCategory);
                 setValue('category', temp?.category);
+                setValue('noOfTimeToShow', temp?.noOfTimeToShow || 1)
                 setSelectedCategory(temp?.category);
                 setSelectedSubCategory(temp?.subCategory);
 
@@ -301,6 +302,20 @@ const CampaignDetails = () => {
                             placeholder="Enter Campaign Name"
                         />
                         {errors.campaignName && <p className="text-red-500 text-sm mt-1">{errors.campaignName.message as string}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            No. of time to show <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            min="1"
+                            defaultValue={1}
+                            {...register("noOfTimeToShow", { min: 1 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Enter Template Name."
+                        />
                     </div>
 
                     <div>
