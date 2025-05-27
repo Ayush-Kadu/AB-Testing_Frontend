@@ -138,6 +138,8 @@ const CampaignTable = () => {
     };
 
     const handleStatus = async (campaign: any) => {
+        console.log("weqwe");
+        
         try {
             const res: any = await apiCall.put('v2/campaign/update-status/' + campaign._id, { status: !campaign.isActive })
             if (res.success) {

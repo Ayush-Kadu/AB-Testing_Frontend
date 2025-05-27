@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef  } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import EmailCampaignBuilder from './SendAction/EmailCampaign';
 import Offer from './Templates/OnsiteAction/LightBoxPopup/Offer';
 import SidebarOffer from './Templates/OnsiteAction/LightBoxPopup/SidebarOffer';
@@ -10,13 +10,16 @@ import ContentUnlock from './Templates/OnsiteAction/LightBoxPopup/FullScreenMat1
 import FloatingBar from './Templates/OnsiteAction/LightBoxPopup/FloatingBar';
 import CountdownTimer from './Templates/OnsiteAction/LightBoxPopup/CountDownTimer';
 import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
+import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
+import LeftSidebarOffer from './Templates/OnsiteAction/LightBoxPopup/LeftSidebar';
+import BlackFridayBottom from './Templates/OnsiteAction/FloatingBars/BlackFridayBottom';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate()
     const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const contentRef: any = useRef({});
-    const [status, setStatus] = useState<any>('')
+    const [status, setStatus] = useState<any>('published')
 
     const fetchCampaign = async (campaignId: string) => {
         try {
@@ -37,27 +40,41 @@ const CampaignBuilder: React.FC = () => {
     }
 
     useEffect(() => {
+
         if (id) {
             fetchCampaign(id)
         }
     }, [id])
 
     const handleSubmit = async () => {
-        if(!status){
+        if (!status) {
             toast.warn('Please select the status.')
             return
         }
         if (contentRef.current && contentRef.current.getData) {
+            console.log('contentRef.current: ', contentRef.current.getData());
             const data = contentRef.current.getData();
-            const payload = {
+            const payload: any = {
                 popUpContent: data?.popUpContent,
                 status: status,
                 hasContent: true,
                 content: data?.content,
-                styles: data?.styles
+                styles: data?.styles,
+                imageUrl: data?.imageUrl
+            }
+
+            if(data?.elements?.length){
+                payload['elements'] = data.elements
+            }
+
+            if (data?.productUrl) {
+                payload['productUrl'] = data?.productUrl
+            }
+            if (data?.teaserText) {
+                payload['teaserText'] = data?.teaserText
             }
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
-            if(res.success){
+            if (res.success) {
                 toast.success('Campaign saved successfully.')
                 setTimeout(() => {
                     navigate(`/campaign`)
@@ -80,9 +97,8 @@ const CampaignBuilder: React.FC = () => {
                         className="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded"
                         onChange={(e) => setStatus(e.target.value)}
                     >
-                        <option value="">Select Status</option>
-                        <option value="draft">Draft</option>
                         <option value="published">Publish</option>
+                        <option value="draft">Draft</option>
                     </select>
                     <button
                         className="px-4 py-1.5 text-sm bg-orange-500 text-white rounded"
@@ -96,33 +112,45 @@ const CampaignBuilder: React.FC = () => {
 
             {currentTemplate.category === 'Onsite Action' && (
                 <div className="flex bg-gray-100 h-[100vh]">
-                    {currentTemplate?.templateId?.slug === 'offer' && <Offer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'offer' && <Offer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'sidebar_offer' && <SidebarOffer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'sidebar_offer' && <SidebarOffer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'welcome_screen_mat' && <WelcomeMat 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'welcome_screen_mat' && <WelcomeMat
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'content_unlock' && <ContentUnlock 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'content_unlock' && <ContentUnlock
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'floating_bar' && <FloatingBar 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'floating_bar' && <FloatingBar
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'countdown_timer' && <CountdownTimer 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'countdown_timer' && <CountdownTimer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
-                    {currentTemplate?.templateId?.slug === 'black_friday' && <BlackFriday 
-                        ref={contentRef} 
-                        currentTemplate={currentTemplate} 
+                    {currentTemplate?.templateId?.slug === 'black_friday' && <BlackFriday
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
+                    />}
+                    {currentTemplate?.templateId?.slug === 'new_products' && <NewProducts
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
+                    />}
+                    {currentTemplate?.templateId?.slug === 'left_sidebar_offer' && <LeftSidebarOffer
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
+                    />}
+                    {currentTemplate?.templateId?.slug === 'black_friday_bottom_bar' && <BlackFridayBottom
+                        ref={contentRef}
+                        currentTemplate={currentTemplate}
                     />}
                 </div>
             )}
@@ -131,7 +159,10 @@ const CampaignBuilder: React.FC = () => {
                 <EmailCampaignBuilder template={currentTemplate} />
             )}
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
-                <EmailCampaignBuilder template={currentTemplate} />
+                <EmailCampaignBuilder
+                    ref={contentRef}
+                    template={currentTemplate}
+                />
             )}
         </>
 

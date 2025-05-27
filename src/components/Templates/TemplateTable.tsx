@@ -1,57 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, ArrowRight, Tag } from 'lucide-react';
+import { ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
+import TemplatePreviewLayout from './Preview/PreviewLayOut';
 
-type ElementStyle = {
-    color?: string;
-    fontSize?: string;
-    fontFamily?: string;
-    fontWeight?: string;
-    backgroundColor?: string;
-    width?: string;
-    padding?: string;
-    margin?: string;
-    marginTop?: string;
-    marginRight?: string;
-    marginBottom?: string;
-    marginLeft?: string;
-    border?: string;
-    borderRadius?: string;
-    cursor?: string;
-};
 
-type BaseElement = {
-    id: string;
-    type: string;
-    style: ElementStyle;
-};
-
-type Element = BaseElement & {
-    [key: string]: any;
-};
-
-type Template = {
-    _id: string;
-    templateName: string;
-    category: string;
-    subCategory: string;
-    previewImage: string;
-    status: string;
-    elements: Element[];
-    createdAt?: string;
-};
 
 const TemplateTable: React.FC = () => {
-    const [templates, setTemplates] = useState<Template[]>([]);
+    const [templates, setTemplates] = useState<any>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const location = useLocation();
     const campaignId = location.state?.campaignId;
     // const [searchTerm, setSearchTerm] = useState<string>('');
     // const [categoryFilter, setCategoryFilter] = useState<string>('All');
-    const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+    const [selectedTemplate, setSelectedTemplate] = useState<any | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
     const { category, subCategory } = useParams()
@@ -60,7 +24,7 @@ const TemplateTable: React.FC = () => {
     const [selectedCategory, setSelectedCategory] = useState<any>('')
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>('')
     const [filteredActions, setFilteredActions] = useState<any>([]);
-    const [searchTerm, setSearchTerm ] = useState<any>('')
+    const [searchTerm, setSearchTerm] = useState<any>('')
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
 
 
@@ -79,26 +43,26 @@ const TemplateTable: React.FC = () => {
         const timer = setTimeout(() => {
             setDebouncedSearchTerm(searchTerm);
         }, 1500); // Debounce time of 1500ms
-    
+
         // Cleanup the timeout if the searchTerm changes again before 1500ms.
         return () => clearTimeout(timer);
-    }, [searchTerm]); 
+    }, [searchTerm]);
 
     useEffect(() => {
         fetchTemplates();
     }, [selectedCategory, selectedSubCategory, debouncedSearchTerm]);
 
-    useEffect(()=>{
-        if(category){
+    useEffect(() => {
+        if (category) {
             setSelectedCategory(category)
         }
 
-        if(subCategory){
+        if (subCategory) {
             setSelectedSubCategory(selectedSubCategory)
         }
     }, [category, subCategory])
 
-    
+
 
 
 
@@ -146,18 +110,18 @@ const TemplateTable: React.FC = () => {
 
 
 
-    const handleUse = async(templateId: any) => {
+    const handleUse = async (templateId: any) => {
         if (campaignId) {
-                const data = {
-                    templateId: templateId
-                }
-                const endpoint = `/campaign/update-campaign/${campaignId}`
-                const res: any = await apiCall.put(endpoint, data)
-                if (res.success) {
-                    navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
-                }
-            
-            
+            const data = {
+                templateId: templateId
+            }
+            const endpoint = `/campaign/update-campaign/${campaignId}`
+            const res: any = await apiCall.put(endpoint, data)
+            if (res.success) {
+                navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
+            }
+
+
         }
     }
 
@@ -171,13 +135,14 @@ const TemplateTable: React.FC = () => {
         navigate('/template-details/' + templateId);
     };
 
-    const handleShowPreview = (template: Template) => {
+    const handleShowPreview = (template: any) => {
+        template['campaignId'] = campaignId
         setSelectedTemplate(template);
     };
 
-    const closePreview = () => {
-        setSelectedTemplate(null);
-    };
+    // const closePreview = () => {
+    //     setSelectedTemplate(null);
+    // };
 
 
     const getType = async () => {
@@ -226,7 +191,7 @@ const TemplateTable: React.FC = () => {
                             {/* Input */}
                             <input
                                 value={searchTerm}
-                                onChange={(e)=>setSearchTerm(e.target.value)}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 type="text"
                                 placeholder="Search..."
                                 className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-60"
@@ -280,7 +245,7 @@ const TemplateTable: React.FC = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {templates.map(template => (
+                        {templates.map((template: any) => (
                             <div
                                 key={template._id}
                                 className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow duration-300"
@@ -344,23 +309,11 @@ const TemplateTable: React.FC = () => {
 
             {/* Modal for larger preview */}
             {selectedTemplate && (
-                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white p-8 rounded-lg shadow-lg max-w-4xl w-full">
-                        <div className="relative">
-                            <button
-                                className="absolute top-2 right-2 text-white bg-gray-700 hover:bg-gray-600 rounded-full p-2"
-                                onClick={closePreview}
-                            >
-                                &times;
-                            </button>
-                            <img
-                                src={selectedTemplate.previewImage}
-                                alt={selectedTemplate.templateName}
-                                className="w-full h-auto"
-                            />
-                        </div>
-                    </div>
-                </div>
+                <TemplatePreviewLayout
+                    selectedTemplate={selectedTemplate}
+                    setSelectedTemplate={setSelectedTemplate}
+                    campaignId={campaignId}
+                />
             )}
 
         </div>

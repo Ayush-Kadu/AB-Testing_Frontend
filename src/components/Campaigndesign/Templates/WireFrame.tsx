@@ -8,7 +8,7 @@ interface WireFrameProps {
 const WireFrame: React.FC<WireFrameProps> = ({ children }) => {
   return (
     <div
-      className="w-full md:w-2/3 p-4 flex items-center justify-center bg-cover bg-center overflow-hidden"
+      className="w-full md:w-2/3 flex items-center justify-center bg-cover bg-center overflow-hidden"
       style={{
         backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
         backgroundRepeat: 'no-repeat',
