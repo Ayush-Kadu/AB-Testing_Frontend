@@ -171,7 +171,7 @@ const ContactTable = () => {
                                                     {index + 1 + page * rowsPerPage}.
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
-                                                    {row.visitorId || "N/A"}
+                                                    {Array.isArray(row.visitorId) ? row.visitorId.join(', ') : row.visitorId || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
                                                     {row.firstName || "N/A"}

@@ -49,6 +49,8 @@ import CampaignDetails from "./components/Campaigndesign/CampaignDetails";
 import Contact from "./pages/ContactPage/Contact";
 import AddContact from "./pages/ContactPage/CreateContact";
 import ContactDetails from "./pages/ContactPage/ContactDetails";
+import UserProfile from "./pages/NewUserProfile/UserProfile";
+import UserProfileDetails from "./pages/NewUserProfile/UserProfileDetails";
 
 
 export default function App() {
@@ -128,6 +130,8 @@ export default function App() {
           <Route index path="/contact" element={<Auth><Contact /></Auth>} />
           <Route index path="/add-contact" element={<Auth><AddContact /></Auth>} />
           <Route path="/contact/:id" element={<ContactDetails />} />
+          <Route index path="/u-profile" element={<Auth><UserProfile /></Auth>} />
+          <Route path="/u-profile/:id" element={<UserProfileDetails />} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

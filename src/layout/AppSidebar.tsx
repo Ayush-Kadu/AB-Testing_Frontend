@@ -11,6 +11,7 @@ import { IoMdSettings } from "react-icons/io";
 import { GoRepoTemplate } from "react-icons/go";
 import { SiConvertio } from "react-icons/si";
 import { IoMdContact } from "react-icons/io";
+import { ImProfile } from "react-icons/im";
 
 
 // Assume these icons are imported from an icon library
@@ -94,6 +95,11 @@ const AppSidebar: React.FC = () => {
         },
       ]
       : []),
+    {
+      icon: <ImProfile className="w-5 h-5" />,
+      label: "User Profile",
+      route: "/u-profile",
+    },
     {
       icon: <IoMdContact className="w-5 h-5" />,
       label: "Contacts",

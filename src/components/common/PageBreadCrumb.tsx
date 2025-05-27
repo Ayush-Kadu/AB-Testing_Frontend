@@ -13,13 +13,17 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
     basePath.push({ title: "Contact", url: "/contact" });
   }
 
+  if (pageTitle === "User Profile Details") {
+    basePath.push({ title: "User Profile", url: "/u-profile" });
+  }
+
   basePath.push({ title: pageTitle });
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 sticky top-[77px] bg-white z-[9] py-[5px] px-[15px] items-center">
       <h2
-      style={{ marginBottom: 0 }}
-       className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-[0px]">
+        style={{ marginBottom: 0 }}
+        className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-[0px]">
         {pageTitle}
       </h2>
       <nav>

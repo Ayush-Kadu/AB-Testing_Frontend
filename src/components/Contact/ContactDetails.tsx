@@ -314,11 +314,11 @@ const ContactDetails = () => {
                                         ['📧 Email', contact.email || 'N/A'],
                                         ['⚤ Gender', contact.gender || 'N/A'],
                                         ['📅 DOB (dd/mm/yyyy)', contact.dob || 'N/A'],
-                                        ['🆔 Visitor ID', contact.visitorId || 'N/A'],
+                                        ['🆔 Visitor ID', Array.isArray(contact.visitorId) ? contact.visitorId.join(', ') : contact.visitorId || "N/A"],
                                         ['🔑 GA Client ID', contact.gaClientId || 'N/A'],
                                         ['⏱️ First Visit', formatDateToIST(contact.firstVisit || 'N/A')],
-                                        ['⏱️ Last Visit', formatDateToIST(contact.lastVisit || 'N/A')],
-                                        ['🔄 Last Conversion', formatDateToIST(contact.lastConversion || 'N/A')],
+                                        ['⏱️ Latest Visit', formatDateToIST(contact.lastVisit || 'N/A')],
+                                        ['🔄 Latest Conversion', formatDateToIST(contact.lastConversion || 'N/A')],
                                     ].map(([label, value]) => (
                                         <Grid item xs={12} sm={6} md={4} key={label}>
                                             <Box
@@ -357,7 +357,7 @@ const ContactDetails = () => {
                         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
                             <Tabs
                                 value={tabIndex}
-                                onChange={(e, newValue) => setTabIndex(newValue)}
+                                onChange={(_, newValue) => setTabIndex(newValue)}
                                 sx={{ justifyContent: "flex-start" }}
                             >
                                 <Tab label="Conversions" sx={{ fontWeight: "bold", color: "black" }} />
@@ -425,8 +425,8 @@ const ContactDetails = () => {
                                                 </Button> */}
                                                     <Button
                                                         onClick={() => {
-                                                            if (contact.userVisitors && contact.userVisitors.length > 0) {
-                                                                const firstVisitorId = contact.userVisitors[0].visitorId;
+                                                            if (contact) {
+                                                                const firstVisitorId = contact.visitorId;
                                                                 navigate('/conversion', { state: { visitorId: firstVisitorId } });
                                                             }
                                                         }}
@@ -537,8 +537,8 @@ const ContactDetails = () => {
                                                 <Box mt={1}>
                                                     <Button
                                                         onClick={() => {
-                                                            if (contact.userVisitors && contact.userVisitors.length > 0) {
-                                                                const firstVisitorId = contact.userVisitors[0].visitorId;
+                                                            if (contact) {
+                                                                const firstVisitorId = contact.visitorId;
                                                                 navigate('/visitors', { state: { visitorId: firstVisitorId } });
                                                             }
                                                         }}
