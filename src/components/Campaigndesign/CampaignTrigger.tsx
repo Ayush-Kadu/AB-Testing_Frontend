@@ -5,12 +5,10 @@ import { useNavigate, useParams } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
-
 interface Trigger {
     value: string
     label: string
 }
-
 
 const triggerOptions: Trigger[] = [
         { value: "Time On Page", label: "Time On Page" },
@@ -28,15 +26,10 @@ const CampaignTriggers = () => {
     const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
     const [triggerType, setTriggerType] = useState<any>('')
     const [triggers, setTriggers] = useState<Trigger[]>([])
-    const [show, setShow] = useState<any>(false)
-    const [filters, setFilters] = useState<any>([]);
-    // const [dropDownData, setDropDownData] = useState<any>([])
+    const [segments, setSegments] = useState<any>([])
+    const [segment, setSegment] = useState<string>('')
+    
 
-    const defFilter = {
-        field: '',
-        condition: '',
-        value: ''
-    }
 
     useEffect(()=>{
         const packageDetails = user?.subscription?.packageDetails
@@ -48,24 +41,28 @@ const CampaignTriggers = () => {
     }, [user])
 
 
-    useEffect(()=>{
-        console.log('triggerType: ', triggerType);
-
-    }, [triggerType])
-
-
-
-
-
-
-
-
-
     useEffect(() => {
         if (id) {
             fetchTemplate(id);
         }
     }, [id]);
+
+
+    useEffect(() => {
+       fetchSegments()
+    }, []);
+
+     const fetchSegments = async () => {
+        try {
+            const segments: any = await apiCall.get('/segment/get-segments-dropdown');
+            if (segments.success) {
+                setSegments(segments.data)
+            }
+
+        } catch (error) {
+            console.log('error: ', error);
+        }
+    }
 
 
 
@@ -75,13 +72,15 @@ const CampaignTriggers = () => {
                 alert('Please provide a template id');
                 return;
             }
-
             const template: any = await apiCall.get('/campaign/get-campaign/' + templateId);
             if (template.success) {
                 const temp = template?.data;
                 const triggerType = temp?.triggerType
+                const segment = temp?.segmentId?._id
 
                 setValue('noOfTimeToShow', temp?.noOfTimeToShow)
+                setValue('segment', segment)
+                setSegment(segment)
             
                 if(triggerType){
                     setTriggerType(triggerType)
@@ -122,10 +121,11 @@ const CampaignTriggers = () => {
     }
 
     const onSubmit = async (data: any) => {
+        data.segmentId = data.segment
+        delete data.segment
         if (id) {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
-            console.log('res: ', res);
             if (res.success) {
                 if (res.data?.hasContent) {
                     navigate(`/campaign/${res.data?._id}/builder`)
@@ -136,46 +136,6 @@ const CampaignTriggers = () => {
         } 
     };
 
-
-    const handleShow = () => {
-        setShow(true);
-        setFilters([defFilter])
-    };
-
-
-    const handleFilterChange = (index: any, e: any) => {
-        const value = e.target.value
-        setFilters((prev: any) =>
-            prev.map((item: any, i: any) =>
-                i === index ? { ...item, field: value } : item
-            )
-        );
-
-    }
-
-
-    const handleValueChanges = (index: any, e: any) => {
-        const value = e.target.value
-        setFilters((prev: any) =>
-            prev.map((item: any, i: any) =>
-                i === index ? { ...item, value: value } : item
-            )
-        );
-    }
-
-
-     const addFilters = () => {
-        setFilters((prev: any) => [...prev, defFilter])
-    }
-
-     const removeFilter = (index: number) => {
-        setFilters((prev: any) => prev.filter((_: any, i: any) => i !== index));
-    };
-
-
-
-    
-
     return (
         <>
             <ToastContainer style={{ zIndex: 9999 }} />
@@ -185,19 +145,7 @@ const CampaignTriggers = () => {
                 </h2>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            No. of time to show <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="number"
-                            min="1"
-                            defaultValue={1}
-                            {...register("noOfTimeToShow", { min: 1 })}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Enter Template Name."
-                        />
-                    </div>
+                    
                     
 
                     <div>
@@ -277,79 +225,39 @@ const CampaignTriggers = () => {
                         </div>
                     )}
 
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            No. of time to show <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            min="1"
+                            defaultValue={1}
+                            {...register("noOfTimeToShow", { min: 1 })}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Enter Template Name."
+                        />
+                    </div>
 
 
-                    <button
-                        type="button"
-                        onClick={handleShow}
-                    >
-                        Add filters
-                    </button>
-                    {show &&
-                        filters?.map((_: any, boxIndex: any) => (
-                            <div
-                                key={boxIndex}
-                                className="container-filter p-4 border rounded-md shadow-sm mb-4 w-full flex flex-col gap-4"
-                            >
-                                {/* Row 1 - Dropdowns */}
-                                <div className="flex gap-4 w-full">
-                                    <select
-                                        className="border border-gray-300 rounded-md p-2 flex-1"
-                                        value={filters[boxIndex]?.field}
-                                        onChange={(e) => handleFilterChange(boxIndex, e)}
-                                    >
-                                        <option value="">Select Field</option>
-                                        {[].map((item: any, index: number) => (
-                                            <option key={index} value={item.value}>
-                                                {item.display}
-                                            </option>
-                                        ))}
-                                    </select>
-
-
-                                    {/* <select
-                className="border border-gray-300 rounded-md p-2 flex-1"
-                value={filters[boxIndex].conditionDisplay}
-                onChange={(e) => handleConditionChange(boxIndex, e)}
-              >
-                <option value="">Select Condition</option>
-                {filterCondition.map((condition) => (
-                  <option key={condition.value} value={condition.value}>
-                    {condition.label}
-                  </option>
-                ))}
-              </select> */}
-                                </div>
-
-                                {/* Row 2 - Input + Buttons */}
-                                <div className="flex gap-4 w-full items-center">
-                                    <input
-                                        onChange={(e) => handleValueChanges(boxIndex, e)}
-                                        type="text"
-                                        value={filters[boxIndex].value || ''}
-                                        placeholder="Enter value"
-                                        className="border border-gray-300 rounded-md p-2 flex-1"
-                                    />
-
-                                    <button
-                                        type="button"
-                                        className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-                                        onClick={addFilters}
-                                    >
-                                        +
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
-                                        onClick={() => removeFilter(boxIndex)}
-                                    >
-                                        –
-                                    </button>
-
-                                </div>
-                            </div>
-                        ))}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Segment
+                        </label>
+                        <select
+                            {...register("segment")}
+                            value={segment || ""}
+                            onChange={(e) => setSegment(e.target.value)}
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Select Segment</option>
+                            {segments.map((option: any) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
 
                     <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">
                         Next
