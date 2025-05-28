@@ -15,11 +15,12 @@ import {
     DialogContent,
     DialogActions,
     Button,
-    TextField
+    TextField,
+    Box
 } from "@mui/material";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface Conversion {
     _id: string;
@@ -32,6 +33,7 @@ interface Conversion {
 }
 
 const ConversionTable = () => {
+    const navigate = useNavigate();
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [data, setData] = useState<Conversion[]>([]);
@@ -87,7 +89,9 @@ const ConversionTable = () => {
         setFilters(prev => ({ ...prev, [field]: value }));
     };
 
-
+    const handleAddPackage = () => {
+        navigate("/add-conversion");
+    };
 
 
     // const handleOpenDialog = (data: object) => {
@@ -102,6 +106,20 @@ const ConversionTable = () => {
 
     return (
         <Paper sx={{ padding: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <h2>Conversion</h2>
+                <Button
+                    onClick={handleAddPackage}
+                    sx={{
+                        backgroundColor: "#5856d6",
+                        "&:hover": { backgroundColor: "#4844b3" },
+                    }}
+                    variant="contained"
+                    color="primary"
+                >
+                    Add Conversion
+                </Button>
+            </Box>
             {loading ? (
                 <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                     <CircularProgress />
