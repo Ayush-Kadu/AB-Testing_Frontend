@@ -51,6 +51,7 @@ import AddContact from "./pages/ContactPage/CreateContact";
 import ContactDetails from "./pages/ContactPage/ContactDetails";
 import UserProfile from "./pages/NewUserProfile/UserProfile";
 import UserProfileDetails from "./pages/NewUserProfile/UserProfileDetails";
+import AddConversion from "./pages/ConversionPages/CreateConversion";
 
 
 export default function App() {
@@ -132,6 +133,7 @@ export default function App() {
           <Route path="/contact/:id" element={<ContactDetails />} />
           <Route index path="/u-profile" element={<Auth><UserProfile /></Auth>} />
           <Route path="/u-profile/:id" element={<UserProfileDetails />} />
+          <Route index path="/add-conversion" element={<Auth><AddConversion /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
