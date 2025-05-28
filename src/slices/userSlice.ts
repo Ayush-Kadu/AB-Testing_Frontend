@@ -18,6 +18,7 @@ interface User {
   logoutTime: number;
   createdAt: string;
   updatedAt: string;
+  subscription: any;
 }
 
 interface UserState {
