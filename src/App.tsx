@@ -52,6 +52,9 @@ import ContactDetails from "./pages/ContactPage/ContactDetails";
 import UserProfile from "./pages/NewUserProfile/UserProfile";
 import UserProfileDetails from "./pages/NewUserProfile/UserProfileDetails";
 import AddConversion from "./pages/ConversionPages/CreateConversion";
+import CampaignTriggers from "./components/Campaigndesign/CampaignTrigger";
+import CreateSegment from "./components/Segments/CreateSegment";
+import SegmentPage from "./pages/Segments/Table";
 
 
 export default function App() {
@@ -120,8 +123,18 @@ export default function App() {
           <Route index path="/campaign/:id/builder" element={<Auth><DesignCampaign /></Auth>} />
           <Route index path="/template-details" element={<Auth><TemplateDetail /></Auth>} />
           <Route index path="/template-details/:id" element={<Auth><TemplateDetail /></Auth>} />
+
+
+
           <Route index path="/campaign-details" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/campaign-details/:id" element={<Auth><CampaignDetails /></Auth>} />
+          <Route index path="/campaign/triggers/:id" element={<Auth><CampaignTriggers /></Auth>} />
+
+
+          <Route index path="/segment" element={<SegmentPage />} />
+          <Route index path="/create-segment" element={<CreateSegment />} />
+
+
           <Route index path="/templates" element={<Auth><TemplatesTables /></Auth>} />
           <Route index path="/templates/:category/:subCategory" element={<Auth><TemplatesTables /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />

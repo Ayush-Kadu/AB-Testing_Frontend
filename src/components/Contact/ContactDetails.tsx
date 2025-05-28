@@ -28,6 +28,7 @@ interface Contact {
     lastConversion?: string;
     conversions?: Conversion[];
     userVisitors?: Visitor[];
+    conversionValueTotal?:number;
 }
 
 interface Conversion {
@@ -285,6 +286,14 @@ const ContactDetails = () => {
                                         </Box>
                                         <Box component="span" sx={{ color: "#5F6368" }}>
                                             {contact?.conversions?.length}
+                                        </Box>
+                                    </Box>
+                                    <Box display="flex" alignItems="center">
+                                        <Box component="span" sx={{ color: "#202124", fontWeight: 500, mr: 0.5 }}>
+                                            Conversion_value:
+                                        </Box>
+                                        <Box component="span" sx={{ color: "#5F6368" }}>
+                                            {contact?.conversionValueTotal}
                                         </Box>
                                     </Box>
                                 </Box>

@@ -12,6 +12,8 @@ import { GoRepoTemplate } from "react-icons/go";
 import { SiConvertio } from "react-icons/si";
 import { IoMdContact } from "react-icons/io";
 import { ImProfile } from "react-icons/im";
+import { IoFilterSharp } from "react-icons/io5";
+
 
 
 // Assume these icons are imported from an icon library
@@ -65,6 +67,11 @@ const AppSidebar: React.FC = () => {
       icon: <MdCampaign className="w-5 h-5" />,
       label: "Campaign",
       route: "/campaign",
+    },
+    {
+      icon: <IoFilterSharp  className="w-5 h-5" />,
+      label: "Segment",
+      route: "/segment",
     },
     ...(user?.role === "admin"
       ? [
