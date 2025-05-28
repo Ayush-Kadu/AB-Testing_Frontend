@@ -494,40 +494,40 @@ const ContactDetails = () => {
                                                             <TableRow key={visitor._id}>
                                                                 <TableCell>{visitor.visitorId}</TableCell>
                                                                 <TableCell>{visitor.visitId}</TableCell>
-                                                                <TableCell>{visitor.urlpt_ip}</TableCell>
-                                                                <TableCell>{visitor.traffic_source}</TableCell>
-                                                                <TableCell>{visitor.first_traffic_source}</TableCell>
-                                                                <TableCell>{visitor.organic_source}</TableCell>
-                                                                <TableCell>{visitor.organic_source_str}</TableCell>
-                                                                <TableCell>{visitor.utm_source}</TableCell>
-                                                                <TableCell>{visitor.utm_medium}</TableCell>
-                                                                <TableCell>{visitor.utm_campaign}</TableCell>
-                                                                <TableCell>{visitor.utm_content}</TableCell>
-                                                                <TableCell>{visitor.utm_term}</TableCell>
-                                                                <TableCell>{visitor.first_utm_source}</TableCell>
-                                                                <TableCell>{visitor.first_utm_medium}</TableCell>
-                                                                <TableCell>{visitor.first_utm_campaign}</TableCell>
-                                                                <TableCell>{visitor.first_utm_term}</TableCell>
-                                                                <TableCell>{visitor.first_utm_content}</TableCell>
-                                                                <TableCell>{visitor.gaclientid}</TableCell>
-                                                                <TableCell>{visitor.fbclid}</TableCell>
-                                                                <TableCell>{visitor.msclkid}</TableCell>
-                                                                <TableCell>{visitor.gclid}</TableCell>
-                                                                <TableCell>{visitor._fbc}</TableCell>
-                                                                <TableCell>{visitor._fbp}</TableCell>
-                                                                <TableCell>{visitor.urlpt_ref}</TableCell>
-                                                                <TableCell>{visitor.urlpt_ref_domain}</TableCell>
-                                                                <TableCell>{visitor.urlpt_original_ref}</TableCell>
-                                                                <TableCell>{visitor.urlpt_url}</TableCell>
-                                                                <TableCell>{visitor.urlpt_url_base}</TableCell>
-                                                                <TableCell>{visitor.urlpt_landing_page}</TableCell>
-                                                                <TableCell>{visitor.urlpt_landing_page_base}</TableCell>
-                                                                <TableCell>{visitor.country}</TableCell>
-                                                                <TableCell>{visitor.state}</TableCell>
-                                                                <TableCell>{visitor.city}</TableCell>
-                                                                <TableCell>{visitor.deviceInfo?.deviceType}</TableCell>
-                                                                <TableCell>{visitor.deviceInfo?.deviceModel}</TableCell>
-                                                                <TableCell>{visitor.deviceInfo?.userAgent}</TableCell>
+                                                                <TableCell>{visitor.urlpt_ip || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.traffic_source || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.first_traffic_source || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.organic_source || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.organic_source_str || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.utm_source || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.utm_medium || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.utm_campaign || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.utm_content || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.utm_term || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.first_utm_source || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.first_utm_medium || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.first_utm_campaign || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.first_utm_term || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.first_utm_content || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.gaclientid || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.fbclid || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.msclkid || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.gclid || "N/A"}</TableCell>
+                                                                <TableCell>{visitor._fbc || "N/A"}</TableCell>
+                                                                <TableCell>{visitor._fbp || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_ref || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_ref_domain || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_original_ref || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_url || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_url_base || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_landing_page || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.urlpt_landing_page_base || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.country || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.state || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.city || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.deviceInfo?.deviceType || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.deviceInfo?.deviceModel || "N/A"}</TableCell>
+                                                                <TableCell>{visitor.deviceInfo?.userAgent || "N/A"}</TableCell>
                                                             </TableRow>
                                                         ))}
                                                     </TableBody>
