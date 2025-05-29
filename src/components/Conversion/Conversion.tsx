@@ -29,6 +29,9 @@ interface Conversion {
     product_name: string;
     conversion_value?: number;
     currency: number;
+    conversion_key: string;
+    conversion_date: string;
+    level: string;
     createdAt?: string;
 }
 
@@ -42,9 +45,21 @@ const ConversionTable = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [selectedRawData, setSelectedRawData] = useState<object | null>(null);
     const [filters, setFilters] = useState({ visitorId: "", visitId: "", product_name: "" });
+    const [debouncedFilters, setDebouncedFilters] = useState(filters);
     const location = useLocation();
     const prefilterVisitorId = location.state?.visitorId || '';
     const [searchVisitorId] = useState(prefilterVisitorId);
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedFilters(filters);
+        }, 1000);
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [filters]);
+
 
     const fetchData = async (updatedFilters = filters) => {
         setLoading(true);
@@ -80,9 +95,10 @@ const ConversionTable = () => {
 
     useEffect(() => {
         if (!searchVisitorId) {
-            fetchData();
+            fetchData(debouncedFilters);
         }
-    }, [page, rowsPerPage, filters]);
+    }, [page, rowsPerPage, debouncedFilters]);
+
 
     const handleFilterChange = (field: keyof typeof filters, value: string) => {
         setPage(0);
@@ -167,8 +183,11 @@ const ConversionTable = () => {
                                             fullWidth
                                         />
                                     </TableCell>
+                                    <TableCell><strong>Conversion Key</strong></TableCell>
                                     <TableCell><strong>Conversion Value</strong></TableCell>
                                     <TableCell><strong>Currency</strong></TableCell>
+                                    <TableCell><strong>Conversion Date</strong></TableCell>
+                                    <TableCell><strong>Level</strong></TableCell>
                                     <TableCell><strong>Created At</strong></TableCell>
                                 </TableRow>
                             </TableHead>
@@ -177,9 +196,10 @@ const ConversionTable = () => {
                                     data.map((row, index) => (
                                         <TableRow key={row._id}>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
-                                            <TableCell>{row.visitorId}</TableCell>
-                                            <TableCell>{row.visitId}</TableCell>
+                                            <TableCell>{row.visitorId || "N/A"}</TableCell>
+                                            <TableCell>{row.visitId || "N/A"}</TableCell>
                                             <TableCell>{row.product_name || "N/A"}</TableCell>
+                                            <TableCell>{row.conversion_key || "N/A"}</TableCell>
                                             <TableCell>{row.conversion_value || "N/A"}</TableCell>
                                             <TableCell>
                                                 {typeof row.currency === 'string' && typeof row.conversion_value === 'number' ? (
@@ -191,9 +211,8 @@ const ConversionTable = () => {
                                                     'N/A'
                                                 )}
                                             </TableCell>
-
-
-
+                                            <TableCell>{row.conversion_date || "N/A"}</TableCell>
+                                            <TableCell>{row.level || "N/A"}</TableCell>
                                             <TableCell>
                                                 {row.createdAt ? (
                                                     <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
