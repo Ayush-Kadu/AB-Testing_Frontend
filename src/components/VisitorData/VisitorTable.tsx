@@ -113,63 +113,35 @@ const columns: readonly Column[] = [
 ];
 
 const VisitorsTable = () => {
+    const location = useLocation();
+    const prefilterVisitorId = location.state?.visitorId || '';
+
+    const searchableFields = columns.filter(c => c.searchable).map(c => c.id as keyof VisitorData);
+
+    const defaultSearchState = searchableFields.reduce((acc, field) => {
+        acc[field] = field === "visitorId" ? prefilterVisitorId : "";
+        return acc;
+    }, {} as Record<string, string>);
+
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [visitorData, setVisitorData] = useState<VisitorData[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState(false);
-    const location = useLocation();
-    const prefilterVisitorId = location.state?.visitorId || '';
-    const [searchVisitorId] = useState(prefilterVisitorId);
-
-    const searchableFields = columns.filter(c => c.searchable).map(c => c.id as keyof VisitorData);
-
-    const defaultSearchState = searchableFields.reduce((acc, field) => {
-        acc[field] = "";
-        return acc;
-    }, {} as Record<string, string>);
-
-    const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
-
-    // useEffect(() => {
-    //     const debounceTimer = setTimeout(() => {
-    //         setSearchQuery(tempSearch);
-    //     }, 800);
-    //     return () => clearTimeout(debounceTimer);
-    // }, [tempSearch]);
+    const [searchQuery, setSearchQuery] = useState(defaultSearchState);
 
     useEffect(() => {
-        if (searchVisitorId && tempSearch.visitorId !== searchVisitorId) {
-            setTempSearch(prev => ({ ...prev, visitorId: searchVisitorId }));
-            setSearchQuery(prev => ({ ...prev, visitorId: searchVisitorId }));
-
-        }
-        setSearchQuery(tempSearch)
-    }, [searchVisitorId, tempSearch]);
-
+        const timer = setTimeout(() => {
+            setSearchQuery(tempSearch);
+        }, 1000);
+        return () => clearTimeout(timer);
+    }, [tempSearch]);
 
 
     useEffect(() => {
         fetchVisitorData();
-    }, [page, rowsPerPage, searchQuery]);
-
-    const fetchVisitorLimit = async () => {
-        try {
-            const response: any = await apiCall.get("visitors/get-visitor-limit");
-            if (response.success == false) {
-                toast.error(response.message);
-            } else {
-                toast.success(response.message);
-            }
-        } catch (error) {
-            console.error("Error fetching visitor limit:", error);
-        }
-    };
-
-    useEffect(() => {
-        fetchVisitorLimit();
-    }, []);
+    }, [searchQuery, page, rowsPerPage]);
 
     const fetchVisitorData = async () => {
         setLoading(true);
@@ -189,6 +161,23 @@ const VisitorsTable = () => {
             setLoading(false);
         }
     };
+
+    const fetchVisitorLimit = async () => {
+        try {
+            const response: any = await apiCall.get("visitors/get-visitor-limit");
+            if (response.success == false) {
+                toast.error(response.message);
+            } else {
+                toast.success(response.message);
+            }
+        } catch (error) {
+            console.error("Error fetching visitor limit:", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchVisitorLimit();
+    }, []);
 
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
         const value = event.target.value;
@@ -228,7 +217,7 @@ const VisitorsTable = () => {
                                                 {column.searchable && (
                                                     <TextField
                                                         variant="standard"
-                                                        placeholder={`${column.label}`}
+                                                        placeholder={column.label}
                                                         value={tempSearch[column.id] || ""}
                                                         onChange={(e: any) => handleSearchChange(e, column.id)}
                                                         fullWidth

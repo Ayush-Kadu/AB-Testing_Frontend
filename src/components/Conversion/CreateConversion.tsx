@@ -7,6 +7,9 @@ import 'react-phone-input-2/lib/style.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import currencyCodes from 'currency-codes';
 import Select from 'react-select';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { FaCalendarDays } from "react-icons/fa6";
 
 
 
@@ -36,12 +39,18 @@ const AddConversion = () => {
     }, [formCurrency, currencyList]);
 
     const onSubmit = async (data: any) => {
-        console.log('data: ', data);
+        const formattedConversionDate = data.conversion_date
+            ? new Date(data.conversion_date).toLocaleDateString('en-GB')
+            : '';
+
+        const formattedData = {
+            ...data,
+            conversion_date: formattedConversionDate,
+        };
 
         try {
 
-            let res: any = await apiCall.post('/conversion/createConversion', data);
-
+            let res: any = await apiCall.post('/conversion/createConversion', formattedData);
 
             if (res.success) {
                 toast.success('conversion added successfully!');
@@ -66,7 +75,7 @@ const AddConversion = () => {
                 </h2>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                    {/* First Name */}
+                    {/* Product Name */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Product Name <span className="text-red-500">*</span>
@@ -80,7 +89,7 @@ const AddConversion = () => {
                         {errors.product_name && <p className="text-red-500 text-sm mt-1">{errors.product_name.message as string}</p>}
                     </div>
 
-                    {/* Last Name */}
+                    {/* Conversion Value */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Conversion Value <span className="text-red-500">*</span>
@@ -94,7 +103,7 @@ const AddConversion = () => {
                         {errors.conversion_value && <p className="text-red-500 text-sm mt-1">{errors.conversion_value.message as string}</p>}
                     </div>
 
-                    {/* Email */}
+                    {/* Currency */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Currency <span className="text-red-500">*</span>
@@ -111,6 +120,49 @@ const AddConversion = () => {
                             classNamePrefix="react-select"
                         />
                         {errors.currency && <p className="text-red-500 text-sm mt-1">{errors.currency.message as string}</p>}
+                    </div>
+
+                    {/* Conversion Date */}
+                    <div className="relative">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Conversion Date (dd/mm/yyyy) <span className="text-red-500">*</span>
+                        </label>
+
+                        <DatePicker
+                            selected={watch('conversion_date') ? new Date(watch('conversion_date')) : null}
+                            onChange={(date: Date | null) => {
+                                if (date) {
+                                    setValue('conversion_date', date);
+                                }
+                            }}
+                            dateFormat="dd/MM/yyyy"
+                            placeholderText="Select Conversion Date"
+                            maxDate={new Date()}
+                            showMonthDropdown
+                            showYearDropdown
+                            dropdownMode="select"
+                            className="mt-1 block w-[528px] pl-10 pr-4 py-3 text-base border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+
+                        <div className="absolute inset-y-0 mt-6 left-0 pl-3 flex items-center pointer-events-none">
+                            <FaCalendarDays style={{ color: '#7f8387' }} className="text-xl" />
+                        </div>
+
+                        {errors.dob && <p className="text-red-500 text-sm mt-1">{errors.dob.message as string}</p>}
+                    </div>
+
+                    {/* Level */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Level <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            {...register('level', { required: 'Level is required' })}
+                            placeholder="Enter Level"
+                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                        {errors.level && <p className="text-red-500 text-sm mt-1">{errors.level.message as string}</p>}
                     </div>
 
 
