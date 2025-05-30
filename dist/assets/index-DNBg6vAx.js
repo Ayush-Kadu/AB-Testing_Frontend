@@ -6807,7 +6807,6 @@ to {
             document.addEventListener("mouseout", function (evt) {
                 if (popUpShown) return;
                 if (evt.toElement == null && evt.relatedTarget == null) {
-                    popUpShown = true;
                     main();
                 }
             });
@@ -6819,7 +6818,6 @@ to {
                 const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
 
                 if (!popUpShown && scrollPercentage >= ${t0.scroll}) {
-                    popUpShown = true; // Prevent it from showing again
                     main();
                 }
             });
@@ -10518,7 +10516,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
 
                 if (localStorage.getItem('${i0._id}') === 'true' || 
                     (localStorage.getItem("${H0}") && 
-                    parseInt(localStorage.getItem("${H0}")) >= "${k0}") {
+                    parseInt(localStorage.getItem("${H0}")) >= "${k0}")) {
                     return;
                 }
 
@@ -10579,8 +10577,8 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     popUpShown = true;
 
                     // Increment the show count
-                    const currentCount = parseInt(localStorage.getItem(storageKey)) || 0;
-                    localStorage.setItem(storageKey, (currentCount + 1).toString());
+                    const currentCount = parseInt(localStorage.getItem("${H0}")) || 0;
+                    localStorage.setItem("${H0}", (currentCount + 1).toString());
 
                     const isMobile = window.innerWidth < 600;
                     document.body.style.overflow = 'hidden';
