@@ -154,7 +154,6 @@ export const getTrigger = (campaign: any)=>{
             document.addEventListener("mouseout", function (evt) {
                 if (popUpShown) return;
                 if (evt.toElement == null && evt.relatedTarget == null) {
-                    popUpShown = true;
                     main();
                 }
             });
@@ -169,7 +168,6 @@ export const getTrigger = (campaign: any)=>{
                 const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
 
                 if (!popUpShown && scrollPercentage >= ${campaign.scroll}) {
-                    popUpShown = true; // Prevent it from showing again
                     main();
                 }
             });
