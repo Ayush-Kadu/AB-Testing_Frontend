@@ -137,7 +137,6 @@ const AddConversion = () => {
                             }}
                             dateFormat="dd/MM/yyyy"
                             placeholderText="Select Conversion Date"
-                            maxDate={new Date()}
                             showMonthDropdown
                             showYearDropdown
                             dropdownMode="select"

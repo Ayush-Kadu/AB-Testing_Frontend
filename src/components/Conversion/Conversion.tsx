@@ -10,10 +10,6 @@ import {
     CircularProgress,
     Tooltip,
     TablePagination,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
     Button,
     TextField,
     Box
@@ -42,8 +38,6 @@ const ConversionTable = () => {
     const [data, setData] = useState<Conversion[]>([]);
     const [totalRecords, setTotalRecords] = useState(0)
     const [loading, setLoading] = useState<boolean>(false);
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [selectedRawData, setSelectedRawData] = useState<object | null>(null);
     const [filters, setFilters] = useState({ visitorId: "", visitId: "", product_name: "" });
     const [debouncedFilters, setDebouncedFilters] = useState(filters);
     const location = useLocation();
@@ -109,16 +103,6 @@ const ConversionTable = () => {
         navigate("/add-conversion");
     };
 
-
-    // const handleOpenDialog = (data: object) => {
-    //     setSelectedRawData(data);
-    //     setDialogOpen(true);
-    // };
-
-    const handleCloseDialog = () => {
-        setSelectedRawData(null);
-        setDialogOpen(false);
-    };
 
     return (
         <Paper sx={{ padding: 2 }}>
@@ -248,34 +232,6 @@ const ConversionTable = () => {
                     />
                 </>
             )}
-            <Dialog
-                open={dialogOpen}
-                onClose={handleCloseDialog}
-                maxWidth="md"
-                fullWidth
-            >
-                <DialogTitle >Conversion Value</DialogTitle>
-                <DialogContent dividers>
-                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", backgroundColor: 'black', color: 'white' }}>
-                        {JSON.stringify(selectedRawData, null, 2)}
-                    </pre>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={handleCloseDialog}
-                        sx={{
-                            backgroundColor: '#1976d2',
-                            color: 'white',
-                            '&:hover': {
-                                backgroundColor: '#1565c0',
-                            },
-                        }}
-                    >
-                        Close
-                    </Button>
-
-                </DialogActions>
-            </Dialog>
         </Paper>
     );
 };
