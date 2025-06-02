@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Plus, X, ChevronDown } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { toast, ToastContainer } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 
 const CreateSegment = () => {
     const [filterFields, setFilterField] = useState<any>([])
+    const navigate = useNavigate();
     const [errors, setErrors] = useState({
         segmentName: '',
         filters: ''
@@ -172,7 +174,9 @@ const CreateSegment = () => {
             payload.filters = payload.conditions;
             delete payload.conditions;
             const res: any = await apiCall.post('/segment/create-segment', payload)
-            console.log('res: ', res);
+            if(res.success){
+                navigate('/segment')
+            }
         } catch (error: any) {
             const message =
                 error?.response?.data?.message || error?.message || "Something went wrong.";
@@ -303,18 +307,7 @@ const CreateSegment = () => {
                                 <div className={`bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-4`}>
                                     {/* Condition and Field in one row */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {/* Condition */}
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
-                                                Condition
-                                            </label>
-                                            <CustomSelect
-                                                value={filter.condition}
-                                                onChange={(value: any) => updateFilter(filter.id, 'condition', value)}
-                                                options={conditions}
-                                                placeholder="Select condition"
-                                            />
-                                        </div>
+
 
                                         {/* Field */}
                                         <div>
@@ -326,6 +319,19 @@ const CreateSegment = () => {
                                                 onChange={(value: any) => updateFilter(filter.id, 'field', value)}
                                                 options={filterFields}
                                                 placeholder="Select field"
+                                            />
+                                        </div>
+
+                                        {/* Condition */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
+                                                Condition
+                                            </label>
+                                            <CustomSelect
+                                                value={filter.condition}
+                                                onChange={(value: any) => updateFilter(filter.id, 'condition', value)}
+                                                options={conditions}
+                                                placeholder="Select condition"
                                             />
                                         </div>
                                     </div>
@@ -363,7 +369,7 @@ const CreateSegment = () => {
                                                     removeValue(filter.id, filter.values.length - 1);
                                                 }
                                             }}
-                                            placeholder="e.g. apple, banana, orange"
+                                            placeholder="Enter value"
                                             className={`w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
                                         />
                                         {errors.filters && filter.values.length === 0 && !filter.value.trim() && (
