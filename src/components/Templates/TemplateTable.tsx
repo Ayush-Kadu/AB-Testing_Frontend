@@ -87,7 +87,7 @@ const TemplateTable: React.FC = () => {
         } finally {
             setLoading(false);
         }
-       }, 0);
+       }, 100);
     };
 
 

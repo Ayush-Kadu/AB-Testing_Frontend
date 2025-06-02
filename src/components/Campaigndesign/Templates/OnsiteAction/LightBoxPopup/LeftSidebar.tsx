@@ -10,6 +10,8 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
     const imageUrls: string = 'https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/left_sidebar_offer.png'
     const [imageUrl, setImageUrl] = useState(imageUrls); // or ''
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [showTeaser, setShowTeaser] = useState(false);
+
 
     const { currentTemplate } = props;
     const [selectedElement, setSelectedElement] = useState<any>(null);
@@ -83,7 +85,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
     ];
 
     useEffect(() => {
-        
+
         if (currentTemplate?.hasContent) {
             if (currentTemplate?.content) {
                 setContent(currentTemplate.content);
@@ -100,11 +102,11 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
     }, [currentTemplate]);
 
     useImperativeHandle(contentRef, () => ({
-        getData: () => ({ 
-            content, 
-            styles, 
-            popUpContent: getScript(), 
-            productUrl, 
+        getData: () => ({
+            content,
+            styles,
+            popUpContent: getScript(),
+            productUrl,
             teaserText,
             imageUrl
         }),
@@ -134,28 +136,28 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
     const handleImageChange = async (e: any) => {
         try {
             const file = e.target.files[0];
-        if (file) {      
-             const maxSizeInBytes = 2 * 1024 * 1024; // 1MB
+            if (file) {
+                const maxSizeInBytes = 2 * 1024 * 1024; // 1MB
 
-            if (file.size > maxSizeInBytes) {
-                toast.error("Image size must be less than 2MB.");
-                e.target.value = "";
-                return;
-            }      
-            const formData = new FormData();
-            formData.append('file', file);
-            const res: any = await apiCall.postForm('/campaign/upload-file', formData) 
-            if(res.success){
-                setImageUrl(res.uploadUrl);
+                if (file.size > maxSizeInBytes) {
+                    toast.error("Image size must be less than 2MB.");
+                    e.target.value = "";
+                    return;
+                }
+                const formData = new FormData();
+                formData.append('file', file);
+                const res: any = await apiCall.postForm('/campaign/upload-file', formData)
+                if (res.success) {
+                    setImageUrl(res.uploadUrl);
+                }
             }
-        }
         } catch (error) {
             console.log('error: ', error);
-            
+
         }
     };
 
-  const getScript = () => {
+   const getScript = () => {
     try {
         const trigger = getTrigger(currentTemplate);
         const fontSizeMap: any = {
@@ -192,11 +194,12 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
 
                 if (localStorage.getItem('${currentTemplate._id}') === 'true' || 
                     (localStorage.getItem("${storageKey}") && 
-                    parseInt(localStorage.getItem("${storageKey}")) >= "${noOfTimes}")) {
+                    parseInt(localStorage.getItem("${storageKey}")) >= ${noOfTimes})) {
                     return;
                 }
 
                 function createMiniButton() {
+                    ${showTeaser ? `
                     const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.style.cssText = isMobile ? 
@@ -238,6 +241,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     }
                     miniBtnContainer.appendChild(permanentCloseBtn);
                     document.body.appendChild(miniBtnContainer);
+                    ` : ''}
                 }
 
                 function completelyClosePopup() {
@@ -342,7 +346,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                        createMiniButton();
+                        ${showTeaser ? 'createMiniButton();' : ''}
                     };
 
                     priceContainer.appendChild(originalPrice);
@@ -536,18 +540,34 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                         />
                     </div>
 
-                    <div className="mt-[10px]">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Teaser Text
-                        </label>
+                    {showTeaser && (
+                        <div className="mt-[10px]">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Teaser Text
+                            </label>
+                            <input
+                                onChange={(e) => setTeaserText(e.target.value)}
+                                value={teaserText || ''}
+                                type="text"
+                                placeholder="Enter Teaser Text"
+                                className="w-full px-4 py-2 text-base border-2 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                            />
+                        </div>
+                    )}
+
+                    <div className="mt-4 flex items-center space-x-2">
                         <input
-                            onChange={(e) => setTeaserText(e.target.value)}
-                            value={teaserText || ''}
-                            type="text"
-                            placeholder="Enter Teaser Text"
-                            className="w-full px-4 py-2 text-base border-2 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                            type="checkbox"
+                            id="showTeaser"
+                            checked={showTeaser}
+                            onChange={(e) => setShowTeaser(e.target.checked)}
+                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                         />
+                        <label htmlFor="showTeaser" className="text-sm font-medium text-gray-700">
+                            Show teaser
+                        </label>
                     </div>
+
                 </div>
 
 
