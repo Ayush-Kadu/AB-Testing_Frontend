@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Menu, MenuItem, TextField, Button, Checkbox, FormControlLabel } from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Menu, MenuItem, TextField, Button, Checkbox, FormControlLabel, Typography, Box } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../../slices/userSlice";
@@ -179,6 +179,59 @@ const Websites = () => {
                         Submit
                     </Button>
                 </div>
+            </div>
+
+            {/* Script Snippet Display with Copy Button */}
+            <div style={{ marginTop: "30px" }}>
+                <Typography variant="h6" sx={{ fontWeight: "bold", marginBottom: "10px" }}>
+                    Html Tracking Script
+                </Typography>
+
+                <Paper
+                    elevation={3}
+                    sx={{
+                        p: 2,
+                        backgroundColor: "#FFFFFF",
+                        border: "1px solid #d0d7e2",
+                        borderRadius: "12px",
+                        position: "relative",
+                    }}
+                >
+                    <Box
+                        sx={{
+                            fontFamily: "monospace",
+                            fontSize: "14px",
+                            backgroundColor: "#e8eefc",
+                            padding: "12px",
+                            borderRadius: "6px",
+                            color: "#1a237e",
+                            overflowX: "auto",
+                        }}
+                    >
+                        &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
+                    </Box>
+
+                    <Button
+                        variant="contained"
+                        size="small"
+                        sx={{
+                            mt: 2,
+                            backgroundColor: "#0080FF",
+                            color: "#fff",
+                            textTransform: "none",
+                            "&:hover": {
+                                backgroundColor: "#303f9f",
+                            },
+                        }}
+                        onClick={() => {
+                            navigator.clipboard.writeText(
+                                '<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>'
+                            );
+                        }}
+                    >
+                        📋 Copy Script
+                    </Button>
+                </Paper>
             </div>
 
         </div>

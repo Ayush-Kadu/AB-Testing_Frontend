@@ -106,7 +106,7 @@ export default function UserDropdown() {
                   fill=""
                 />
               </svg>
-              Edit Profile
+              Profile
             </DropdownItem>
           </li>
           <li>

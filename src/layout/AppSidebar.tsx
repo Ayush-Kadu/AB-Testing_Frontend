@@ -100,13 +100,13 @@ const AppSidebar: React.FC = () => {
           label: "Admin Setting",
           route: "/adminsetting",
         },
+        {
+          icon: <ImProfile className="w-5 h-5" />,
+          label: "User Profile",
+          route: "/u-profile",
+        },
       ]
       : []),
-    {
-      icon: <ImProfile className="w-5 h-5" />,
-      label: "User Profile",
-      route: "/u-profile",
-    },
     {
       icon: <IoMdContact className="w-5 h-5" />,
       label: "Contacts",

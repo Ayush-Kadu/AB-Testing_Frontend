@@ -139,22 +139,45 @@ const PricingUI: React.FC = () => {
                                     >
                                         {isActive ? "Current Plan" : "Choose Plan"}
                                     </Button>
-                                    <div className="mt-4">
-                                        <Typography variant="subtitle1" className="font-bold">
+                                    <div className="mt-6">
+                                        <Typography variant="subtitle1" className="font-bold mb-2">
                                             Features:
                                         </Typography>
-                                        <ul className="space-y-2 text-sm mt-2">
-                                            {plan.features?.map((feature: string, i: number) => (
-                                                <li key={i} className="flex items-center gap-2">
-                                                    <CheckCircleIcon
-                                                        className="text-green-500"
-                                                        fontSize="small"
-                                                    />
-                                                    <span>{feature}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
+
+                                        <div className="grid gap-3 text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
+                                            {/* Core Limits */}
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>Campaigns: <strong>{plan.noOfCampaign}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>Visitors: <strong>{plan.noOfVisitors}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>Email Limit: <strong>{plan.emailLimit}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>SMS Limit: <strong>{plan.SMSLimit}</strong></span>
+                                            </div>
+
+                                            {/* Additional Features */}
+                                            {/* {plan.features?.length > 0 && (
+                                                <>
+                                                    <hr className="my-2 border-gray-300" />
+                                                    {plan.features.map((feature: string, i: number) => (
+                                                        <div key={i} className="flex items-center gap-3">
+                                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                            <span>{feature}</span>
+                                                        </div>
+                                                    ))}
+                                                </>
+                                            )} */}
+                                        </div>
                                     </div>
+
                                 </CardContent>
                             </Card>
                         );
