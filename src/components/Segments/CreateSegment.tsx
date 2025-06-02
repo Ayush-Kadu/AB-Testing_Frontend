@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 const CreateSegment = () => {
     const [filterFields, setFilterField] = useState<any>([])
     const navigate = useNavigate();
+    const [level, setLevel] = useState('Visitor');
     const [errors, setErrors] = useState({
         segmentName: '',
         filters: ''
@@ -171,10 +172,11 @@ const CreateSegment = () => {
 
         try {
             const payload: any = getFiltersOutput()
+            payload['segmentType']
             payload.filters = payload.conditions;
             delete payload.conditions;
             const res: any = await apiCall.post('/segment/create-segment', payload)
-            if(res.success){
+            if (res.success) {
                 navigate('/segment')
             }
         } catch (error: any) {
@@ -273,18 +275,53 @@ const CreateSegment = () => {
                             value={segmentName}
                             onChange={(e) => {
                                 setSegmentName(e.target.value);
-                                // Clear error when typing
                                 if (errors.segmentName) {
                                     setErrors({ ...errors, segmentName: '' });
                                 }
                             }}
                             placeholder="Enter segment name"
-                            className={`w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                            className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         />
                         {errors.segmentName && (
                             <p className="mt-1 text-sm text-red-600">{errors.segmentName}</p>
                         )}
                     </div>
+
+                    {/* Radio Buttons for Level */}
+                    <div className="mb-6 w-full">
+                        <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
+                            Level
+                        </label>
+
+                        <div className="flex w-full gap-4">
+                            <label className="flex w-1/2 border border-gray-300 rounded-lg px-3 py-2 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="level"
+                                    value="Visitor"
+                                    checked={level === 'Visitor'}
+                                    onChange={() => setLevel('Visitor')}
+                                    className="form-radio text-blue-500"
+                                />
+                                <span className="ml-2 text-sm">Visitor</span>
+                            </label>
+
+                            <label className="flex w-1/2 border border-gray-300 rounded-lg px-3 py-2 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="level"
+                                    value="Contact"
+                                    checked={level === 'Contact'}
+                                    onChange={() => setLevel('Contact')}
+                                    className="form-radio text-blue-500"
+                                />
+                                <span className="ml-2 text-sm">Contact</span>
+                            </label>
+                        </div>
+                    </div>
+
+
+
 
                     <div className="space-y-4">
                         {filters.map((filter, index) => (
