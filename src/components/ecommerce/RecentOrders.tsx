@@ -6,6 +6,8 @@ import {
   TableRow,
 } from "../ui/table";
 import Badge from "../ui/badge/Badge";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
 // Define the TypeScript interface for the table rows
 interface Product {
@@ -69,6 +71,11 @@ const tableData: Product[] = [
 ];
 
 export default function RecentOrders() {
+  const user = useSelector((state: RootState) => state.user.user);
+  if (user?.role !== "admin") {
+    return null;
+  }
+
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-4 pb-3 pt-4 dark:border-gray-800 dark:bg-white/[0.03] sm:px-6">
       <div className="flex flex-col gap-2 mb-4 sm:flex-row sm:items-center sm:justify-between">
@@ -191,8 +198,8 @@ export default function RecentOrders() {
                       product.status === "Delivered"
                         ? "success"
                         : product.status === "Pending"
-                        ? "warning"
-                        : "error"
+                          ? "warning"
+                          : "error"
                     }
                   >
                     {product.status}
