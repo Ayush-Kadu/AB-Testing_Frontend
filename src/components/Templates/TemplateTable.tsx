@@ -18,7 +18,7 @@ const TemplateTable: React.FC = () => {
     const [selectedTemplate, setSelectedTemplate] = useState<any | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
-    const { category, subCategory } = useParams()
+    const { category, subCategory } = useParams();
     const [campaignType, setCampaignType] = useState<any>([])
     const [campaignActions, setCampaignActions] = useState<any>([])
     const [selectedCategory, setSelectedCategory] = useState<any>('')
@@ -39,14 +39,12 @@ const TemplateTable: React.FC = () => {
 
 
     useEffect(() => {
-        // This effect will run after `searchTerm` changes.
         const timer = setTimeout(() => {
             setDebouncedSearchTerm(searchTerm);
-        }, 1500); // Debounce time of 1500ms
-
-        // Cleanup the timeout if the searchTerm changes again before 1500ms.
+        }, 1500);
         return () => clearTimeout(timer);
     }, [searchTerm]);
+
 
     useEffect(() => {
         fetchTemplates();
@@ -54,58 +52,44 @@ const TemplateTable: React.FC = () => {
 
     useEffect(() => {
         if (category) {
-            setSelectedCategory(category)
+            setSelectedCategory(category);
         }
-
         if (subCategory) {
-            setSelectedSubCategory(selectedSubCategory)
+            setSelectedSubCategory(subCategory);
         }
-    }, [category, subCategory])
+    }, [category, subCategory]);
 
 
 
 
 
     const fetchTemplates = async () => {
-        try {
+       setTimeout(async() => {
+         try {
             setLoading(true);
-            let endpoint = 'templates/get-templates';
-            let isFirstParam = true;
 
-            if (selectedCategory) {
-                endpoint += `?category=${selectedCategory}`;
-                isFirstParam = false;
-            }
+            const queryParams: string[] = [];
 
-            if (selectedSubCategory) {
-                // If category already exists, append the subCategory with '&'
-                if (selectedCategory) {
-                    endpoint += `&subCategory=${selectedSubCategory}`;
-                    isFirstParam = false;
-                } else {
-                    // If category doesn't exist, start with '?'
-                    endpoint += `?subCategory=${selectedSubCategory}`;
-                }
-            }
-            if (debouncedSearchTerm) {
-                if (isFirstParam) {
-                    endpoint += `?name=${debouncedSearchTerm}`;
-                    isFirstParam = false;
-                } else {
-                    endpoint += `&name=${debouncedSearchTerm}`;
-                }
-            }
+            if (selectedCategory) queryParams.push(`category=${selectedCategory}`);
+            if (selectedSubCategory) queryParams.push(`subCategory=${selectedSubCategory}`);
+            if (debouncedSearchTerm) queryParams.push(`name=${debouncedSearchTerm}`);
+
+            const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+            const endpoint = `templates/get-templates${queryString}`;
+
             const response: any = await apiCall.get(endpoint);
+
             if (response.success) {
                 setTemplates(response.data);
-                setLoading(false);
             }
-
         } catch (error) {
             console.error('Failed to fetch templates:', error);
+        } finally {
             setLoading(false);
         }
+       }, 0);
     };
+
 
 
 
