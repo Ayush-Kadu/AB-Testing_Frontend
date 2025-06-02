@@ -83,6 +83,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
     ];
 
     useEffect(() => {
+        
         if (currentTemplate?.hasContent) {
             if (currentTemplate?.content) {
                 setContent(currentTemplate.content);
@@ -191,7 +192,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
 
                 if (localStorage.getItem('${currentTemplate._id}') === 'true' || 
                     (localStorage.getItem("${storageKey}") && 
-                    parseInt(localStorage.getItem("${storageKey}")) >= "${noOfTimes}") {
+                    parseInt(localStorage.getItem("${storageKey}")) >= "${noOfTimes}")) {
                     return;
                 }
 
@@ -252,8 +253,8 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     popUpShown = true;
 
                     // Increment the show count
-                    const currentCount = parseInt(localStorage.getItem(storageKey)) || 0;
-                    localStorage.setItem(storageKey, (currentCount + 1).toString());
+                    const currentCount = parseInt(localStorage.getItem("${storageKey}")) || 0;
+                    localStorage.setItem("${storageKey}", (currentCount + 1).toString());
 
                     const isMobile = window.innerWidth < 600;
                     document.body.style.overflow = 'hidden';
