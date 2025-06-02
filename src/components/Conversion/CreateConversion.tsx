@@ -1,3 +1,4 @@
+import React from 'react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -18,6 +19,29 @@ const AddConversion = () => {
     const navigate = useNavigate();
     const [selectedCurrency, setSelectedCurrency] = useState(null);
     const [currencyList, setCurrencyList] = useState<{ code: string; currency: string }[]>([]);
+
+    const CustomInput = React.forwardRef(({ value, onClick }: any, ref: any) => (
+        <input
+            ref={ref}
+            className="mt-1 block w-[528px] pl-10 pr-4 py-3 text-base border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+            onClick={onClick}
+            value={value}
+            readOnly
+            placeholder="Select Conversion Date & Time"
+        />
+    ));
+
+    const formatDateTime = (date: Date) => {
+        const d = date;
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+
+        const hours = String(d.getHours()).padStart(2, '0');
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    };
 
     useEffect(() => {
         const codes: any = currencyCodes.data.map((item) => ({
@@ -40,7 +64,7 @@ const AddConversion = () => {
 
     const onSubmit = async (data: any) => {
         const formattedConversionDate = data.conversion_date
-            ? new Date(data.conversion_date).toLocaleDateString('en-GB')
+            ? formatDateTime(new Date(data.conversion_date))
             : '';
 
         const formattedData = {
@@ -125,7 +149,7 @@ const AddConversion = () => {
                     {/* Conversion Date */}
                     <div className="relative">
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Conversion Date (dd/mm/yyyy) <span className="text-red-500">*</span>
+                            Conversion Date (dd/mm/yyyy hh:mm) <span className="text-red-500">*</span>
                         </label>
 
                         <DatePicker
@@ -135,30 +159,32 @@ const AddConversion = () => {
                                     setValue('conversion_date', date);
                                 }
                             }}
-                            dateFormat="dd/MM/yyyy"
-                            placeholderText="Select Conversion Date"
+                            dateFormat="dd/MM/yyyy HH:mm"
+                            showTimeSelect
+                            timeIntervals={1}
+                            timeFormat="HH:mm"
                             showMonthDropdown
                             showYearDropdown
                             dropdownMode="select"
-                            className="mt-1 block w-[528px] pl-10 pr-4 py-3 text-base border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                            customInput={<CustomInput />}
                         />
 
                         <div className="absolute inset-y-0 mt-6 left-0 pl-3 flex items-center pointer-events-none">
                             <FaCalendarDays style={{ color: '#7f8387' }} className="text-xl" />
                         </div>
 
-                        {errors.dob && <p className="text-red-500 text-sm mt-1">{errors.dob.message as string}</p>}
+                        {errors.conversion_date && <p className="text-red-500 text-sm mt-1">{errors.conversion_date.message as string}</p>}
                     </div>
 
                     {/* Level */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Level <span className="text-red-500">*</span>
+                            Label <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="text"
-                            {...register('level', { required: 'Level is required' })}
-                            placeholder="Enter Level"
+                            {...register('level', { required: 'Label is required' })}
+                            placeholder="Enter Label"
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         />
                         {errors.level && <p className="text-red-500 text-sm mt-1">{errors.level.message as string}</p>}

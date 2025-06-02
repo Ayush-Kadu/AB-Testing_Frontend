@@ -171,7 +171,7 @@ const ConversionTable = () => {
                                     <TableCell><strong>Conversion Value</strong></TableCell>
                                     <TableCell><strong>Currency</strong></TableCell>
                                     <TableCell><strong>Conversion Date</strong></TableCell>
-                                    <TableCell><strong>Level</strong></TableCell>
+                                    <TableCell><strong>Label</strong></TableCell>
                                     <TableCell><strong>Created At</strong></TableCell>
                                 </TableRow>
                             </TableHead>
