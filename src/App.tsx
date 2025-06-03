@@ -55,6 +55,7 @@ import AddConversion from "./pages/ConversionPages/CreateConversion";
 import CampaignTriggers from "./components/Campaigndesign/CampaignTrigger";
 import CreateSegment from "./components/Segments/CreateSegment";
 import SegmentPage from "./pages/Segments/Table";
+import TemplateTableUser from "./components/Templates/TemplateTableUser";
 
 
 export default function App() {
@@ -136,7 +137,7 @@ export default function App() {
 
 
           <Route index path="/templates" element={<Auth><TemplatesTables /></Auth>} />
-          <Route index path="/templates/:category/:subCategory" element={<Auth><TemplatesTables /></Auth>} />
+          <Route index path="/templates/:category/:subCategory" element={<Auth><TemplateTableUser /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
           <Route index path="/user" element={<Auth><Users /></Auth>} />
           <Route index path="/adminsetting" element={<Auth><AdminSettingPage /></Auth>} />
