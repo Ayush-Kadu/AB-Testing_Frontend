@@ -4,11 +4,60 @@ import { useSidebar } from "../context/SidebarContext";
 import { ThemeToggleButton } from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
 import BackButton from "../components/common/BackButton";
+import apiCall from "../utils/apiInterceptor";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
+  const [visitorWarning, setVisitorWarning] = useState<{
+    show: boolean;
+    percentage: number;
+    remaining: number;
+    max: number;
+  }>({
+    show: false,
+    percentage: 0,
+    remaining: 0,
+    max: 0
+  });
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+
+  const fetchVisitorLimit = async () => {
+    try {
+      const response: any = await apiCall.get("visitors/get-visitor-limit");
+
+      if (response.success) {
+        const { maxVisitors, currentVisitorCount } = response.data;
+        const remainingSlots = maxVisitors - currentVisitorCount;
+        const percentageRemaining = (remainingSlots / maxVisitors) * 100;
+
+        if (percentageRemaining <= 10) {
+          setVisitorWarning({
+            show: true,
+            percentage: Math.round(percentageRemaining),
+            remaining: remainingSlots,
+            max: maxVisitors
+          });
+        } else {
+          setVisitorWarning({
+            show: false,
+            percentage: 0,
+            remaining: 0,
+            max: 0
+          });
+        }
+      } else {
+        console.log(response.message);
+
+      }
+    } catch (error) {
+      console.error("Error fetching visitor limit:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchVisitorLimit();
+  }, [])
 
   const handleToggle = () => {
     if (window.innerWidth >= 991) {
@@ -43,7 +92,8 @@ const AppHeader: React.FC = () => {
     <header className="sticky top-0 flex w-full bg-white border-gray-200 z-99999 dark:border-gray-800 dark:bg-gray-900 lg:border-b">
       <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
         <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-gray-200 dark:border-gray-800 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
-          <BackButton/>
+          <BackButton />
+
           <button
             className="items-center justify-center w-10 h-10 text-gray-500 border-gray-200 rounded-lg z-99999 dark:border-gray-800 lg:flex dark:text-gray-400 lg:h-11 lg:w-11 lg:border"
             onClick={handleToggle}
@@ -115,6 +165,26 @@ const AppHeader: React.FC = () => {
               />
             </svg>
           </button>
+          {/* Centered Visitor Warning Message */}
+          <div className="absolute left-1/2 transform -translate-x-1/2">
+            {visitorWarning.show && (
+              <div className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-md text-sm flex items-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 mr-1"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Only {visitorWarning.percentage}% slots remaining ({visitorWarning.remaining}/{visitorWarning.max})
+              </div>
+            )}
+          </div>
 
           {/* <div className="hidden lg:block">
             <form>
@@ -151,10 +221,10 @@ const AppHeader: React.FC = () => {
             </form>
           </div> */}
         </div>
+
         <div
-          className={`${
-            isApplicationMenuOpen ? "flex" : "hidden"
-          } items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
+          className={`${isApplicationMenuOpen ? "flex" : "hidden"
+            } items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
         >
           <div className="flex items-center gap-2 2xsm:gap-3">
             {/* <!-- Dark Mode Toggler --> */}
