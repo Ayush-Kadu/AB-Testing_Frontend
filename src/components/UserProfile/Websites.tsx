@@ -7,6 +7,9 @@ import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
 
+const baseURL = import.meta.env.VITE_API_URL
+
+
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);
     const dispatch = useDispatch();
@@ -17,6 +20,9 @@ const Websites = () => {
     const [isPrimary, setIsPrimary] = useState(false);
     const [isActive, setIsActive] = useState(false);
     const [newWebsiteError, setNewWebsiteError] = useState("");
+    const [mainScript, setMainScript] = useState('')
+
+
 
     const fetchUserData = async () => {
         try {
@@ -29,9 +35,19 @@ const Websites = () => {
         }
     };
 
+
+    const scriptData = async () => {
+        const clientId = user?._id;
+        const campaignScriptUrl = `${baseURL}/api/script?clientId=${clientId}`
+        setMainScript(campaignScriptUrl)
+
+
+    };
+
     useEffect(() => {
         if (user) {
             setWebsites(user.websites || []);
+            scriptData()
         }
     }, [user]);
 
@@ -182,57 +198,118 @@ const Websites = () => {
             </div>
 
             {/* Script Snippet Display with Copy Button */}
-            <div style={{ marginTop: "30px" }}>
-                <Typography variant="h6" sx={{ fontWeight: "bold", marginBottom: "10px" }}>
-                    Html Tracking Script
+            <div className="mt-[30px]">
+                <Typography variant="h5" sx={{ fontWeight: "bold", marginBottom: "20px" }}>
+                    Scripts
                 </Typography>
 
-                <Paper
-                    elevation={3}
-                    sx={{
-                        p: 2,
-                        backgroundColor: "#FFFFFF",
-                        border: "1px solid #d0d7e2",
-                        borderRadius: "12px",
-                        position: "relative",
-                    }}
-                >
-                    <Box
+                {/* Main Script Card */}
+                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
+                    <Typography variant="h6" sx={{ fontWeight: "bold", marginBottom: "10px" }}>
+                        Main Script
+                    </Typography>
+                    <Paper
+                        elevation={3}
                         sx={{
-                            fontFamily: "monospace",
-                            fontSize: "14px",
-                            backgroundColor: "#e8eefc",
-                            padding: "12px",
-                            borderRadius: "6px",
-                            color: "#1a237e",
-                            overflowX: "auto",
+                            p: 2,
+                            backgroundColor: "#FFFFFF",
+                            border: "1px solid #d0d7e2",
+                            borderRadius: "12px",
+                            position: "relative",
                         }}
                     >
-                        &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
-                    </Box>
+                        <Box
+                            sx={{
+                                fontFamily: "monospace",
+                                fontSize: "14px",
+                                backgroundColor: "#e8eefc",
+                                padding: "12px",
+                                borderRadius: "6px",
+                                color: "#1a237e",
+                                overflowX: "auto",
+                            }}
+                        >
+                            &lt;script src="{mainScript}"&gt;&lt;/script&gt;
+                        </Box>
+                        <Button
+                            variant="contained"
+                            size="small"
+                            sx={{
+                                mt: 2,
+                                backgroundColor: "#0080FF",
+                                color: "#fff",
+                                textTransform: "none",
+                                "&:hover": {
+                                    backgroundColor: "#303f9f",
+                                },
+                            }}
+                            onClick={() => {
+                                navigator.clipboard
+                                    .writeText(
+                                        `<script src='${mainScript}'></script>        
+        `
+                                    )
+                            }}
+                        >
+                            📋 Copy Script
+                        </Button>
+                    </Paper>
+                </div>
 
-                    <Button
-                        variant="contained"
-                        size="small"
+                {/* HTML Form Tracking Script Card */}
+                <div className="bg-white shadow-lg rounded-xl p-5 border border-gray-200">
+                    <Typography variant="h6" sx={{ fontWeight: "bold", marginBottom: "10px" }}>
+                        HTML Form Tracking Script
+                    </Typography>
+                    <Paper
+                        elevation={3}
                         sx={{
-                            mt: 2,
-                            backgroundColor: "#0080FF",
-                            color: "#fff",
-                            textTransform: "none",
-                            "&:hover": {
-                                backgroundColor: "#303f9f",
-                            },
-                        }}
-                        onClick={() => {
-                            navigator.clipboard.writeText(
-                                '<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>'
-                            );
+                            p: 2,
+                            backgroundColor: "#FFFFFF",
+                            border: "1px solid #d0d7e2",
+                            borderRadius: "12px",
+                            position: "relative",
                         }}
                     >
-                        📋 Copy Script
-                    </Button>
-                </Paper>
+                        <Box
+                            sx={{
+                                fontFamily: "monospace",
+                                fontSize: "14px",
+                                backgroundColor: "#e8eefc",
+                                padding: "12px",
+                                borderRadius: "6px",
+                                color: "#1a237e",
+                                overflowX: "auto",
+                            }}
+                        >
+                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
+                        </Box>
+                        <Button
+                            variant="contained"
+                            size="small"
+                            sx={{
+                                mt: 2,
+                                backgroundColor: "#0080FF",
+                                color: "#fff",
+                                textTransform: "none",
+                                "&:hover": {
+                                    backgroundColor: "#303f9f",
+                                },
+                            }}
+                            onClick={() => {
+                                navigator.clipboard.writeText(
+                                    '<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>'
+                                );
+                            }}
+                        >
+                            📋 Copy Script
+                        </Button>
+                    </Paper>
+                </div>
             </div>
+
+
+
 
         </div>
     );
