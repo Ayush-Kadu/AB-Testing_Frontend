@@ -307,10 +307,6 @@ const Websites = () => {
                     </Paper>
                 </div>
             </div>
-
-
-
-
         </div>
     );
 };

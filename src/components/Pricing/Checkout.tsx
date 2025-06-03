@@ -4,6 +4,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { useForm } from 'react-hook-form';
 import { useLocation } from "react-router-dom";
 import Me from "../../services/authServices";
+import { Country, State, City } from "country-state-city";
 
 declare global {
     interface Window {
@@ -14,34 +15,100 @@ declare global {
 const CheckoutForm: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [userData, setUserData] = useState<any>({});
+    const [countryOptions, setCountryOptions] = useState<any[]>([]);
+    const [stateOptions, setStateOptions] = useState<any[]>([]);
+    const [cityOptions, setCityOptions] = useState<any[]>([]);
+
     const location = useLocation();
     const checkoutData = location.state || {};
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<any>();
+    const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<any>();
+
+    const selectedCountry = watch("country");
+    const selectedState = watch("state");
 
     const basePrice = parseFloat(checkoutData.totalPayPrice || 0);
     const gst = parseFloat((basePrice * 0.18).toFixed(2));
     const totalPrice = parseFloat((basePrice + gst).toFixed(2));
 
     useEffect(() => {
+        const countries = Country.getAllCountries();
+        setCountryOptions(countries);
+    }, []);
+
+    useEffect(() => {
         const fetchUserData = async () => {
             try {
                 const user: any = await Me();
                 setUserData(user.user);
+
+                const userCountry = Country.getAllCountries().find(
+                    c => c.name === user.user.country
+                );
+
                 reset({
                     name: `${user.user.firstName || ''} ${user.user.lastName || ''}`.trim(),
                     email: user.user.email || '',
-                    address: `${user.user.address1 || ''} ${user.user.address2 || ''}`.trim(),
-                    city: user.user.city || '',
+                    addressLine1: user.user.address1 || '',
+                    addressLine2: user.user.address2 || '',
                     zip: user.user.pinCode || '',
-                    country: user.user.country || ''
+                    country: userCountry?.name || '',
                 });
+
+                if (userCountry) {
+                    const states = State.getStatesOfCountry(userCountry.isoCode);
+                    setStateOptions(states);
+                }
             } catch (err) {
                 console.error("Error fetching user info", err);
             }
         };
         fetchUserData();
     }, [reset]);
+
+    useEffect(() => {
+        if (stateOptions.length > 0 && userData.state) {
+            const userState = stateOptions.find(s => s.name === userData.state);
+            if (userState) {
+                setValue("state", userState.name);
+            }
+        }
+    }, [stateOptions, userData.state, setValue]);
+
+    useEffect(() => {
+        if (cityOptions.length > 0 && userData.city) {
+            const userCity = cityOptions.find(c => c.name === userData.city);
+            if (userCity) {
+                setValue("city", userCity.name);
+            }
+        }
+    }, [cityOptions, userData.city, setValue]);
+
+    useEffect(() => {
+        if (selectedCountry) {
+            const country = Country.getAllCountries().find(c => c.name === selectedCountry);
+            if (country) {
+                const states = State.getStatesOfCountry(country.isoCode);
+                setStateOptions(states);
+                setValue("state", "");
+                setCityOptions([]);
+            }
+        }
+    }, [selectedCountry, setValue]);
+
+    useEffect(() => {
+        if (selectedCountry && selectedState) {
+            const country = Country.getAllCountries().find(c => c.name === selectedCountry);
+            if (country) {
+                const state = State.getStatesOfCountry(country.isoCode).find(s => s.name === selectedState);
+                if (state) {
+                    const cities = City.getCitiesOfState(country.isoCode, state.isoCode);
+                    setCityOptions(cities);
+                    setValue("city", "");
+                }
+            }
+        }
+    }, [selectedState, selectedCountry, setValue]);
 
     const onSubmit = async (data: any) => {
         setLoading(true);
@@ -52,10 +119,12 @@ const CheckoutForm: React.FC = () => {
                 currency: "INR",
                 customer_name: data.name,
                 customer_email: data.email,
-                customer_address: data.address,
+                customer_addressLine1: data.addressLine1,
+                customer_addressLine2: data.addressLine2,
+                customer_country: data.country,
+                customer_state: data.state,
                 customer_city: data.city,
                 customer_zip: data.zip,
-                customer_country: data.country,
             });
 
             const options = {
@@ -90,7 +159,7 @@ const CheckoutForm: React.FC = () => {
                     color: "#3399cc",
                 },
             };
-            const rzp1 = new Razorpay(options);
+            const rzp1 = new window.Razorpay(options);
             rzp1.open();
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Something went wrong.");
@@ -113,34 +182,107 @@ const CheckoutForm: React.FC = () => {
 
                         <div>
                             <label className="block text-sm font-medium text-gray-700"> Name <span className="text-red-500">*</span> </label>
-                            <input type="text" {...register("name", { required: 'Name is required' })} className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100" placeholder="Enter Name" />
+                            <input
+                                type="text"
+                                {...register("name", { required: 'Name is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Name"
+                            />
                             {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message as string}</p>}
                         </div>
 
                         <div>
                             <label className="block text-sm font-medium text-gray-700"> Email <span className="text-red-500">*</span> </label>
-                            <input type="email" {...register("email", { required: 'Email is required' })} className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100" placeholder="Enter Email" />
+                            <input
+                                type="email"
+                                {...register("email", { required: 'Email is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Email"
+                            />
                             {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message as string}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Address</label>
-                            <input type="text" {...register("address")} className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100" placeholder="Enter Address" />
+                            <label className="block text-sm font-medium text-gray-700"> Address Line 1 <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("addressLine1", { required: 'Address Line 1 is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Address Line 1"
+                            />
+                            {errors.addressLine1 && <p className="text-red-500 text-sm mt-1">{errors.addressLine1.message as string}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">City</label>
-                            <input type="text" {...register("city")} className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100" placeholder="Enter City" />
+                            <label className="block text-sm font-medium text-gray-700"> Address Line 2 <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("addressLine2", { required: 'Address Line 2 is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Address Line 2"
+                            />
+                            {errors.addressLine2 && <p className="text-red-500 text-sm mt-1">{errors.addressLine2.message as string}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">ZIP</label>
-                            <input type="text" {...register("zip")} className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100" placeholder="Enter ZIP" />
+                            <label className="block text-sm font-medium text-gray-700">Country <span className="text-red-500">*</span> </label>
+                            <select
+                                {...register("country", { required: 'Country is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                            >
+                                <option value="">Select Country</option>
+                                {countryOptions.map((country) => (
+                                    <option key={country.isoCode} value={country.name}>
+                                        {country.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.country && <p className="text-red-500 text-sm mt-1">{errors.country.message as string}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Country</label>
-                            <input type="text" {...register("country")} className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100" placeholder="Enter Country" />
+                            <label className="block text-sm font-medium text-gray-700">State <span className="text-red-500">*</span> </label>
+                            <select
+                                {...register("state", { required: 'State is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                disabled={!selectedCountry}
+                            >
+                                <option value="">Select State</option>
+                                {stateOptions.map((state) => (
+                                    <option key={state.isoCode} value={state.name}>
+                                        {state.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.state && <p className="text-red-500 text-sm mt-1">{errors.state.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">City <span className="text-red-500">*</span> </label>
+                            <select
+                                {...register("city", { required: 'City is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                disabled={!selectedState}
+                            >
+                                <option value="">Select City</option>
+                                {cityOptions.map((city) => (
+                                    <option key={city.name} value={city.name}>
+                                        {city.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.city && <p className="text-red-500 text-sm mt-1">{errors.city.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Pin Code <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("zip", { required: 'Pin Code is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Pin Code"
+                            />
+                            {errors.zip && <p className="text-red-500 text-sm mt-1">{errors.zip.message as string}</p>}
                         </div>
 
                         <button
