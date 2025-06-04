@@ -17,7 +17,7 @@ import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 
 interface Column {
-    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory";
+    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks";
     label: string;
     minWidth?: number;
     align?: "right";
@@ -27,6 +27,7 @@ const columns: readonly Column[] = [
     { id: "campaigndesignerName", label: "Campaign Name", minWidth: 150 },
     { id: "category", label: "Category", minWidth: 200 },
     { id: "subCategory", label: "Sub Category", minWidth: 200 },
+    { id: "clicks", label: "Clicks" },
     { id: "time", label: "Time", minWidth: 100, align: "right" },
 ];
 
@@ -204,6 +205,7 @@ const CampaignTable = () => {
                                             <TableCell>{row.campaigndesignerName}</TableCell>
                                             <TableCell>{row.category}</TableCell>
                                             <TableCell>{row.subCategory}</TableCell>
+                                            <TableCell>{row?.clicks ? row.clicks : 0}</TableCell>
                                             <TableCell align="right">
                                                 <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
                                                     <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>

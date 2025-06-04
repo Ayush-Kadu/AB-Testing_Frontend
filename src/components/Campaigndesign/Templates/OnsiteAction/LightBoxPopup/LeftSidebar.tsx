@@ -6,6 +6,9 @@ import apiCall from '../../../../../utils/apiInterceptor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+const baseURL = import.meta.env.VITE_API_URL
+
+
 const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     const imageUrls: string = 'https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/left_sidebar_offer.png'
     const [imageUrl, setImageUrl] = useState(imageUrls); // or ''
@@ -339,6 +342,21 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     };
 
                     ctaBtn.addEventListener('click', () => {
+                        fetch('${baseURL}/api/campaign/increase-counter', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                campaignId: '${currentTemplate._id}' // replace with actual campaign ID
+                            })
+                            })
+                            .then(response => response.json())
+                            .then(data => console.log(data))
+                            .catch(error => console.error('Error:', error));
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                            popUpShown = false;
                         window.open('${productUrl}', '_blank');
                     });
 

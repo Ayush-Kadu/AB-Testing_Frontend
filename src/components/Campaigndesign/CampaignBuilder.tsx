@@ -19,7 +19,6 @@ const CampaignBuilder: React.FC = () => {
     const navigate = useNavigate()
     const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const contentRef: any = useRef({});
-    const [status, setStatus] = useState<any>('published')
 
     const fetchCampaign = async (campaignId: string) => {
         try {
@@ -30,7 +29,6 @@ const CampaignBuilder: React.FC = () => {
             let campaign: any = await apiCall.get('/campaign/get-campaign/' + campaignId)
             if (campaign.success) {
                 campaign = campaign?.data
-                setStatus(campaign?.status)
                 setCurrentTemplate(campaign)
             }
         } catch (error) {
@@ -46,13 +44,8 @@ const CampaignBuilder: React.FC = () => {
         }
     }, [id])
 
-    const handleSubmit = async () => {
-        if (!status) {
-            toast.warn('Please select the status.')
-            return
-        }
+    const handleSubmit = async (status: any) => {
         if (contentRef.current && contentRef.current.getData) {
-            console.log('contentRef.current: ', contentRef.current.getData());
             const data = contentRef.current.getData();
             const payload: any = {
                 popUpContent: data?.popUpContent,
@@ -63,7 +56,7 @@ const CampaignBuilder: React.FC = () => {
                 imageUrl: data?.imageUrl
             }
 
-            if(data?.elements?.length){
+            if (data?.elements?.length) {
                 payload['elements'] = data.elements
             }
 
@@ -83,6 +76,8 @@ const CampaignBuilder: React.FC = () => {
         }
     }
 
+   
+
 
     return (
         <>
@@ -91,22 +86,24 @@ const CampaignBuilder: React.FC = () => {
                     {`${currentTemplate.category}/${currentTemplate.subCategory}`}
                 </span>
 
-                <div className="flex items-center gap-2">
-                    <select
-                        value={status || ''}
-                        className="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded"
-                        onChange={(e) => setStatus(e.target.value)}
-                    >
-                        <option value="published">Publish</option>
-                        <option value="draft">Draft</option>
-                    </select>
+                <div className="flex items-center space-x-2">
                     <button
-                        className="px-4 py-1.5 text-sm bg-orange-500 text-white rounded"
-                        onClick={handleSubmit}
+                        className="px-4 py-2 text-sm text-white rounded"
+                        style={{ backgroundColor: '#5856d6' }}
+                        onClick={() => handleSubmit('draft')}
                     >
-                        Submit
+                        Draft
+                    </button>
+                    <button
+                        className="px-4 py-2 text-sm text-white rounded"
+                        style={{ backgroundColor: '#22c55e' }}
+                        onClick={() => handleSubmit('published')}
+                    >
+                        Publish
                     </button>
                 </div>
+
+
             </div>
 
 
