@@ -185,7 +185,7 @@ const PackagesTable = () => {
                                         >
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.name}</TableCell>
-                                            <TableCell>₹ {row.price.toFixed(2)}</TableCell>
+                                            <TableCell>$ {row.price.toFixed(2)}</TableCell>
                                             <TableCell>{row.billingCycle}</TableCell>
                                             <TableCell>{row.noOfVisitors}</TableCell>
                                             <TableCell>{Array.isArray(row.category) ? row.category.join(", ") : row.category}</TableCell>

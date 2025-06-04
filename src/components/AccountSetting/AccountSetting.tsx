@@ -232,7 +232,7 @@ const AccountSettingUI: React.FC = () => {
                                         {activePlan?.subCriptionType}
                                     </h4>
                                     <p className="text-sm text-body mt-1">
-                                        ₹ {activePlan?.price} {activePlan?.duration} billed
+                                        $ {activePlan?.price} {activePlan?.duration} billed
                                     </p>
                                 </div>
 

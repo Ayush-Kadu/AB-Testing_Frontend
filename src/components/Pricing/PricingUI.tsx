@@ -122,7 +122,7 @@ const PricingUI: React.FC = () => {
                                         <span className="text-lg">{plan.name}</span>
                                     </Typography>
                                     <Typography variant="h4" className="font-bold">
-                                        ₹ {plan.price}{" "}
+                                        $ {plan.price}{" "}
                                         <span className="ml-1 text-sm text-gray-500">
                                             / {activeTab === "monthly" ? "month" : "year"}
                                         </span>
