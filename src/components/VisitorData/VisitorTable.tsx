@@ -16,8 +16,6 @@ import {
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
-import { ToastContainer } from "react-toastify";
-import { toast } from "react-toastify";
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -162,23 +160,6 @@ const VisitorsTable = () => {
         }
     };
 
-    const fetchVisitorLimit = async () => {
-        try {
-            const response: any = await apiCall.get("visitors/get-visitor-limit");
-            if (response.success == false) {
-                toast.error(response.message);
-            } else {
-                toast.success(response.message);
-            }
-        } catch (error) {
-            console.error("Error fetching visitor limit:", error);
-        }
-    };
-
-    useEffect(() => {
-        fetchVisitorLimit();
-    }, []);
-
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
         const value = event.target.value;
         setTempSearch(prev => ({ ...prev, [field]: value }));
@@ -187,7 +168,6 @@ const VisitorsTable = () => {
 
     return (
         <>
-            <ToastContainer />
             <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
                 {loading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
