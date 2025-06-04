@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Menu, MenuItem, TextField, Button, Checkbox, FormControlLabel, Typography, Box } from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Menu, MenuItem, TextField, Button, Checkbox, FormControlLabel, Typography, Box, Divider } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../../slices/userSlice";
@@ -21,7 +21,6 @@ const Websites = () => {
     const [isActive, setIsActive] = useState(false);
     const [newWebsiteError, setNewWebsiteError] = useState("");
     const [mainScript, setMainScript] = useState('')
-
 
 
     const fetchUserData = async () => {
@@ -205,42 +204,47 @@ const Websites = () => {
 
                 {/* Main Script Card */}
                 <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
-                    <Typography variant="h6" sx={{ fontWeight: "bold", marginBottom: "10px" }}>
-                        Main Script
-                    </Typography>
+                    {/* Header with icon */}
+                    <Box display="flex" alignItems="center" mb={2}>
+                        {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
+                        <Typography variant="h6" fontWeight="bold" color="#000000">
+                            Main Script
+                        </Typography>
+                    </Box>
+
+                    {/* Description box */}
                     <Paper
-                        elevation={3}
+                        elevation={2}
                         sx={{
-                            p: 2,
-                            backgroundColor: "#FFFFFF",
-                            border: "1px solid #d0d7e2",
-                            borderRadius: "12px",
-                            position: "relative",
+                            p: 3,
+                            backgroundColor: "#f5faff",
+                            border: "1px solid #d0e3ff",
+                            borderRadius: "16px",
                         }}
                     >
-                        <Box
+                        <Typography
                             sx={{
-                                fontFamily: "monospace",
-                                fontSize: "14px",
-                                backgroundColor: "#e8eefc",
-                                padding: "12px",
-                                borderRadius: "6px",
+                                fontSize: "15px",
                                 color: "#1a237e",
-                                overflowX: "auto",
+                                lineHeight: 1.6,
+                                mb: 2,
                             }}
                         >
                             &lt;script src="{mainScript}"&gt;&lt;/script&gt;
-                        </Box>
+                        </Typography>
+
+                        <Divider sx={{ mb: 2 }} />
+
                         <Button
                             variant="contained"
-                            size="small"
+                            size="medium"
                             sx={{
-                                mt: 2,
-                                backgroundColor: "#0080FF",
+                                backgroundColor: "#1976d2",
                                 color: "#fff",
                                 textTransform: "none",
+                                px: 3,
                                 "&:hover": {
-                                    backgroundColor: "#303f9f",
+                                    backgroundColor: "#115293",
                                 },
                             }}
                             onClick={() => {
@@ -256,53 +260,55 @@ const Websites = () => {
                     </Paper>
                 </div>
 
-                {/* HTML Form Tracking Script Card */}
-                <div className="bg-white shadow-lg rounded-xl p-5 border border-gray-200">
-                    <Typography variant="h6" sx={{ fontWeight: "bold", marginBottom: "10px" }}>
-                        HTML Form Tracking Script
-                    </Typography>
+                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
+                    {/* Header with icon */}
+                    <Box display="flex" alignItems="center" mb={2}>
+                        {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
+                        <Typography variant="h6" fontWeight="bold" color="#000000">
+                            HTML Form Tracking Script
+                        </Typography>
+                    </Box>
+
+                    {/* Description box */}
                     <Paper
-                        elevation={3}
+                        elevation={2}
                         sx={{
-                            p: 2,
-                            backgroundColor: "#FFFFFF",
-                            border: "1px solid #d0d7e2",
-                            borderRadius: "12px",
-                            position: "relative",
+                            p: 3,
+                            backgroundColor: "#f5faff",
+                            border: "1px solid #d0e3ff",
+                            borderRadius: "16px",
                         }}
                     >
-                        <Box
+                        <Typography
                             sx={{
-                                fontFamily: "monospace",
-                                fontSize: "14px",
-                                backgroundColor: "#e8eefc",
-                                padding: "12px",
-                                borderRadius: "6px",
+                                fontSize: "15px",
                                 color: "#1a237e",
-                                overflowX: "auto",
+                                lineHeight: 1.6,
+                                mb: 2,
                             }}
                         >
-                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
-                        </Box>
+                            Learn how to track form submissions, capture user behavior, and improve website analytics with our HTML Form Tracking Script guide.
+                        </Typography>
+
+                        <Divider sx={{ mb: 2 }} />
+
                         <Button
                             variant="contained"
-                            size="small"
+                            size="medium"
                             sx={{
-                                mt: 2,
-                                backgroundColor: "#0080FF",
+                                backgroundColor: "#1976d2",
                                 color: "#fff",
                                 textTransform: "none",
+                                px: 3,
                                 "&:hover": {
-                                    backgroundColor: "#303f9f",
+                                    backgroundColor: "#115293",
                                 },
                             }}
                             onClick={() => {
-                                navigator.clipboard.writeText(
-                                    '<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>'
-                                );
+                                window.open("https://urlpt.technians.com/html-form-tracking/", "_blank");
                             }}
                         >
-                            📋 Copy Script
+                            🔗 Click here to learn more
                         </Button>
                     </Paper>
                 </div>
