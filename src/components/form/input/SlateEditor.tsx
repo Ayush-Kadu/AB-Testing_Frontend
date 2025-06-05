@@ -59,7 +59,7 @@ const SlateEditor = ({ initialValue, onChange, editorConfig }: { initialValue: a
         }
       }}
     >
-      {editorConfig.showToolBar && (<Toolbar />)}
+      {editorConfig?.showToolBar && (<Toolbar />)}
       <Editable
         renderElement={renderElement}
         renderLeaf={renderLeaf}

@@ -15,7 +15,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
     const user = useSelector((state: RootState) => state.user.user);
 
-    const [subject, setSubject] = useState(template?.subject || '');
+    const [subject, setSubject] = useState(template?.templateId?.subject || '');
     const [body, setBody] = useState([
         {
             type: 'paragraph',
@@ -38,12 +38,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     };
 
     useEffect(() => {
-        console.log('template: ', template);
         if (template?._id) {
-            setStatus(template.status);
+            setStatus(template?.status);
         }
-        if (template?.elements) {
-            const transformedBody = template.elements.map((element: any) => {
+        if (template?.templateId?.elements) {
+            const transformedBody = template?.templateId?.elements.map((element: any) => {
                 const { _id, ...rest } = element;
                 return rest;
             });
