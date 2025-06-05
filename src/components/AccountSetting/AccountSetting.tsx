@@ -126,6 +126,15 @@ const AccountSettingUI: React.FC = () => {
         await handleDeleteAccount();
     };
 
+    const downloadInvoice = (subscriptionId: any) => {
+        console.log('subscriptionId: ', subscriptionId);
+        const link = document.createElement("a");
+        link.href = `http://localhost:5008/api/subscription/download-invoice/${subscriptionId}`;
+        link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     return (
         <>
@@ -267,11 +276,19 @@ const AccountSettingUI: React.FC = () => {
                                         {activePlan?.status === "active" ? "Upgrade Plan" : "Get a Plan"}
                                     </button>
                                     {activePlan?.status === "active" && (
-                                        <button
-                                            onClick={handleCancelClick}
-                                            className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
-                                            Cancel Subscription
-                                        </button>
+                                        <>
+                                            <button
+                                                onClick={handleCancelClick}
+                                                className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
+                                                Cancel Subscription
+                                            </button>
+
+                                            <button
+                                                onClick={() => downloadInvoice(activePlan?.subCriptionId)}
+                                                className="inline-flex items-center justify-center rounded border border-blue-600 py-2 px-6 font-medium text-blue-600 hover:bg-blue-50">
+                                                Download Invoice
+                                            </button>
+                                        </>
                                     )}
                                 </div>
                             </div>
