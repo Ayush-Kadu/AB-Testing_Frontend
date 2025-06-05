@@ -10,7 +10,6 @@ import {
     CircularProgress,
     TablePagination,
     Tooltip,
-    Box,
 } from "@mui/material";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
@@ -65,9 +64,7 @@ const UserProfileTable = () => {
 
     return (
         <Paper sx={{ padding: 2 }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2>User Profile</h2>
-            </Box>
+          
             {loading ? (
                 <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                     <CircularProgress />

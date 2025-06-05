@@ -13,6 +13,7 @@ import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
 import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
 import LeftSidebarOffer from './Templates/OnsiteAction/LightBoxPopup/LeftSidebar';
 import BlackFridayBottom from './Templates/OnsiteAction/FloatingBars/BlackFridayBottom';
+import BackButton from '../common/BackButton';
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
@@ -83,6 +84,7 @@ const CampaignBuilder: React.FC = () => {
         <>
             <div className="sticky top-16 z-50 h-1rem bg-white border-b border-gray-200 flex items-center justify-between px-4 border-t-1 border-[#ddd]">
                 <span className="text-sm font-medium text-gray-800">
+                    <BackButton/>
                     {`${currentTemplate.category}/${currentTemplate.subCategory}`}
                 </span>
 

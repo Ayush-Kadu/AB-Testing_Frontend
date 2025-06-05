@@ -3,6 +3,7 @@ import { Plus, X, ChevronDown } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import BackButton from '../common/BackButton';
 
 const CreateSegment = () => {
     const [filterFields, setFilterField] = useState<any>([])
@@ -259,6 +260,7 @@ const CreateSegment = () => {
 
     return (
         <>
+            <BackButton/>
             <ToastContainer />
             <div className="max-w-4xl mx-auto p-6 bg-gray-50 min-h-screen">
                 <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">

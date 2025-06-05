@@ -4,6 +4,7 @@ import { Box, Paper, Typography, CircularProgress, Tabs, Tab, Table, TableHead, 
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import apiCall from "../../utils/apiInterceptor";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
+import BackButton from "../common/BackButton";
 
 interface Contact {
     _id: string;
@@ -179,6 +180,7 @@ const ContactDetails = () => {
 
     return (
         <>
+            <BackButton/>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2, px: 2 }}>
                 <Button
                     onClick={handleAddPackage}

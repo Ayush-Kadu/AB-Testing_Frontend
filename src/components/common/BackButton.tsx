@@ -16,7 +16,7 @@ const BackButton: React.FC = () => {
       startIcon={<ArrowBackIcon />}
       onClick={() => navigate(-1)}
       sx={{
-        backgroundColor: "transparent",
+        backgroundColor: "transparent",paddingLeft: "20px",paddingTop: "10px",
         color: "#767676",
         textTransform: "none",
         fontWeight: 500,

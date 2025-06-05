@@ -10,6 +10,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { FaCalendarDays } from "react-icons/fa6";
 import { parse, isValid } from 'date-fns';
 import Select from 'react-select';
+import BackButton from '../common/BackButton';
 
 
 const genderOptions = [
@@ -101,7 +102,8 @@ const AddContact = () => {
     };
 
     return (
-        <>
+        <>  
+            <BackButton/>
             <ToastContainer style={{ zIndex: 9999 }} />
             <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">

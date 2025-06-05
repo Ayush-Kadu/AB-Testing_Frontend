@@ -107,7 +107,7 @@ const ConversionTable = () => {
     return (
         <Paper sx={{ padding: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2>Conversion</h2>
+                <h2></h2>
                 <Button
                     onClick={handleAddPackage}
                     sx={{

@@ -4,6 +4,7 @@ import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
 import Me from "../../services/authServices";
+import BackButton from '../common/BackButton';
 
 const CampaignDetails = () => {
     const { id } = useParams();
@@ -123,7 +124,7 @@ const CampaignDetails = () => {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
-                 navigate(`/campaign/triggers/${res.data?._id}`)
+                navigate(`/campaign/triggers/${res.data?._id}`)
             }
         } else {
             const endpoint = `/campaign/create-campaign`
@@ -134,10 +135,11 @@ const CampaignDetails = () => {
         }
     };
 
-    
+
 
     return (
         <>
+            <BackButton />
             <ToastContainer style={{ zIndex: 9999 }} />
             <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
@@ -196,7 +198,7 @@ const CampaignDetails = () => {
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
                     </div>
                     <button type="submit" className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300">
-                       Save and Next
+                        Save and Next
                     </button>
                 </form>
             </div>

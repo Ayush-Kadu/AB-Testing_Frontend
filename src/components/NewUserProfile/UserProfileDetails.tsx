@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Box, Paper, Typography, CircularProgress, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, Card, CardContent, Grid, Divider, Tooltip, Button } from "@mui/material";
 import apiCall from "../../utils/apiInterceptor";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
+import BackButton from "../common/BackButton";
 
 interface UserProfile {
     _id: string;
@@ -177,6 +178,7 @@ const UserProfileDetails = () => {
 
     return (
         <>
+            <BackButton/>
             <Box
                 sx={{
                     display: "flex",

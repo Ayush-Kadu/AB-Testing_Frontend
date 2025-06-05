@@ -46,10 +46,13 @@ const AppSidebar: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
 
   const location = useLocation();
-  const isActive = useCallback(
-    (path: string) => location.pathname.includes(path),
-    [location.pathname]
-  );
+const isActive = useCallback(
+  (path: string) => {
+    const curr = path.split('/')[1]
+    return location.pathname.includes(curr);
+  },
+  [location.pathname]
+);
 
   // Define menu items dynamically based on role
   const navItems: NavItem[] = [
@@ -69,7 +72,7 @@ const AppSidebar: React.FC = () => {
       route: "/campaign",
     },
     {
-      icon: <IoFilterSharp  className="w-5 h-5" />,
+      icon: <IoFilterSharp className="w-5 h-5" />,
       label: "Segment",
       route: "/segment",
     },

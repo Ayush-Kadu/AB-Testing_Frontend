@@ -5,19 +5,20 @@ import { useNavigate, useParams } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
+import BackButton from '../common/BackButton';
 interface Trigger {
     value: string
     label: string
 }
 
 const triggerOptions: Trigger[] = [
-        { value: "Time On Page", label: "Time On Page" },
-        { value: "scroll", label: "Scroll" },
-        { value: "Exit intent", label: "Exit intent" },
-        { value: "Time On Site", label: "Time On Site" },
-        { value: "Intractive Sensor", label: "Intractive Sensor" },
-        { value: "Date And Time", label: "Date And Time" },
-    ];
+    { value: "Time On Page", label: "Time On Page" },
+    { value: "scroll", label: "Scroll" },
+    { value: "Exit intent", label: "Exit intent" },
+    { value: "Time On Site", label: "Time On Site" },
+    { value: "Intractive Sensor", label: "Intractive Sensor" },
+    { value: "Date And Time", label: "Date And Time" },
+];
 
 const CampaignTriggers = () => {
     const { id } = useParams();
@@ -28,13 +29,13 @@ const CampaignTriggers = () => {
     const [triggers, setTriggers] = useState<Trigger[]>([])
     const [segments, setSegments] = useState<any>([])
     const [segment, setSegment] = useState<string>('')
-    
 
 
-    useEffect(()=>{
+
+    useEffect(() => {
         const packageDetails = user?.subscription?.packageDetails
-        if(packageDetails){
-            const filteredTriggers = triggerOptions.filter((el: Trigger)=> packageDetails?.triggerType.includes(el.value))
+        if (packageDetails) {
+            const filteredTriggers = triggerOptions.filter((el: Trigger) => packageDetails?.triggerType.includes(el.value))
             setTriggers(filteredTriggers)
 
         }
@@ -49,10 +50,10 @@ const CampaignTriggers = () => {
 
 
     useEffect(() => {
-       fetchSegments()
+        fetchSegments()
     }, []);
 
-     const fetchSegments = async () => {
+    const fetchSegments = async () => {
         try {
             const segments: any = await apiCall.get('/segment/get-segments-dropdown');
             if (segments.success) {
@@ -81,8 +82,8 @@ const CampaignTriggers = () => {
                 setValue('noOfTimeToShow', temp?.noOfTimeToShow)
                 setValue('segment', segment)
                 setSegment(segment)
-            
-                if(triggerType){
+
+                if (triggerType) {
                     setTriggerType(triggerType)
                     setValue('triggerType', triggerType)
                     switch (triggerType) {
@@ -110,7 +111,7 @@ const CampaignTriggers = () => {
                         default:
                             break;
                     }
-                    
+
 
                 }
             }
@@ -133,11 +134,12 @@ const CampaignTriggers = () => {
                     navigate(`/templates/${res?.data?.category}/${res?.data?.subCategory}`, { state: { campaignId: res.data?._id } })
                 }
             }
-        } 
+        }
     };
 
     return (
         <>
+            <BackButton />
             <ToastContainer style={{ zIndex: 9999 }} />
             <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
@@ -145,8 +147,8 @@ const CampaignTriggers = () => {
                 </h2>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
 
-                    
-                    
+
+
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
