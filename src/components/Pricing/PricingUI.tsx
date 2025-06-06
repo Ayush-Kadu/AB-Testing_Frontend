@@ -71,7 +71,7 @@ const PricingUI: React.FC = () => {
         fetchPlansAndSubscription();
     }, []);
 
-    const handleSubscribe = (packageId: string, packageName: string, price: number) => {
+    const handleSubscribe = (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
         const checkoutData = {
             plan: packageName,
             price: price,
@@ -79,7 +79,11 @@ const PricingUI: React.FC = () => {
             duration: activeTab,
             startDate: startDate,
             endDate: endDate,
-            totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2))
+            totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2)),
+            no_of_campaign: noOfCampaign,
+            no_of_visitors: noOfVisitors,
+            email_limit: emailLimit,
+            SMS_limit: SMSLimit
         };
 
         navigate("/pricing/checkout", { state: checkoutData });
@@ -133,7 +137,7 @@ const PricingUI: React.FC = () => {
                                         className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
                                             } text-white`}
                                         onClick={() =>
-                                            handleSubscribe(plan._id, plan.name, plan.price)
+                                            handleSubscribe(plan._id, plan.name, plan.price, plan.noOfCampaign, plan.noOfVisitors, plan.emailLimit, plan.SMSLimit)
                                         }
                                         disabled={isActive}
                                     >

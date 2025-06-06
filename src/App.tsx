@@ -56,6 +56,7 @@ import CampaignTriggers from "./components/Campaigndesign/CampaignTrigger";
 import CreateSegment from "./components/Segments/CreateSegment";
 import SegmentPage from "./pages/Segments/Table";
 import TemplateTableUser from "./components/Templates/TemplateTableUser";
+import InvoiceTable from "./components/Invoice/Invoice";
 
 
 export default function App() {
@@ -148,6 +149,7 @@ export default function App() {
           <Route index path="/u-profile" element={<Auth><UserProfile /></Auth>} />
           <Route path="/u-profile/:id" element={<UserProfileDetails />} />
           <Route index path="/add-conversion" element={<Auth><AddConversion /></Auth>} />
+          <Route index path="/invoice" element={<Auth><InvoiceTable /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
