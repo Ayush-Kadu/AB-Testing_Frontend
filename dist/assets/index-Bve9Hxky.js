@@ -10660,26 +10660,63 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         ctaBtn.style.backgroundColor = '${R0.buttonText.buttonColor}';
                     };
 
-                    ctaBtn.addEventListener('click', () => {
+                    function getCookie(name) {
+                        const nameEQ = name + '=';
+                        const ca = document.cookie.split(';');
+                        for (let i = 0; i < ca.length; i++) {
+                            let c = ca[i];
+                            while (c.charAt(0) === ' ') c = c.substring(1);
+                            if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                        }
+                        return null;
+                    }
+
+                    const visitorId = getCookie('visitorId');
+                    const visitId = getCookie('visitId');
+
+                    async function postData(body){
                         fetch('${baseURL}/api/campaign/increase-counter', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify({
-                                campaignId: '${s0._id}' // replace with actual campaign ID
-                            })
+                            body: JSON.stringify(body)
                             })
                             .then(response => response.json())
                             .then(data => console.log(data))
                             .catch(error => console.error('Error:', error));
-                            document.body.style.overflow = '';
-                            overlay.remove();
-                            popUpShown = false;
+                    }
+
+                    ctaBtn.addEventListener('click', async() => {
+                        const payload = {
+                            campaignId: '${s0._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        }
+                        
+                        await postData(payload)
+                    
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
                         window.open('${m0}', '_blank');
                     });
 
-                    closeBtn.onclick = () => {
+                    closeBtn.onclick = async () => {
+                        const payload = {
+                            campaignId: '${s0._id}',
+                            buttonValue: closeBtn.textContent,
+                            visitorId, 
+                            visitId
+                        }
+                        
+                        await postData(payload)
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                        window.open('${m0}', '_blank');
+                        console.log(closeBtn.value)
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
