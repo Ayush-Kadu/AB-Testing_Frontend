@@ -10,6 +10,7 @@ type GeneralSettingsFormValues = {
     auto_timeout: number;
     auto_delete_days: number;
     packagePercentage: number;
+    inr_value: number;
 };
 
 type SendGridFormValues = {
@@ -33,7 +34,9 @@ const AdminSettingUI: React.FC = () => {
                 // Fetch general settings
                 const user: any = await Me();
                 const logoutTime = user?.user?.logoutTime;
+                const inrValue = user?.user?.adminSettingData;
 
+                if (inrValue) generalForm.setValue("inr_value", inrValue[0].InrValue);
                 if (logoutTime) generalForm.setValue("auto_timeout", logoutTime);
                 if (user?.user?.packagePercentage) {
                     generalForm.setValue('packagePercentage', user?.user?.packagePercentage)
@@ -80,11 +83,18 @@ const AdminSettingUI: React.FC = () => {
                 autoDeletedDays: data.auto_delete_days,
             });
 
+            // Save inr and auto_timeout value
+            await apiCall.post("adminSeting/usd-to-inr", {
+                InrValue: data.inr_value,
+                logoutTime: data.auto_timeout
+            });
+
             toast.success("General settings updated successfully.");
 
             generalForm.reset({
                 auto_timeout: data.auto_timeout,
                 auto_delete_days: data.auto_delete_days,
+                inr_value: data.inr_value
             });
         } catch (error: any) {
             const message =
@@ -204,6 +214,27 @@ const AdminSettingUI: React.FC = () => {
                             {generalForm.formState.errors.auto_delete_days && (
                                 <p className="text-red-500 text-sm">
                                     {generalForm.formState.errors.auto_delete_days.message}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* INR value */}
+                        <div>
+                            <label className="block text-sm font-medium">
+                                USD To INR Conversion
+                            </label>
+                            <input
+                                type="number"
+                                step="any"
+                                {...generalForm.register("inr_value", {
+                                    required: "INR value is required",
+                                    valueAsNumber: true,
+                                })}
+                                className="w-full p-2 border rounded"
+                            />
+                            {generalForm.formState.errors.inr_value && (
+                                <p className="text-red-500 text-sm">
+                                    {generalForm.formState.errors.inr_value.message}
                                 </p>
                             )}
                         </div>
