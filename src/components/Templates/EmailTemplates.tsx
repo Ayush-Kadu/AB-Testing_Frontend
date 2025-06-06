@@ -64,7 +64,7 @@ const EmailTemplateBuilder: React.FC<{ template: any }> = ({ template }) => {
                 }
             }
         } catch (err) {
-            console.error("Save failed:", err);
+            console.error("Save failed:--", err);
             toast.error("Failed to save layout.");
         }
     };
