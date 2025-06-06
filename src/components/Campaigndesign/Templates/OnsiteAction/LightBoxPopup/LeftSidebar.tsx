@@ -160,37 +160,37 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
         }
     };
 
-   const getScript = () => {
-    try {
-        const trigger = getTrigger(currentTemplate);
-        const fontSizeMap: any = {
-            'text-xs': '0.75rem',
-            'text-sm': '0.875rem',
-            'text-base': '1rem',
-            'text-lg': '1.125rem',
-            'text-xl': '1.25rem',
-            'text-2xl': '1.5rem',
-            'text-3xl': '1.875rem',
-            'text-4xl': '2.25rem',
-        };
+    const getScript = () => {
+        try {
+            const trigger = getTrigger(currentTemplate);
+            const fontSizeMap: any = {
+                'text-xs': '0.75rem',
+                'text-sm': '0.875rem',
+                'text-base': '1rem',
+                'text-lg': '1.125rem',
+                'text-xl': '1.25rem',
+                'text-2xl': '1.5rem',
+                'text-3xl': '1.875rem',
+                'text-4xl': '2.25rem',
+            };
 
-        const fontWeightMap: any = {
-            'font-normal': '400',
-            'font-medium': '500',
-            'font-semibold': '600',
-            'font-bold': '700',
-            'font-extrabold': '800',
-        };
+            const fontWeightMap: any = {
+                'font-normal': '400',
+                'font-medium': '500',
+                'font-semibold': '600',
+                'font-bold': '700',
+                'font-extrabold': '800',
+            };
 
-        const escapeString = (str: any) => {
-            return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
-        };
+            const escapeString = (str: any) => {
+                return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
+            };
 
-        // Get the number of times to show the popup (default to 1 if not specified)
-        const noOfTimes = currentTemplate.noOfTimes ? parseInt(currentTemplate.noOfTimes) : 1;
-        const storageKey = `${currentTemplate._id}_count`;
+            // Get the number of times to show the popup (default to 1 if not specified)
+            const noOfTimes = currentTemplate.noOfTimes ? parseInt(currentTemplate.noOfTimes) : 1;
+            const storageKey = `${currentTemplate._id}_count`;
 
-        return `(function () {
+            return `(function () {
             try {
                 var popUpShown = false;
                 var completelyClosed = false;
@@ -341,26 +341,63 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                         ctaBtn.style.backgroundColor = '${styles.buttonText.buttonColor}';
                     };
 
-                    ctaBtn.addEventListener('click', () => {
+                    function getCookie(name) {
+                        const nameEQ = name + '=';
+                        const ca = document.cookie.split(';');
+                        for (let i = 0; i < ca.length; i++) {
+                            let c = ca[i];
+                            while (c.charAt(0) === ' ') c = c.substring(1);
+                            if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                        }
+                        return null;
+                    }
+
+                    const visitorId = getCookie('visitorId');
+                    const visitId = getCookie('visitId');
+
+                    async function postData(body){
                         fetch('${baseURL}/api/campaign/increase-counter', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify({
-                                campaignId: '${currentTemplate._id}' // replace with actual campaign ID
-                            })
+                            body: JSON.stringify(body)
                             })
                             .then(response => response.json())
                             .then(data => console.log(data))
                             .catch(error => console.error('Error:', error));
-                            document.body.style.overflow = '';
-                            overlay.remove();
-                            popUpShown = false;
+                    }
+
+                    ctaBtn.addEventListener('click', async() => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        }
+                        
+                        await postData(payload)
+                    
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
                         window.open('${productUrl}', '_blank');
                     });
 
-                    closeBtn.onclick = () => {
+                    closeBtn.onclick = async () => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: closeBtn.textContent,
+                            visitorId, 
+                            visitId
+                        }
+                        
+                        await postData(payload)
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                        window.open('${productUrl}', '_blank');
+                        console.log(closeBtn.value)
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
@@ -393,11 +430,11 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                 console.error('Popup initialization failed:', error);
             }
         })();`;
-    } catch (error) {
-        console.error('Error generating popup script:', error);
-        return '';
-    }
-};
+        } catch (error) {
+            console.error('Error generating popup script:', error);
+            return '';
+        }
+    };
 
     return (
         <div className="flex flex-col md:flex-row w-full">
