@@ -28,8 +28,10 @@ const CheckoutForm: React.FC = () => {
     const selectedState = watch("state");
 
     const basePrice = parseFloat(checkoutData.totalPayPrice || 0);
-    const gst = parseFloat((basePrice * 0.18).toFixed(2));
-    const totalPrice = parseFloat((basePrice + gst).toFixed(2));
+    const inrValueData = parseFloat(userData?.adminSettingData?.[0]?.InrValue);
+    const totalInrPrice = parseFloat((basePrice * inrValueData).toFixed(2));
+    const gst = parseFloat((totalInrPrice * 0.18).toFixed(2));
+    const totalPrice = parseFloat((totalInrPrice + gst).toFixed(2));
 
     useEffect(() => {
         const countries = Country.getAllCountries();
@@ -310,7 +312,7 @@ const CheckoutForm: React.FC = () => {
                         </div>
                         <div className="flex justify-between mb-2">
                             <span>Base Price</span>
-                            <span>₹ {basePrice.toFixed(2)}</span>
+                            <span>₹ {totalInrPrice.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between mb-2">
                             <span>GST (18%)</span>
