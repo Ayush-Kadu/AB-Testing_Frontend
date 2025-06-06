@@ -127,6 +127,13 @@ const CheckoutForm: React.FC = () => {
                 customer_state: data.state,
                 customer_city: data.city,
                 customer_zip: data.zip,
+                duration: checkoutData.duration,
+                sDate: checkoutData.startDate,
+                eDate: checkoutData.endDate,
+                noOfCampaign: checkoutData.no_of_campaign,
+                noOfVisitors: checkoutData.no_of_visitors,
+                emailLimit: checkoutData.email_limit,
+                SMSLimit: checkoutData.SMS_limit
             });
 
             const options = {

@@ -126,15 +126,15 @@ const AccountSettingUI: React.FC = () => {
         await handleDeleteAccount();
     };
 
-    const downloadInvoice = (subscriptionId: any) => {
-        console.log('subscriptionId: ', subscriptionId);
-        const link = document.createElement("a");
-        link.href = `http://localhost:5008/api/subscription/download-invoice/${subscriptionId}`;
-        link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
+    // const downloadInvoice = (subscriptionId: any) => {
+    //     console.log('subscriptionId: ', subscriptionId);
+    //     const link = document.createElement("a");
+    //     link.href = `http://localhost:5008/api/subscription/download-invoice/${subscriptionId}`;
+    //     link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
+    //     document.body.appendChild(link);
+    //     link.click();
+    //     document.body.removeChild(link);
+    // };
 
     return (
         <>
@@ -283,11 +283,11 @@ const AccountSettingUI: React.FC = () => {
                                                 Cancel Subscription
                                             </button>
 
-                                            <button
+                                            {/* <button
                                                 onClick={() => downloadInvoice(activePlan?.subCriptionId)}
                                                 className="inline-flex items-center justify-center rounded border border-blue-600 py-2 px-6 font-medium text-blue-600 hover:bg-blue-50">
                                                 Download Invoice
-                                            </button>
+                                            </button> */}
                                         </>
                                     )}
                                 </div>

@@ -13,6 +13,7 @@ import { SiConvertio } from "react-icons/si";
 import { IoMdContact } from "react-icons/io";
 import { ImProfile } from "react-icons/im";
 import { IoFilterSharp } from "react-icons/io5";
+import { FaFileInvoice } from "react-icons/fa6";
 
 
 
@@ -75,6 +76,11 @@ const isActive = useCallback(
       icon: <IoFilterSharp className="w-5 h-5" />,
       label: "Segment",
       route: "/segment",
+    },
+    {
+      icon: <FaFileInvoice className="w-5 h-5" />,
+      label: "Invoice",
+      route: "/invoice",
     },
     ...(user?.role === "admin"
       ? [
