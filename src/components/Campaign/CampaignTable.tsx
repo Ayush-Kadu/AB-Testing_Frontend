@@ -140,7 +140,7 @@ const CampaignTable = () => {
 
     const handleStatus = async (campaign: any) => {
         console.log("weqwe");
-        
+
         try {
             const res: any = await apiCall.put('v2/campaign/update-status/' + campaign._id, { status: !campaign.isActive })
             if (res.success) {
@@ -201,7 +201,21 @@ const CampaignTable = () => {
                                 </TableHead>
                                 <TableBody>
                                     {campaignData.map((row: any) => (
-                                        <TableRow hover role="checkbox" tabIndex={-1} key={row._id}>
+                                        <TableRow
+                                            hover
+                                            role="checkbox"
+                                            tabIndex={-1}
+                                            key={row._id}
+                                            onClick={(e: any) => {
+                                                // Don't navigate if clicking on the action button or menu
+                                                if (!e.target.closest('.action-cell, .MuiMenu-root')) {
+                                                    // window.location.href = `/campaign/stat/${row._id}`;
+                                                    // or use your router:
+                                                    navigate(`/campaign/stat/${row._id}`);
+                                                }
+                                            }}
+                                            style={{ cursor: 'pointer' }}
+                                        >
                                             <TableCell>{row.campaigndesignerName}</TableCell>
                                             <TableCell>{row.category}</TableCell>
                                             <TableCell>{row.subCategory}</TableCell>
@@ -211,8 +225,11 @@ const CampaignTable = () => {
                                                     <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
                                                 </Tooltip>
                                             </TableCell>
-                                            <TableCell>
-                                                <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
+                                            <TableCell className="action-cell">
+                                                <IconButton onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    handleMenuOpen(event, row._id);
+                                                }}>
                                                     <MoreVertIcon />
                                                 </IconButton>
                                                 <Menu
@@ -221,7 +238,9 @@ const CampaignTable = () => {
                                                     onClose={() => handleMenuClose(row._id)}
                                                 >
                                                     <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
-                                                    <MenuItem onClick={() => handleStatus(row)}>{row?.isActive ? "Deactivate" : "Activate"}</MenuItem>
+                                                    <MenuItem onClick={() => handleStatus(row)}>
+                                                        {row?.isActive ? "Deactivate" : "Activate"}
+                                                    </MenuItem>
                                                 </Menu>
                                             </TableCell>
                                         </TableRow>

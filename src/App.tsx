@@ -57,6 +57,7 @@ import CreateSegment from "./components/Segments/CreateSegment";
 import SegmentPage from "./pages/Segments/Table";
 import TemplateTableUser from "./components/Templates/TemplateTableUser";
 import InvoiceTable from "./components/Invoice/Invoice";
+import CampaignStat from "./pages/TempalateStat/TemplateStat";
 
 
 export default function App() {
@@ -131,6 +132,7 @@ export default function App() {
           <Route index path="/campaign-details" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/campaign-details/:id" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/campaign/triggers/:id" element={<Auth><CampaignTriggers /></Auth>} />
+          <Route index path="/campaign/stat/:id" element={<Auth><CampaignStat /></Auth>} />
 
 
           <Route index path="/segment" element={<SegmentPage />} />

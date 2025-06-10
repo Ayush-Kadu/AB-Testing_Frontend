@@ -1,0 +1,224 @@
+import React, { useEffect, useState } from 'react';
+import { X, MousePointer, Eye } from 'lucide-react';
+// import { X, MousePointer, Eye, TrendingUp } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import apiCall from '../../utils/apiInterceptor';
+
+interface ButtonStat {
+  _id: string;
+  clickCount: number;
+  totalAppearances: number;
+  buttonValue: string;
+}
+
+interface CampaignInsight {
+  id: string;
+  title: string;
+  value: number;
+  percentage?: number;
+  icon: React.ReactNode;
+  color: string;
+  description: string;
+}
+
+const CampaignInsights: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const [buttonStats, setButtonStats] = useState<ButtonStat[]>([]);
+  const [totalAppearances, setTotalAppearances] = useState(0);
+  const [campaignData, setCampaignData] = useState<CampaignInsight[]>([]);
+  const [campaignName, setCampaignName] = useState<any>('')
+
+  const fetchCampaign = async () => {
+    try {
+      const res: any = await apiCall.get(`/campaign/campaign-stat/${id}`);
+      if (res.success) {
+        setButtonStats(res.data);
+
+        // Calculate total appearances (should be the same for all buttons)
+        const appearances = res.data.length > 0 ? res.data[0].totalAppearances : 0;
+        const name = res.data.length > 0 ? res.data[0].campaignName : '';
+        setTotalAppearances(appearances);
+        setCampaignName(name)
+
+        // Calculate total closes (✕ button)
+        const closeStat = res.data.find((btn: ButtonStat) => btn._id === '✕');
+        const closeCount = closeStat ? closeStat.clickCount : 0;
+
+        // Calculate other button clicks
+        const otherClicks = res.data
+          .filter((btn: ButtonStat) => btn._id !== '✕')
+          .reduce((sum: number, btn: ButtonStat) => sum + btn.clickCount, 0);
+
+        // Calculate total interactions
+        const totalInteractions = closeCount + otherClicks;
+
+        // Calculate engagement rate
+        // const engagementRate = appearances > 0 
+        //   ? Math.round((totalInteractions / appearances) * 100) 
+        //   : 0;
+
+        // Generate dynamic campaign data
+        const dynamicData: CampaignInsight[] = [
+          {
+            id: 'closes',
+            title: 'Campaign Closes',
+            value: closeCount,
+            percentage: totalInteractions > 0 ? Math.round((closeCount / totalInteractions) * 100) : 0,
+            icon: <X className="w-6 h-6" />,
+            color: 'bg-red-500',
+            description: 'Users who closed the campaign'
+          },
+          {
+            id: 'other-clicks',
+            title: 'Other Button Clicks',
+            value: otherClicks,
+            percentage: totalInteractions > 0 ? Math.round((otherClicks / totalInteractions) * 100) : 0,
+            icon: <MousePointer className="w-6 h-6" />,
+            color: 'bg-blue-500',
+            description: 'Users who clicked action buttons'
+          },
+          {
+            id: 'appearances',
+            title: 'Total Appearances',
+            value: appearances,
+            percentage: 100,
+            icon: <Eye className="w-6 h-6" />,
+            color: 'bg-green-500',
+            description: 'Times campaign was shown to users'
+          }
+        ];
+
+        setCampaignData(dynamicData);
+      }
+    } catch (error) {
+      console.error('Error fetching campaign data:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      fetchCampaign();
+    }
+  }, [id]);
+
+  const totalInteractions = campaignData.reduce((sum, item) => {
+    return item.id === 'closes' || item.id === 'other-clicks' ? sum + item.value : sum;
+  }, 0);
+
+  return (
+    <div className="p-6 bg-gray-50 min-h-screen">
+      <div className="max-w-6xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{campaignName}</h1>
+          <p className="text-gray-600">Monitor your campaign performance and user interactions</p>
+        </div>
+
+        {campaignData.length > 0 ? (
+          <>
+            <div className="grid grid-cols-2 gap-6 mb-8">
+              {campaignData.map((insight) => (
+                <div key={insight.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`${insight.color} text-white p-3 rounded-lg`}>
+                      {insight.icon}
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-gray-900">
+                        {insight.id === 'engagement' ? `${insight.value}%` : insight?.value?.toLocaleString()}
+                      </div>
+                      {insight.percentage && insight.id !== 'engagement' && insight.id !== 'appearances' && (
+                        <div className="text-sm text-gray-500">
+                          {insight.percentage}% of interactions
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mb-3">
+                    <h3 className="text-lg font-semibold text-gray-800">{insight.title}</h3>
+                    <p className="text-sm text-gray-600">{insight.description}</p>
+                  </div>
+
+                  {insight.id !== 'appearances' && insight.id !== 'engagement' && (
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full ${insight.color}`}
+                        style={{ width: `${insight.percentage}%` }}
+                      ></div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Campaign Summary */}
+            <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Campaign Summary</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="text-center p-4 bg-gray-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">{totalAppearances?.toLocaleString()}</div>
+                  <div className="text-sm text-gray-600">Total Appearances</div>
+                </div>
+                <div className="text-center p-4 bg-gray-50 rounded-lg">
+                  <div className="text-2xl font-bold text-green-600">
+                    {totalAppearances > 0 
+                      ? ((totalInteractions / totalAppearances) * 100).toFixed(1) + '%' 
+                      : '0%'}
+                  </div>
+                  <div className="text-sm text-gray-600">Interaction Rate</div>
+                </div>
+                <div className="text-center p-4 bg-gray-50 rounded-lg">
+                  <div className="text-2xl font-bold text-purple-600">
+                    {totalInteractions > 0 
+                      ? ((campaignData.find(item => item.id === 'other-clicks')?.value! / totalInteractions) * 100).toFixed(1) + '%' 
+                      : '0%'}
+                  </div>
+                  <div className="text-sm text-gray-600">Conversion Rate</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Button Statistics */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Button Statistics</h2>
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Button</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Clicks</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Click Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {buttonStats.map((button) => (
+                      <tr key={button._id}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {button.buttonValue}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {button.clickCount}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {totalAppearances > 0 
+                            ? ((button.clickCount / totalAppearances) * 100).toFixed(1) + '%' 
+                            : '0%'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="text-center py-10">
+            <p className="text-gray-500">Loading campaign data...</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CampaignInsights;
