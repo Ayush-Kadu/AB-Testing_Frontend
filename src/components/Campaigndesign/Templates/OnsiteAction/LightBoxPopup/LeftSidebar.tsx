@@ -409,8 +409,6 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                        window.open('${productUrl}', '_blank');
-                        console.log(closeBtn.value)
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
