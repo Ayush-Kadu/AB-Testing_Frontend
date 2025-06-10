@@ -263,6 +263,19 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     const currentCount = parseInt(localStorage.getItem("${storageKey}")) || 0;
                     localStorage.setItem("${storageKey}", (currentCount + 1).toString());
 
+                    fetch('${baseURL}/api/campaign/increase-appear', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({"campaignId": '${currentTemplate._id}'})
+                            })
+                            .then(response => response.json())
+                            .then(data => console.log(data))
+                            .catch(error => console.error('Error:', error));
+
+
+
                     const isMobile = window.innerWidth < 600;
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
