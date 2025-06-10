@@ -10582,6 +10582,19 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     const currentCount = parseInt(localStorage.getItem("${F0}")) || 0;
                     localStorage.setItem("${F0}", (currentCount + 1).toString());
 
+                    fetch('${baseURL$1}/api/campaign/increase-appear', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({"campaignId": '${s0._id}'})
+                            })
+                            .then(response => response.json())
+                            .then(data => console.log(data))
+                            .catch(error => console.error('Error:', error));
+
+
+
                     const isMobile = window.innerWidth < 600;
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
