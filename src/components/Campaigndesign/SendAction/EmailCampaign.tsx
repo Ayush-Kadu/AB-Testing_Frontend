@@ -231,9 +231,14 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             avatar: template.templateId.previewImage || "default.png",
         };
 
-        // Remove the first item and prepend the new email
-        setEmails((prev) => [newEmail, ...prev.slice(1)]);
+        setEmails((prev) => {
+            // Remove existing emails with the same subject
+            const filtered = prev.filter((email) => email.subject !== subject);
+            // Add the new email at the beginning
+            return [newEmail, ...filtered];
+        });
     }, [subject]);
+
 
 
     useImperativeHandle(contentRef, () => {
