@@ -1,10 +1,4 @@
-import React, {
-    ForwardedRef,
-    forwardRef,
-    useEffect,
-    useImperativeHandle,
-    useState,
-} from 'react';
+import React, { ForwardedRef, forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import SlateEditor from '../../form/input/SlateEditor';
 import { useSelector } from 'react-redux';
 import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
@@ -14,7 +8,6 @@ import { Apps } from '@mui/icons-material';
 
 const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     const { template } = props;
-
     const user = useSelector((state: RootState) => state.user.user);
 
     const [subject, setSubject] = useState(template?.templateId?.subject || '');
@@ -28,10 +21,9 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const [errors, setErrors] = useState<{ subject?: string; body?: string }>({});
     const [editorKey, setEditorKey] = useState(0);
     const [editorConfig, setEditorConfig] = useState<any>({ showToolBar: true });
-
-
     const [selectedEmails, setSelectedEmails] = useState(new Set());
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [isMobilePreview, setIsMobilePreview] = useState(false);
 
     const [emails, setEmails] = useState([
         {
@@ -169,11 +161,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 .map((el: any) => el.children.map((c: any) => c.text).join(" "))
                 .join(" ")
                 .trim()
-                .slice(0, 150); // limit to 150 chars
+                .slice(0, 150);
 
             const newEmail = {
-                id: Date.now(), // or any unique ID
-                sender: "Your App", // customize as needed
+                id: Date.now(),
+                sender: "Your App",
                 subject: template.templateId.subject,
                 preview: previewText || "No preview available",
                 time: new Date(template.createdAt).toLocaleTimeString([], {
@@ -184,7 +176,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 isStarred: false,
                 hasAttachment: false,
                 isImportant: false,
-                avatar: template.templateId.previewImage || "default.png", // fallback avatar
+                avatar: template.templateId.previewImage || "default.png",
             };
 
             setEmails((prev) => [newEmail, ...prev]);
@@ -209,18 +201,18 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     };
 
     useEffect(() => {
-        const previewText = template.templateId.elements
-            .map((el: any) => el.children.map((c: any) => c.text).join(" "))
+        const previewText = template?.templateId?.elements
+            ?.map((el: any) => el.children.map((c: any) => c.text).join(" "))
             .join(" ")
             .trim()
-            .slice(0, 150); // limit to 150 chars
+            .slice(0, 150) || "No preview available";
 
         const newEmail = {
-            id: Date.now(), // or any unique ID
+            id: Date.now(),
             sender: "Your App",
             subject: subject,
-            preview: previewText || "No preview available",
-            time: new Date(template.createdAt).toLocaleTimeString([], {
+            preview: previewText,
+            time: new Date().toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
             }),
@@ -228,18 +220,14 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             isStarred: false,
             hasAttachment: false,
             isImportant: false,
-            avatar: template.templateId.previewImage || "default.png",
+            avatar: template?.templateId?.previewImage || "default.png",
         };
 
         setEmails((prev) => {
-            // Remove existing emails with the same subject
             const filtered = prev.filter((email) => email.subject !== subject);
-            // Add the new email at the beginning
             return [newEmail, ...filtered];
         });
-    }, [subject]);
-
-
+    }, [subject, template]);
 
     useImperativeHandle(contentRef, () => {
         const popUpContent =
@@ -261,14 +249,12 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
     return (
         <div className="p-4 space-y-6">
-            {/* Top bar */}
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold">
                     {`${template?.subCategory === 'SMS' ? 'SMS' : 'Email'} Campaign Builder`}
                 </h2>
             </div>
 
-            {/* Subject */}
             {template?.subCategory !== 'SMS' && (
                 <div className="w-1/2">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -285,9 +271,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 </div>
             )}
 
-            {/* Editor and Preview */}
             <div className="flex gap-4">
-                {/* Editor */}
                 <div className="w-1/2">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                         Body <span className="text-red-500">*</span>
@@ -303,12 +287,19 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                     {errors.body && <p className="text-red-500 text-sm mt-1">{errors.body}</p>}
                 </div>
 
-                {/* Preview */}
-                <div className="w-1/2 ">
-                    <h3 className="text-lg font-semibold mb-2">Preview</h3>
+                <div className="w-1/2">
+                    <div className="flex justify-between items-center mb-2">
+                        <h3 className="text-lg font-semibold">Preview</h3>
+                        <button
+                            onClick={() => setIsMobilePreview(!isMobilePreview)}
+                            className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                        >
+                            {isMobilePreview ? 'Switch to Desktop' : 'Switch to Mobile'}
+                        </button>
+                    </div>
 
                     {template?.subCategory === 'SMS' ? (
-                        <div className="w-[240px] h-[480px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col items-center justify-start relative ">
+                        <div className="w-[240px] h-[480px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col items-center justify-start relative">
                             <div className="w-full text-center text-xs py-1 bg-black text-white">
                                 <span>12:45</span>
                             </div>
@@ -334,9 +325,75 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             </div>
                             <div className="w-16 h-1.5 bg-gray-500 rounded-full my-1.5"></div>
                         </div>
+                    ) : isMobilePreview ? (
+                        <div className="w-[320px] h-[568px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col relative">
+                            <div className="w-full text-center text-xs py-1 bg-black text-white">
+                                <span>12:45</span>
+                            </div>
+                            <div className="flex-1 bg-white overflow-y-auto">
+                                <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
+                                    <Menu className="w-6 h-6 text-gray-600" />
+                                    <img
+                                        src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r5.png"
+                                        alt="Gmail"
+                                        className="h-6 mx-auto"
+                                    />
+                                    <Search className="w-6 h-6 text-gray-600" />
+                                </div>
+                                <div className="p-2">
+                                    {emails.map((email: any) => (
+                                        <div
+                                            key={email.id}
+                                            className={`flex items-center px-2 py-2 border-b border-gray-100 ${!email.isRead ? 'bg-white font-semibold' : 'bg-gray-50'} ${selectedEmails.has(email.id) ? 'bg-blue-50' : ''}`}
+                                            onClick={() => toggleEmailSelection(email.id)}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedEmails.has(email.id)}
+                                                onChange={() => toggleEmailSelection(email.id)}
+                                                className="w-4 h-4 text-blue-600 rounded border-gray-300 mr-2"
+                                                onClick={(e) => e.stopPropagation()}
+                                            />
+                                            <img src={email.avatar} alt="avatar" className="w-8 h-8 rounded-full mr-2" />
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex justify-between">
+                                                    <span className={`text-sm ${!email.isRead ? 'text-gray-900' : 'text-gray-600'}`}>
+                                                        {email.sender}
+                                                    </span>
+                                                    <span className="text-xs text-gray-500">{email.time}</span>
+                                                </div>
+                                                <div className="text-sm truncate">{email.subject}</div>
+                                                <div className="text-xs text-gray-500 truncate">
+                                                    {email.preview.length > 50 ? email.preview.substring(0, 50) + '...' : email.preview}
+                                                </div>
+                                            </div>
+                                            <button
+                                                className="p-1 text-gray-400 hover:text-yellow-400"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    // Handle star click
+                                                }}
+                                            >
+                                                <Star className="w-5 h-5" fill={email.isStarred ? "currentColor" : "none"} stroke="currentColor" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="flex justify-around py-2 bg-white border-t border-gray-200">
+                                <button className="p-2">
+                                    <Apps className="w-6 h-6 text-gray-600" />
+                                </button>
+                                <button className="p-2">
+                                    <Search className="w-6 h-6 text-gray-600" />
+                                </button>
+                                <button className="p-2">
+                                    <Settings className="w-6 h-6 text-gray-600" />
+                                </button>
+                            </div>
+                        </div>
                     ) : (
                         <div className="h-[600px] flex flex-col bg-white border border-gray-300 rounded-lg" style={{ overflow: 'scroll' }}>
-                            {/* Header */}
                             <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
                                 <div className="flex items-center">
                                     <button className="p-2 hover:bg-gray-100 rounded-full mr-2">
@@ -350,7 +407,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                         className="h-8"
                                     />
                                 </div>
-
                                 <div className="flex-1 max-w-2xl mx-4">
                                     <div className="relative">
                                         <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
@@ -365,7 +421,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                         />
                                     </div>
                                 </div>
-
                                 <div className="flex items-center space-x-1">
                                     <button className="p-2 hover:bg-gray-100 rounded-full">
                                         <svg className="w-5 h-5 text-gray-600" viewBox="0 0 24 24" fill="currentColor">
@@ -377,9 +432,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     </div>
                                 </div>
                             </div>
-
                             <div className="flex flex-1">
-                                {/* Sidebar */}
                                 <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
                                     <div className="p-4">
                                         <button className="w-full bg-blue-100 hover:bg-blue-200 text-blue-800 px-6 py-3 rounded-full font-medium text-sm flex items-center justify-center shadow-sm transition-colors">
@@ -389,61 +442,56 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                             Compose
                                         </button>
                                     </div>
-
                                     <nav className="flex-1 overflow-y-auto">
-                                        {[
-                                            { name: 'Inbox', icon: 'inbox', count: 12, active: true },
-                                            { name: 'Starred', icon: 'star', count: 0, active: false },
-                                            { name: 'Snoozed', icon: 'schedule', count: 0, active: false },
-                                            { name: 'Sent', icon: 'send', count: 0, active: false },
-                                            { name: 'Drafts', icon: 'drafts', count: 3, active: false },
-                                            { name: 'Spam', icon: 'error', count: 0, active: false },
-                                            { name: 'Trash', icon: 'delete', count: 0, active: false },
-                                            { name: 'Categories', icon: 'label', count: 0, active: false },
-                                        ].map((item, index) => (
+                                        {sidebarItems.map((item, index) => (
                                             <div
                                                 key={index}
                                                 className={`flex items-center px-4 py-2 rounded-r-full hover:bg-gray-100 cursor-pointer text-sm ${item.active ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'}`}
                                             >
                                                 <span className="w-6 mr-3 flex items-center justify-center">
-                                                    {item.icon === 'inbox' && (
+                                                    {item.name === 'Inbox' && (
                                                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                                                             <path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"></path>
                                                         </svg>
                                                     )}
-                                                    {item.icon === 'star' && (
+                                                    {item.name === 'Starred' && (
                                                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                                                             <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
                                                         </svg>
                                                     )}
-                                                    {item.icon === 'schedule' && (
+                                                    {item.name === 'Snoozed' && (
                                                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                                                             <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"></path>
                                                         </svg>
                                                     )}
-                                                    {item.icon === 'send' && (
-                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
-                                                        </svg>
-                                                    )}
-                                                    {item.icon === 'drafts' && (
-                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                                            <path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2l-.01-10zM12 13L3.74 7.84 12 3l8.26 4.84L12 13z"></path>
-                                                        </svg>
-                                                    )}
-                                                    {item.icon === 'error' && (
+                                                    {item.name === 'Important' && (
                                                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                                                             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
                                                         </svg>
                                                     )}
-                                                    {item.icon === 'delete' && (
+                                                    {item.name === 'Sent' && (
                                                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                                            <path d="M15 4V3H9v1H4v2h1v13c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V6h1V4h-5zm2 15H7V6h10v13z"></path>
+                                                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
                                                         </svg>
                                                     )}
-                                                    {item.icon === 'label' && (
+                                                    {item.name === 'Drafts' && (
                                                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                                            <path d="M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z"></path>
+                                                            <path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16zM12 13L3.74 7.84 12 3l8.26 4.84L12 13z"></path>
+                                                        </svg>
+                                                    )}
+                                                    {item.name === 'All Mail' && (
+                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
+                                                        </svg>
+                                                    )}
+                                                    {item.name === 'Spam' && (
+                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
+                                                        </svg>
+                                                    )}
+                                                    {item.name === 'Trash' && (
+                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M15 4V3H9v1H4v2h1v13c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V6h1V4h-5zm2 15H7V6h10v13z"></path>
                                                         </svg>
                                                     )}
                                                 </span>
@@ -457,10 +505,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                         ))}
                                     </nav>
                                 </div>
-
-                                {/* Main Content */}
                                 <div className="flex-1 flex flex-col bg-gray-50">
-                                    {/* Toolbar */}
                                     <div className="flex items-center px-2 py-1 border-b border-gray-200 bg-white">
                                         <div className="flex items-center space-x-2">
                                             <input
@@ -485,7 +530,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                 </svg>
                                             </button>
                                         </div>
-
                                         <div className="ml-auto flex items-center text-sm text-gray-500">
                                             <span>1-50 of 1,234</span>
                                             <button className="p-2 hover:bg-gray-100 rounded ml-2">
@@ -500,8 +544,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                             </button>
                                         </div>
                                     </div>
-
-                                    {/* Email List */}
                                     <div className="flex-1 overflow-auto">
                                         {emails.map((email: any) => (
                                             <div
@@ -509,7 +551,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                 className={`flex items-center px-2 py-1 hover:shadow-sm border-b border-gray-100 cursor-pointer group ${!email.isRead ? 'bg-white font-semibold' : 'bg-gray-50'} ${selectedEmails.has(email.id) ? 'bg-blue-50' : ''}`}
                                                 onClick={() => toggleEmailSelection(email.id)}
                                             >
-                                                {/* Checkbox */}
                                                 <div className="w-10 flex items-center justify-center">
                                                     <input
                                                         type="checkbox"
@@ -519,8 +560,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                         onClick={(e) => e.stopPropagation()}
                                                     />
                                                 </div>
-
-                                                {/* Star */}
                                                 <div className="w-10 flex items-center justify-center">
                                                     <button
                                                         className="p-1 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-yellow-400"
@@ -529,18 +568,14 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                             // Handle star click
                                                         }}
                                                     >
-                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill={email.starred ? "currentColor" : "none"} stroke="currentColor">
+                                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill={email.isStarred ? "currentColor" : "none"} stroke="currentColor">
                                                             <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
                                                         </svg>
                                                     </button>
                                                 </div>
-
-                                                {/* Sender */}
                                                 <div className={`w-48 mr-4 flex-shrink-0 ${!email.isRead ? 'text-gray-900' : 'text-gray-600'} text-sm truncate`}>
                                                     {email.sender}
                                                 </div>
-
-                                                {/* Subject and Preview */}
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-center text-sm">
                                                         <span className={`${!email.isRead ? 'text-gray-900' : 'text-gray-600'} mr-2 truncate`}>
@@ -551,8 +586,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                         </span>
                                                     </div>
                                                 </div>
-
-                                                {/* Attachment */}
                                                 {email.hasAttachment && (
                                                     <div className="w-10 flex items-center justify-center">
                                                         <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="currentColor">
@@ -560,8 +593,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                         </svg>
                                                     </div>
                                                 )}
-
-                                                {/* Time */}
                                                 <div className={`w-16 text-right text-xs ${!email.isRead ? 'text-gray-900' : 'text-gray-500'}`}>
                                                     {email.time}
                                                 </div>
@@ -579,4 +610,3 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 });
 
 export default EmailCampaignBuilder;
-
