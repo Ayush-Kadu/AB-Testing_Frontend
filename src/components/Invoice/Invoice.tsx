@@ -30,6 +30,7 @@ interface Transacton {
     paymentName: string;
     razorpayOrderId: string;
     amount: number;
+    email: string;
     status: string;
     createdAt?: string;
 }
@@ -46,6 +47,7 @@ const InvoiceTable = () => {
         status: "",
         razorpayOrderId: "",
         amount: "",
+        email: "",
         createdAt: "",
     };
 
@@ -84,6 +86,7 @@ const InvoiceTable = () => {
                     status: searchQuery.status,
                     razorpayOrderId: searchQuery.razorpayOrderId,
                     amount: searchQuery.amount,
+                    email: searchQuery.email,
                     createdAt: searchQuery.createdAt
                 },
             });
@@ -186,6 +189,16 @@ const InvoiceTable = () => {
                                         />
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
+                                        Email
+                                        <TextField
+                                            variant="standard"
+                                            placeholder="Email"
+                                            value={tempSearch.email}
+                                            onChange={(e: any) => handleSearchChange(e, "email")}
+                                            fullWidth
+                                        />
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
                                         Invoice
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
@@ -209,6 +222,7 @@ const InvoiceTable = () => {
                                             <TableCell>{row.paymentName || "N/A"}</TableCell>
                                             <TableCell>{row.status || "N/A"}</TableCell>
                                             <TableCell>{row.amount || "N/A"}</TableCell>
+                                            <TableCell>{row.email || "N/A"}</TableCell>
                                             <TableCell>
                                                 <Tooltip title="Download Invoice">
                                                     <IconButton
