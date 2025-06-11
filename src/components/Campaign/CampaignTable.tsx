@@ -207,10 +207,7 @@ const CampaignTable = () => {
                                             tabIndex={-1}
                                             key={row._id}
                                             onClick={(e: any) => {
-                                                // Don't navigate if clicking on the action button or menu
                                                 if (!e.target.closest('.action-cell, .MuiMenu-root')) {
-                                                    // window.location.href = `/campaign/stat/${row._id}`;
-                                                    // or use your router:
                                                     navigate(`/campaign/stat/${row._id}`);
                                                 }
                                             }}

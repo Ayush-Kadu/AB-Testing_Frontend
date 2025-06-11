@@ -12,9 +12,7 @@ export default function CampaignStat() {
             />
             <PageBreadcrumb pageTitle="Campaigns Stats" />
             <div className="space-y-6">
-                
                     <CampaignInsights />
-               
             </div>
         </>
     );
