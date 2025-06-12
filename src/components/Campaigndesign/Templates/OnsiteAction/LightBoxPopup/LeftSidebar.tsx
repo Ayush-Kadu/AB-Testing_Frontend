@@ -186,12 +186,27 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                 return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
             };
 
+            
+
             // Get the number of times to show the popup (default to 1 if not specified)
             const noOfTimes = currentTemplate.noOfTimes ? parseInt(currentTemplate.noOfTimes) : 1;
             const storageKey = `${currentTemplate._id}_count`;
 
             return `(function () {
             try {
+                function getCookie(name) {
+                        const nameEQ = name + '=';
+                        const ca = document.cookie.split(';');
+                        for (let i = 0; i < ca.length; i++) {
+                            let c = ca[i];
+                            while (c.charAt(0) === ' ') c = c.substring(1);
+                            if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                        }
+                        return null;
+                    }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
                 var popUpShown = false;
                 var completelyClosed = false;
 
@@ -268,7 +283,11 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify({"campaignId": '${currentTemplate._id}'})
+                            body: JSON.stringify({
+                                "campaignId": '${currentTemplate._id}',
+                                visitorId, 
+                                visitId
+                                })
                             })
                             .then(response => response.json())
                             .then(data => console.log(data))
@@ -354,19 +373,8 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                         ctaBtn.style.backgroundColor = '${styles.buttonText.buttonColor}';
                     };
 
-                    function getCookie(name) {
-                        const nameEQ = name + '=';
-                        const ca = document.cookie.split(';');
-                        for (let i = 0; i < ca.length; i++) {
-                            let c = ca[i];
-                            while (c.charAt(0) === ' ') c = c.substring(1);
-                            if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
-                        }
-                        return null;
-                    }
-
-                    const visitorId = getCookie('visitorId');
-                    const visitId = getCookie('visitId');
+                    
+                    
 
                     async function postData(body){
                         fetch('${baseURL}/api/campaign/increase-counter', {
