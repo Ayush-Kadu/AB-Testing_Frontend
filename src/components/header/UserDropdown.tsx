@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import apiCall from "../../utils/apiInterceptor";
+import { BookOpenText } from 'lucide-react';
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -135,6 +136,17 @@ export default function UserDropdown() {
               </svg>
               Account Settings
             </DropdownItem>
+          </li>
+          <li>
+            <a
+              href="https://urlpt.technians.com/docs/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+            >
+              <BookOpenText className="w-6 h-6 ml-1" />
+              Docs
+            </a>
           </li>
         </ul>
         <Link

@@ -265,7 +265,7 @@ const Websites = () => {
                     <Box display="flex" alignItems="center" mb={2}>
                         {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
                         <Typography variant="h6" fontWeight="bold" color="#000000">
-                            HTML Form Tracking Script
+                            Integrations
                         </Typography>
                     </Box>
 
@@ -287,7 +287,7 @@ const Websites = () => {
                                 mb: 2,
                             }}
                         >
-                            Learn how to track form submissions, capture user behavior, and improve website analytics with our HTML Form Tracking Script guide.
+                            Learn how to track form submissions and button clicks on your website. This guide shows you how to connect with tools like analytics and marketing platforms using simple scripts and integrations to help you better understand your users and improve your site’s performance.
                         </Typography>
 
                         <Divider sx={{ mb: 2 }} />
@@ -305,7 +305,7 @@ const Websites = () => {
                                 },
                             }}
                             onClick={() => {
-                                window.open("https://urlpt.technians.com/html-form-tracking/", "_blank");
+                                window.open("https://urlpt.technians.com/docs/", "_blank");
                             }}
                         >
                             🔗 Click here to learn more

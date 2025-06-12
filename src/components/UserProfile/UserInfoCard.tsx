@@ -147,39 +147,39 @@ const UserInfoCard: React.FC = () => {
               {({ isSubmitting, values }) => (
                 <Form className="flex flex-col">
                   <div className="px-2">
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-5">
                       <div>
-                        <Label>First Name</Label>
+                        <Label>First Name<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="firstName" as={Input} />
                         <ErrorMessage name="firstName" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
                       <div>
-                        <Label>Last Name</Label>
+                        <Label>Last Name<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="lastName" as={Input} />
                         <ErrorMessage name="lastName" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
                       <div>
-                        <Label>Email</Label>
+                        <Label>Email<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="email" as={Input} />
                         <ErrorMessage name="email" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
                       <div>
-                        <Label>Mobile Number</Label>
+                        <Label>Mobile Number<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="mobileNumber" as={Input} />
                         <ErrorMessage name="mobileNumber" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
                       <div>
-                        <Label>Role</Label>
+                        <Label>Role<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="role" as={Input} disabled />
                         <ErrorMessage name="role" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
                       <div>
-                        <Label>Client Id</Label>
+                        <Label>Client Id<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="clientId" as={Input} disabled />
                         <ErrorMessage name="clientId" component="div" className="text-red-500 text-xs mt-1" />
                       </div>

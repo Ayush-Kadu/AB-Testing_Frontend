@@ -205,8 +205,9 @@ const CheckoutForm: React.FC = () => {
                             <input
                                 type="email"
                                 {...register("email", { required: 'Email is required' })}
-                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 cursor-not-allowed"
                                 placeholder="Enter Email"
+                                readOnly
                             />
                             {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message as string}</p>}
                         </div>
