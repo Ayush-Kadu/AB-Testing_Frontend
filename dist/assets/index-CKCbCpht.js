@@ -10536,6 +10536,19 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
             })();
         `}catch(g0){return console.error("Error generating popup script:",g0),""}};return jsxRuntimeExports.jsxs("div",{className:"flex flex-col md:flex-row w-full",children:[jsxRuntimeExports.jsx(WireFrame,{children:jsxRuntimeExports.jsxs("div",{className:"relative max-w-2xl rounded-lg shadow-lg overflow-hidden",children:[jsxRuntimeExports.jsx("button",{className:"absolute top-2 right-2 text-gray-600 bg-white rounded-full p-1 shadow-md cursor-pointer opacity-50","aria-label":"Close",children:"✕"}),jsxRuntimeExports.jsxs("div",{className:"flex",children:[jsxRuntimeExports.jsxs("div",{className:"w-1/2 p-6 bg-white flex flex-col justify-between",children:[jsxRuntimeExports.jsxs("div",{children:[jsxRuntimeExports.jsx("div",{className:`text-teal-500 uppercase ${s0.welcomeText.fontSize} ${s0.welcomeText.fontFamily} cursor-pointer ${n0==="welcomeText"?"ring-2 ring-blue-500":""}`,style:{color:s0.welcomeText.color,fontFamily:"Poppins, sans-serif"},onClick:()=>c0("welcomeText"),children:r0.welcomeText}),jsxRuntimeExports.jsx("div",{className:`${s0.heading.fontSize} ${s0.heading.fontFamily} mt-2 cursor-pointer ${n0==="heading"?"ring-2 ring-blue-500":""}`,style:{color:s0.heading.color,fontFamily:"Poppins, sans-serif",fontWeight:s0.heading.fontWeight},onClick:()=>c0("heading"),children:r0.heading}),jsxRuntimeExports.jsx("div",{className:`${s0.subheading.fontSize} ${s0.subheading.fontFamily} mt-4 border-t border-dashed pt-4 cursor-pointer ${n0==="subheading"?"ring-2 ring-blue-500":""}`,style:{color:s0.subheading.color,fontFamily:"Poppins, sans-serif",fontWeight:300},onClick:()=>c0("subheading"),children:r0.subheading})]}),jsxRuntimeExports.jsx("button",{className:`bg-teal-500 ${s0.buttonText.fontSize} ${s0.buttonText.fontFamily} py-2 px-4 rounded-lg mt-6 hover:bg-teal-600 transition cursor-pointer ${n0==="buttonText"?"ring-2 ring-blue-500":""}`,style:{color:s0.buttonText.color,backgroundColor:"#1AB6CF",fontFamily:"Poppins, sans-serif",fontWeight:600},onClick:()=>c0("buttonText"),children:r0.buttonText})]}),jsxRuntimeExports.jsx("div",{className:"w-1/2",children:jsxRuntimeExports.jsx("img",{src:"https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/new_products.jpg",alt:"Products",className:"w-full h-full object-cover"})})]})]})}),jsxRuntimeExports.jsx("div",{className:"w-full md:w-1/3 p-4 bg-white overflow-y-auto",children:jsxRuntimeExports.jsx(EditorPanel,{selectedElement:n0,content:r0,styles:s0,fontSizeOptions:u0,fontFamilyOptions:d0,onContentChange:S0,onStyleChange:m0})})]})}),baseURL$1="https://urlptapi.technians.in",LeftSidebarOffer=reactExports.forwardRef((t0,e0)=>{const a0="https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/left_sidebar_offer.png",[n0,o0]=reactExports.useState(a0),r0=reactExports.useRef(null),[i0,s0]=reactExports.useState(!1),{currentTemplate:l0}=t0,[u0,d0]=reactExports.useState(null),[c0,S0]=reactExports.useState("Still Interested "),[m0,p0]=reactExports.useState(""),[g0,A0]=reactExports.useState({welcomeText:"Welcome Back!",heading:"Still Interested?",productName:"Smart Watch",originalPrice:"₹50,000",discountedPrice:"₹35,000",buttonText:"View Product"}),[R0,y0]=reactExports.useState({welcomeText:{color:"#000000",fontSize:"text-base",fontFamily:"font-normal"},heading:{color:"#000000",fontSize:"text-2xl",fontFamily:"font-bold",fontWeight:700},productName:{color:"#848484",fontSize:"text-base",fontFamily:"font-normal",fontWeight:400},originalPrice:{color:"#7D7D7D",fontSize:"text-base",fontFamily:"font-bold",fontWeight:600},discountedPrice:{color:"#000000",fontSize:"text-base",fontFamily:"font-bold",fontWeight:600},buttonText:{color:"#FFFFFF",fontSize:"text-base",fontFamily:"font-bold",buttonColor:"#000000",fontWeight:600}}),E0=[{label:"Extra Small",value:"text-xs"},{label:"Small",value:"text-sm"},{label:"Base",value:"text-base"},{label:"Large",value:"text-lg"},{label:"Extra Large",value:"text-xl"},{label:"2XL",value:"text-2xl"},{label:"3XL",value:"text-3xl"},{label:"4XL",value:"text-4xl"}],M0=[{label:"Normal",value:"font-normal"},{label:"Medium",value:"font-medium"},{label:"Semi Bold",value:"font-semibold"},{label:"Bold",value:"font-bold"},{label:"Extra Bold",value:"font-extrabold"}];reactExports.useEffect(()=>{l0!=null&&l0.hasContent&&(l0!=null&&l0.content&&A0(l0.content),l0!=null&&l0.styles&&y0(l0==null?void 0:l0.styles),l0!=null&&l0.imageUrl&&o0(l0==null?void 0:l0.imageUrl),p0(l0==null?void 0:l0.productUrl),S0(l0.teaserText))},[l0]),reactExports.useImperativeHandle(e0,()=>({getData:()=>({content:g0,styles:R0,popUpContent:L0(),productUrl:m0,teaserText:c0,imageUrl:n0})}));const T0=b0=>{d0(b0)},N0=(b0,O0)=>{A0(k0=>({...k0,[b0]:O0}))},f0=(b0,O0,k0)=>{y0(D0=>({...D0,[b0]:{...D0[b0],[O0]:k0}}))},v0=async b0=>{try{const O0=b0.target.files[0];if(O0){if(O0.size>2097152){y$3.error("Image size must be less than 2MB."),b0.target.value="";return}const D0=new FormData;D0.append("file",O0);const G0=await apiCall.postForm("/campaign/upload-file",D0);G0.success&&o0(G0.uploadUrl)}}catch(O0){console.log("error: ",O0)}},L0=()=>{try{const b0=getTrigger(l0),O0={"text-xs":"0.75rem","text-sm":"0.875rem","text-base":"1rem","text-lg":"1.125rem","text-xl":"1.25rem","text-2xl":"1.5rem","text-3xl":"1.875rem","text-4xl":"2.25rem"},k0={"font-normal":"400","font-medium":"500","font-semibold":"600","font-bold":"700","font-extrabold":"800"},D0=z0=>z0.replace(/'/g,"\\'").replace(/"/g,'\\"'),G0=l0.noOfTimes?parseInt(l0.noOfTimes):1,F0=`${l0._id}_count`;return`(function () {
             try {
+                function getCookie(name) {
+                        const nameEQ = name + '=';
+                        const ca = document.cookie.split(';');
+                        for (let i = 0; i < ca.length; i++) {
+                            let c = ca[i];
+                            while (c.charAt(0) === ' ') c = c.substring(1);
+                            if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                        }
+                        return null;
+                    }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
                 var popUpShown = false;
                 var completelyClosed = false;
 
@@ -10612,7 +10625,11 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify({"campaignId": '${l0._id}'})
+                            body: JSON.stringify({
+                                "campaignId": '${l0._id}',
+                                visitorId, 
+                                visitId
+                                })
                             })
                             .then(response => response.json())
                             .then(data => console.log(data))
@@ -10698,19 +10715,8 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         ctaBtn.style.backgroundColor = '${R0.buttonText.buttonColor}';
                     };
 
-                    function getCookie(name) {
-                        const nameEQ = name + '=';
-                        const ca = document.cookie.split(';');
-                        for (let i = 0; i < ca.length; i++) {
-                            let c = ca[i];
-                            while (c.charAt(0) === ' ') c = c.substring(1);
-                            if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
-                        }
-                        return null;
-                    }
-
-                    const visitorId = getCookie('visitorId');
-                    const visitId = getCookie('visitId');
+                    
+                    
 
                     async function postData(body){
                         fetch('${baseURL$1}/api/campaign/increase-counter', {
