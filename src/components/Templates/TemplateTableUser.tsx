@@ -116,15 +116,17 @@ const TemplateTableUser: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="flex justify-between items-center mt-4">
-                                        <span className="text-sm text-gray-500">
-                                            {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
-                                        </span>
+                                        {template.trackingElement && template.trackingElement.length > 0 && (
+                                            <span className="text-sm text-gray-500">
+                                                {template.trackingElement.join(', ')}
+                                            </span>
+                                        )}
                                         <button
-                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                                                onClick={() => handleUse(template._id)}
-                                            >
-                                                Use <ArrowRight size={16} className="ml-1" />
-                                            </button>
+                                            className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                                            onClick={() => handleUse(template._id)}
+                                        >
+                                            Use <ArrowRight size={16} className="ml-1" />
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -132,7 +134,7 @@ const TemplateTableUser: React.FC = () => {
                     </div>
                 )}
             </div>
-            
+
             {selectedTemplate && (
                 <TemplatePreviewLayout
                     selectedTemplate={selectedTemplate}

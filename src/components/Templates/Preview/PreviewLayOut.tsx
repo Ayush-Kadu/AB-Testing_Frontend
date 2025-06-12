@@ -16,7 +16,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
     useEffect(() => {
         // Disable scroll on mount
         document.body.style.overflow = 'hidden';
-        
+
         if (selectedTemplate?.previewImage) {
             setCurrentImage(selectedTemplate.previewImage);
         }
@@ -92,9 +92,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 <img
                                     src={currentImage}
                                     alt="Preview"
-                                    className={`z-10 rounded-[8px] object-contain transition-all duration-300 ${
-                                        currentPage === 'teaser-page' ? 'w-[40%] h-[10%] mb-4 ml-4' : 'w-[80%] h-[70%]'
-                                    }`}
+                                    className={`z-10 rounded-[8px] object-contain transition-all duration-300 ${currentPage === 'teaser-page' ? 'w-[40%] h-[10%] mb-4 ml-4' : 'w-[80%] h-[70%]'
+                                        }`}
                                 />
                             </div>
                         </section>
@@ -106,9 +105,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 <img
                                     src={currentImage}
                                     alt="Preview"
-                                    className={`z-10 rounded-[8px] object-contain p-2 h-full w-full transition-all duration-300 ${
-                                        currentPage === 'teaser-page' ? 'object-left-bottom' : 'object-center'
-                                    }`}
+                                    className={`z-10 rounded-[8px] object-contain p-2 h-full w-full transition-all duration-300 ${currentPage === 'teaser-page' ? 'object-left-bottom' : 'object-center'
+                                        }`}
                                 />
                             </div>
                         </section>
@@ -116,16 +114,28 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         {/* Button and Description - 15% */}
                         <div className="w-[15%] flex flex-col justify-between">
                             <div>
-                                <p className="text-sm text-gray-600">
+                                {/* <p className="text-sm text-gray-600">
                                     {selectedTemplate?.description}
-                                </p>
+                                </p> */}
+                                {selectedTemplate.trackingElement && selectedTemplate.trackingElement.length > 0 && (
+                                    <>
+                                        <h2>Following tracking detail will be available</h2>
+                                        <ul className="list-disc list-inside text-sm text-black-500">
+                                            {selectedTemplate.trackingElement.map((item: string, index: number) => (
+                                                <li key={index}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    </>
+                                )}
+
                             </div>
+
                             {campaignId && (
                                 <button className="bg-blue-600 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200 w-full"
-                                onClick={handleUse}
-                            >
-                                Use Template
-                            </button>
+                                    onClick={handleUse}
+                                >
+                                    Use Template
+                                </button>
                             )}
                         </div>
                     </div>
@@ -134,7 +144,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 {/* Bottom div: 20% height */}
                 <div className="h-[22%] bg-green-100 flex flex-row items-center gap-3 p-2 overflow-hidden">
                     {/* First Column */}
-                    <div 
+                    <div
                         className="flex flex-col items-center gap-1 h-full cursor-pointer"
                         onClick={showMain}
                     >
@@ -154,7 +164,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     </div>
 
                     {/* Second Column */}
-                    <div 
+                    <div
                         className="flex flex-col items-center gap-1 h-full cursor-pointer"
                         onClick={showTeaser}
                     >
