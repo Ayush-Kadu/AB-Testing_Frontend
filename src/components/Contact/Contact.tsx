@@ -34,6 +34,7 @@ interface Contact {
     _id: string;
     userId: string;
     visitorId: string;
+    creation_source: string;
     firstName: string;
     lastName: string;
     email: string;
@@ -147,6 +148,7 @@ const ContactTable = () => {
                                 <TableRow>
                                     <TableCell><strong>Sr Num.</strong></TableCell>
                                     <TableCell><strong>Visitor ID</strong></TableCell>
+                                    <TableCell><strong>Creation Source</strong></TableCell>
                                     <TableCell><strong>Firstname</strong></TableCell>
                                     <TableCell><strong>Lastname</strong></TableCell>
                                     <TableCell><strong>Email</strong></TableCell>
@@ -159,7 +161,7 @@ const ContactTable = () => {
                                 </TableRow>
                             </TableHead>
 
-                            <TableBody>
+                            <TableBody >
                                 {data.length > 0 ? (
                                     data.map((row, index) => {
                                         const phoneNumberRaw = row.phone || '';
@@ -174,6 +176,9 @@ const ContactTable = () => {
                                                     {Array.isArray(row.visitorId) ? row.visitorId.join(', ') : row.visitorId || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.creation_source || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
                                                     {row.firstName || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
@@ -182,7 +187,7 @@ const ContactTable = () => {
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
                                                     {row.email || "N/A"}
                                                 </TableCell>
-                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
                                                     {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>

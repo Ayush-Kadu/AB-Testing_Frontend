@@ -83,7 +83,7 @@ const UserAddressCard: React.FC = () => {
 
   const validationSchema = Yup.object({
     address1: Yup.string().required("Address Line 1 is required"),
-    address2: Yup.string(),
+    address2: Yup.string().required("Address Line 2 is required"),
     city: Yup.string().required("City is required"),
     state: Yup.string().required("State is required"),
     country: Yup.string().required("Country is required"),
@@ -160,7 +160,7 @@ const UserAddressCard: React.FC = () => {
             onClick={openModal}
             className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
           >
-            {hasAddress ? "Edit" : "Add Address"}
+            {hasAddress ? "Edit " : "Add Address"}
           </button>
         </div>
       </div>
@@ -170,7 +170,7 @@ const UserAddressCard: React.FC = () => {
         <div className="relative w-full p-4 bg-white rounded-3xl dark:bg-gray-900 lg:p-11">
           <div className="px-2 pr-14">
             <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-              {hasAddress ? "Edit" : "Add Address"}
+              {hasAddress ? "Edit Address" : "Add Address"}
             </h4>
             <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
               {hasAddress ? "Update your details to keep your profile up-to-date." : "Enter your address details."}
@@ -182,21 +182,21 @@ const UserAddressCard: React.FC = () => {
 
               <Form className="flex flex-col">
                 <div className="px-2">
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-x-6 gap-y-5">
                     <div>
-                      <Label>Address Line 1</Label>
+                      <Label>Address Line 1<span className="text-red-500 ml-0.5">*</span></Label>
                       <Field type="text" name="address1" as={Input} />
                       <ErrorMessage name="address1" component="div" className="text-red-500 text-xs mt-1" />
                     </div>
 
                     <div>
-                      <Label>Address Line 2</Label>
+                      <Label>Address Line 2<span className="text-red-500 ml-0.5">*</span></Label>
                       <Field type="text" name="address2" as={Input} />
                       <ErrorMessage name="address2" component="div" className="text-red-500 text-xs mt-1" />
                     </div>
 
                     <div>
-                      <Label>Country</Label>
+                      <Label>Country<span className="text-red-500 ml-0.5">*</span></Label>
                       <Select
                         options={countryOptions}
                         value={selectedCountry}
@@ -209,7 +209,7 @@ const UserAddressCard: React.FC = () => {
                     </div>
 
                     <div>
-                      <Label>State</Label>
+                      <Label>State<span className="text-red-500 ml-0.5">*</span></Label>
                       <Select
                         options={stateOptions}
                         value={selectedState}
@@ -224,7 +224,7 @@ const UserAddressCard: React.FC = () => {
                     </div>
 
                     <div>
-                      <Label>City</Label>
+                      <Label>City<span className="text-red-500 ml-0.5">*</span></Label>
                       <Select
                         options={cityOptions}
                         value={selectedCity}
@@ -240,7 +240,7 @@ const UserAddressCard: React.FC = () => {
 
 
                     <div>
-                      <Label>Pin Code</Label>
+                      <Label>Pin Code<span className="text-red-500 ml-0.5">*</span></Label>
                       <Field type="text" name="pinCode" as={Input} />
                       <ErrorMessage name="pinCode" component="div" className="text-red-500 text-xs mt-1" />
                     </div>

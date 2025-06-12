@@ -205,10 +205,10 @@ const TransactionTable = () => {
                                         />
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
-                                        Contact
+                                        Phone
                                         <TextField
                                             variant="standard"
-                                            placeholder="Contact"
+                                            placeholder="Phone"
                                             value={tempSearch.contact}
                                             onChange={(e: any) => handleSearchChange(e, "contact")}
                                             fullWidth
