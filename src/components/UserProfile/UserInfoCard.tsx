@@ -147,7 +147,7 @@ const UserInfoCard: React.FC = () => {
               {({ isSubmitting, values }) => (
                 <Form className="flex flex-col">
                   <div className="px-2">
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-5">
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
                       <div>
                         <Label>First Name<span className="text-red-500 ml-0.5">*</span></Label>
                         <Field type="text" name="firstName" as={Input} />

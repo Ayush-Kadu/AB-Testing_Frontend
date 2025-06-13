@@ -100,15 +100,8 @@ const InvoiceTable = () => {
         }
     };
 
-    const handleDownloadInvoice = async (transactionId: string) => {
-        console.log('transactionId: ', transactionId);
-        const link = document.createElement("a");
-        link.href = `${baseURL}/api/subscription/download-invoice/${transactionId}`;
-        link.setAttribute("download", `invoice-${transactionId}.pdf`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
+    const handleDownloadInvoice = (transactionId: string) => {
+        window.open(`${baseURL}/api/subscription/download-invoice/${transactionId}`, '_blank');
     };
 
 
