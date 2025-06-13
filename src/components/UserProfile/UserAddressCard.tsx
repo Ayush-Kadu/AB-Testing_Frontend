@@ -182,19 +182,19 @@ const UserAddressCard: React.FC = () => {
 
               <Form className="flex flex-col">
                 <div className="px-2">
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-5">
-                    <div>
-                      <Label>Address Line 1<span className="text-red-500 ml-0.5">*</span></Label>
-                      <Field type="text" name="address1" as={Input} />
-                      <ErrorMessage name="address1" component="div" className="text-red-500 text-xs mt-1" />
-                    </div>
 
-                    <div>
-                      <Label>Address Line 2<span className="text-red-500 ml-0.5">*</span></Label>
-                      <Field type="text" name="address2" as={Input} />
-                      <ErrorMessage name="address2" component="div" className="text-red-500 text-xs mt-1" />
-                    </div>
+                  <div>
+                    <Label>Address Line 1<span className="text-red-500 ml-0.5">*</span></Label>
+                    <Field type="text" name="address1" as={Input} />
+                    <ErrorMessage name="address1" component="div" className="text-red-500 text-xs mt-1" />
+                  </div>
 
+                  <div className="mt-4">
+                    <Label>Address Line 2<span className="text-red-500 ml-0.5">*</span></Label>
+                    <Field type="text" name="address2" as={Input} />
+                    <ErrorMessage name="address2" component="div" className="text-red-500 text-xs mt-1" />
+                  </div>
+                  <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2 mt-4">
                     <div>
                       <Label>Country<span className="text-red-500 ml-0.5">*</span></Label>
                       <Select

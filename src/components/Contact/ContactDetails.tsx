@@ -29,7 +29,7 @@ interface Contact {
     lastConversion?: string;
     conversions?: Conversion[];
     userVisitors?: Visitor[];
-    conversionValueTotal?:number;
+    conversionValueTotal?: number;
 }
 
 interface Conversion {
@@ -371,8 +371,8 @@ const ContactDetails = () => {
                                 onChange={(_, newValue) => setTabIndex(newValue)}
                                 sx={{ justifyContent: "flex-start" }}
                             >
-                                <Tab label="Conversions" sx={{ fontWeight: "bold", color: "black" }} />
-                                <Tab label="Visitors" sx={{ fontWeight: "bold", color: "black" }} />
+                                <Tab label={`Conversions (${contact?.conversions?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
+                                <Tab label={`Visitors (${contact?.userVisitors?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
                             </Tabs>
                         </Box>
 
