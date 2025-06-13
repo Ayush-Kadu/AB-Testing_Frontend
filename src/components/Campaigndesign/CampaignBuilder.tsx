@@ -67,6 +67,9 @@ const CampaignBuilder: React.FC = () => {
             if (data?.teaserText) {
                 payload['teaserText'] = data?.teaserText
             }
+            if (data?.appName) {
+                payload['appName'] = data?.appName
+            }
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
             if (res.success) {
                 toast.success('Campaign saved successfully.')
@@ -155,7 +158,7 @@ const CampaignBuilder: React.FC = () => {
             )}
 
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'Email') && (
-                <EmailCampaignBuilder template={currentTemplate} />
+                <EmailCampaignBuilder ref={contentRef} template={currentTemplate} />
             )}
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
                 <EmailCampaignBuilder
