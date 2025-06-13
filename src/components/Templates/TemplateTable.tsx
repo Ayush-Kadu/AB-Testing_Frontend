@@ -64,30 +64,30 @@ const TemplateTable: React.FC = () => {
 
 
     const fetchTemplates = async () => {
-       setTimeout(async() => {
-         try {
-            setLoading(true);
+        setTimeout(async () => {
+            try {
+                setLoading(true);
 
-            const queryParams: string[] = [];
+                const queryParams: string[] = [];
 
-            if (selectedCategory) queryParams.push(`category=${selectedCategory}`);
-            if (selectedSubCategory) queryParams.push(`subCategory=${selectedSubCategory}`);
-            if (debouncedSearchTerm) queryParams.push(`name=${debouncedSearchTerm}`);
+                if (selectedCategory) queryParams.push(`category=${selectedCategory}`);
+                if (selectedSubCategory) queryParams.push(`subCategory=${selectedSubCategory}`);
+                if (debouncedSearchTerm) queryParams.push(`name=${debouncedSearchTerm}`);
 
-            const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
-            const endpoint = `templates/get-templates${queryString}`;
+                const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+                const endpoint = `templates/get-templates${queryString}`;
 
-            const response: any = await apiCall.get(endpoint);
+                const response: any = await apiCall.get(endpoint);
 
-            if (response.success) {
-                setTemplates(response.data);
+                if (response.success) {
+                    setTemplates(response.data);
+                }
+            } catch (error) {
+                console.error('Failed to fetch templates:', error);
+            } finally {
+                setLoading(false);
             }
-        } catch (error) {
-            console.error('Failed to fetch templates:', error);
-        } finally {
-            setLoading(false);
-        }
-       }, 100);
+        }, 100);
     };
 
 
@@ -154,14 +154,27 @@ const TemplateTable: React.FC = () => {
 
 
     useEffect(() => {
-        setSelectedSubCategory('')
+        setSelectedSubCategory('');
+
+        const getUniqueActions = (actions: any[]) => {
+            const seen = new Set();
+            return actions.filter(action => {
+                if (seen.has(action.value)) return false;
+                seen.add(action.value);
+                return true;
+            });
+        };
+
         if (selectedCategory) {
-            const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
-            setFilteredActions(filtered);
+            const filtered = campaignActions.filter(
+                (action: any) => action.campaignTypeName === selectedCategory
+            );
+            setFilteredActions(getUniqueActions(filtered));
         } else {
-            setFilteredActions(campaignActions);
+            setFilteredActions(getUniqueActions(campaignActions));
         }
     }, [selectedCategory, campaignActions]);
+
 
     return (
         <div className="min-h-screen bg-gray-100">
