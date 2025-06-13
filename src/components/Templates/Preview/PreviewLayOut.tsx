@@ -119,7 +119,24 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 </p> */}
                                 {selectedTemplate.trackingElement && selectedTemplate.trackingElement.length > 0 && (
                                     <>
-                                        <h2>Following tracking detail will be available</h2>
+                                        <div className="flex items-center gap-2 mb-2"
+                                            style={{
+                                                alignItems: 'flex-start',
+                                                marginTop: '10px'
+                                            }}
+                                        >
+                                            <img
+                                                src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/analytics_6104042.png"
+                                                alt="Tracking Icon"
+                                                className="w-[30px] h-[30px] flex items-start"
+                                                style={{ top: 0 }}
+                                            />
+
+                                            <h2 className="text-[12px] font-semibold text-left flex items-start">
+                                                Following tracking detail will be available
+                                            </h2>
+
+                                        </div>
                                         <ul className="list-disc list-inside text-sm text-black-500">
                                             {selectedTemplate.trackingElement.map((item: string, index: number) => (
                                                 <li key={index}>{item}</li>

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, MousePointer, Eye } from 'lucide-react';
-// import { X, MousePointer, Eye, TrendingUp } from 'lucide-react';
+import { X, MousePointer, Eye, TrendingUp } from 'lucide-react'; // Added TrendingUp
 import { useParams } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
 
@@ -14,7 +13,7 @@ interface ButtonStat {
 interface CampaignInsight {
   id: string;
   title: string;
-  value: number;
+  value: number | string; // Modified to allow string for percentage
   percentage?: number;
   icon: React.ReactNode;
   color: string;
@@ -25,8 +24,8 @@ const CampaignInsights: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [buttonStats, setButtonStats] = useState<ButtonStat[]>([]);
   const [totalAppearances, setTotalAppearances] = useState(0);
-  const [campaignData, setCampaignData] = useState<CampaignInsight[]>([]);
-  const [campaignName, setCampaignName] = useState<any>('')
+  const [campaignData, setCampaignData] = useState<any[]>([]);
+  const [campaignName, setCampaignName] = useState<any>('');
 
   const fetchCampaign = async () => {
     try {
@@ -38,7 +37,7 @@ const CampaignInsights: React.FC = () => {
         const appearances = res.data.length > 0 ? res.data[0].totalAppearances : 0;
         const name = res.data.length > 0 ? res.data[0].campaignName : '';
         setTotalAppearances(appearances);
-        setCampaignName(name)
+        setCampaignName(name);
 
         // Calculate total closes (✕ button)
         const closeStat = res.data.find((btn: ButtonStat) => btn._id === '✕');
@@ -52,10 +51,10 @@ const CampaignInsights: React.FC = () => {
         // Calculate total interactions
         const totalInteractions = closeCount + otherClicks;
 
-        // Calculate engagement rate
-        // const engagementRate = appearances > 0 
-        //   ? Math.round((totalInteractions / appearances) * 100) 
-        //   : 0;
+        // Calculate conversion rate
+        const conversionRate = totalInteractions > 0 
+          ? ((otherClicks / totalInteractions) * 100).toFixed(1) 
+          : '0.0';
 
         // Generate dynamic campaign data
         const dynamicData: CampaignInsight[] = [
@@ -85,6 +84,14 @@ const CampaignInsights: React.FC = () => {
             icon: <Eye className="w-6 h-6" />,
             color: 'bg-green-500',
             description: 'Times campaign was shown to users'
+          },
+          {
+            id: 'convergence',
+            title: 'Conversion Rate',
+            value: `${conversionRate}%`, // Display as percentage string
+            icon: <TrendingUp className="w-6 h-6" />,
+            color: 'bg-purple-500',
+            description: 'Percentage of interactions resulting in button clicks'
           }
         ];
 
@@ -102,7 +109,7 @@ const CampaignInsights: React.FC = () => {
   }, [id]);
 
   const totalInteractions = campaignData.reduce((sum, item) => {
-    return item.id === 'closes' || item.id === 'other-clicks' ? sum + item.value : sum;
+    return item.id === 'closes' || item.id === 'other-clicks' ? sum + (typeof item.value === 'number' ? item.value : 0) : sum;
   }, 0);
 
   return (
@@ -124,9 +131,9 @@ const CampaignInsights: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-gray-900">
-                        {insight.id === 'engagement' ? `${insight.value}%` : insight?.value?.toLocaleString()}
+                        {insight.value}
                       </div>
-                      {insight.percentage && insight.id !== 'engagement' && insight.id !== 'appearances' && (
+                      {insight.percentage && insight.id !== 'appearances' && insight.id !== 'convergence' && (
                         <div className="text-sm text-gray-500">
                           {insight.percentage}% of interactions
                         </div>
@@ -139,7 +146,7 @@ const CampaignInsights: React.FC = () => {
                     <p className="text-sm text-gray-600">{insight.description}</p>
                   </div>
 
-                  {insight.id !== 'appearances' && insight.id !== 'engagement' && (
+                  {insight.id !== 'appearances' && insight.id !== 'convergence' && (
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full ${insight.color}`}
