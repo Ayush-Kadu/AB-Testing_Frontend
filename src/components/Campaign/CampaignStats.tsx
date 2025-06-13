@@ -70,7 +70,7 @@ const CampaignInsights: React.FC = () => {
           },
           {
             id: 'other-clicks',
-            title: 'Other Button Clicks',
+            title: 'Button Clicks',
             value: otherClicks,
             percentage: totalInteractions > 0 ? Math.round((otherClicks / totalInteractions) * 100) : 0,
             icon: <MousePointer className="w-6 h-6" />,
