@@ -370,7 +370,7 @@ const ContactDetails = () => {
                                 sx={{ justifyContent: "flex-start" }}
                             >
                                 <Tab label={`Conversions (${contact?.conversions?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
-                                <Tab label={`Visitors (${contact?.userVisitors?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
+                                <Tab label={`Visit (${contact?.userVisitors?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
                             </Tabs>
                         </Box>
 
