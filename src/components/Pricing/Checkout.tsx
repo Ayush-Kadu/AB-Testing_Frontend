@@ -169,6 +169,32 @@ const CheckoutForm: React.FC = () => {
                 },
             };
             const rzp1 = new window.Razorpay(options);
+
+            // Add event listeners for payment failure
+            rzp1.on('payment.failed', async function (response: any) {
+                try {
+                    const verificationPayload = {
+                        ...response.error.metadata,
+                        razorpay_order_id: response.error.metadata.order_id,
+                        razorpay_payment_id: response.error.metadata.payment_id,
+                        package_id: checkoutData.package_id,
+                        package_name: checkoutData.plan,
+                        duration: checkoutData.duration,
+                        userId: userData._id,
+                        amount: checkoutData.price,
+                        sDate: checkoutData.startDate,
+                        eDate: checkoutData.endDate,
+                        payment_failed: true,
+                        failure_reason: response.error.description
+                    };
+
+                    await apiCall.post("/payment/payment-verification", verificationPayload);
+                    toast.error(`Payment failed: ${response.error.description}`);
+                } catch (error) {
+                    toast.error("Failed to record payment failure.");
+                    console.error("Payment failure error:", error);
+                }
+            });
             rzp1.open();
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Something went wrong.");
