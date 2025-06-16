@@ -26,6 +26,30 @@ const TemplateTable: React.FC = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [searchTerm, setSearchTerm] = useState<any>('')
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
+    const [selectedIndustry, setSelectedIndustry] = useState<string>('');
+    const [selectedGoal, setSelectedGoal] = useState<string>('');
+
+
+    const goals = [
+        { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
+        { display: "Grow average order value", value: "grow-average-order-value" },
+        { display: "Collect feedback", value: "collect-feedback" },
+        { display: "Guide your visitors", value: "guide-your-visitors" },
+        { display: "Boost conversions", value: "boost-conversions" },
+        { display: "Increase sales", value: "increase-sales" }
+    ];
+
+    const industries = [
+        { display: "E-commerce", value: "ecommerce" },
+        { display: "Healthcare", value: "healthcare" },
+        { display: "Education", value: "education" },
+        { display: "Real Estate", value: "real-estate" },
+        { display: "Finance", value: "finance" },
+        { display: "Travel & Hospitality", value: "travel-hospitality" },
+        { display: "Fitness & Wellness", value: "fitness-wellness" },
+        { display: "Food & Beverage", value: "food-beverage" },
+        { display: "Marketing & Advertising", value: "marketing-advertising" }
+    ];
 
 
 
@@ -45,10 +69,10 @@ const TemplateTable: React.FC = () => {
         return () => clearTimeout(timer);
     }, [searchTerm]);
 
-
+    const depArray = [selectedCategory, selectedSubCategory, debouncedSearchTerm, selectedGoal, selectedIndustry]
     useEffect(() => {
         fetchTemplates();
-    }, [selectedCategory, selectedSubCategory, debouncedSearchTerm]);
+    }, depArray);
 
     useEffect(() => {
         if (category) {
@@ -73,6 +97,8 @@ const TemplateTable: React.FC = () => {
                 if (selectedCategory) queryParams.push(`category=${selectedCategory}`);
                 if (selectedSubCategory) queryParams.push(`subCategory=${selectedSubCategory}`);
                 if (debouncedSearchTerm) queryParams.push(`name=${debouncedSearchTerm}`);
+                if (selectedIndustry) queryParams.push(`industry=${selectedIndustry}`);
+                if (selectedGoal) queryParams.push(`goal=${selectedGoal}`);
 
                 const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
                 const endpoint = `templates/get-templates${queryString}`;
@@ -217,6 +243,34 @@ const TemplateTable: React.FC = () => {
                                     </option>
                                 ))}
                             </select>
+                            {/* Industry Dropdown */}
+                            <select
+                                className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
+                                value={selectedIndustry}
+                                onChange={(e) => setSelectedIndustry(e.target.value)}
+                            >
+                                <option value="">Select Industry</option>
+                                {industries.map((ind) => (
+                                    <option key={ind.value} value={ind.value}>
+                                        {ind.display}
+                                    </option>
+                                ))}
+                            </select>
+
+                            {/* Goal Dropdown */}
+                            <select
+                                className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
+                                value={selectedGoal}
+                                onChange={(e) => setSelectedGoal(e.target.value)}
+                            >
+                                <option value="">Select Goal</option>
+                                {goals.map((goal) => (
+                                    <option key={goal.value} value={goal.value}>
+                                        {goal.display}
+                                    </option>
+                                ))}
+                            </select>
+
                         </div>
 
                         {/* Button */}

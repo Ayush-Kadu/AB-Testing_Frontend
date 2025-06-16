@@ -3,20 +3,20 @@ import { useForm } from 'react-hook-form';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
-// import Select from 'react-select';
+import Select from 'react-select'; // Import react-select
 
 const TemplateDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
-    const [campaignType, setCampaignType] = useState([])
-    const [campaignActions, setCampaignActions] = useState<any>([])
+    const [campaignType, setCampaignType] = useState([]);
+    const [campaignActions, setCampaignActions] = useState<any>([]);
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>("");
     const [selectedSubCategory, setSelectedSubCategory] = useState<any>("");
-    const [selectedGoal, setSelectedGoal] = useState<any>("");
-    const [selectedIndustry, setSelectedIndustry] = useState<any>("");
-    const [currentTemplate, setCurrentTemplate] = useState<any>({})
+    const [selectedGoals, setSelectedGoals] = useState<any[]>([]); // Changed to array for multi-select
+    const [selectedIndustries, setSelectedIndustries] = useState<any[]>([]); // Changed to array for multi-select
+    const [currentTemplate, setCurrentTemplate] = useState<any>({});
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [imageError, setImageError] = useState<string | null>(null);
@@ -45,72 +45,45 @@ const TemplateDetails = () => {
         { display: "Marketing & Advertising", value: "marketing-advertising" }
     ];
 
-
-
     const onImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             setSelectedImage(file);
             setPreviewUrl(URL.createObjectURL(file));
-            setImageError(null); // Clear error if image is selected
+            setImageError(null);
         }
     };
 
-
-    // const onSubmit = async (data: any) => {
-    //     const formData = new FormData();
-    //     formData.append("templateName", data.templateName);
-    //     formData.append("category", data.category);
-    //     formData.append("subCategory", data.subCategory);
-    //     if (selectedImage) {
-    //         formData.append("image", selectedImage);
-    //     }
-
-    //     try {
-    //         const response = await fetch("/your-api-endpoint", {
-    //             method: "POST",
-    //             body: formData,
-    //         });
-
-    //         if (!response.ok) throw new Error("Something went wrong");
-
-    //         const result = await response.json();
-    //         console.log("Success:", result);
-    //         toast.success("Template saved successfully!");
-    //     } catch (err) {
-    //         toast.error("Failed to submit template");
-    //     }
-    // };
-
-
-
-
+    const onTeaserImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedTeaserImage(file);
+            setTeaserPreviewUrl(URL.createObjectURL(file));
+            setTeaserImageError(null);
+        }
+    };
 
     const getType = async () => {
         try {
-            const campaignType: any = await apiCall.get('/campaign/get-campaign-type')
+            const campaignType: any = await apiCall.get('/campaign/get-campaign-type');
             if (campaignType.success) {
-                setCampaignType(campaignType.data || [])
+                setCampaignType(campaignType.data || []);
             }
         } catch (error) {
             toast.error('Error fetching package details.');
         }
-    }
+    };
+
     const getTAction = async () => {
         try {
-            const campaignType: any = await apiCall.get('/campaign/get-campaign-action')
+            const campaignType: any = await apiCall.get('/campaign/get-campaign-action');
             if (campaignType.success) {
-                setCampaignActions(campaignType.data || [])
+                setCampaignActions(campaignType.data || []);
             }
         } catch (error) {
             toast.error('Error fetching package details.');
         }
-    }
-
-
-
-
-
+    };
 
     useEffect(() => {
         if (selectedCategory) {
@@ -121,12 +94,10 @@ const TemplateDetails = () => {
         }
     }, [selectedCategory, campaignActions]);
 
-
     useEffect(() => {
-        getType()
-        getTAction()
-    }, [])
-
+        getType();
+        getTAction();
+    }, []);
 
     useEffect(() => {
         if (id) {
@@ -137,49 +108,75 @@ const TemplateDetails = () => {
     const fetchTemplate = async (templateId: string) => {
         try {
             if (!templateId) {
-                alert('Please provide a template id')
-                return
+                alert('Please provide a template id');
+                return;
             }
-            const template: any = await apiCall.get('templates/get-template/' + templateId)
+            const template: any = await apiCall.get('templates/get-template/' + templateId);
             if (template.success) {
-                setCurrentTemplate(template.data)
-                setValue('templateName', template?.data?.templateName)
-                setValue('subCategory', template?.data?.subCategory)
-                setValue('category', template?.data?.category)
-                setValue('goal', template?.data?.goal)
-                setValue('industry', template?.data?.industry)
-                setSelectedCategory(template?.data?.category)
-                setSelectedSubCategory(template?.data?.subCategory)
-                setSelectedGoal(template?.data?.goal)
-                setSelectedIndustry(template?.data?.industry)
+                setCurrentTemplate(template.data);
+                setValue('templateName', template?.data?.templateName);
+                setValue('subCategory', template?.data?.subCategory);
+                setValue('category', template?.data?.category);
+                setValue('description', template?.data?.description || '');
+
+                // Handle multi-select for goals
+                setSelectedGoals(
+                    template?.data?.goal?.length
+                        ? template.data.goal.map((val: string) => ({
+                            value: val,
+                            label: goals.find(g => g.value === val)?.display || val
+                        }))
+                        : []
+                );
+                setValue(
+                    'goal',
+                    template?.data?.goal?.length ? template.data.goal.join(',') : '',
+                    { shouldValidate: true }
+                );
+
+                // Handle multi-select for industries
+                setSelectedIndustries(
+                    template?.data?.industry?.length
+                        ? template.data.industry.map((val: string) => ({
+                            value: val,
+                            label: industries.find(i => i.value === val)?.display || val
+                        }))
+                        : []
+                );
+                setValue(
+                    'industry',
+                    template?.data?.industry?.length ? template.data.industry.join(',') : '',
+                    { shouldValidate: true }
+                );
+
+                setSelectedCategory(template?.data?.category);
+                setSelectedSubCategory(template?.data?.subCategory);
                 if (template?.data?.previewImage) {
                     setPreviewUrl(template.data.previewImage);
                 }
                 if (template?.data?.teaserImage) {
                     setTeaserPreviewUrl(template.data.teaserImage);
                 }
-                setValue('description', template?.data?.description || '');
             }
         } catch (error) {
             console.log('error: ', error);
-
         }
-    }
-    //changes live
+    };
 
     const onSubmit = async (data: any, status: string) => {
         const formData = new FormData();
         formData.append("templateName", data.templateName);
         formData.append("category", selectedCategory);
         formData.append("subCategory", selectedSubCategory);
-        formData.append('previewImage', previewUrl || "")
-        formData.append('status', status || "")
+        formData.append('previewImage', previewUrl || "");
+        formData.append('status', status || "");
 
-        if (selectedGoal) {
-            formData.append('goal', selectedGoal)
+        // Append multiple goals and industries as comma-separated strings
+        if (selectedGoals.length > 0) {
+            formData.append('goal', selectedGoals.map((g: any) => g.value).join(','));
         }
-        if (selectedIndustry) {
-            formData.append('industry', selectedIndustry)
+        if (selectedIndustries.length > 0) {
+            formData.append('industry', selectedIndustries.map((i: any) => i.value).join(','));
         }
 
         if (selectedImage) {
@@ -203,21 +200,12 @@ const TemplateDetails = () => {
 
             if (response.success) {
                 toast.success(`Template ${currentTemplate?._id ? 'Updated' : 'Created'} successfully!`);
-                navigate('/templates')
+                navigate('/templates');
             } else {
                 toast.error("Failed to update template.");
             }
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Something went wrong.");
-        }
-    };
-
-    const onTeaserImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setSelectedTeaserImage(file);
-            setTeaserPreviewUrl(URL.createObjectURL(file));
-            setTeaserImageError(null); // clear error if any
         }
     };
 
@@ -282,24 +270,24 @@ const TemplateDetails = () => {
                         {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
                     </div>
 
-
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Goal <span className="text-red-500">*</span>
                         </label>
-                        <select
-                            {...register("goal", { required: "Goal is required" })}
-                            value={selectedGoal || ""}
-                            onChange={(e) => setSelectedGoal(e.target.value)}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Select Goal</option>
-                            {goals.map((goal: any) => (
-                                <option key={goal.value} value={goal.value}>
-                                    {goal.display}
-                                </option>
-                            ))}
-                        </select>
+                        <Select
+                            isMulti
+                            options={goals.map(goal => ({ value: goal.value, label: goal.display }))}
+                            value={selectedGoals}
+                            onChange={(selectedOptions: any) => {
+                                setSelectedGoals(selectedOptions || []);
+                                setValue('goal', selectedOptions?.length ? selectedOptions.map((opt: any) => opt.value).join(',') : '', {
+                                    shouldValidate: true
+                                });
+                            }}
+                            className="mt-1"
+                            placeholder="Select Goals"
+                            required
+                        />
                         {errors.goal && <p className="text-red-500 text-sm mt-1">{errors.goal.message as string}</p>}
                     </div>
 
@@ -307,19 +295,20 @@ const TemplateDetails = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Industry <span className="text-red-500">*</span>
                         </label>
-                        <select
-                            {...register("industry", { required: "Industry is required" })}
-                            value={selectedIndustry || ""}
-                            onChange={(e) => setSelectedIndustry(e.target.value)}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Select Industry</option>
-                            {industries.map((industry: any) => (
-                                <option key={industry.value} value={industry.value}>
-                                    {industry.display}
-                                </option>
-                            ))}
-                        </select>
+                        <Select
+                            isMulti
+                            options={industries.map(industry => ({ value: industry.value, label: industry.display }))}
+                            value={selectedIndustries}
+                            onChange={(selectedOptions: any) => {
+                                setSelectedIndustries(selectedOptions || []);
+                                setValue('industry', selectedOptions?.length ? selectedOptions.map((opt: any) => opt.value).join(',') : '', {
+                                    shouldValidate: true
+                                });
+                            }}
+                            className="mt-1"
+                            placeholder="Select Industries"
+                            required
+                        />
                         {errors.industry && <p className="text-red-500 text-sm mt-1">{errors.industry.message as string}</p>}
                     </div>
 
@@ -342,7 +331,6 @@ const TemplateDetails = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Preview Image <span className="text-red-500"></span>
                         </label>
-                        {/* Hidden file input */}
                         <input
                             type="file"
                             accept="image/*"
@@ -350,7 +338,6 @@ const TemplateDetails = () => {
                             className="hidden"
                             id="hidden-file-input"
                         />
-
                         {previewUrl ? (
                             <div
                                 className="mt-4 cursor-pointer"
@@ -373,9 +360,6 @@ const TemplateDetails = () => {
                                 className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                             />
                         )}
-
-
-
                         {imageError && <p className="text-red-500 text-sm mt-1">{imageError}</p>}
                     </div>
 
@@ -383,8 +367,6 @@ const TemplateDetails = () => {
                         <label className="block text-sm font-medium text-gray-700">
                             Teaser Image
                         </label>
-
-                        {/* Hidden file input for teaser image */}
                         <input
                             type="file"
                             accept="image/*"
@@ -392,7 +374,6 @@ const TemplateDetails = () => {
                             className="hidden"
                             id="hidden-teaser-file-input"
                         />
-
                         {teaserPreviewUrl ? (
                             <div
                                 className="mt-4 cursor-pointer"
@@ -415,23 +396,19 @@ const TemplateDetails = () => {
                                 className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                             />
                         )}
-
                         {teaserImageError && (
                             <p className="text-red-500 text-sm mt-1">{teaserImageError}</p>
                         )}
                     </div>
 
                     <div className="flex space-x-4">
-                        {/* Save as Draft Button */}
                         <button
                             type="button"
                             className="w-full bg-gray-600 text-white font-semibold p-3 rounded-lg hover:bg-gray-700 transition duration-300"
-                            onClick={handleSubmit((data) => onSubmit(data, "draft"))} // Pass 'draft' when clicked
+                            onClick={handleSubmit((data) => onSubmit(data, "draft"))}
                         >
                             Save as Draft
                         </button>
-
-                        {/* Publish Button */}
                         <button
                             type="submit"
                             className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300"
@@ -439,13 +416,10 @@ const TemplateDetails = () => {
                             Publish
                         </button>
                     </div>
-
                 </form>
-
             </div>
         </>
     );
-
 };
 
 export default TemplateDetails;
