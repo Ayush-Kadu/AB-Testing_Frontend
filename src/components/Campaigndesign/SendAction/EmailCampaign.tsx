@@ -146,14 +146,14 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 <div className="w-1/2 space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            App Name <span className="text-red-500">*</span>
+                            Name <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="text"
                             className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             value={appName}
                             onChange={(e) => setAppName(e.target.value)}
-                            placeholder="Enter app name"
+                            placeholder="Enter name"
                         />
                         {errors.appName && <p className="text-red-500 text-sm mt-1">{errors.appName}</p>}
                     </div>
@@ -273,7 +273,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                 <span>12:45</span>
                             </div>
                             <div className="flex-1 bg-white overflow-y-auto">
-                                <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
+                                {/* <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
                                     <Menu className="w-6 h-6 text-gray-600" />
                                     <img
                                         src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r5.png"
@@ -281,7 +281,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                         className="h-6 mx-auto"
                                     />
                                     <Search className="w-6 h-6 text-gray-600" />
-                                </div>
+                                </div> */}
                                 <div className="p-2">
                                     {emails.length > 0 ? (
                                         <>
@@ -316,22 +316,26 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                     </div>
                                                 </div>
                                             </div>
-                                            {Array.from({ length: 30 }).map((_, index) => (
+                                            {Array.from({ length: 5 }).map((_, index) => (
                                                 <div
                                                     key={`skeleton-${index}`}
                                                     className="px-2 py-2 border-b border-gray-100"
                                                 >
-                                                    <div className="h-4 bg-gray-300 rounded w-full"></div>
+                                                    <div className="h-4 bg-gray-300 rounded w-full"
+                                                        style={{ height: '45px' }}
+                                                    ></div>
                                                 </div>
                                             ))}
                                         </>
                                     ) : (
-                                        Array.from({ length: 100 }).map((_, index) => (
+                                        Array.from({ length: 5 }).map((_, index) => (
                                             <div
                                                 key={`skeleton-${index}`}
                                                 className="px-2 py-2 border-b border-gray-100"
                                             >
-                                                <div className="h-4 bg-gray-300 rounded w-full"></div>
+                                                <div className="h-4 bg-gray-300 rounded w-full"
+                                                style={{ height: '45px' }}
+                                                ></div>
                                             </div>
                                         ))
                                     )}
@@ -354,7 +358,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             className="h-[600px] flex flex-col bg-white border border-gray-300 rounded-lg"
                             style={{ overflow: 'scroll' }}
                         >
-                            <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
+                            {/* <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
                                 <div className="flex items-center">
                                     <img
                                         src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r5.png"
@@ -394,22 +398,23 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                         U
                                     </div>
                                 </div>
-                            </div>
+                            </div> */}
                             <div className="flex flex-1">
                                 <div className="flex-1 flex flex-col bg-gray-50">
                                     <div className="flex-1 overflow-auto">
                                         {emails.length > 0 ? (
                                             <>
                                                 <div
+                                                    style={{height: '45px', marginLeft: "23px"}}
                                                     key={emails[0].id}
                                                     className={`flex items-center px-2 py-1 shadow-sm ml-[15px] border-b border-gray-100 cursor-pointer group ${
                                                         !emails[0].isRead ? 'bg-white font-semibold' : 'bg-gray-50'
-                                                    } ${selectedEmails.has(emails[0].id) ? 'bg-blue-50' : ''}`}
+                                                    } ${selectedEmails.has(emails[0].id) ? 'bg-blue-50' : ''}`
+                                                }
                                                     onClick={() => toggleEmailSelection(emails[0].id)}
-                                                    style={{ height: '50px' }}
                                                 >
                                                     <div
-                                                        className={`w-48 mr-4 flex-shrink-0 text-sm truncate ${
+                                                        className={`mr-4 flex-shrink-0 text-sm truncate ${
                                                             !emails[0].isRead ? 'text-gray-900' : 'text-gray-600'
                                                         }`}
                                                     >
@@ -453,23 +458,26 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                         {emails[0].time}
                                                     </div>
                                                 </div>
-                                                {Array.from({ length: 30 }).map((_, index) => (
+                                                {Array.from({ length: 5 }).map((_, index) => (
                                                     <div
                                                         key={`skeleton-${index}`}
                                                         className="px-2 py-1 ml-[15px] border-b border-gray-100"
-                                                        style={{ height: '50px' }}
                                                     >
-                                                        <div className="h-4 bg-gray-300 rounded w-full"></div>
+                                                        <div className="h-4 bg-gray-300 rounded w-full"
+                                                        style={{ height: '45px' }}
+                                                        ></div>
                                                     </div>
                                                 ))}
                                             </>
                                         ) : (
-                                            Array.from({ length: 20 }).map((_, index) => (
+                                            Array.from({ length: 5 }).map((_, index) => (
                                                 <div
                                                     key={`skeleton-${index}`}
                                                     className="px-2 py-1 ml-[15px] border-b border-gray-100"
                                                 >
-                                                    <div className="h-4 bg-gray-300 rounded w-full"></div>
+                                                    <div className="h-4 bg-gray-300 rounded w-full"
+                                                    style={{ height: '45px' }}
+                                                    ></div>
                                                 </div>
                                             ))
                                         )}
