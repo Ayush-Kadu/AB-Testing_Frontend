@@ -1,20 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Tag } from 'lucide-react';
+import { ArrowRight, Tag, Target, Building, Mail, FileText } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
 
-
-
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<any>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const location = useLocation();
     const campaignId = location.state?.campaignId;
-    // const [searchTerm, setSearchTerm] = useState<string>('');
-    // const [categoryFilter, setCategoryFilter] = useState<string>('All');
     const [selectedTemplate, setSelectedTemplate] = useState<any | null>(null);
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
@@ -28,7 +24,6 @@ const TemplateTable: React.FC = () => {
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
     const [selectedIndustry, setSelectedIndustry] = useState<string>('');
     const [selectedGoal, setSelectedGoal] = useState<string>('');
-
 
     const goals = [
         { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
@@ -51,16 +46,10 @@ const TemplateTable: React.FC = () => {
         { display: "Marketing & Advertising", value: "marketing-advertising" }
     ];
 
-
-
-    // const categories = ['All', 'Onsite Action', 'Email', 'Landing Page', 'Popup'];
-
     useEffect(() => {
         getType()
         getAction()
-
     }, [])
-
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -82,10 +71,6 @@ const TemplateTable: React.FC = () => {
             setSelectedSubCategory(subCategory);
         }
     }, [category, subCategory]);
-
-
-
-
 
     const fetchTemplates = async () => {
         setTimeout(async () => {
@@ -116,10 +101,6 @@ const TemplateTable: React.FC = () => {
         }, 100);
     };
 
-
-
-
-
     const handleUse = async (templateId: any) => {
         if (campaignId) {
             const data = {
@@ -130,16 +111,8 @@ const TemplateTable: React.FC = () => {
             if (res.success) {
                 navigate(`/campaign/${campaignId}/builder`, { state: { templateId } })
             }
-
-
         }
     }
-
-    // const filteredTemplates = templates.filter(template => {
-    //     const matchesSearch = template?.templateName.toLowerCase().includes(searchTerm.toLowerCase());
-    //     const matchesCategory = categoryFilter === 'All' || template.category === categoryFilter;
-    //     return matchesSearch && matchesCategory;
-    // });
 
     const handleEditTemplate = (templateId: string) => {
         navigate('/template-details/' + templateId);
@@ -149,11 +122,6 @@ const TemplateTable: React.FC = () => {
         template['campaignId'] = campaignId
         setSelectedTemplate(template);
     };
-
-    // const closePreview = () => {
-    //     setSelectedTemplate(null);
-    // };
-
 
     const getType = async () => {
         try {
@@ -165,6 +133,7 @@ const TemplateTable: React.FC = () => {
             console.log('error: ', error);
         }
     }
+
     const getAction = async () => {
         try {
             const campaignType: any = await apiCall.get('/campaign/get-campaign-action')
@@ -175,9 +144,6 @@ const TemplateTable: React.FC = () => {
             console.log('error: ', error);
         }
     }
-
-
-
 
     useEffect(() => {
         setSelectedSubCategory('');
@@ -201,6 +167,24 @@ const TemplateTable: React.FC = () => {
         }
     }, [selectedCategory, campaignActions]);
 
+    // Helper function to get display value for goal and industry
+    const getDisplayValue = (value: string | string[], options: any[]) => {
+        if (Array.isArray(value)) {
+            return value.map(val => {
+                const option = options.find(opt => opt.value === val);
+                return option ? option.display : val;
+            }).join(', ');
+        } else {
+            const option = options.find(opt => opt.value === value);
+            return option ? option.display : value;
+        }
+    };
+
+    // Helper function to truncate text
+    const truncateText = (text: string, maxLength: number) => {
+        if (!text) return '';
+        return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+    };
 
     return (
         <div className="min-h-screen bg-gray-100">
@@ -208,10 +192,7 @@ const TemplateTable: React.FC = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 {user?.role === 'admin' && (
                     <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 mb-6">
-
-                        {/* Input + Dropdowns */}
                         <div className="flex flex-col md:flex-row flex-grow items-start md:items-center gap-4">
-                            {/* Input */}
                             <input
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -220,7 +201,6 @@ const TemplateTable: React.FC = () => {
                                 className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-60"
                             />
 
-                            {/* Dropdown 1 */}
                             <select className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
                                 onChange={(e) => setSelectedCategory(e.target.value)}
                                 value={selectedCategory || ""}
@@ -232,6 +212,7 @@ const TemplateTable: React.FC = () => {
                                     </option>
                                 ))}
                             </select>
+
                             <select className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
                                 onChange={(e) => setSelectedSubCategory(e.target.value)}
                                 value={selectedSubCategory || ""}
@@ -243,7 +224,7 @@ const TemplateTable: React.FC = () => {
                                     </option>
                                 ))}
                             </select>
-                            {/* Industry Dropdown */}
+
                             <select
                                 className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
                                 value={selectedIndustry}
@@ -257,7 +238,6 @@ const TemplateTable: React.FC = () => {
                                 ))}
                             </select>
 
-                            {/* Goal Dropdown */}
                             <select
                                 className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
                                 value={selectedGoal}
@@ -270,20 +250,9 @@ const TemplateTable: React.FC = () => {
                                     </option>
                                 ))}
                             </select>
-
                         </div>
-
-                        {/* Button */}
-                        {/* <button
-                            className="px-4 py-2 bg-blue-600 text-white rounded-full flex items-center whitespace-nowrap"
-                            onClick={() => navigate('/template-details')}
-                        >
-                            <Plus size={16} className="mr-2" /> New Template
-                        </button> */}
                     </div>
                 )}
-
-
 
                 {/* Templates Grid */}
                 {loading ? (
@@ -299,7 +268,7 @@ const TemplateTable: React.FC = () => {
                         {templates.map((template: any) => (
                             <div
                                 key={template._id}
-                                className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow duration-300"
+                                className="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition-shadow duration-300"
                             >
                                 <div className="relative h-48 bg-gray-200">
                                     {template.previewImage ? (
@@ -307,8 +276,8 @@ const TemplateTable: React.FC = () => {
                                             <img
                                                 src={template.previewImage}
                                                 alt={template.templateName}
-                                                className="w-full h-full object-cover transform scale-[0.85] hover:scale-100 transition-transform duration-300 ease-in-out"
-                                                onClick={() => handleShowPreview(template)} // Click to open preview
+                                                className="w-full h-full object-cover transform scale-[0.85] hover:scale-100 transition-transform duration-300 ease-in-out cursor-pointer"
+                                                onClick={() => handleShowPreview(template)}
                                             />
                                         </div>
                                     ) : (
@@ -317,39 +286,81 @@ const TemplateTable: React.FC = () => {
                                         </div>
                                     )}
                                     <div className="absolute top-2 right-2">
-                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${template.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${template.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                                            }`}>
                                             {template.status}
                                         </span>
                                     </div>
                                 </div>
+
                                 <div className="p-4">
+                                    {/* Template Name */}
                                     <div className="flex justify-between items-start mb-2">
-                                        <h3 className="text-lg font-medium text-gray-900 truncate">{template.templateName}</h3>
-                                        <div className="flex items-center text-xs text-gray-500">
+                                        <h3 className="text-lg font-medium text-gray-900 line-clamp-2 leading-tight">
+                                            {template.templateName}
+                                        </h3>
+                                        <div className="flex items-center text-xs text-gray-500 ml-2">
                                             <Tag size={12} className="mr-1" />
                                             {template.subCategory}
                                         </div>
                                     </div>
-                                    <div className="flex justify-between items-center mt-4">
+
+                                    {/* Subject (for email templates) */}
+                                    {template.subject && (
+                                        <div className="flex items-start mb-2">
+                                            <Mail size={14} className="text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
+                                            <span className="text-sm text-gray-600 line-clamp-1">
+                                                {truncateText(template.subject, 50)}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    {/* Description */}
+                                    {template.description && (
+                                        <div className="flex items-start mb-2">
+                                            <FileText size={14} className="text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
+                                            <span className="text-sm text-gray-600 line-clamp-2">
+                                                {truncateText(template.description, 80)}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    {/* Goal and Industry */}
+                                    <div className="flex flex-wrap gap-2 mb-3">
+                                        {template.goal && (
+                                            <div className="flex items-center bg-blue-50 text-blue-700 px-2 py-1 rounded-md text-xs">
+                                                <Target size={12} className="mr-1" />
+                                                {getDisplayValue(template.goal, goals)}
+                                            </div>
+                                        )}
+                                        {template.industry && (
+                                            <div className="flex items-center bg-purple-50 text-purple-700 px-2 py-1 rounded-md text-xs">
+                                                <Building size={12} className="mr-1" />
+                                                {getDisplayValue(template.industry, industries)}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Footer with date and action */}
+                                    <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-100">
                                         <span className="text-sm text-gray-500">
                                             {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
                                         </span>
                                         {user?.role === 'admin' ? (
                                             <button
-                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                                                 onClick={() => handleEditTemplate(template._id)}
                                             >
                                                 Edit <ArrowRight size={16} className="ml-1" />
                                             </button>
                                         ) : (
                                             <button
-                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
                                                 onClick={() => handleUse(template._id)}
                                             >
                                                 Use <ArrowRight size={16} className="ml-1" />
                                             </button>
                                         )}
-
                                     </div>
                                 </div>
                             </div>
@@ -366,7 +377,6 @@ const TemplateTable: React.FC = () => {
                     campaignId={campaignId}
                 />
             )}
-
         </div>
     );
 };
