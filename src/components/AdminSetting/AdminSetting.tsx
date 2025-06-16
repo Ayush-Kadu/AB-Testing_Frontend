@@ -3,8 +3,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
-import { Eye, EyeOff } from "lucide-react"; // Or any other icon library
-
+import { Eye, EyeOff } from "lucide-react";
 
 type GeneralSettingsFormValues = {
     auto_timeout: number;
@@ -20,6 +19,19 @@ type SendGridFormValues = {
     _id?: string;
 };
 
+type GSTSettingsFormValues = {
+    intra_state_tax: {
+        sgst: number;
+        cgst: number;
+        igst: number;
+    };
+    inter_state_tax: {
+        sgst: number;
+        cgst: number;
+        igst: number;
+    };
+};
+
 const AdminSettingUI: React.FC = () => {
     const [showApiKey, setShowApiKey] = useState(false);
     // General Settings Form
@@ -28,15 +40,18 @@ const AdminSettingUI: React.FC = () => {
     // SendGrid Form
     const sendGridForm = useForm<SendGridFormValues>();
 
+    // GST Settings Form
+    const gstForm = useForm<GSTSettingsFormValues>();
+
     useEffect(() => {
         const fetchSettings = async () => {
             try {
                 // Fetch general settings
                 const user: any = await Me();
                 const logoutTime = user?.user?.logoutTime;
-                const inrValue = user?.user?.adminSettingData;
+                const adminData = user?.user?.adminSettingData;
 
-                if (inrValue) generalForm.setValue("inr_value", inrValue[0].InrValue);
+                if (adminData) generalForm.setValue("inr_value", adminData[0].InrValue);
                 if (logoutTime) generalForm.setValue("auto_timeout", logoutTime);
                 if (user?.user?.packagePercentage) {
                     generalForm.setValue('packagePercentage', user?.user?.packagePercentage)
@@ -57,9 +72,37 @@ const AdminSettingUI: React.FC = () => {
                         sendGridForm.setValue("from_name", sendGridResponse?.data?.fromName || "");
                     }
                 } catch (err) {
-                    // If endpoint doesn't exist yet, just ignore
                     console.log("SendGrid settings not available");
                 }
+
+                // Set GST settings from adminSettingData
+                if (adminData[0]?.gstSettings) {
+                    gstForm.setValue("intra_state_tax", {
+                        sgst: adminData[0].gstSettings.intra_state_tax?.sgst || 0,
+                        cgst: adminData[0].gstSettings.intra_state_tax?.cgst || 0,
+                        igst: adminData[0].gstSettings.intra_state_tax?.igst || 0
+                    });
+
+                    gstForm.setValue("inter_state_tax", {
+                        sgst: adminData[0].gstSettings.inter_state_tax?.sgst || 0,
+                        cgst: adminData[0].gstSettings.inter_state_tax?.cgst || 0,
+                        igst: adminData[0].gstSettings.inter_state_tax?.igst || 0
+                    });
+                } else {
+                    // Set default values if no GST settings exist
+                    gstForm.setValue("intra_state_tax", {
+                        sgst: 0,
+                        cgst: 0,
+                        igst: 0
+                    });
+
+                    gstForm.setValue("inter_state_tax", {
+                        sgst: 0,
+                        cgst: 0,
+                        igst: 0
+                    });
+                }
+
 
             } catch (err) {
                 toast.error("Failed to fetch user settings");
@@ -67,8 +110,7 @@ const AdminSettingUI: React.FC = () => {
         };
 
         fetchSettings();
-    }, [generalForm.setValue, sendGridForm.setValue]);
-
+    }, [generalForm.setValue, sendGridForm.setValue, gstForm.setValue]);
 
     const saveGeneralSettings = async (data: GeneralSettingsFormValues) => {
         try {
@@ -104,7 +146,6 @@ const AdminSettingUI: React.FC = () => {
     };
 
     const saveSendGridSettings = async (data: SendGridFormValues) => {
-        console.log('data: ', data);
         try {
             if (data?._id) {
                 await apiCall.put("credentials/update-cred/" + data?._id, {
@@ -130,6 +171,26 @@ const AdminSettingUI: React.FC = () => {
         } catch (error: any) {
             const message =
                 error?.response?.data?.message || error?.message || "Something went wrong.";
+            toast.error(message);
+        }
+    };
+
+    const saveGSTSettings = async (data: GSTSettingsFormValues) => {
+        try {
+            await apiCall.post("adminSeting/update-gst-settings", {
+                intra_state_tax: data.intra_state_tax,
+                inter_state_tax: data.inter_state_tax
+            });
+
+            toast.success("GST settings updated successfully.");
+
+            gstForm.reset({
+                intra_state_tax: data.intra_state_tax,
+                inter_state_tax: data.inter_state_tax
+            });
+        } catch (error: any) {
+            const message =
+                error?.response?.data?.message || error?.message || "Failed to save GST settings.";
             toast.error(message);
         }
     };
@@ -171,28 +232,6 @@ const AdminSettingUI: React.FC = () => {
                                 </p>
                             )}
                         </div>
-                        {/* <div>
-                            <label className="block text-sm font-medium">
-                                Package Percentage(Yearly)
-                            </label>
-                            <input
-                                type="number"
-                                {...generalForm.register("packagePercentage", {
-                                    required: "Percentage is required",
-                                    valueAsNumber: true,
-                                    min: {
-                                        value: 1,
-                                        message: "Must be at least 1 minute",
-                                    },
-                                })}
-                                className="w-full p-2 border rounded"
-                            />
-                            {generalForm.formState.errors.packagePercentage && (
-                                <p className="text-red-500 text-sm">
-                                    {generalForm.formState.errors.packagePercentage.message}
-                                </p>
-                            )}
-                        </div> */}
 
                         {/* Auto Delete Days */}
                         <div>
@@ -248,8 +287,150 @@ const AdminSettingUI: React.FC = () => {
                     </form>
                 </div>
 
-                {/* SendGrid Settings Section */}
+                {/* GST Settings Section */}
                 <div className="mb-8 border-b pb-6">
+                    <h3 className="text-xl font-semibold mb-4 text-gray-700">GST Settings</h3>
+
+                    <form onSubmit={gstForm.handleSubmit(saveGSTSettings)} className="space-y-6">
+                        {/* International Tax */}
+                        <div className="border p-4 rounded-lg">
+                            <h4 className="text-lg font-medium mb-3 text-gray-700">Intra State Tax</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium">SGST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("intra_state_tax.sgst", {
+                                            required: "SGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.intra_state_tax?.sgst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.intra_state_tax.sgst.message}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium">CGST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("intra_state_tax.cgst", {
+                                            required: "CGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.intra_state_tax?.cgst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.intra_state_tax.cgst.message}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium">IGST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("intra_state_tax.igst", {
+                                            required: "IGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.intra_state_tax?.igst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.intra_state_tax.igst.message}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Intra State Tax */}
+                        <div className="border p-4 rounded-lg">
+                            <h4 className="text-lg font-medium mb-3 text-gray-700">Inter State Tax</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium">SGST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("inter_state_tax.sgst", {
+                                            required: "SGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.inter_state_tax?.sgst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.inter_state_tax.sgst.message}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium">CGST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("inter_state_tax.cgst", {
+                                            required: "CGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.inter_state_tax?.cgst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.inter_state_tax.cgst.message}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium">IGST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("inter_state_tax.igst", {
+                                            required: "IGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.inter_state_tax?.igst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.inter_state_tax.igst.message}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                        >
+                            Save GST Settings
+                        </button>
+                    </form>
+                </div>
+
+                {/* SendGrid Settings Section */}
+                <div className="mb-8">
                     <h3 className="text-xl font-semibold mb-4 text-gray-700">SendGrid Credentials</h3>
 
                     <form onSubmit={sendGridForm.handleSubmit(saveSendGridSettings)} className="space-y-4">
@@ -302,25 +483,6 @@ const AdminSettingUI: React.FC = () => {
                             )}
                         </div>
 
-                        {/* From Name */}
-                        {/* <div>
-                            <label className="block text-sm font-medium">
-                                From Name
-                            </label>
-                            <input
-                                type="text"
-                                {...sendGridForm.register("from_name", {
-                                    required: "From name is required"
-                                })}
-                                className="w-full p-2 border rounded"
-                            />
-                            {sendGridForm.formState.errors.from_name && (
-                                <p className="text-red-500 text-sm">
-                                    {sendGridForm.formState.errors.from_name.message}
-                                </p>
-                            )}
-                        </div> */}
-
                         <button
                             type="submit"
                             className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
@@ -329,9 +491,6 @@ const AdminSettingUI: React.FC = () => {
                         </button>
                     </form>
                 </div>
-
-                {/* You can add more sections here in the future */}
-
             </div>
         </div>
     );
