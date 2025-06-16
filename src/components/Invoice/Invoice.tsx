@@ -166,7 +166,7 @@ const InvoiceTable = () => {
                                         >
                                             <MenuItem value="">All</MenuItem>
                                             <MenuItem value="created">Created</MenuItem>
-                                            <MenuItem value="Failed">Failed</MenuItem>
+                                            <MenuItem value="failed">Failed</MenuItem>
                                             <MenuItem value="success">Success</MenuItem>
                                         </Select>
 
