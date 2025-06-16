@@ -285,10 +285,10 @@ const TemplateDetails = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Goal
+                            Goal <span className="text-red-500">*</span>
                         </label>
                         <select
-                            {...register("goal")}
+                            {...register("goal", { required: "Goal is required" })}
                             value={selectedGoal || ""}
                             onChange={(e) => setSelectedGoal(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
@@ -305,10 +305,10 @@ const TemplateDetails = () => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
-                            Industry
+                            Industry <span className="text-red-500">*</span>
                         </label>
                         <select
-                            {...register("industry", { required: "Subcategory is required" })}
+                            {...register("industry", { required: "Industry is required" })}
                             value={selectedIndustry || ""}
                             onChange={(e) => setSelectedIndustry(e.target.value)}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
