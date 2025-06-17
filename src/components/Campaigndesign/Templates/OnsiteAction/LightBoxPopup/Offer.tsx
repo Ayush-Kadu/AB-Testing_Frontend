@@ -246,7 +246,7 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                     closeBtn.onclick = async () => {
                         const payload = {
                             campaignId: '${currentTemplate._id}',
-                            buttonValue: 'Close',
+                            buttonValue: '✕',
                             visitorId, 
                             visitId
                         };
