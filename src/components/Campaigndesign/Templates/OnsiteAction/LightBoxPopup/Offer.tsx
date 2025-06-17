@@ -3,9 +3,10 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
+const baseURL = import.meta.env.VITE_API_URL;
 
 type OfferProps = {
-    currentTemplate: any; // You can replace `any` with the proper type
+    currentTemplate: any;
 };
 
 const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
@@ -100,9 +101,53 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
 
         const scriptData = `
             (function () {
-                var popUpShown = false
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                    }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
+                var popUpShown = false;
+                
+                async function postData(body) {
+                    fetch('${baseURL}/api/campaign/increase-counter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(body)
+                    })
+                    .then(response => response.json())
+                    .then(data => console.log(data))
+                    .catch(error => console.error('Error:', error));
+                }
+
                 function main() {
                     document.body.style.overflow = 'hidden';
+                    
+                    // Track popup appearance
+                    fetch('${baseURL}/api/campaign/increase-appear', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            "campaignId": '${currentTemplate._id}',
+                            visitorId, 
+                            visitId
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => console.log(data))
+                    .catch(error => console.error('Error:', error));
+
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-popup', 'true');
                     overlay.style.position = 'fixed';
@@ -169,7 +214,7 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                 
                     // CTA Button
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';;
+                    ctaBtn.textContent = '${content.buttonText}';
                     ctaBtn.style.backgroundColor = '#FACC15';
                     ctaBtn.style.color = '#4C1D95';
                     ctaBtn.style.fontSize = '1rem';
@@ -198,9 +243,43 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
                 
-                    closeBtn.onclick = () => {
-                    document.body.style.overflow = '';
-                    overlay.remove();
+                    closeBtn.onclick = async () => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: 'Close',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                    };
+                
+                    ctaBtn.addEventListener('click', async() => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                    });
+
+                    noThanks.onclick = async () => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: noThanks.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
                     };
                 
                     // Assemble popup
@@ -213,7 +292,7 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                     container.appendChild(noThanks);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                    popUpShown = true
+                    popUpShown = true;
                 }
 
                 if (document.readyState === 'loading') {
@@ -224,14 +303,9 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                     ${trigger}
                 }
             })();
-
-
-
-
         `
         return scriptData
     }
-
 
     return (
         <div className="flex flex-col md:flex-row w-full">
@@ -275,7 +349,6 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                 </div>
             </WireFrame>
 
-
             {/* Editor Area */}
             <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
                 <EditorPanel
@@ -288,7 +361,6 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                     onStyleChange={handleStyleChange}
                 />
             </div>
-
         </div>
     );
 });
