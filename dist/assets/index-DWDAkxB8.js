@@ -10391,7 +10391,6 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
                     container.appendChild(subtext);
-                    container.appendChild(secondaryButton);
                     container.appendChild(ctaBtn);
                     container.appendChild(closeBtn);
                     overlay.appendChild(container);
