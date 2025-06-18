@@ -114,27 +114,32 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     }
                     return null;
                 }
-
+    
                 var visitorId = getCookie('visitorId');
                 var visitId = getCookie('visitId');
                 var popUpShown = false;
                 var completelyClosed = false;
                 
                 async function postData(body) {
-                    fetch('${baseURL}/api/campaign/increase-counter', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(body)
-                    })
-                    .then(response => response.json())
-                    .then(data => console.log(data))
-                    .catch(error => console.error('Error:', error));
+                    try {
+                        const response = await fetch('${baseURL}/api/campaign/increase-counter', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        return await response.json();
+                    } catch (error) {
+                        console.error('Error:', error);
+                    }
                 }
-
+    
                 function createMiniButton() {
+                    if (document.querySelector('.black-friday-mini-btn')) return;
+                    
                     const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.className = 'black-friday-mini-btn';
                     miniBtnContainer.style.cssText = \`
                         position: fixed;
                         bottom: 20px;
@@ -209,26 +214,27 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     document.body.style.overflow = '';
                 }
                 
+                async function trackPopupAction(actionType, buttonValue = null) {
+                    try {
+                        await postData({
+                            campaignId: '${currentTemplate._id}',
+                            actionType,
+                            buttonValue,
+                            visitorId, 
+                            visitId
+                        });
+                    } catch (error) {
+                        console.error('Tracking error:', error);
+                    }
+                }
+    
                 function main() {
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
                     
                     // Track popup appearance
-                    fetch('${baseURL}/api/campaign/increase-appear', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            "campaignId": '${currentTemplate._id}',
-                            visitorId, 
-                            visitId
-                        })
-                    })
-                    .then(response => response.json())
-                    .then(data => console.log(data))
-                    .catch(error => console.error('Error:', error));
-
+                    trackPopupAction('appear');
+    
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-popup', 'true');
@@ -319,48 +325,33 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
     
-                    closeBtn.onclick = async () => {
-                        const payload = {
-                            campaignId: '${currentTemplate._id}',
-                            buttonValue: '✕',
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData(payload);
+                    // Close button handler
+                    closeBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        await trackPopupAction('close', '✕');
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
                         createMiniButton();
                     };
     
-                    secondaryButton.addEventListener('click', async() => {
-                        const payload = {
-                            campaignId: '${currentTemplate._id}',
-                            buttonValue: secondaryButton.textContent,
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData(payload);
+                    // Secondary button handler
+                    secondaryButton.onclick = async (e) => {
+                        e.stopPropagation();
+                        await trackPopupAction('click', secondaryButton.textContent);
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                    });
-
-                    ctaBtn.addEventListener('click', async() => {
-                        const payload = {
-                            campaignId: '${currentTemplate._id}',
-                            buttonValue: ctaBtn.textContent,
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData(payload);
+                    };
+    
+                    // Primary button handler
+                    ctaBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        await trackPopupAction('click', ctaBtn.textContent);
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                    });
+                    };
     
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
@@ -372,12 +363,17 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     document.body.appendChild(overlay);
                 }
     
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function () {
-                        ${trigger}
-                    });
+                // Check if popup was permanently closed
+                if (localStorage.getItem('${currentTemplate._id}') === 'true') {
+                    completelyClosed = true;
                 } else {
-                    ${trigger}
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', function () {
+                            ${trigger}
+                        });
+                    } else {
+                        ${trigger}
+                    }
                 }
             })();
         `;
