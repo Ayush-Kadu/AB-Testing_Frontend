@@ -6,6 +6,8 @@ import WireFrame from '../../WireFrame';
 const baseURL = import.meta.env.VITE_API_URL;
 
 const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
+    console.log("test BlackFriday temp");
+    
     const { currentTemplate } = props;
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({
