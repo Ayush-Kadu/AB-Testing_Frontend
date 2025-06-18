@@ -10319,10 +10319,11 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                 var visitId = getCookie('visitId');
                 var popUpShown = false;
                 var completelyClosed = false;
+                var sessionShown = false;
                 
-                async function postData(body) {
+                async function postData(endpoint, body) {
                     try {
-                        const response = await fetch('${baseURL$3}/api/campaign/increase-counter', {
+                        const response = await fetch('${baseURL$3}/api/campaign/' + endpoint, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -10413,27 +10414,20 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
                 }
-                
-                async function trackPopupAction(actionType, buttonValue = null) {
-                    try {
-                        await postData({
-                            campaignId: '${a0._id}',
-                            actionType,
-                            buttonValue,
-                            visitorId, 
-                            visitId
-                        });
-                    } catch (error) {
-                        console.error('Tracking error:', error);
-                    }
-                }
     
                 function main() {
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
                     
-                    // Track popup appearance
-                    trackPopupAction('appear');
+                    // Track popup appearance only once per session
+                    if (!sessionShown) {
+                        postData('increase-appear', {
+                            campaignId: '${a0._id}',
+                            visitorId, 
+                            visitId
+                        });
+                        sessionShown = true;
+                    }
     
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
@@ -10525,29 +10519,41 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
     
-                    // Close button handler
                     closeBtn.onclick = async (e) => {
                         e.stopPropagation();
-                        await trackPopupAction('close', '✕');
+                        await postData('increase-counter', {
+                            campaignId: '${a0._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        });
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
                         createMiniButton();
                     };
     
-                    // Secondary button handler
                     secondaryButton.onclick = async (e) => {
                         e.stopPropagation();
-                        await trackPopupAction('click', secondaryButton.textContent);
+                        await postData('increase-counter', {
+                            campaignId: '${a0._id}',
+                            buttonValue: secondaryButton.textContent,
+                            visitorId, 
+                            visitId
+                        });
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
                     };
     
-                    // Primary button handler
                     ctaBtn.onclick = async (e) => {
                         e.stopPropagation();
-                        await trackPopupAction('click', ctaBtn.textContent);
+                        await postData('increase-counter', {
+                            campaignId: '${a0._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        });
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
