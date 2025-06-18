@@ -3,6 +3,8 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
+const baseURL = import.meta.env.VITE_API_URL;
+
 const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     const { currentTemplate } = props;
     const [selectedElement, setSelectedElement] = useState<any>(null);
@@ -95,35 +97,71 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     };
 
     const getScript = () => {
-    try {
-        const trigger = getTrigger(currentTemplate);
-        // Map Tailwind classes to CSS values
-        const fontSizeMap: { [key: string]: string } = {
-            'text-xs': '0.75rem',
-            'text-sm': '0.875rem',
-            'text-base': '1rem',
-            'text-lg': '1.125rem',
-            'text-xl': '1.25rem',
-            'text-2xl': '1.5rem',
-            'text-3xl': '1.875rem',
-            'text-4xl': '2.25rem',
-        };
+        try {
+            const trigger = getTrigger(currentTemplate);
+            // Map Tailwind classes to CSS values
+            const fontSizeMap: { [key: string]: string } = {
+                'text-xs': '0.75rem',
+                'text-sm': '0.875rem',
+                'text-base': '1rem',
+                'text-lg': '1.125rem',
+                'text-xl': '1.25rem',
+                'text-2xl': '1.5rem',
+                'text-3xl': '1.875rem',
+                'text-4xl': '2.25rem',
+            };
 
-        const fontWeightMap: { [key: string]: string } = {
-            'font-normal': '400',
-            'font-medium': '500',
-            'font-semibold': '600',
-            'font-bold': '700',
-            'font-extrabold': '800',
-        };
+            const fontWeightMap: { [key: string]: string } = {
+                'font-normal': '400',
+                'font-medium': '500',
+                'font-semibold': '600',
+                'font-bold': '700',
+                'font-extrabold': '800',
+            };
 
-        // Escape content strings to prevent XSS
-        const escapeString = (str: string) => {
-            return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
-        };
-        return `
+            // Escape content strings to prevent XSS
+            const escapeString = (str: string) => {
+                return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
+            };
+
+            // Get visitor and visit IDs from cookies
+            const getCookieScript = `
+            function getCookie(name) {
+                const nameEQ = name + '=';
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1);
+                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                }
+                return null;
+            }
+            
+            var visitorId = getCookie('visitorId');
+            var visitId = getCookie('visitId');
+        `;
+
+            // API call function
+            const postDataScript = `
+            async function postData(body) {
+                fetch('${baseURL}/api/campaign/increase-counter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                })
+                .then(response => response.json())
+                .then(data => console.log(data))
+                .catch(error => console.error('Error:', error));
+            }
+        `;
+
+            return `
             (function () {
                 try {
+                    ${getCookieScript}
+                    
                     var popUpShown = false;
                     var completelyClosed = false;
                     
@@ -211,6 +249,22 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     function main() {
                         if (popUpShown || completelyClosed) return;
                         popUpShown = true;
+                        
+                        // Track popup appearance
+                        fetch('${baseURL}/api/campaign/increase-appear', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                "campaignId": '${currentTemplate._id}',
+                                visitorId, 
+                                visitId
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => console.log(data))
+                        .catch(error => console.error('Error:', error));
                         
                         document.body.style.overflow = 'hidden';
                         const overlay = document.createElement('div');
@@ -313,12 +367,37 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                             z-index: 10;
                         \`;
 
-                        closeBtn.onclick = () => {
+                        ${postDataScript}
+
+                        closeBtn.onclick = async () => {
+                            const payload = {
+                                campaignId: '${currentTemplate._id}',
+                                buttonValue: closeBtn.textContent,
+                                visitorId, 
+                                visitId
+                            }
+                            
+                            await postData(payload);
                             document.body.style.overflow = '';
                             overlay.remove();
                             popUpShown = false;
                             createMiniButton();
                         };
+
+                        ctaBtn.addEventListener('click', async() => {
+                            const payload = {
+                                campaignId: '${currentTemplate._id}',
+                                buttonValue: ctaBtn.textContent,
+                                visitorId, 
+                                visitId
+                            }
+                            
+                            await postData(payload);
+                        
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                            popUpShown = false;
+                        });
 
                         leftSection.appendChild(welcomeText);
                         leftSection.appendChild(headline);
@@ -343,11 +422,11 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                 }
             })();
         `;
-    } catch (error) {
-        console.error('Error generating popup script:', error);
-        return '';
-    }
-};
+        } catch (error) {
+            console.error('Error generating popup script:', error);
+            return '';
+        }
+    };
 
     return (
         <div className="flex flex-col md:flex-row w-full">
