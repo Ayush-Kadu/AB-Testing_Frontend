@@ -10314,7 +10314,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     }
                     return null;
                 }
-
+    
                 var visitorId = getCookie('visitorId');
                 var visitId = getCookie('visitId');
                 var popUpShown = false;
@@ -10332,7 +10332,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     .then(data => console.log(data))
                     .catch(error => console.error('Error:', error));
                 }
-
+    
                 function createMiniButton() {
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.style.cssText = \`
@@ -10408,7 +10408,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
                 }
-
+    
                 function main() {
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
@@ -10428,7 +10428,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     .then(response => response.json())
                     .then(data => console.log(data))
                     .catch(error => console.error('Error:', error));
-
+    
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-popup', 'true');
@@ -10442,7 +10442,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     overlay.style.alignItems = 'center';
                     overlay.style.justifyContent = 'center';
                     overlay.style.zIndex = '99999999';
-
+    
                     const container = document.createElement('div');
                     container.style.backgroundImage = 'url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/693e81f12d39ec28b2f3fc913a47acfaddb7ac70.jpg")';
                     container.style.backgroundRepeat = 'no-repeat';
@@ -10456,8 +10456,16 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     container.style.position = 'relative';
                     container.style.overflow = 'hidden';
                     container.style.boxShadow = '0 0 20px rgba(0, 0, 0, 0.3)';
-
+    
+                    // Create all elements first
                     const paintHeading = document.createElement('div');
+                    const headline = document.createElement('div');
+                    const subtext = document.createElement('div');
+                    const ctaBtn = document.createElement('button');
+                    const secondaryButton = document.createElement('button');
+                    const closeBtn = document.createElement('div');
+    
+                    // Set up paintHeading
                     paintHeading.style.whiteSpace = 'pre-wrap';
                     paintHeading.style.color = '${s0.paintHeading.color}';
                     paintHeading.style.fontSize = '2.5rem';
@@ -10469,23 +10477,23 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     paintHeading.style.backgroundSize = 'cover';
                     paintHeading.style.backgroundPosition = 'center';
                     paintHeading.innerHTML = '${r0.paintHeading.replace(/'/g,"\\'").replace(/"/g,'\\"')}';
-
-                    const headline = document.createElement('div');
+    
+                    // Set up headline
                     headline.style.whiteSpace = 'pre-wrap';
                     headline.style.color = '${s0.heading.color}';
                     headline.style.fontSize = '2.5rem';
                     headline.style.fontFamily = '${s0.heading.fontFamily==="custom-bernard"?"Bernard MT Condensed, sans-serif":"inherit"}';
                     headline.style.marginBottom = '1rem';
                     headline.innerHTML = '${r0.heading.replace(/'/g,"\\'").replace(/"/g,'\\"')}';
-
-                    const subtext = document.createElement('div');
+    
+                    // Set up subtext
                     subtext.style.color = '${s0.subheading.color}';
                     subtext.style.fontSize = '1rem';
                     subtext.style.fontFamily = 'Poppins, sans-serif';
                     subtext.style.marginBottom = '1.5rem';
                     subtext.textContent = '${r0.subheading.replace(/'/g,"\\'").replace(/"/g,'\\"')}';
-
-                    const ctaBtn = document.createElement('button');
+    
+                    // Set up ctaBtn
                     ctaBtn.textContent = '${r0.buttonText.replace(/'/g,"\\'").replace(/"/g,'\\"')}';
                     ctaBtn.style.backgroundColor = '#5CE1E6';
                     ctaBtn.style.color = '${s0.buttonText.color}';
@@ -10497,8 +10505,8 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     ctaBtn.style.cursor = 'pointer';
                     ctaBtn.style.width = '100%';
                     ctaBtn.style.marginBottom = '0.5rem';
-
-                    const secondaryButton = document.createElement('button');
+    
+                    // Set up secondaryButton
                     secondaryButton.textContent = '${r0.secondaryButtonText.replace(/'/g,"\\'").replace(/"/g,'\\"')}';
                     secondaryButton.style.backgroundColor = 'transparent';
                     secondaryButton.style.color = '${s0.secondaryButtonText.color}';
@@ -10509,8 +10517,8 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     secondaryButton.style.border = '2px solid #5CE1E6';
                     secondaryButton.style.cursor = 'pointer';
                     secondaryButton.style.width = '100%';
-
-                    const closeBtn = document.createElement('div');
+    
+                    // Set up closeBtn
                     closeBtn.innerHTML = '×';
                     closeBtn.style.position = 'absolute';
                     closeBtn.style.top = '0.5rem';
@@ -10518,7 +10526,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
-
+    
                     closeBtn.onclick = async () => {
                         const payload = {
                             campaignId: '${a0._id}',
@@ -10533,7 +10541,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         popUpShown = false;
                         createMiniButton();
                     };
-
+    
                     ctaBtn.addEventListener('click', async() => {
                         const payload = {
                             campaignId: '${a0._id}',
@@ -10547,7 +10555,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         overlay.remove();
                         popUpShown = false;
                     });
-
+    
                     secondaryButton.addEventListener('click', async() => {
                         const payload = {
                             campaignId: '${a0._id}',
@@ -10561,7 +10569,8 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         overlay.remove();
                         popUpShown = false;
                     });
-
+    
+                    // Append all elements
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
                     container.appendChild(subtext);
@@ -10572,7 +10581,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     document.body.appendChild(overlay);
                     popUpShown = true;
                 }
-
+    
                 if (document.readyState === 'loading') {
                     document.addEventListener('DOMContentLoaded', function () {
                         ${g0}
