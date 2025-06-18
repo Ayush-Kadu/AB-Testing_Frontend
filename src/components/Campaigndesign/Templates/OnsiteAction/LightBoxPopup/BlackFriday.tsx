@@ -3,6 +3,8 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
+const baseURL = import.meta.env.VITE_API_URL;
+
 const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     const { currentTemplate } = props;
     const [selectedElement, setSelectedElement] = useState<any>(null);
@@ -102,8 +104,131 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
 
         const scriptData = `
             (function () {
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                    }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
                 var popUpShown = false;
+                var completelyClosed = false;
+                
+                async function postData(body) {
+                    fetch('${baseURL}/api/campaign/increase-counter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(body)
+                    })
+                    .then(response => response.json())
+                    .then(data => console.log(data))
+                    .catch(error => console.error('Error:', error));
+                }
+
+                function createMiniButton() {
+                    const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.style.cssText = \`
+                        position: fixed;
+                        bottom: 20px;
+                        left: 20px;
+                        display: flex;
+                        align-items: center;
+                        background-color: #5CE1E6;
+                        color: #FFFFFF;
+                        border-radius: 0.5rem;
+                        overflow: hidden;
+                        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                        z-index: 99999998;
+                    \`;
+                    
+                    const miniBtn = document.createElement('button');
+                    miniBtn.textContent = 'Show Black Friday Deals';
+                    miniBtn.style.cssText = \`
+                        font-size: 0.875rem;
+                        font-weight: 500;
+                        padding: 0.5rem 1rem;
+                        border: none;
+                        background: transparent;
+                        color: inherit;
+                        cursor: pointer;
+                    \`;
+                    
+                    const divider = document.createElement('span');
+                    divider.style.cssText = \`
+                        width: 1px;
+                        height: 20px;
+                        background-color: rgba(255,255,255,0.3);
+                    \`;
+                    
+                    const permanentCloseBtn = document.createElement('button');
+                    permanentCloseBtn.innerHTML = '×';
+                    permanentCloseBtn.style.cssText = \`
+                        font-size: 1rem;
+                        font-weight: bold;
+                        padding: 0 0.75rem;
+                        height: 100%;
+                        border: none;
+                        background: transparent;
+                        color: inherit;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                    \`;
+                    permanentCloseBtn.title = 'Permanently close';
+                    
+                    miniBtn.onclick = () => {
+                        main();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    permanentCloseBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        completelyClosePopup();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    miniBtnContainer.appendChild(miniBtn);
+                    miniBtnContainer.appendChild(divider);
+                    miniBtnContainer.appendChild(permanentCloseBtn);
+                    document.body.appendChild(miniBtnContainer);
+                }
+                
+                function completelyClosePopup() {
+                    completelyClosed = true;
+                    localStorage.setItem('${currentTemplate._id}', 'true');
+                    const overlay = document.querySelector('div[data-popup="true"]');
+                    if (overlay) overlay.remove();
+                    document.body.style.overflow = '';
+                }
+                
                 function main() {
+                    if (popUpShown || completelyClosed) return;
+                    popUpShown = true;
+                    
+                    // Track popup appearance
+                    fetch('${baseURL}/api/campaign/increase-appear', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            "campaignId": '${currentTemplate._id}',
+                            visitorId, 
+                            visitId
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => console.log(data))
+                    .catch(error => console.error('Error:', error));
+
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-popup', 'true');
@@ -143,7 +268,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     paintHeading.style.backgroundRepeat = 'no-repeat';
                     paintHeading.style.backgroundSize = 'cover';
                     paintHeading.style.backgroundPosition = 'center';
-                    paintHeading.innerHTML = '${content.paintHeading}';
+                    paintHeading.innerHTML = '${content.paintHeading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
     
                     const headline = document.createElement('div');
                     headline.style.whiteSpace = 'pre-wrap';
@@ -151,17 +276,17 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     headline.style.fontSize = '2.5rem';
                     headline.style.fontFamily = '${styles.heading.fontFamily === 'custom-bernard' ? 'Bernard MT Condensed, sans-serif' : 'inherit'}';
                     headline.style.marginBottom = '1rem';
-                    headline.innerHTML = '${content.heading}';
+                    headline.innerHTML = '${content.heading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
     
                     const subtext = document.createElement('div');
                     subtext.style.color = '${styles.subheading.color}';
                     subtext.style.fontSize = '1rem';
                     subtext.style.fontFamily = 'Poppins, sans-serif';
                     subtext.style.marginBottom = '1.5rem';
-                    subtext.textContent = '${content.subheading}';
+                    subtext.textContent = '${content.subheading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
     
                     const secondaryButton = document.createElement('button');
-                    secondaryButton.textContent = '${content.secondaryButtonText}';
+                    secondaryButton.textContent = '${content.secondaryButtonText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                     secondaryButton.style.backgroundColor = 'transparent';
                     secondaryButton.style.color = '${styles.secondaryButtonText.color}';
                     secondaryButton.style.fontSize = '1rem';
@@ -174,7 +299,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     secondaryButton.style.marginBottom = '1rem';
     
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.textContent = '${content.buttonText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                     ctaBtn.style.backgroundColor = '#5CE1E6';
                     ctaBtn.style.color = '${styles.buttonText.color}';
                     ctaBtn.style.fontSize = '1rem';
@@ -194,10 +319,48 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
     
-                    closeBtn.onclick = () => {
+                    closeBtn.onclick = async () => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
                         document.body.style.overflow = '';
                         overlay.remove();
+                        popUpShown = false;
+                        createMiniButton();
                     };
+    
+                    secondaryButton.addEventListener('click', async() => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: secondaryButton.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                    });
+
+                    ctaBtn.addEventListener('click', async() => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                    });
     
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
@@ -207,7 +370,6 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     container.appendChild(closeBtn);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                    popUpShown = true;
                 }
     
                 if (document.readyState === 'loading') {
