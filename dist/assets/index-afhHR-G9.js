@@ -10314,27 +10314,32 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     }
                     return null;
                 }
-
+    
                 var visitorId = getCookie('visitorId');
                 var visitId = getCookie('visitId');
                 var popUpShown = false;
                 var completelyClosed = false;
                 
                 async function postData(body) {
-                    fetch('${baseURL$3}/api/campaign/increase-counter', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(body)
-                    })
-                    .then(response => response.json())
-                    .then(data => console.log(data))
-                    .catch(error => console.error('Error:', error));
+                    try {
+                        const response = await fetch('${baseURL$3}/api/campaign/increase-counter', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        return await response.json();
+                    } catch (error) {
+                        console.error('Error:', error);
+                    }
                 }
-
+    
                 function createMiniButton() {
+                    if (document.querySelector('.black-friday-mini-btn')) return;
+                    
                     const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.className = 'black-friday-mini-btn';
                     miniBtnContainer.style.cssText = \`
                         position: fixed;
                         bottom: 20px;
@@ -10409,26 +10414,27 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     document.body.style.overflow = '';
                 }
                 
+                async function trackPopupAction(actionType, buttonValue = null) {
+                    try {
+                        await postData({
+                            campaignId: '${a0._id}',
+                            actionType,
+                            buttonValue,
+                            visitorId, 
+                            visitId
+                        });
+                    } catch (error) {
+                        console.error('Tracking error:', error);
+                    }
+                }
+    
                 function main() {
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
                     
                     // Track popup appearance
-                    fetch('${baseURL$3}/api/campaign/increase-appear', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            "campaignId": '${a0._id}',
-                            visitorId, 
-                            visitId
-                        })
-                    })
-                    .then(response => response.json())
-                    .then(data => console.log(data))
-                    .catch(error => console.error('Error:', error));
-
+                    trackPopupAction('appear');
+    
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-popup', 'true');
@@ -10519,48 +10525,33 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
     
-                    closeBtn.onclick = async () => {
-                        const payload = {
-                            campaignId: '${a0._id}',
-                            buttonValue: '✕',
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData(payload);
+                    // Close button handler
+                    closeBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        await trackPopupAction('close', '✕');
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
                         createMiniButton();
                     };
     
-                    secondaryButton.addEventListener('click', async() => {
-                        const payload = {
-                            campaignId: '${a0._id}',
-                            buttonValue: secondaryButton.textContent,
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData(payload);
+                    // Secondary button handler
+                    secondaryButton.onclick = async (e) => {
+                        e.stopPropagation();
+                        await trackPopupAction('click', secondaryButton.textContent);
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                    });
-
-                    ctaBtn.addEventListener('click', async() => {
-                        const payload = {
-                            campaignId: '${a0._id}',
-                            buttonValue: ctaBtn.textContent,
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData(payload);
+                    };
+    
+                    // Primary button handler
+                    ctaBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        await trackPopupAction('click', ctaBtn.textContent);
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                    });
+                    };
     
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
@@ -10572,12 +10563,17 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     document.body.appendChild(overlay);
                 }
     
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function () {
-                        ${g0}
-                    });
+                // Check if popup was permanently closed
+                if (localStorage.getItem('${a0._id}') === 'true') {
+                    completelyClosed = true;
                 } else {
-                    ${g0}
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', function () {
+                            ${g0}
+                        });
+                    } else {
+                        ${g0}
+                    }
                 }
             })();
         `};return jsxRuntimeExports.jsxs("div",{className:"flex flex-col md:flex-row w-full",children:[jsxRuntimeExports.jsx(WireFrame,{children:jsxRuntimeExports.jsxs("div",{className:"relative bg-black rounded-lg shadow-lg p-8 w-96 text-center overflow-hidden",style:{backgroundImage:'url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/693e81f12d39ec28b2f3fc913a47acfaddb7ac70.jpg")',backgroundRepeat:"no-repeat",backgroundSize:"cover",backgroundPosition:"center"},children:[jsxRuntimeExports.jsx("div",{className:`w-full ${s0.paintHeading.fontSize} ${s0.paintHeading.fontFamily} mb-2 mt-6 leading-tight whitespace-pre-wrap cursor-pointer ${n0==="paintHeading"?"ring-2 ring-blue-500":""}`,style:{color:s0.paintHeading.color,width:"334.76px",left:"calc(50% - 334.76px/2 - 0.07px)",top:"36.06%",backgroundImage:'url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/svgviewer-output.svg")',backgroundRepeat:"no-repeat",backgroundSize:"cover",backgroundPosition:"center"},onClick:()=>c0("paintHeading"),children:r0.paintHeading}),jsxRuntimeExports.jsx("div",{className:`w-full ${s0.heading.fontSize} ${s0.heading.fontFamily} mb-2 mt-6 leading-tight whitespace-pre-wrap cursor-pointer ${n0==="heading"?"ring-2 ring-blue-500":""}`,style:{color:s0.heading.color},onClick:()=>c0("heading"),children:r0.heading}),jsxRuntimeExports.jsx("div",{className:`w-full ${s0.subheading.fontSize} ${s0.subheading.fontFamily} mb-6 cursor-pointer ${n0==="subheading"?"ring-2 ring-blue-500":""}`,style:{color:s0.subheading.color,fontFamily:"Poppins, sans-serif"},onClick:()=>c0("subheading"),children:r0.subheading}),jsxRuntimeExports.jsx("button",{className:`w-full bg-teal-400 ${s0.buttonText.fontSize} ${s0.buttonText.fontFamily} py-3 px-6 rounded-lg hover:bg-teal-500 transition cursor-pointer ${n0==="buttonText"?"ring-2 ring-blue-500":""}`,style:{color:s0.buttonText.color},onClick:()=>c0("buttonText"),children:r0.buttonText})]})}),jsxRuntimeExports.jsx("div",{className:"w-full md:w-1/3 p-4 bg-white overflow-y-auto",children:jsxRuntimeExports.jsx(EditorPanel,{selectedElement:n0,content:r0,styles:s0,fontSizeOptions:u0,fontFamilyOptions:d0,onContentChange:S0,onStyleChange:m0})})]})}),baseURL$2="https://urlptapi.technians.in",NewProducts=reactExports.forwardRef(({currentTemplate:t0},e0)=>{const[a0,n0]=reactExports.useState(null),[o0,r0]=reactExports.useState({welcomeText:"WELCOME BACK USER",heading:"Have you seen our new products?",subheading:"Grab one now. We only have few of items in stock.",buttonText:"Show me now"}),[i0,s0]=reactExports.useState({welcomeText:{color:"#1AB6CF",fontSize:"text-base",fontFamily:"font-semibold"},heading:{color:"#000000",fontSize:"text-2xl",fontFamily:"font-extrabold",fontWeight:800},subheading:{color:"#000000",fontSize:"text-sm",fontFamily:"font-normal",fontWeight:300},buttonText:{color:"#FFFFFF",fontSize:"text-base",fontFamily:"font-semibold",buttonColor:"#1AB6CF"}}),l0=[{label:"Extra Small",value:"text-xs"},{label:"Small",value:"text-sm"},{label:"Base",value:"text-base"},{label:"Large",value:"text-lg"},{label:"Extra Large",value:"text-xl"},{label:"2XL",value:"text-2xl"},{label:"3XL",value:"text-3xl"},{label:"4XL",value:"text-4xl"}],u0=[{label:"Normal",value:"font-normal"},{label:"Medium",value:"font-medium"},{label:"Semi Bold",value:"font-semibold"},{label:"Bold",value:"font-bold"},{label:"Extra Bold",value:"font-extrabold"}];reactExports.useEffect(()=>{t0!=null&&t0.hasContent&&(t0!=null&&t0.content&&r0(t0.content),t0!=null&&t0.styles&&s0(t0==null?void 0:t0.styles))},[t0]),reactExports.useImperativeHandle(e0,()=>({getData:()=>({content:o0,styles:i0,popUpContent:m0()})}));const d0=p0=>{n0(p0)},c0=(p0,g0)=>{r0(A0=>({...A0,[p0]:g0}))},S0=(p0,g0,A0)=>{s0(R0=>({...R0,[p0]:{...R0[p0],[g0]:A0}}))},m0=()=>{const p0=getTrigger(t0);return`
