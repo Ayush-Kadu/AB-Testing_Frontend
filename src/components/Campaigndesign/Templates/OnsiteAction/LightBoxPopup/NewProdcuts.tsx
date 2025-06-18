@@ -1,12 +1,15 @@
-import { useImperativeHandle, forwardRef, useState, useEffect, ForwardedRef } from 'react';
+import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
 import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
 const baseURL = import.meta.env.VITE_API_URL;
 
-const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
-    const { currentTemplate } = props;
+type OfferProps = {
+    currentTemplate: any;
+};
+
+const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState({
         welcomeText: "WELCOME BACK USER",
@@ -97,335 +100,330 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     };
 
     const getScript = () => {
-        try {
-            const trigger = getTrigger(currentTemplate);
-            // Map Tailwind classes to CSS values
-            const fontSizeMap: { [key: string]: string } = {
-                'text-xs': '0.75rem',
-                'text-sm': '0.875rem',
-                'text-base': '1rem',
-                'text-lg': '1.125rem',
-                'text-xl': '1.25rem',
-                'text-2xl': '1.5rem',
-                'text-3xl': '1.875rem',
-                'text-4xl': '2.25rem',
-            };
+        const trigger = getTrigger(currentTemplate);
 
-            const fontWeightMap: { [key: string]: string } = {
-                'font-normal': '400',
-                'font-medium': '500',
-                'font-semibold': '600',
-                'font-bold': '700',
-                'font-extrabold': '800',
-            };
-
-            // Escape content strings to prevent XSS
-            const escapeString = (str: string) => {
-                return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
-            };
-
-            // Get visitor and visit IDs from cookies
-            const getCookieScript = `
-            function getCookie(name) {
-                const nameEQ = name + '=';
-                const ca = document.cookie.split(';');
-                for (let i = 0; i < ca.length; i++) {
-                    let c = ca[i];
-                    while (c.charAt(0) === ' ') c = c.substring(1);
-                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
-                }
-                return null;
-            }
-            
-            var visitorId = getCookie('visitorId');
-            var visitId = getCookie('visitId');
-        `;
-
-            // API call function
-            const postDataScript = `
-            async function postData(body) {
-                fetch('${baseURL}/api/campaign/increase-counter', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(body)
-                })
-                .then(response => response.json())
-                .then(data => console.log(data))
-                .catch(error => console.error('Error:', error));
-            }
-        `;
-
-            return `
+        const scriptData = `
             (function () {
-                try {
-                    ${getCookieScript}
-                    
-                    var popUpShown = false;
-                    var completelyClosed = false;
-                    
-                    // Check localStorage for completely closed state
-                    if (localStorage.getItem('${currentTemplate._id}') === 'true') {
-                        return;
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
                     }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
+                var popUpShown = false;
+                var completelyClosed = false;
+                
+                async function postData(body) {
+                    fetch('${baseURL}/api/campaign/increase-counter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(body)
+                    })
+                    .then(response => response.json())
+                    .then(data => console.log(data))
+                    .catch(error => console.error('Error:', error));
+                }
+
+                function createMiniButton() {
+                    const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.style.cssText = \`
+                        position: fixed;
+                        bottom: 20px;
+                        left: 20px;
+                        display: flex;
+                        align-items: center;
+                        background-color: ${styles.buttonText.buttonColor};
+                        color: ${styles.buttonText.color};
+                        border-radius: 0.5rem;
+                        overflow: hidden;
+                        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                        z-index: 99999998;
+                    \`;
                     
-                    function createMiniButton() {
-                        const miniBtnContainer = document.createElement('div');
-                        miniBtnContainer.style.cssText = \`
-                            position: fixed;
-                            bottom: 20px;
-                            left: 20px;
-                            display: flex;
-                            align-items: center;
-                            background-color: ${styles.buttonText.buttonColor};
-                            color: ${styles.buttonText.color};
-                            border-radius: 0.5rem;
-                            overflow: hidden;
-                            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-                            z-index: 99999998;
-                        \`;
-                        
-                        const miniBtn = document.createElement('button');
-                        miniBtn.textContent = 'Show new products';
-                        miniBtn.style.cssText = \`
-                            font-size: 0.875rem;
-                            font-weight: 500;
-                            padding: 0.5rem 1rem;
-                            border: none;
-                            background: transparent;
-                            color: inherit;
-                            cursor: pointer;
-                        \`;
-                        
-                        const divider = document.createElement('span');
-                        divider.style.cssText = \`
-                            width: 1px;
-                            height: 20px;
-                            background-color: rgba(255,255,255,0.3);
-                        \`;
-                        
-                        const permanentCloseBtn = document.createElement('button');
-                        permanentCloseBtn.innerHTML = '×';
-                        permanentCloseBtn.style.cssText = \`
-                            font-size: 1rem;
-                            font-weight: bold;
-                            padding: 0 0.75rem;
-                            height: 100%;
-                            border: none;
-                            background: transparent;
-                            color: inherit;
-                            cursor: pointer;
-                            display: flex;
-                            align-items: center;
-                        \`;
-                        permanentCloseBtn.title = 'Permanently close';
-                        
-                        miniBtn.onclick = () => {
-                            main();
-                            miniBtnContainer.remove();
-                        };
-                        
-                        permanentCloseBtn.onclick = (e) => {
-                            e.stopPropagation();
-                            completelyClosePopup();
-                            miniBtnContainer.remove();
-                        };
-                        
-                        miniBtnContainer.appendChild(miniBtn);
-                        miniBtnContainer.appendChild(divider);
-                        miniBtnContainer.appendChild(permanentCloseBtn);
-                        document.body.appendChild(miniBtnContainer);
-                    }
+                    const miniBtn = document.createElement('button');
+                    miniBtn.textContent = 'Show new products';
+                    miniBtn.style.cssText = \`
+                        font-size: 0.875rem;
+                        font-weight: 500;
+                        padding: 0.5rem 1rem;
+                        border: none;
+                        background: transparent;
+                        color: inherit;
+                        cursor: pointer;
+                    \`;
                     
-                    function completelyClosePopup() {
-                        completelyClosed = true;
-                        localStorage.setItem('${currentTemplate._id}', 'true');
-                        const overlay = document.querySelector('div[data-popup="true"]');
-                        if (overlay) overlay.remove();
-                        document.body.style.overflow = '';
-                    }
+                    const divider = document.createElement('span');
+                    divider.style.cssText = \`
+                        width: 1px;
+                        height: 20px;
+                        background-color: rgba(255,255,255,0.3);
+                    \`;
                     
-                    function main() {
-                        if (popUpShown || completelyClosed) return;
-                        popUpShown = true;
-                        
-                        // Track popup appearance
-                        fetch('${baseURL}/api/campaign/increase-appear', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                "campaignId": '${currentTemplate._id}',
-                                visitorId, 
-                                visitId
-                            })
+                    const permanentCloseBtn = document.createElement('button');
+                    permanentCloseBtn.innerHTML = '×';
+                    permanentCloseBtn.style.cssText = \`
+                        font-size: 1rem;
+                        font-weight: bold;
+                        padding: 0 0.75rem;
+                        height: 100%;
+                        border: none;
+                        background: transparent;
+                        color: inherit;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                    \`;
+                    permanentCloseBtn.title = 'Permanently close';
+                    
+                    miniBtn.onclick = () => {
+                        main();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    permanentCloseBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        completelyClosePopup();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    miniBtnContainer.appendChild(miniBtn);
+                    miniBtnContainer.appendChild(divider);
+                    miniBtnContainer.appendChild(permanentCloseBtn);
+                    document.body.appendChild(miniBtnContainer);
+                }
+                
+                function completelyClosePopup() {
+                    completelyClosed = true;
+                    localStorage.setItem('${currentTemplate._id}', 'true');
+                    const overlay = document.querySelector('div[data-popup="true"]');
+                    if (overlay) overlay.remove();
+                    document.body.style.overflow = '';
+                }
+                
+                function main() {
+                    if (popUpShown || completelyClosed) return;
+                    popUpShown = true;
+                    
+                    // Track popup appearance
+                    fetch('${baseURL}/api/campaign/increase-appear', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            "campaignId": '${currentTemplate._id}',
+                            visitorId, 
+                            visitId
                         })
-                        .then(response => response.json())
-                        .then(data => console.log(data))
-                        .catch(error => console.error('Error:', error));
-                        
-                        document.body.style.overflow = 'hidden';
-                        const overlay = document.createElement('div');
-                        overlay.setAttribute('data-popup', 'true');
-                        overlay.style.cssText = \`
-                            position: fixed;
-                            top: 0;
-                            left:0;
-                            width: 100vw;
-                            height: 100vh;
-                            background-color: rgba(0, 0, 0, 0.5);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            z-index: 99999999;
-                        \`;
+                    })
+                    .then(response => response.json())
+                    .then(data => console.log(data))
+                    .catch(error => console.error('Error:', error));
 
-                        const container = document.createElement('div');
-                        container.style.cssText = \`
-                            display: flex;
-                            border-radius: 1rem;
-                            width: 90%;
-                            max-width: 600px;
-                            overflow: hidden;
-                            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-                            position: relative;
-                        \`;
+                    document.body.style.overflow = 'hidden';
+                    const overlay = document.createElement('div');
+                    overlay.setAttribute('data-popup', 'true');
+                    overlay.style.cssText = \`
+                        position: fixed;
+                        top: 0;
+                        left:0;
+                        width: 100vw;
+                        height: 100vh;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 99999999;
+                    \`;
 
-                        const leftSection = document.createElement('div');
-                        leftSection.style.cssText = \`
-                            width: 50%;
-                            padding: 2rem;
-                            background-color: #FFFFFF;
-                            display: flex;
-                            flex-direction: column;
-                            justify-content: space-between;
-                        \`;
+                    const container = document.createElement('div');
+                    container.style.cssText = \`
+                        display: flex;
+                        border-radius: 1rem;
+                        width: 90%;
+                        max-width: 600px;
+                        overflow: hidden;
+                        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+                        position: relative;
+                    \`;
 
-                        const welcomeText = document.createElement('div');
-                        welcomeText.style.cssText = \`
-                            color: ${styles.welcomeText.color};
-                            font-size: ${fontSizeMap[styles.welcomeText.fontSize] || '0.875rem'};
-                            font-weight: ${fontWeightMap[styles.welcomeText.fontFamily] || '600'};
-                            text-transform: uppercase;
-                        \`;
-                        welcomeText.textContent = '${escapeString(content.welcomeText)}';
+                    const leftSection = document.createElement('div');
+                    leftSection.style.cssText = \`
+                        width: 50%;
+                        padding: 2rem;
+                        background-color: #FFFFFF;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                    \`;
 
-                        const headline = document.createElement('div');
-                        headline.style.cssText = \`
-                            color: ${styles.heading.color};
-                            font-size: ${fontSizeMap[styles.heading.fontSize] || '1.875rem'};
-                            font-weight: ${fontWeightMap[styles.heading.fontFamily] || styles.heading.fontWeight || '700'};
-                            margin-top: 0.5rem;
-                        \`;
-                        headline.textContent = '${escapeString(content.heading)}';
+                    const welcomeText = document.createElement('div');
+                    welcomeText.style.cssText = \`
+                        color: ${styles.welcomeText.color};
+                        font-size: ${styles.welcomeText.fontSize === 'text-xs' ? '0.75rem' : 
+                                      styles.welcomeText.fontSize === 'text-sm' ? '0.875rem' : 
+                                      styles.welcomeText.fontSize === 'text-base' ? '1rem' : 
+                                      styles.welcomeText.fontSize === 'text-lg' ? '1.125rem' : 
+                                      styles.welcomeText.fontSize === 'text-xl' ? '1.25rem' : 
+                                      styles.welcomeText.fontSize === 'text-2xl' ? '1.5rem' : 
+                                      styles.welcomeText.fontSize === 'text-3xl' ? '1.875rem' : 
+                                      styles.welcomeText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
+                        font-weight: ${styles.welcomeText.fontFamily === 'font-normal' ? '400' : 
+                                      styles.welcomeText.fontFamily === 'font-medium' ? '500' : 
+                                      styles.welcomeText.fontFamily === 'font-semibold' ? '600' : 
+                                      styles.welcomeText.fontFamily === 'font-bold' ? '700' : 
+                                      styles.welcomeText.fontFamily === 'font-extrabold' ? '800' : '600'};
+                        text-transform: uppercase;
+                    \`;
+                    welcomeText.textContent = '${content.welcomeText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
 
-                        const subtext = document.createElement('div');
-                        subtext.style.cssText = \`
-                            color: ${styles.subheading.color};
-                            font-size: ${fontSizeMap[styles.subheading.fontSize] || '1rem'};
-                            font-weight: ${fontWeightMap[styles.subheading.fontFamily] || styles.subheading.fontWeight || '300'};
-                            margin-top: 1rem;
-                            border-top: 1px dashed #E5E7EB;
-                            padding-top: 1rem;
-                        \`;
-                        subtext.textContent = '${escapeString(content.subheading)}';
+                    const headline = document.createElement('div');
+                    headline.style.cssText = \`
+                        color: ${styles.heading.color};
+                        font-size: ${styles.heading.fontSize === 'text-xs' ? '0.75rem' : 
+                                      styles.heading.fontSize === 'text-sm' ? '0.875rem' : 
+                                      styles.heading.fontSize === 'text-base' ? '1rem' : 
+                                      styles.heading.fontSize === 'text-lg' ? '1.125rem' : 
+                                      styles.heading.fontSize === 'text-xl' ? '1.25rem' : 
+                                      styles.heading.fontSize === 'text-2xl' ? '1.5rem' : 
+                                      styles.heading.fontSize === 'text-3xl' ? '1.875rem' : 
+                                      styles.heading.fontSize === 'text-4xl' ? '2.25rem' : '1.875rem'};
+                        font-weight: ${styles.heading.fontFamily === 'font-normal' ? '400' : 
+                                      styles.heading.fontFamily === 'font-medium' ? '500' : 
+                                      styles.heading.fontFamily === 'font-semibold' ? '600' : 
+                                      styles.heading.fontFamily === 'font-bold' ? '700' : 
+                                      styles.heading.fontFamily === 'font-extrabold' ? '800' : styles.heading.fontWeight || '700'};
+                        margin-top: 0.5rem;
+                    \`;
+                    headline.textContent = '${content.heading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
 
-                        const ctaBtn = document.createElement('button');
-                        ctaBtn.textContent = '${escapeString(content.buttonText)}';
-                        ctaBtn.style.cssText = \`
-                            background-color: ${styles.buttonText.buttonColor};
-                            color: ${styles.buttonText.color};
-                            font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'};
-                            font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'};
-                            padding: 0.5rem 1rem;
-                            border-radius: 0.5rem;
-                            border: none;
-                            cursor: pointer;
-                            margin-top: 1.5rem;
-                        \`;
+                    const subtext = document.createElement('div');
+                    subtext.style.cssText = \`
+                        color: ${styles.subheading.color};
+                        font-size: ${styles.subheading.fontSize === 'text-xs' ? '0.75rem' : 
+                                      styles.subheading.fontSize === 'text-sm' ? '0.875rem' : 
+                                      styles.subheading.fontSize === 'text-base' ? '1rem' : 
+                                      styles.subheading.fontSize === 'text-lg' ? '1.125rem' : 
+                                      styles.subheading.fontSize === 'text-xl' ? '1.25rem' : 
+                                      styles.subheading.fontSize === 'text-2xl' ? '1.5rem' : 
+                                      styles.subheading.fontSize === 'text-3xl' ? '1.875rem' : 
+                                      styles.subheading.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
+                        font-weight: ${styles.subheading.fontFamily === 'font-normal' ? '400' : 
+                                      styles.subheading.fontFamily === 'font-medium' ? '500' : 
+                                      styles.subheading.fontFamily === 'font-semibold' ? '600' : 
+                                      styles.subheading.fontFamily === 'font-bold' ? '700' : 
+                                      styles.subheading.fontFamily === 'font-extrabold' ? '800' : styles.subheading.fontWeight || '300'};
+                        margin-top: 1rem;
+                        border-top: 1px dashed #E5E7EB;
+                        padding-top: 1rem;
+                    \`;
+                    subtext.textContent = '${content.subheading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
 
-                        const rightSection = document.createElement('div');
-                        rightSection.style.cssText = \`
-                            width: 50%;
-                            background-image: url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/new_products.jpg");
-                            background-repeat: no-repeat;
-                            background-size: cover;
-                            background-position: center;
-                        \`;
+                    const ctaBtn = document.createElement('button');
+                    ctaBtn.textContent = '${content.buttonText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    ctaBtn.style.cssText = \`
+                        background-color: ${styles.buttonText.buttonColor};
+                        color: ${styles.buttonText.color};
+                        font-size: ${styles.buttonText.fontSize === 'text-xs' ? '0.75rem' : 
+                                      styles.buttonText.fontSize === 'text-sm' ? '0.875rem' : 
+                                      styles.buttonText.fontSize === 'text-base' ? '1rem' : 
+                                      styles.buttonText.fontSize === 'text-lg' ? '1.125rem' : 
+                                      styles.buttonText.fontSize === 'text-xl' ? '1.25rem' : 
+                                      styles.buttonText.fontSize === 'text-2xl' ? '1.5rem' : 
+                                      styles.buttonText.fontSize === 'text-3xl' ? '1.875rem' : 
+                                      styles.buttonText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
+                        font-weight: ${styles.buttonText.fontFamily === 'font-normal' ? '400' : 
+                                      styles.buttonText.fontFamily === 'font-medium' ? '500' : 
+                                      styles.buttonText.fontFamily === 'font-semibold' ? '600' : 
+                                      styles.buttonText.fontFamily === 'font-bold' ? '700' : 
+                                      styles.buttonText.fontFamily === 'font-extrabold' ? '800' : '600'};
+                        padding: 0.5rem 1rem;
+                        border-radius: 0.5rem;
+                        border: none;
+                        cursor: pointer;
+                        margin-top: 1.5rem;
+                    \`;
 
-                        const closeBtn = document.createElement('div');
-                        closeBtn.innerHTML = '×';
-                        closeBtn.style.cssText = \`
-                            position: absolute;
-                            top: 0.75rem;
-                            right: 0.75rem;
-                            font-size: 1.5rem;
-                            cursor: pointer;
-                            color: #6B7280;
-                            z-index: 10;
-                        \`;
+                    const rightSection = document.createElement('div');
+                    rightSection.style.cssText = \`
+                        width: 50%;
+                        background-image: url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/new_products.jpg");
+                        background-repeat: no-repeat;
+                        background-size: cover;
+                        background-position: center;
+                    \`;
 
-                        ${postDataScript}
+                    const closeBtn = document.createElement('div');
+                    closeBtn.innerHTML = '×';
+                    closeBtn.style.cssText = \`
+                        position: absolute;
+                        top: 0.75rem;
+                        right: 0.75rem;
+                        font-size: 1.5rem;
+                        cursor: pointer;
+                        color: #6B7280;
+                        z-index: 10;
+                    \`;
 
-                        closeBtn.onclick = async () => {
-                            const payload = {
-                                campaignId: '${currentTemplate._id}',
-                                buttonValue: closeBtn.textContent,
-                                visitorId, 
-                                visitId
-                            }
-                            
-                            await postData(payload);
-                            document.body.style.overflow = '';
-                            overlay.remove();
-                            popUpShown = false;
-                            createMiniButton();
+                    closeBtn.onclick = async () => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
                         };
-
-                        ctaBtn.addEventListener('click', async() => {
-                            const payload = {
-                                campaignId: '${currentTemplate._id}',
-                                buttonValue: ctaBtn.textContent,
-                                visitorId, 
-                                visitId
-                            }
-                            
-                            await postData(payload);
                         
-                            document.body.style.overflow = '';
-                            overlay.remove();
-                            popUpShown = false;
-                        });
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                        createMiniButton();
+                    };
 
-                        leftSection.appendChild(welcomeText);
-                        leftSection.appendChild(headline);
-                        leftSection.appendChild(subtext);
-                        leftSection.appendChild(ctaBtn);
-                        container.appendChild(leftSection);
-                        container.appendChild(rightSection);
-                        container.appendChild(closeBtn);
-                        overlay.appendChild(container);
-                        document.body.appendChild(overlay);
-                    }
+                    ctaBtn.addEventListener('click', async() => {
+                        const payload = {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData(payload);
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                    });
 
-                    if (document.readyState === 'loading') {
-                        document.addEventListener('DOMContentLoaded', function () {
-                            ${trigger}
-                        });
-                    } else {
+                    leftSection.appendChild(welcomeText);
+                    leftSection.appendChild(headline);
+                    leftSection.appendChild(subtext);
+                    leftSection.appendChild(ctaBtn);
+                    container.appendChild(leftSection);
+                    container.appendChild(rightSection);
+                    container.appendChild(closeBtn);
+                    overlay.appendChild(container);
+                    document.body.appendChild(overlay);
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function () {
                         ${trigger}
-                    }
-                } catch (error) {
-                    console.error('Popup initialization failed:', error);
+                    });
+                } else {
+                    ${trigger}
                 }
             })();
         `;
-        } catch (error) {
-            console.error('Error generating popup script:', error);
-            return '';
-        }
+        return scriptData;
     };
 
     return (
@@ -502,7 +500,6 @@ const NewProducts = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                         </div>
                     </div>
                 </div>
-
             </WireFrame>
             <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
                 <EditorPanel
