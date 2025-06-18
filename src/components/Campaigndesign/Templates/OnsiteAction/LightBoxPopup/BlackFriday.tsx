@@ -189,7 +189,6 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
                     container.appendChild(subtext);
-                    container.appendChild(secondaryButton);
                     container.appendChild(ctaBtn);
                     container.appendChild(closeBtn);
                     overlay.appendChild(container);
