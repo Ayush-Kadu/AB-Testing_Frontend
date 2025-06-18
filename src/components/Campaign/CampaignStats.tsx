@@ -60,13 +60,13 @@ const CampaignInsights: React.FC = () => {
         // Generate dynamic campaign data
         const dynamicData: CampaignInsight[] = [
           {
-            id: 'closes',
-            title: 'Campaign Closes',
-            value: closeCount,
-            percentage: totalInteractions > 0 ? Math.round((closeCount / totalInteractions) * 100) : 0,
-            icon: <X className="w-6 h-6" />,
-            color: 'bg-red-500',
-            description: 'Users who closed the campaign'
+            id: 'appearances',
+            title: 'Total Appearances',
+            value: appearances,
+            percentage: 100,
+            icon: <Eye className="w-6 h-6" />,
+            color: 'bg-green-500',
+            description: 'Times campaign was shown to users'
           },
           {
             id: 'other-clicks',
@@ -78,13 +78,13 @@ const CampaignInsights: React.FC = () => {
             description: 'Users who clicked action buttons'
           },
           {
-            id: 'appearances',
-            title: 'Total Appearances',
-            value: appearances,
-            percentage: 100,
-            icon: <Eye className="w-6 h-6" />,
-            color: 'bg-green-500',
-            description: 'Times campaign was shown to users'
+            id: 'closes',
+            title: 'Campaign Closes',
+            value: closeCount,
+            percentage: totalInteractions > 0 ? Math.round((closeCount / totalInteractions) * 100) : 0,
+            icon: <X className="w-6 h-6" />,
+            color: 'bg-red-500',
+            description: 'Users who closed the campaign'
           },
           {
             id: 'convergence',
