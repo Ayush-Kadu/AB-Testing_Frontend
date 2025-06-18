@@ -119,10 +119,11 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                 var visitId = getCookie('visitId');
                 var popUpShown = false;
                 var completelyClosed = false;
+                var sessionShown = false;
                 
-                async function postData(body) {
+                async function postData(endpoint, body) {
                     try {
-                        const response = await fetch('${baseURL}/api/campaign/increase-counter', {
+                        const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -213,27 +214,20 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
                 }
-                
-                async function trackPopupAction(actionType, buttonValue = null) {
-                    try {
-                        await postData({
-                            campaignId: '${currentTemplate._id}',
-                            actionType,
-                            buttonValue,
-                            visitorId, 
-                            visitId
-                        });
-                    } catch (error) {
-                        console.error('Tracking error:', error);
-                    }
-                }
     
                 function main() {
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
                     
-                    // Track popup appearance
-                    trackPopupAction('appear');
+                    // Track popup appearance only once per session
+                    if (!sessionShown) {
+                        postData('increase-appear', {
+                            campaignId: '${currentTemplate._id}',
+                            visitorId, 
+                            visitId
+                        });
+                        sessionShown = true;
+                    }
     
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
@@ -325,29 +319,41 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
     
-                    // Close button handler
                     closeBtn.onclick = async (e) => {
                         e.stopPropagation();
-                        await trackPopupAction('close', '✕');
+                        await postData('increase-counter', {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        });
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
                         createMiniButton();
                     };
     
-                    // Secondary button handler
                     secondaryButton.onclick = async (e) => {
                         e.stopPropagation();
-                        await trackPopupAction('click', secondaryButton.textContent);
+                        await postData('increase-counter', {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: secondaryButton.textContent,
+                            visitorId, 
+                            visitId
+                        });
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
                     };
     
-                    // Primary button handler
                     ctaBtn.onclick = async (e) => {
                         e.stopPropagation();
-                        await trackPopupAction('click', ctaBtn.textContent);
+                        await postData('increase-counter', {
+                            campaignId: '${currentTemplate._id}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        });
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
