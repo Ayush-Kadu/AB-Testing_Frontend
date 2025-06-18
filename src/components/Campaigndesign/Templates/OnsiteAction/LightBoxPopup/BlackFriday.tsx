@@ -117,7 +117,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     overlay.style.alignItems = 'center';
                     overlay.style.justifyContent = 'center';
                     overlay.style.zIndex = '99999999';
-
+    
                     const container = document.createElement('div');
                     container.style.backgroundImage = 'url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/693e81f12d39ec28b2f3fc913a47acfaddb7ac70.jpg")';
                     container.style.backgroundRepeat = 'no-repeat';
@@ -131,7 +131,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     container.style.position = 'relative';
                     container.style.overflow = 'hidden';
                     container.style.boxShadow = '0 0 20px rgba(0, 0, 0, 0.3)';
-
+    
                     const paintHeading = document.createElement('div');
                     paintHeading.style.whiteSpace = 'pre-wrap';
                     paintHeading.style.color = '${styles.paintHeading.color}';
@@ -144,7 +144,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     paintHeading.style.backgroundSize = 'cover';
                     paintHeading.style.backgroundPosition = 'center';
                     paintHeading.innerHTML = '${content.paintHeading}';
-
+    
                     const headline = document.createElement('div');
                     headline.style.whiteSpace = 'pre-wrap';
                     headline.style.color = '${styles.heading.color}';
@@ -152,14 +152,27 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     headline.style.fontFamily = '${styles.heading.fontFamily === 'custom-bernard' ? 'Bernard MT Condensed, sans-serif' : 'inherit'}';
                     headline.style.marginBottom = '1rem';
                     headline.innerHTML = '${content.heading}';
-
+    
                     const subtext = document.createElement('div');
                     subtext.style.color = '${styles.subheading.color}';
                     subtext.style.fontSize = '1rem';
                     subtext.style.fontFamily = 'Poppins, sans-serif';
                     subtext.style.marginBottom = '1.5rem';
                     subtext.textContent = '${content.subheading}';
-
+    
+                    const secondaryButton = document.createElement('button');
+                    secondaryButton.textContent = '${content.secondaryButtonText}';
+                    secondaryButton.style.backgroundColor = 'transparent';
+                    secondaryButton.style.color = '${styles.secondaryButtonText.color}';
+                    secondaryButton.style.fontSize = '1rem';
+                    secondaryButton.style.fontWeight = '600';
+                    secondaryButton.style.padding = '0.75rem 1.5rem';
+                    secondaryButton.style.borderRadius = '0.5rem';
+                    secondaryButton.style.border = '2px solid #5CE1E6';
+                    secondaryButton.style.cursor = 'pointer';
+                    secondaryButton.style.width = '100%';
+                    secondaryButton.style.marginBottom = '1rem';
+    
                     const ctaBtn = document.createElement('button');
                     ctaBtn.textContent = '${content.buttonText}';
                     ctaBtn.style.backgroundColor = '#5CE1E6';
@@ -171,7 +184,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     ctaBtn.style.border = 'none';
                     ctaBtn.style.cursor = 'pointer';
                     ctaBtn.style.width = '100%';
-
+    
                     const closeBtn = document.createElement('div');
                     closeBtn.innerHTML = '×';
                     closeBtn.style.position = 'absolute';
@@ -180,22 +193,23 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#fff';
-
+    
                     closeBtn.onclick = () => {
                         document.body.style.overflow = '';
                         overlay.remove();
                     };
-
+    
                     container.appendChild(paintHeading);
                     container.appendChild(headline);
                     container.appendChild(subtext);
+                    container.appendChild(secondaryButton);
                     container.appendChild(ctaBtn);
                     container.appendChild(closeBtn);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
                     popUpShown = true;
                 }
-
+    
                 if (document.readyState === 'loading') {
                     document.addEventListener('DOMContentLoaded', function () {
                         ${trigger}
