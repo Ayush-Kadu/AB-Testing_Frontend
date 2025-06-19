@@ -3,6 +3,7 @@ import { X, MousePointer, Eye, TrendingUp } from 'lucide-react'; // Added Trendi
 import { useParams } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
 import BackButton from '../common/BackButton';
+import { useNavigate } from "react-router-dom";
 
 interface ButtonStat {
   _id: string;
@@ -22,39 +23,47 @@ interface CampaignInsight {
 }
 
 const CampaignInsights: React.FC = () => {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [buttonStats, setButtonStats] = useState<ButtonStat[]>([]);
   const [totalAppearances, setTotalAppearances] = useState(0);
   const [campaignData, setCampaignData] = useState<any[]>([]);
   const [campaignName, setCampaignName] = useState<any>('');
+  const [totalConversion, setTotalConversion] = useState(0);
 
   const fetchCampaign = async () => {
     try {
-      const res: any = await apiCall.get(`/campaign/campaign-stat/${id}`);
-      if (res.success) {
-        setButtonStats(res.data);
+      // Make both API calls in parallel
+      const [conversionResponse, campaignResponse]: [any, any] = await Promise.all([
+        apiCall.get(`/campaign/total/conversions`),
+        apiCall.get(`/campaign/campaign-stat/${id}`)
+      ]);
+
+      if (campaignResponse.success) {
+        setButtonStats(campaignResponse.data);
+        setTotalConversion(conversionResponse.total);
 
         // Calculate total appearances (should be the same for all buttons)
-        const appearances = res.data.length > 0 ? res.data[0].totalAppearances : 0;
-        const name = res.data.length > 0 ? res.data[0].campaignName : '';
+        const appearances = campaignResponse.data.length > 0 ? campaignResponse.data[0].totalAppearances : 0;
+        const name = campaignResponse.data.length > 0 ? campaignResponse.data[0].campaignName : '';
         setTotalAppearances(appearances);
         setCampaignName(name);
 
         // Calculate total closes (✕ button)
-        const closeStat = res.data.find((btn: ButtonStat) => btn._id === '✕');
+        const closeStat = campaignResponse.data.find((btn: ButtonStat) => btn._id === '✕');
         const closeCount = closeStat ? closeStat.clickCount : 0;
 
         // Calculate other button clicks
-        const otherClicks = res.data
+        const otherClicks = campaignResponse.data
           .filter((btn: ButtonStat) => btn._id !== '✕')
           .reduce((sum: number, btn: ButtonStat) => sum + btn.clickCount, 0);
 
         // Calculate total interactions
         const totalInteractions = closeCount + otherClicks;
 
-        // Calculate conversion rate
+        // Calculate conversion rate using the conversionResponse we got first
         const conversionRate = totalInteractions > 0
-          ? ((otherClicks / totalInteractions) * 100).toFixed(1)
+          ? ((conversionResponse.total / totalInteractions) * 100).toFixed(1)
           : '0.0';
 
         // Generate dynamic campaign data
@@ -127,7 +136,24 @@ const CampaignInsights: React.FC = () => {
             <>
               <div className="grid grid-cols-2 gap-6 mb-8">
                 {campaignData.map((insight) => (
-                  <div key={insight.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                  <div
+                    key={insight.id}
+                    className={`bg-white rounded-lg shadow-md p-6 ${insight.id !== 'convergence' ? 'hover:shadow-lg transition-shadow cursor-pointer' : 'cursor-default'
+                      }`}
+                    onClick={() => {
+                      // Only make clickable if not the "convergence" card
+                      if (insight.id !== 'convergence') {
+                        if (insight.id === 'appearances') {
+                          navigate(`/campaign/${id}/activity/appearances`);
+                        } else if (insight.id === 'other-clicks') {
+                          navigate(`/campaign/${id}/activity/clicks`);
+                        } else if (insight.id === 'closes') {
+                          navigate(`/campaign/${id}/activity/closes`);
+                        }
+                      }
+                    }}
+                  >
+                    {/* Rest of the card content remains the same */}
                     <div className="flex items-center justify-between mb-4">
                       <div className={`${insight.color} text-white p-3 rounded-lg`}>
                         {insight.icon}
@@ -180,7 +206,7 @@ const CampaignInsights: React.FC = () => {
                   <div className="text-center p-4 bg-gray-50 rounded-lg">
                     <div className="text-2xl font-bold text-purple-600">
                       {totalInteractions > 0
-                        ? ((campaignData.find(item => item.id === 'other-clicks')?.value! / totalInteractions) * 100).toFixed(1) + '%'
+                        ? ((totalConversion / totalInteractions) * 100).toFixed(1) + '%'
                         : '0%'}
                     </div>
                     <div className="text-sm text-gray-600">Conversion Rate</div>

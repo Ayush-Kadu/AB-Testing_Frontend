@@ -5,6 +5,8 @@ import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
+import { Typography } from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<any>([]);
@@ -361,6 +363,32 @@ const TemplateTable: React.FC = () => {
                                                 Use <ArrowRight size={16} className="ml-1" />
                                             </button>
                                         )}
+                                    </div>
+
+                                </div>
+                                <div className="mt-6 ml-2 mr-2">
+                                    <Typography variant="subtitle1" className="font-bold mb-2">
+                                        Tracking Parameters:
+                                    </Typography>
+
+                                    <div className="grid gap-3 text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
+                                        {/* Core Limits */}
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                            <span>Total Appearances</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                            <span>Button Clicks</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                            <span>Campaign Closes</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                            <span>Conversion Rate</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

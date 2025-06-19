@@ -59,6 +59,7 @@ import TemplateTableUser from "./components/Templates/TemplateTableUser";
 import InvoiceTable from "./components/Invoice/Invoice";
 import CampaignStat from "./pages/TempalateStat/TemplateStat";
 import TemplatesTablesUsers from "./pages/Templates/TemplateTableUsers";
+import CampaignActivityDetail from "./pages/TempalateStat/CampaignActivityDetail";
 
 
 export default function App() {
@@ -134,6 +135,7 @@ export default function App() {
           <Route index path="/campaign-details/:id" element={<Auth><CampaignDetails /></Auth>} />
           <Route index path="/campaign/triggers/:id" element={<Auth><CampaignTriggers /></Auth>} />
           <Route index path="/campaign/stat/:id" element={<Auth><CampaignStat /></Auth>} />
+          <Route index path="/campaign/:id/activity/:type" element={<Auth><CampaignActivityDetail /></Auth>} />
 
 
           <Route index path="/segment" element={<SegmentPage />} />
