@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
-import { X, Eye, MousePointer } from 'lucide-react';
+import { X, Eye, MousePointer, TrendingUp } from 'lucide-react';
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import { Tooltip, TablePagination } from "@mui/material";
 
@@ -9,6 +9,11 @@ interface Activity {
   id: string;
   visitorId: string;
   visitId: string;
+  product_name: string;
+  conversion_key: string;
+  Conversion_value: number;
+  currency: string;
+  conversion_date: string;
   createdAt: string;
   buttonValue?: string;
 }
@@ -40,6 +45,12 @@ const CampaignActivityDetail: React.FC = () => {
       icon: <X className="w-5 h-5" />,
       color: 'text-red-500',
       endpoint: 'closes'
+    },
+    conversions: {
+      title: 'Conversions',
+      icon: <TrendingUp className="w-5 h-5" />,
+      color: 'text-purple-500',
+      endpoint: 'conversions'
     }
   };
 
@@ -132,6 +143,31 @@ const CampaignActivityDetail: React.FC = () => {
                       <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
                         Visit id
                       </th>
+                      {(type === 'conversions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Product Name
+                        </th>
+                      )}
+                      {(type === 'conversions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Conversion Key
+                        </th>
+                      )}
+                      {(type === 'conversions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Conversion Value
+                        </th>
+                      )}
+                      {(type === 'conversions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Currency
+                        </th>
+                      )}
+                      {(type === 'conversions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Conversion Date
+                        </th>
+                      )}
                       {(type === 'clicks' || type === 'closes') && (
                         <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
                           Button Value
@@ -155,6 +191,31 @@ const CampaignActivityDetail: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {activity.visitId || 'N/A'}
                           </td>
+                          {(type === 'conversions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.product_name || 'N/A'}
+                            </td>
+                          )}
+                          {(type === 'conversions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.conversion_key || 'N/A'}
+                            </td>
+                          )}
+                          {(type === 'conversions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.Conversion_value || 'N/A'}
+                            </td>
+                          )}
+                          {(type === 'conversions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.currency || 'N/A'}
+                            </td>
+                          )}
+                          {(type === 'conversions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.conversion_date || 'N/A'}
+                            </td>
+                          )}
                           {(type === 'clicks' || type === 'closes') && (
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {activity.buttonValue || 'N/A'}

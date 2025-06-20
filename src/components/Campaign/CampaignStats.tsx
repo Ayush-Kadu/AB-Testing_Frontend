@@ -35,13 +35,13 @@ const CampaignInsights: React.FC = () => {
     try {
       // Make both API calls in parallel
       const [conversionResponse, campaignResponse]: [any, any] = await Promise.all([
-        apiCall.get(`/campaign/total/conversions`),
+        apiCall.get(`/campaign/total/conversions/${id}`),
         apiCall.get(`/campaign/campaign-stat/${id}`)
       ]);
 
       if (campaignResponse.success) {
         setButtonStats(campaignResponse.data);
-        setTotalConversion(conversionResponse.total);
+        setTotalConversion(conversionResponse.totals.conversions);
 
         // Calculate total appearances (should be the same for all buttons)
         const appearances = campaignResponse.data.length > 0 ? campaignResponse.data[0].totalAppearances : 0;
@@ -60,11 +60,12 @@ const CampaignInsights: React.FC = () => {
 
         // Calculate total interactions
         const totalInteractions = closeCount + otherClicks;
+        console.log('totalInteractions: ', totalInteractions);
 
         // Calculate conversion rate using the conversionResponse we got first
-        const conversionRate = totalInteractions > 0
-          ? ((conversionResponse.total / totalInteractions) * 100).toFixed(1)
-          : '0.0';
+        // const conversionRate = totalInteractions > 0
+        //   ? ((conversionResponse.totals.conversions / appearances) * 100).toFixed(1)
+        //   : '0.0';
 
         // Generate dynamic campaign data
         const dynamicData: CampaignInsight[] = [
@@ -97,11 +98,11 @@ const CampaignInsights: React.FC = () => {
           },
           {
             id: 'convergence',
-            title: 'Conversion Rate',
-            value: `${conversionRate}%`, // Display as percentage string
+            title: 'Total Conversions',
+            value: `${conversionResponse.totals.conversions}`, // Display as percentage string
             icon: <TrendingUp className="w-6 h-6" />,
             color: 'bg-purple-500',
-            description: 'Percentage of interactions resulting in button clicks'
+            description: 'Total conversions of users'
           }
         ];
 
@@ -138,19 +139,20 @@ const CampaignInsights: React.FC = () => {
                 {campaignData.map((insight) => (
                   <div
                     key={insight.id}
-                    className={`bg-white rounded-lg shadow-md p-6 ${insight.id !== 'convergence' ? 'hover:shadow-lg transition-shadow cursor-pointer' : 'cursor-default'
-                      }`}
+                    className={'bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer'}
                     onClick={() => {
                       // Only make clickable if not the "convergence" card
-                      if (insight.id !== 'convergence') {
-                        if (insight.id === 'appearances') {
-                          navigate(`/campaign/${id}/activity/appearances`);
-                        } else if (insight.id === 'other-clicks') {
-                          navigate(`/campaign/${id}/activity/clicks`);
-                        } else if (insight.id === 'closes') {
-                          navigate(`/campaign/${id}/activity/closes`);
-                        }
+                      // if (insight.id !== 'convergence') {
+                      if (insight.id === 'appearances') {
+                        navigate(`/campaign/${id}/activity/appearances`);
+                      } else if (insight.id === 'other-clicks') {
+                        navigate(`/campaign/${id}/activity/clicks`);
+                      } else if (insight.id === 'closes') {
+                        navigate(`/campaign/${id}/activity/closes`);
+                      } else if (insight.id === 'convergence') {
+                        navigate(`/campaign/${id}/activity/conversions`);
                       }
+                      // }
                     }}
                   >
                     {/* Rest of the card content remains the same */}
@@ -206,7 +208,7 @@ const CampaignInsights: React.FC = () => {
                   <div className="text-center p-4 bg-gray-50 rounded-lg">
                     <div className="text-2xl font-bold text-purple-600">
                       {totalInteractions > 0
-                        ? ((totalConversion / totalInteractions) * 100).toFixed(1) + '%'
+                        ? ((totalConversion / totalAppearances) * 100).toFixed(1) + '%'
                         : '0%'}
                     </div>
                     <div className="text-sm text-gray-600">Conversion Rate</div>
