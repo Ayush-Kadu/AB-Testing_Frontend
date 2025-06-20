@@ -6,6 +6,9 @@ import { useLocation } from "react-router-dom";
 import Me from "../../services/authServices";
 import { Country, State, City } from "country-state-city";
 
+const BUSINESS_COUNTRY = "India";
+const BUSINESS_STATE = "Haryana";
+
 declare global {
     interface Window {
         Razorpay: any;
@@ -18,6 +21,7 @@ const CheckoutForm: React.FC = () => {
     const [countryOptions, setCountryOptions] = useState<any[]>([]);
     const [stateOptions, setStateOptions] = useState<any[]>([]);
     const [cityOptions, setCityOptions] = useState<any[]>([]);
+    const [gstRates, setGstRates] = useState<any>(null); // Add state for dynamic GST rates
 
     const location = useLocation();
     const checkoutData = location.state || {};
@@ -30,9 +34,59 @@ const CheckoutForm: React.FC = () => {
     const basePrice = parseFloat(checkoutData.totalPayPrice || 0);
     const inrValueData = parseFloat(userData?.adminSettingData?.[0]?.InrValue);
     const totalInrPrice = parseFloat((basePrice * inrValueData).toFixed(2));
-    const gst = parseFloat((totalInrPrice * 0.18).toFixed(2));
-    const totalPrice = parseFloat((totalInrPrice + gst).toFixed(2));
+    // Modified GST calculation function to use dynamic rates
+    const calculateGST = (baseAmount: number, country: string, state: string) => {
+        if (!gstRates) {
+            return {
+                gst: 0,
+                breakdown: { cgst: 0, sgst: 0, igst: 0 },
+                percentages: { cgst: 0, sgst: 0, igst: 0 }
+            };
+        }
 
+        if (country === BUSINESS_COUNTRY) {
+            if (state === BUSINESS_STATE) {
+                // Intra-state (CGST + SGST)
+                const cgstRate = gstRates.intra_state_tax.cgst;
+                const sgstRate = gstRates.intra_state_tax.sgst;
+                const cgst = +(baseAmount * (cgstRate / 100)).toFixed(2);
+                const sgst = +(baseAmount * (sgstRate / 100)).toFixed(2);
+
+                return {
+                    gst: cgst + sgst,
+                    breakdown: { cgst, sgst, igst: 0 },
+                    percentages: { cgst: cgstRate, sgst: sgstRate, igst: 0 }
+                };
+            } else {
+                // Inter-state (IGST)
+                const igstRate = gstRates.inter_state_tax.igst;
+                const igst = +(baseAmount * (igstRate / 100)).toFixed(2);
+
+                return {
+                    gst: igst,
+                    breakdown: { cgst: 0, sgst: 0, igst },
+                    percentages: { cgst: 0, sgst: 0, igst: igstRate }
+                };
+            }
+        } else {
+            // International (no GST)
+            return {
+                gst: 0,
+                breakdown: { cgst: 0, sgst: 0, igst: 0 },
+                percentages: { cgst: 0, sgst: 0, igst: 0 }
+            };
+        }
+    };
+
+    // Use the GST calculation here
+    const { gst, breakdown, percentages } = calculateGST(
+        totalInrPrice,
+        watch("country") || userData.country || "",
+        watch("state") || userData.state || ""
+    );
+
+    const totalPrice = parseFloat((totalInrPrice + gst).toFixed(2));
+    const roundOfAmount = Math.round(totalPrice);
     useEffect(() => {
         const countries = Country.getAllCountries();
         setCountryOptions(countries);
@@ -43,6 +97,11 @@ const CheckoutForm: React.FC = () => {
             try {
                 const user: any = await Me();
                 setUserData(user.user);
+
+                // Set the dynamic GST rates from API
+                if (user.user?.adminSettingData?.[0]?.gstSettings) {
+                    setGstRates(user.user.adminSettingData[0].gstSettings);
+                }
 
                 const userCountry = Country.getAllCountries().find(
                     c => c.name === user.user.country
@@ -117,7 +176,7 @@ const CheckoutForm: React.FC = () => {
         try {
             const response: any = await apiCall.post("/payment/create-order", {
                 name: checkoutData.plan,
-                amount: totalPrice,
+                amount: roundOfAmount,
                 currency: "INR",
                 customer_name: data.name,
                 customer_email: data.email,
@@ -133,7 +192,14 @@ const CheckoutForm: React.FC = () => {
                 noOfCampaign: checkoutData.no_of_campaign,
                 noOfVisitors: checkoutData.no_of_visitors,
                 emailLimit: checkoutData.email_limit,
-                SMSLimit: checkoutData.SMS_limit
+                SMSLimit: checkoutData.SMS_limit,
+                gst_details: {
+                    is_same_country: data.country === BUSINESS_COUNTRY,
+                    is_same_state: data.state === BUSINESS_STATE,
+                    gst_amount: gst,
+                    gst_breakdown: breakdown,
+                    gst_percentages: percentages
+                }
             });
 
             const options = {
@@ -348,14 +414,30 @@ const CheckoutForm: React.FC = () => {
                             <span>Base Price</span>
                             <span>₹ {totalInrPrice.toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between mb-2">
-                            <span>GST (18%)</span>
-                            <span>₹ {gst.toFixed(2)}</span>
-                        </div>
+
+                        {/* Updated GST display based on location */}
+                        {watch("country") === BUSINESS_COUNTRY && watch("state") === BUSINESS_STATE ? (
+                            <>
+                                <div className="flex justify-between mb-2">
+                                    <span>CGST (9%)</span>
+                                    <span>₹ {breakdown.cgst.toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between mb-2">
+                                    <span>SGST (9%)</span>
+                                    <span>₹ {breakdown.sgst.toFixed(2)}</span>
+                                </div>
+                            </>
+                        ) : watch("country") === BUSINESS_COUNTRY ? (
+                            <div className="flex justify-between mb-2">
+                                <span>IGST (18%)</span>
+                                <span>₹ {breakdown.igst.toFixed(2)}</span>
+                            </div>
+                        ) : null}
+
                         <div className="border-t border-gray-300 mt-4 pt-4">
                             <div className="flex justify-between font-bold">
                                 <span>Total</span>
-                                <span>₹ {totalPrice.toFixed(2)}</span>
+                                <span>₹ {roundOfAmount.toFixed(2)}</span>
                             </div>
                         </div>
                     </div>
