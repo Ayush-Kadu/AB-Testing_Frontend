@@ -419,17 +419,17 @@ const CheckoutForm: React.FC = () => {
                         {watch("country") === BUSINESS_COUNTRY && watch("state") === BUSINESS_STATE ? (
                             <>
                                 <div className="flex justify-between mb-2">
-                                    <span>CGST (9%)</span>
+                                    <span>CGST {percentages.cgst}%</span>
                                     <span>₹ {breakdown.cgst.toFixed(2)}</span>
                                 </div>
                                 <div className="flex justify-between mb-2">
-                                    <span>SGST (9%)</span>
+                                    <span>SGST {percentages.sgst}%</span>
                                     <span>₹ {breakdown.sgst.toFixed(2)}</span>
                                 </div>
                             </>
                         ) : watch("country") === BUSINESS_COUNTRY ? (
                             <div className="flex justify-between mb-2">
-                                <span>IGST (18%)</span>
+                                <span>IGST {percentages.igst}%</span>
                                 <span>₹ {breakdown.igst.toFixed(2)}</span>
                             </div>
                         ) : null}
