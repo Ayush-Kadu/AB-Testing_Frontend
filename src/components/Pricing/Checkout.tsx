@@ -39,8 +39,8 @@ const CheckoutForm: React.FC = () => {
         if (!gstRates) {
             return {
                 gst: 0,
-                breakdown: { cgst: 0, sgst: 0, igst: 0 },
-                percentages: { cgst: 0, sgst: 0, igst: 0 }
+                breakdown: { cgst: 0, sgst: 0, igst: 0, international_gst: 0 },
+                percentages: { cgst: 0, sgst: 0, igst: 0, international_gst: 0 }
             };
         }
 
@@ -54,8 +54,8 @@ const CheckoutForm: React.FC = () => {
 
                 return {
                     gst: cgst + sgst,
-                    breakdown: { cgst, sgst, igst: 0 },
-                    percentages: { cgst: cgstRate, sgst: sgstRate, igst: 0 }
+                    breakdown: { cgst, sgst, igst: 0, international_gst: 0 },
+                    percentages: { cgst: cgstRate, sgst: sgstRate, igst: 0, international_gst: 0 }
                 };
             } else {
                 // Inter-state (IGST)
@@ -64,16 +64,19 @@ const CheckoutForm: React.FC = () => {
 
                 return {
                     gst: igst,
-                    breakdown: { cgst: 0, sgst: 0, igst },
-                    percentages: { cgst: 0, sgst: 0, igst: igstRate }
+                    breakdown: { cgst: 0, sgst: 0, igst, international_gst: 0 },
+                    percentages: { cgst: 0, sgst: 0, igst: igstRate, international_gst: 0 }
                 };
             }
         } else {
-            // International (no GST)
+            // International (1% GST as per your settings)
+            const internationalGstRate = gstRates.International_tax.gst;
+            const internationalGst = +(baseAmount * (internationalGstRate / 100)).toFixed(2);
+
             return {
-                gst: 0,
-                breakdown: { cgst: 0, sgst: 0, igst: 0 },
-                percentages: { cgst: 0, sgst: 0, igst: 0 }
+                gst: internationalGst,
+                breakdown: { cgst: 0, sgst: 0, igst: 0, international_gst: internationalGst },
+                percentages: { cgst: 0, sgst: 0, igst: 0, international_gst: internationalGstRate }
             };
         }
     };
@@ -432,7 +435,13 @@ const CheckoutForm: React.FC = () => {
                                 <span>IGST {percentages.igst}%</span>
                                 <span>₹ {breakdown.igst.toFixed(2)}</span>
                             </div>
-                        ) : null}
+                        ) : (
+                            <div className="flex justify-between mb-2">
+                                <span>GST {percentages.international_gst}%</span>
+                                <span>₹ {breakdown.international_gst.toFixed(2)}</span>
+                            </div>
+                        )}
+
 
                         <div className="border-t border-gray-300 mt-4 pt-4">
                             <div className="flex justify-between font-bold">
