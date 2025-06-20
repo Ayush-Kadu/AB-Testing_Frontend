@@ -30,6 +30,9 @@ type GSTSettingsFormValues = {
         cgst: number;
         igst: number;
     };
+    International_tax: {
+        gst: number;
+    };
 };
 
 const AdminSettingUI: React.FC = () => {
@@ -88,6 +91,11 @@ const AdminSettingUI: React.FC = () => {
                         cgst: adminData[0].gstSettings.inter_state_tax?.cgst || 0,
                         igst: adminData[0].gstSettings.inter_state_tax?.igst || 0
                     });
+
+                    gstForm.setValue("International_tax", {
+                        gst: adminData[0].gstSettings.International_tax?.gst || 0
+                    });
+
                 } else {
                     // Set default values if no GST settings exist
                     gstForm.setValue("intra_state_tax", {
@@ -100,6 +108,10 @@ const AdminSettingUI: React.FC = () => {
                         sgst: 0,
                         cgst: 0,
                         igst: 0
+                    });
+
+                    gstForm.setValue("International_tax", {
+                        gst: 0
                     });
                 }
 
@@ -179,7 +191,8 @@ const AdminSettingUI: React.FC = () => {
         try {
             await apiCall.post("adminSeting/update-gst-settings", {
                 intra_state_tax: data.intra_state_tax,
-                inter_state_tax: data.inter_state_tax
+                inter_state_tax: data.inter_state_tax,
+                International_tax: data.International_tax
             });
 
             toast.success("GST settings updated successfully.");
@@ -294,6 +307,32 @@ const AdminSettingUI: React.FC = () => {
                     <form onSubmit={gstForm.handleSubmit(saveGSTSettings)} className="space-y-6">
                         {/* International Tax */}
                         <div className="border p-4 rounded-lg">
+                            <h4 className="text-lg font-medium mb-3 text-gray-700">International Tax</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium">GST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        {...gstForm.register("International_tax.gst", {
+                                            required: "SGST is required",
+                                            valueAsNumber: true,
+                                            min: 0,
+                                            max: 100
+                                        })}
+                                        className="w-full p-2 border rounded"
+                                    />
+                                    {gstForm.formState.errors.International_tax?.gst && (
+                                        <p className="text-red-500 text-sm">
+                                            {gstForm.formState.errors.International_tax.gst.message}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Intra State Tax */}
+                        <div className="border p-4 rounded-lg">
                             <h4 className="text-lg font-medium mb-3 text-gray-700">Intra State Tax</h4>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
@@ -356,7 +395,7 @@ const AdminSettingUI: React.FC = () => {
                             </div>
                         </div>
 
-                        {/* Intra State Tax */}
+                        {/* Inter State Tax */}
                         <div className="border p-4 rounded-lg">
                             <h4 className="text-lg font-medium mb-3 text-gray-700">Inter State Tax</h4>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
