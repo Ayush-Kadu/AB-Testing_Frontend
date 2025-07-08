@@ -1,0 +1,433 @@
+export const getFilterScript = (filters: any = [])=>{
+
+    const cookieFilter = ["visitorId", "urlpt_landing_page", "_fbc", "_fbp", "urlpt_original_ref"]
+    const paramsFilter = [
+        'utm_source', 'utm_medium', 'utm_campaign',
+        'utm_term', 'utm_content', 'utm_device',
+        'utm_devicemodel'
+    ]
+    const firstTouchUTM = [
+        'first_utm_source', 'first_utm_medium', 'first_utm_campaign',
+        'first_utm_term', 'first_utm_content', 'first_utm_device',
+        'first_utm_devicemodel', 'fbclid', 'msclkid', 'gclid'
+    ]
+
+    const locationFilter = [
+        'country', 'state', 'city'
+    ]
+    const cookieKey: any = {
+        "visitorId" : 'visitId',
+        'gaclientid': '_ga',
+        "_fbc": "_fbc",
+        "_fbp": "_fbp"
+    }
+
+
+
+
+
+   
+    let script = `
+
+        function getCookie(name) {
+            const nameEQ = name + '=';
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1);
+                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+            }
+            return null;
+        }
+
+        function getParams(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const value = urlParams.get(param);
+            return value ? value : null;
+        }
+        
+        function get_url_domain(url) {
+            let a = document.createElement('a');
+            a.href = url;
+            return a.hostname;
+        }
+        
+        function getUrlVars() {
+            var vars = {};
+            window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
+                vars[key] = decodeURIComponent(value);
+            });
+            return vars;
+        }
+
+        function setCookie(name, value, daysToExpire) {
+            const date = new Date();
+            date.setTime(date.getTime() + daysToExpire * 24 * 60 * 60 * 1000);
+            const expires = 'expires=' + date.toUTCString();
+            const secure = location.protocol === 'https:' ? '; secure' : '';
+            const sameSite = '; SameSite=Lax';
+            document.cookie = name + '=' + encodeURIComponent(value) + '; ' + expires + sameSite + secure + '; path=/';
+        }
+
+        function getTrafficDetails() {
+            var qvars = getUrlVars()
+            let source = "Other";
+            const originalRef = document.referrer == '' ? '' : get_url_domain(document.referrer)
+            let this_domain = document.location.host
+
+            if (originalRef == '') {
+                source = "Direct";
+            } else if (originalRef.match(/google/i) !== null) {
+                source = "Google";
+            } else if (originalRef.match(/yahoo/i) !== null) {
+                source = "Yahoo";
+            } else if (originalRef.match(/bing/i) !== null) {
+                source = "Bing";
+            } else if (originalRef.match(/instagram/i) !== null) {
+                source = "Instagram";
+            } else if (originalRef.match(/facebook/i) !== null || originalRef.match(/fb\.com$/i) !== null) {
+                source = "Facebook";
+            } else if (originalRef.match(/twitter/i) !== null || originalRef.match(/t\.co$/i) !== null) {
+                source = "Twitter";
+            } else if (originalRef.match(/snapchat/i) !== null) {
+                source = "Snapchat";
+            } else if (originalRef.match(/youtube/i) !== null) {
+                source = "YouTube";
+            } else if (originalRef.match(/pinterest/i) !== null) {
+                source = "Pinterest";
+            } else if (originalRef.match(/linkedin/i) !== null) {
+                source = "LinkedIn";
+            } else if (originalRef.match(/tumblr/i) !== null) {
+                source = "Tumblr";
+            } else if (originalRef.match(/duckduckgo/i) !== null) {
+                source = "Duckduckgo";
+            } else if (this_domain == originalRef) {
+                source = "Internal";
+            }
+
+            let trafficSource = 'Other'
+            if (
+                Object.keys(qvars).indexOf('gclid') != -1 ||
+                Object.keys(qvars).indexOf('msclkid') != -1 ||
+                (getCookie('fbclid') != undefined && getCookie('_fbc') != undefined) ||
+                (Object.keys(qvars).indexOf('fbclid') != -1 && getCookie('_fbc') != undefined)
+            ) {
+                trafficSource = 'Paid'
+            } else if (['Google', 'Bing', 'Yahoo', 'Duckduckgo'].indexOf(source) > -1) {
+                trafficSource = 'Organic'
+            } else if (['Facebook', 'Twitter', 'Instagram', 'Snapchat', 'YouTube', 'Pinterest', 'LinkedIn', 'Tumblr'].indexOf(source) > -1) {
+                trafficSource = 'Social'
+            } else if (['Internal', 'Direct'].indexOf(source) > -1) {
+                trafficSource = 'Direct'
+            } else if (source && ['Internal'].indexOf(source) == -1) {
+                trafficSource = 'Referral'
+            }
+
+
+            let firstTrafficSource = getCookie('first_traffic_source')
+            if (!firstTrafficSource) {
+                setCookie('first_traffic_source', trafficSource, 365)
+                firstTrafficSource = trafficSource
+            }
+
+
+            const trafficData = {
+                trafficSource, firstTrafficSource
+            }
+
+            if (trafficSource === 'Organic') {
+                trafficData['organicSourceStr'] = source
+                trafficData['organicSource'] = document.referrer
+            } else {
+                trafficData['organicSourceStr'] = null
+                trafficData['organicSource'] = null
+            }
+
+            return trafficData
+
+        }
+        
+        const trafficData = getTrafficDetails()
+
+        function getGaClientId() {
+            try {
+                const gaCookie = document.cookie.split(';').find((cookie) => cookie.trim().startsWith('_ga='));
+                if (gaCookie) {
+                    return gaCookie.split('.').slice(-2).join('.');
+                }
+            } catch (error) {
+                console.error('Error getting GA client ID:', error);
+            }
+            return null;
+            }
+            
+            
+            `
+            
+            if(filters && filters.length){
+                for(let i = 0; i<filters.length; i++){
+                    const filter: any = filters[i]
+            if(cookieFilter.includes(filter.field)){
+                script = `${script} 
+                    var ${filter.field} = getCookie("${cookieKey[filter.field]}")
+                    if (!${filter.field}?.includes("${filter.value}")) {
+                        return
+                    }
+                `
+            }else if(paramsFilter.includes(filter.field)){
+                script = `${script} 
+                    var ${filter.field} = getParams("${filter.field}")
+                    if (!${filter.field}?.includes("${filter.value}")) {
+                        return
+                    }
+                `
+            }else if(filter.field == 'gaclientid'){
+                script = `${script} 
+                    var ${filter.field} = getCookie("${cookieKey[filter.field]}")
+                    if(!${filter.field}.includes("${filter.value}")){
+                        return
+                    }
+                `
+            }else if(filter.field == 'urlpt_ip'){
+                script = `${script} 
+                    const getUserIp = async () => {
+                        try {
+                            const ipData = await fetch('https://api.ipify.org?format=json');
+                            if (ipData.ok) {
+                                const data = await ipData.json();
+                                return data?.ip;
+                            }
+                            throw new Error('Failed to fetch IP');
+                        } catch (error) {
+                            console.error('Error fetching IP:', error);
+                            return null;
+                        }
+                    };
+
+                    var userIp = await getUserIp()
+                    if (!userIp?.includes("${filter.value}")) {
+                        return
+                    }
+
+                    
+                `
+            }else if(firstTouchUTM.includes(filter.field)){
+                script = `${script} 
+                    function getFirstUTM(param) {
+                        const firstTouchKey = param;
+                        let value = getCookie(firstTouchKey);
+
+                        if (!value) {
+                            const paramValue = getParams(param); // Gets URL parameters
+                            if (paramValue) {
+                                value = paramValue
+                                setCookie(paramValue, value, 365);
+                            }
+                        }
+
+                        return value || null;
+                    }
+                    
+                    let firstUTMParam = getFirstUTM("${filter.field}")
+
+                    if (!firstUTMParam?.includes("${filter.value}")) {
+                        return
+                    }
+                                `
+            }else if(locationFilter.includes(filter.field)){
+                script = `${script} 
+                    const getUserLocation = async () => {
+                        try {
+                            const response = await fetch('https://ipapi.co/json/');
+                            if (response.ok) {
+                                const data = await response.json();
+                                console.log('Location Data:', data);
+                                return {
+                                    ip: data.ip,
+                                    city: data.city,
+                                    region: data.region,
+                                    country: data.country_name,
+                                    postal: data.postal,
+                                    timezone: data.timezone,
+                                    latitude: data.latitude,
+                                    longitude: data.longitude
+                                };
+                            }
+                            throw new Error('Failed to fetch location');
+                        } catch (error) {
+                            console.error('Error fetching location:', error);
+                            return null;
+                        }
+                    };
+                    
+                    const userLocation = await getUserLocation();
+                    console.log('userLocation: ', userLocation);
+                    if (!userLocation["${filter.field}"]?.toLowerCase()?.includes("${filter.value}".toLowerCase())) {
+                        return
+                    }
+                    
+                    
+                `
+            }else if(filter.field == 'urlpt_ref'){
+                script = `${script} 
+                    var referrer = document.referrer;
+                    if(referrer.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'urlpt_url'){
+                script = `${script} 
+                    var fullUrl = window.location.href;
+                    if(!fullUrl.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'urlpt_ref_domain'){
+                script = `${script} 
+                    function getReferringDomain() {
+                        const referrer = document.referrer;
+                        if (!referrer) return null;
+                        try {
+                            const url = new URL(referrer);
+                            return url.hostname; // e.g., "example.com"
+                        } catch (error) {
+                            return null; // Invalid URL
+                        }
+                    }
+                        
+                    var refDomain = getReferringDomain()
+                    if(!refDomain.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'urlpt_url_base'){
+                script = `${script} 
+                    var fullUrl = window.location.hostname;
+                    if(!fullUrl.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'organic_source'){
+                script = `${script} 
+                    var organicSource = trafficData.organicSource;
+                    if(!organicSource.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'traffic_source'){
+                script = `${script} 
+                    var trafficSource = trafficData.trafficSource;
+                    if(!trafficSource.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'first_traffic_source'){
+                script = `${script} 
+                    var firstTrafficSource = trafficData.firstTrafficSource;
+                    if(!firstTrafficSource.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'user_agent'){
+                script = `${script} 
+                    ${deviceInfoScript}
+                    var deviceInfo = getUserDeviceInfo()
+                    if(!deviceInfo?.userAgent?.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'utm_devicemodel'){
+                script = `${script} 
+                    ${deviceInfoScript}
+                    var deviceInfo = getUserDeviceInfo()
+                    if(!deviceInfo?.deviceModel?.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }else if(filter.field == 'utm_device'){
+                script = `${script} 
+                    ${deviceInfoScript}
+                    var deviceInfo = getUserDeviceInfo()
+                    if(!deviceInfo?.utm_device?.includes("${filter.value}")){
+                        return
+                    }    
+                `
+            }
+
+        }
+    }
+    
+    return script
+}
+
+
+const deviceInfoScript = `
+    function getUserDeviceInfo() {
+        const userAgent = navigator.userAgent;
+        const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+        const isTablet = /Tablet|iPad/i.test(userAgent);
+        const isTV = /TV/i.test(userAgent);
+        const isMac = /Macintosh|MacIntel|MacPPC|Mac68K/i.test(userAgent);
+        const isWindows = /Win32|Win64|Windows|WinCE/i.test(userAgent);
+        const isLinux = /Linux/i.test(userAgent) && !isMobile;
+
+        let deviceType = 'Desktop';
+        let os = 'Unknown';
+        let deviceModel = 'Unknown';
+
+        if (isMobile) {
+            deviceType = 'Mobile';
+            if (/Android/i.test(userAgent)) {
+                os = 'Android';
+                const androidMatch = userAgent.match(/\(Linux;.*?; ([^;]+)(?:Build|[;)])/i);
+                if (androidMatch && androidMatch[1]) {
+                    deviceModel = androidMatch[1].trim();
+                }
+            } else if (/iPhone|iPod/i.test(userAgent)) {
+                os = 'iOS';
+                deviceModel = /iPhone|iPod/i.test(userAgent) ?
+                    (userAgent.match(/iPhone\s*([^;]+)/i) ?
+                        userAgent.match(/iPhone\s*([^;]+)/i)[1] : 'iPhone') : 'iPod';
+            } else if (/Windows Phone/i.test(userAgent)) {
+                os = 'Windows Phone';
+            }
+        } else if (isTablet) {
+            deviceType = 'Tablet';
+            if (/iPad/i.test(userAgent)) {
+                os = 'iOS';
+                deviceModel = 'iPad';
+            } else if (/Android/i.test(userAgent)) {
+                os = 'Android';
+                deviceModel = 'Android Tablet';
+            }
+        } else if (isTV) {
+            deviceType = 'TV';
+        } else {
+            if (isMac) os = 'MacOS';
+            else if (isWindows) os = 'Windows';
+            else if (isLinux) os = 'Linux';
+        }
+
+        let browser = 'Unknown';
+        if (/Chrome/i.test(userAgent) && !/Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Chrome';
+        else if (/Firefox/i.test(userAgent)) browser = 'Firefox';
+        else if (/Safari/i.test(userAgent) && !/Chrome|Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Safari';
+        else if (/Edge/i.test(userAgent)) browser = 'Edge';
+        else if (/Opera|OPR/i.test(userAgent)) browser = 'Opera';
+        else if (/MSIE|Trident/i.test(userAgent)) browser = 'Internet Explorer';
+
+        return {
+            screenWidth: window.screen.width,
+            screenHeight: window.screen.height,
+            deviceType: deviceType,
+            deviceModel: deviceModel,
+            os: os,
+            browser: browser,
+            language: navigator.language || navigator.userLanguage,
+            colorDepth: window.screen.colorDepth,
+            pixelRatio: window.devicePixelRatio || 1,
+            touchScreen: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
+            userAgent: userAgent
+        };
+    }
+`

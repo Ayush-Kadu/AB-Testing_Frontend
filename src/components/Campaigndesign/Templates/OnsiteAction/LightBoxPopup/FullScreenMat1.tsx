@@ -1,0 +1,309 @@
+import { useImperativeHandle, forwardRef, useState, useEffect } from 'react';
+import EditorPanel from '../../EditorPanel';
+import { getTrigger } from '../../../CampaignUtils/triggers';
+
+type ContentUnlockProps = {
+    currentTemplate: any; // Replace `any` with the proper type
+};
+
+const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, contentRef) => {
+    const [selectedElement, setSelectedElement] = useState<any>(null);
+    const [content, setContent] = useState<any>({
+        heading: "Unlock Exclusive Content!",
+        subheading: "Enter your email to access premium resources.",
+        buttonText: "Unlock Now!",
+        linkText: "Continue without unlocking"
+    });
+
+    const [styles, setStyles] = useState<any>({
+        heading: {
+            color: "#00F5FF",
+            fontSize: "text-4xl",
+            fontFamily: "font-bold"
+        },
+        subheading: {
+            color: "#E0E0E0",
+            fontSize: "text-xl",
+            fontFamily: "font-normal"
+        },
+        buttonText: {
+            color: "#000000",
+            fontSize: "text-lg",
+            fontFamily: "font-semibold"
+        },
+        linkText: {
+            color: "#FF2E63",
+            fontSize: "text-base",
+            fontFamily: "font-normal"
+        }
+    });
+
+    const fontSizeOptions: any = [
+        { label: "Extra Small", value: "text-xs" },
+        { label: "Small", value: "text-sm" },
+        { label: "Base", value: "text-base" },
+        { label: "Large", value: "text-lg" },
+        { label: "Extra Large", value: "text-xl" },
+        { label: "2XL", value: "text-2xl" },
+        { label: "3XL", value: "text-3xl" },
+        { label: "4XL", value: "text-4xl" }
+    ];
+
+    const fontFamilyOptions: any = [
+        { label: "Normal", value: "font-normal" },
+        { label: "Medium", value: "font-medium" },
+        { label: "Semi Bold", value: "font-semibold" },
+        { label: "Bold", value: "font-bold" },
+        { label: "Extra Bold", value: "font-extrabold" }
+    ];
+
+    useEffect(() => {
+        if (currentTemplate.hasContent) {
+            if (currentTemplate.content) {
+                setContent(currentTemplate.content);
+            }
+            if (currentTemplate.styles) {
+                setStyles(currentTemplate.styles);
+            }
+        }
+    }, []);
+
+    useImperativeHandle(contentRef, () => ({
+        getData: () => ({ content, styles, popUpContent: getScript() })
+    }));
+
+    const handleSelect = (element: any) => (e: React.MouseEvent) => {
+        e.stopPropagation();
+        console.log('Selected element:', element); // Debug log
+        setSelectedElement(element);
+    };
+
+    const handleContentChange = (element: any, value: any) => {
+        setContent((prev: any) => ({
+            ...prev,
+            [element]: value
+        }));
+    };
+
+    const handleStyleChange = (element: any, styleType: any, value: any) => {
+        setStyles((prev: any) => ({
+            ...prev,
+            [element]: {
+                ...prev[element],
+                [styleType]: value
+            }
+        }));
+    };
+
+    const getScript = () => {
+        const trigger = getTrigger(currentTemplate);
+
+        const scriptData = `
+            (function () {
+                var popUpShown = false;
+                function main() {
+                    document.body.style.overflow = 'hidden';
+                    const overlay = document.createElement('div');
+                    overlay.setAttribute('data-content-unlock', 'true');
+                    overlay.style.position = 'fixed';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100vw';
+                    overlay.style.height = '100vh';
+                    overlay.style.background = 'linear-gradient(135deg, #1E1E2F 0%, #2A2A3D 100%)';
+                    overlay.style.display = 'flex';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.zIndex = '99999999';
+
+                    // Create content container
+                    const container = document.createElement('div');
+                    container.style.backgroundColor = '#2D2D44';
+                    container.style.borderRadius = '1rem';
+                    container.style.padding = '3rem';
+                    container.style.width = '90%';
+                    container.style.maxWidth = '600px';
+                    container.style.textAlign = 'center';
+                    container.style.position = 'relative';
+                    container.style.boxShadow = '0 0 20px rgba(0, 245, 255, 0.3)';
+                    container.style.border = '1px solid #00F5FF';
+
+                    // Headline text
+                    const headline = document.createElement('div');
+                    headline.style.whiteSpace = 'pre-wrap';
+                    headline.style.fontSize = '2.25rem';
+                    headline.style.fontWeight = 'bold';
+                    headline.style.marginBottom = '1.5rem';
+                    headline.style.color = '${styles.heading.color}';
+                    headline.innerHTML = '${content.heading}';
+
+                    // Subtext
+                    const subtext = document.createElement('div');
+                    subtext.style.fontSize = '1.25rem';
+                    subtext.style.fontWeight = 'normal';
+                    subtext.style.marginBottom = '2rem';
+                    subtext.style.color = '${styles.subheading.color}';
+                    subtext.textContent = '${content.subheading}';
+
+                    // Email Input
+                    const emailInput = document.createElement('input');
+                    emailInput.type = 'email';
+                    emailInput.placeholder = 'Enter your email';
+                    emailInput.style.width = '100%';
+                    emailInput.style.padding = '0.75rem';
+                    emailInput.style.marginBottom = '1.5rem';
+                    emailInput.style.border = '1px solid #00F5FF';
+                    emailInput.style.borderRadius = '0.5rem';
+                    emailInput.style.backgroundColor = '#3A3A55';
+                    emailInput.style.color = '#FFFFFF';
+                    emailInput.style.fontSize = '1rem';
+
+                    // CTA Button
+                    const ctaBtn = document.createElement('button');
+                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.style.background = 'linear-gradient(90deg, #00F5FF 0%, #FF2E63 100%)';
+                    ctaBtn.style.color = '${styles.buttonText.color}';
+                    ctaBtn.style.fontSize = '1.125rem';
+                    ctaBtn.style.fontWeight = '600';
+                    ctaBtn.style.padding = '1rem 2rem';
+                    ctaBtn.style.borderRadius = '9999px';
+                    ctaBtn.style.marginBottom = '1.5rem';
+                    ctaBtn.style.border = 'none';
+                    ctaBtn.style.cursor = 'pointer';
+                    ctaBtn.style.transition = 'transform 0.2s, box-shadow 0.2s';
+                    ctaBtn.onmouseover = () => { 
+                        ctaBtn.style.transform = 'scale(1.05)'; 
+                        ctaBtn.style.boxShadow = '0 0 15px rgba(0, 245, 255, 0.5)';
+                    };
+                    ctaBtn.onmouseout = () => { 
+                        ctaBtn.style.transform = 'scale(1)'; 
+                        ctaBtn.style.boxShadow = 'none';
+                    };
+
+                    ctaBtn.onclick = () => {
+                        const email = emailInput.value;
+                        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                            // Simulate content unlock (e.g., redirect or reveal content)
+                            console.log('Content unlocked for:', email);
+                        } else {
+                            emailInput.style.borderColor = '#FF2E63';
+                            emailInput.placeholder = 'Please enter a valid email';
+                        }
+                    };
+
+                    // Continue Link
+                    const continueLink = document.createElement('div');
+                    continueLink.textContent = '${content.linkText}';
+                    continueLink.style.fontSize = '1rem';
+                    continueLink.style.fontWeight = 'normal';
+                    continueLink.style.color = '${styles.linkText.color}';
+                    continueLink.style.textDecoration = 'underline';
+                    continueLink.style.cursor = 'pointer';
+
+                    // Close Button
+                    const closeBtn = document.createElement('div');
+                    closeBtn.innerHTML = '×';
+                    closeBtn.style.position = 'absolute';
+                    closeBtn.style.top = '1rem';
+                    closeBtn.style.right = '1rem';
+                    closeBtn.style.fontSize = '1.5rem';
+                    closeBtn.style.cursor = 'pointer';
+                    closeBtn.style.color = '#00F5FF';
+
+                    closeBtn.onclick = () => {
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                    };
+                    continueLink.onclick = closeBtn.onclick;
+
+                    // Assemble content unlock
+                    container.appendChild(closeBtn);
+                    container.appendChild(headline);
+                    container.appendChild(subtext);
+                    container.appendChild(emailInput);
+                    container.appendChild(ctaBtn);
+                    container.appendChild(continueLink);
+                    overlay.appendChild(container);
+                    document.body.appendChild(overlay);
+                    popUpShown = true;
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function () {
+                        ${trigger}
+                    });
+                } else {
+                    ${trigger}
+                }
+            })();
+        `;
+        return scriptData;
+    };
+
+    return (
+        <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-100">
+            {/* Preview Area */}
+            <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
+                <div className="relative bg-gray-800 rounded-lg shadow-lg p-12 w-full max-w-lg text-center">
+                    <div className="absolute inset-0 bg-gradient-to-br from-cyan-500 to-pink-500 opacity-20 rounded-lg pointer-events-none"></div>
+
+                    <div
+                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-6 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-cyan-500' : ''}`}
+                        style={{ color: styles.heading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('heading')}
+                    >
+                        {content.heading}
+                    </div>
+
+                    <div
+                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-8 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-cyan-500' : ''}`}
+                        style={{ color: styles.subheading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('subheading')}
+                    >
+                        {content.subheading}
+                    </div>
+
+                    <input
+                        type="email"
+                        placeholder="Enter your email"
+                        className="w-full p-3 mb-6 border border-cyan-500 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                        disabled
+                    />
+
+                    <button
+                        className={`w-full bg-gradient-to-r from-cyan-500 to-pink-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-4 px-8 rounded-full mb-6 hover:from-cyan-600 hover:to-pink-600 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-cyan-500' : ''}`}
+                        style={{ color: styles.buttonText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('buttonText')}
+                    >
+                        {content.buttonText}
+                    </button>
+
+                    <div
+                        className={`w-full ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${selectedElement === 'linkText' ? 'ring-2 ring-cyan-500' : ''}`}
+                        style={{ color: styles.linkText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
+                        onClick={handleSelect('linkText')}
+                    >
+                        {content.linkText}
+                    </div>
+                </div>
+            </div>
+
+            {/* Editor Area */}
+            <div className="w-full md:w-1/2 p-4 bg-white overflow-y-auto">
+                <EditorPanel
+                    selectedElement={selectedElement}
+                    content={content}
+                    styles={styles}
+                    fontSizeOptions={fontSizeOptions}
+                    fontFamilyOptions={fontFamilyOptions}
+                    onContentChange={handleContentChange}
+                    onStyleChange={handleStyleChange}
+                />
+            </div>
+        </div>
+    );
+});
+
+export default ContentUnlock;

@@ -1,0 +1,195 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+    Card,
+    CardContent,
+    Typography,
+    Box,
+    Tabs,
+    Tab,
+    Button
+} from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import apiCall from "../../utils/apiInterceptor";
+import { ToastContainer } from "react-toastify";
+import Me from "../../services/authServices";
+
+const PricingUI: React.FC = () => {
+    const [activeTab, setActiveTab] = useState<"monthly" | "yearly">("monthly");
+    const [pricingPlans, setPricingPlans] = useState<{ monthly: any[]; yearly: any[] }>({ monthly: [], yearly: [] });
+    const [activeSubscription, setActiveSubscription] = useState<string | null>(null);
+    const [activeDuration, setActiveDuration] = useState<string | null>(null);
+    const [endDate, setEndDate] = useState<string>("");
+    const [startDate, setStartDate] = useState<string>("");
+    const [remainPriceSoFar, setRemainPriceSoFar] = useState(0);
+
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchPlansAndSubscription = async () => {
+            try {
+                const response: any = await apiCall.get("/pricing/get-packages");
+                const monthlyPlans = response.monthly || [];
+                const yearlyPlans = response.yearly || [];
+
+                setPricingPlans({
+                    monthly: monthlyPlans,
+                    yearly: yearlyPlans,
+                });
+
+                const user: any = await Me();
+                if (user?.user?.subscription && user.user.subscription.status === "active") {
+                    const { price, startDate, endDate, subCriptionType, duration } = user.user.subscription;
+
+                    setActiveSubscription(subCriptionType);
+                    setActiveDuration(duration);
+                    setStartDate(startDate);
+                    setEndDate(endDate);
+
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    const today = new Date();
+
+                    const totalSubscriptionDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    const perDayPrice: any = price / totalSubscriptionDays;
+
+                    const daysPassed = Math.ceil((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    const totalPriceUsedSoFar: any = daysPassed * perDayPrice;
+                    setRemainPriceSoFar(price - totalPriceUsedSoFar.toFixed(2));
+                } else {
+                    const defaultPlan = monthlyPlans.find((plan: any) => plan.isDefault == true);
+                    if (defaultPlan) {
+                        setActiveSubscription(defaultPlan.name);
+                        setActiveDuration(defaultPlan.billingCycle);
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching plans or subscription:", error);
+            }
+        };
+
+        fetchPlansAndSubscription();
+    }, []);
+
+    const handleSubscribe = (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
+        const checkoutData = {
+            plan: packageName,
+            price: price,
+            package_id: packageId,
+            duration: activeTab,
+            startDate: startDate,
+            endDate: endDate,
+            totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2)),
+            no_of_campaign: noOfCampaign,
+            no_of_visitors: noOfVisitors,
+            email_limit: emailLimit,
+            SMS_limit: SMSLimit
+        };
+
+        navigate("/pricing/checkout", { state: checkoutData });
+    };
+
+    const filteredPlans = pricingPlans[activeTab].filter(plan => {
+        if (activeTab === "yearly" && plan.name === "Free") return false;
+        return true;
+    });
+
+
+    return (
+        <>
+            <ToastContainer />
+            <div className="px-4 md:px-6">
+                <Box sx={{ width: "100%", mb: 4 }}>
+                    <Tabs
+                        value={activeTab === "monthly" ? 0 : 1}
+                        onChange={(_, value) => setActiveTab(value === 0 ? "monthly" : "yearly")}
+                    >
+                        <Tab label="Monthly" />
+                        <Tab label="Yearly" />
+                    </Tabs>
+                </Box>
+
+                <div className="grid gap-y-10 lg:grid-cols-3 lg:gap-x-6">
+                    {filteredPlans.map((plan: any) => {
+                        const isActive =
+                            plan.name === activeSubscription &&
+                            plan.billingCycle === activeDuration;
+
+                        return (
+                            <Card
+                                key={plan._id}
+                                className={`p-6 min-h-[400px] shadow-lg border rounded-xl transition-all ${isActive ? "border-2 border-indigo-700 bg-blue-100" : ""
+                                    }`}
+                            >
+                                <CardContent>
+                                    <Typography variant="h6" className="font-bold">
+                                        <span className="text-lg">{plan.name}</span>
+                                    </Typography>
+                                    <Typography variant="h4" className="font-bold">
+                                        $ {plan.price}{" "}
+                                        <span className="ml-1 text-sm text-gray-500">
+                                            / {activeTab === "monthly" ? "month" : "year"}
+                                        </span>
+                                    </Typography>
+                                    <Button
+                                        variant="contained"
+                                        fullWidth
+                                        className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
+                                            } text-white`}
+                                        onClick={() =>
+                                            handleSubscribe(plan._id, plan.name, plan.price, plan.noOfCampaign, plan.noOfVisitors, plan.emailLimit, plan.SMSLimit)
+                                        }
+                                        disabled={isActive}
+                                    >
+                                        {isActive ? "Current Plan" : "Choose Plan"}
+                                    </Button>
+                                    <div className="mt-6">
+                                        <Typography variant="subtitle1" className="font-bold mb-2">
+                                            Features:
+                                        </Typography>
+
+                                        <div className="grid gap-3 text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
+                                            {/* Core Limits */}
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>Campaigns: <strong>{plan.noOfCampaign}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>Visitors: <strong>{plan.noOfVisitors}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>Email Limit: <strong>{plan.emailLimit}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                <span>SMS Limit: <strong>{plan.SMSLimit}</strong></span>
+                                            </div>
+
+                                            {/* Additional Features */}
+                                            {/* {plan.features?.length > 0 && (
+                                                <>
+                                                    <hr className="my-2 border-gray-300" />
+                                                    {plan.features.map((feature: string, i: number) => (
+                                                        <div key={i} className="flex items-center gap-3">
+                                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                                            <span>{feature}</span>
+                                                        </div>
+                                                    ))}
+                                                </>
+                                            )} */}
+                                        </div>
+                                    </div>
+
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default PricingUI;

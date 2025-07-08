@@ -1,0 +1,459 @@
+import React, { useState, useEffect } from 'react';
+import { ToastContainer, toast } from "react-toastify";
+import apiCall from "../../utils/apiInterceptor";
+import { useForm } from 'react-hook-form';
+import { useLocation } from "react-router-dom";
+import Me from "../../services/authServices";
+import { Country, State, City } from "country-state-city";
+
+const BUSINESS_COUNTRY = "India";
+const BUSINESS_STATE = "Haryana";
+
+declare global {
+    interface Window {
+        Razorpay: any;
+    }
+}
+
+const CheckoutForm: React.FC = () => {
+    const [loading, setLoading] = useState(false);
+    const [userData, setUserData] = useState<any>({});
+    const [countryOptions, setCountryOptions] = useState<any[]>([]);
+    const [stateOptions, setStateOptions] = useState<any[]>([]);
+    const [cityOptions, setCityOptions] = useState<any[]>([]);
+    const [gstRates, setGstRates] = useState<any>(null); // Add state for dynamic GST rates
+
+    const location = useLocation();
+    const checkoutData = location.state || {};
+
+    const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<any>();
+
+    const selectedCountry = watch("country");
+    const selectedState = watch("state");
+
+    const basePrice = parseFloat(checkoutData.totalPayPrice || 0);
+    const inrValueData = parseFloat(userData?.adminSettingData?.[0]?.InrValue);
+    const totalInrPrice = parseFloat((basePrice * inrValueData).toFixed(2));
+    // Modified GST calculation function to use dynamic rates
+    const calculateGST = (baseAmount: number, country: string, state: string) => {
+        if (!gstRates) {
+            return {
+                gst: 0,
+                breakdown: { cgst: 0, sgst: 0, igst: 0, international_gst: 0 },
+                percentages: { cgst: 0, sgst: 0, igst: 0, international_gst: 0 }
+            };
+        }
+
+        if (country === BUSINESS_COUNTRY) {
+            if (state === BUSINESS_STATE) {
+                // Intra-state (CGST + SGST)
+                const cgstRate = gstRates.intra_state_tax.cgst;
+                const sgstRate = gstRates.intra_state_tax.sgst;
+                const cgst = +(baseAmount * (cgstRate / 100)).toFixed(2);
+                const sgst = +(baseAmount * (sgstRate / 100)).toFixed(2);
+
+                return {
+                    gst: cgst + sgst,
+                    breakdown: { cgst, sgst, igst: 0, international_gst: 0 },
+                    percentages: { cgst: cgstRate, sgst: sgstRate, igst: 0, international_gst: 0 }
+                };
+            } else {
+                // Inter-state (IGST)
+                const igstRate = gstRates.inter_state_tax.igst;
+                const igst = +(baseAmount * (igstRate / 100)).toFixed(2);
+
+                return {
+                    gst: igst,
+                    breakdown: { cgst: 0, sgst: 0, igst, international_gst: 0 },
+                    percentages: { cgst: 0, sgst: 0, igst: igstRate, international_gst: 0 }
+                };
+            }
+        } else {
+            // International (1% GST as per your settings)
+            const internationalGstRate = gstRates.International_tax.gst;
+            const internationalGst = +(baseAmount * (internationalGstRate / 100)).toFixed(2);
+
+            return {
+                gst: internationalGst,
+                breakdown: { cgst: 0, sgst: 0, igst: 0, international_gst: internationalGst },
+                percentages: { cgst: 0, sgst: 0, igst: 0, international_gst: internationalGstRate }
+            };
+        }
+    };
+
+    // Use the GST calculation here
+    const { gst, breakdown, percentages } = calculateGST(
+        totalInrPrice,
+        watch("country") || userData.country || "",
+        watch("state") || userData.state || ""
+    );
+
+    const totalPrice = parseFloat((totalInrPrice + gst).toFixed(2));
+    const roundOfAmount = Math.round(totalPrice);
+    useEffect(() => {
+        const countries = Country.getAllCountries();
+        setCountryOptions(countries);
+    }, []);
+
+    useEffect(() => {
+        const fetchUserData = async () => {
+            try {
+                const user: any = await Me();
+                setUserData(user.user);
+
+                // Set the dynamic GST rates from API
+                if (user.user?.adminSettingData?.[0]?.gstSettings) {
+                    setGstRates(user.user.adminSettingData[0].gstSettings);
+                }
+
+                const userCountry = Country.getAllCountries().find(
+                    c => c.name === user.user.country
+                );
+
+                reset({
+                    name: `${user.user.firstName || ''} ${user.user.lastName || ''}`.trim(),
+                    email: user.user.email || '',
+                    addressLine1: user.user.address1 || '',
+                    addressLine2: user.user.address2 || '',
+                    zip: user.user.pinCode || '',
+                    country: userCountry?.name || '',
+                });
+
+                if (userCountry) {
+                    const states = State.getStatesOfCountry(userCountry.isoCode);
+                    setStateOptions(states);
+                }
+            } catch (err) {
+                console.error("Error fetching user info", err);
+            }
+        };
+        fetchUserData();
+    }, [reset]);
+
+    useEffect(() => {
+        if (stateOptions.length > 0 && userData.state) {
+            const userState = stateOptions.find(s => s.name === userData.state);
+            if (userState) {
+                setValue("state", userState.name);
+            }
+        }
+    }, [stateOptions, userData.state, setValue]);
+
+    useEffect(() => {
+        if (cityOptions.length > 0 && userData.city) {
+            const userCity = cityOptions.find(c => c.name === userData.city);
+            if (userCity) {
+                setValue("city", userCity.name);
+            }
+        }
+    }, [cityOptions, userData.city, setValue]);
+
+    useEffect(() => {
+        if (selectedCountry) {
+            const country = Country.getAllCountries().find(c => c.name === selectedCountry);
+            if (country) {
+                const states = State.getStatesOfCountry(country.isoCode);
+                setStateOptions(states);
+                setValue("state", "");
+                setCityOptions([]);
+            }
+        }
+    }, [selectedCountry, setValue]);
+
+    useEffect(() => {
+        if (selectedCountry && selectedState) {
+            const country = Country.getAllCountries().find(c => c.name === selectedCountry);
+            if (country) {
+                const state = State.getStatesOfCountry(country.isoCode).find(s => s.name === selectedState);
+                if (state) {
+                    const cities = City.getCitiesOfState(country.isoCode, state.isoCode);
+                    setCityOptions(cities);
+                    setValue("city", "");
+                }
+            }
+        }
+    }, [selectedState, selectedCountry, setValue]);
+
+    const onSubmit = async (data: any) => {
+        setLoading(true);
+        try {
+            const response: any = await apiCall.post("/payment/create-order", {
+                name: checkoutData.plan,
+                amount: roundOfAmount,
+                currency: "INR",
+                customer_name: data.name,
+                customer_email: data.email,
+                customer_addressLine1: data.addressLine1,
+                customer_addressLine2: data.addressLine2,
+                customer_country: data.country,
+                customer_state: data.state,
+                customer_city: data.city,
+                customer_zip: data.zip,
+                duration: checkoutData.duration,
+                sDate: checkoutData.startDate,
+                eDate: checkoutData.endDate,
+                noOfCampaign: checkoutData.no_of_campaign,
+                noOfVisitors: checkoutData.no_of_visitors,
+                emailLimit: checkoutData.email_limit,
+                SMSLimit: checkoutData.SMS_limit,
+                gst_details: {
+                    is_same_country: data.country === BUSINESS_COUNTRY,
+                    is_same_state: data.state === BUSINESS_STATE,
+                    gst_amount: gst,
+                    gst_breakdown: breakdown,
+                    gst_percentages: percentages
+                }
+            });
+
+            const options = {
+                key: "rzp_test_V7qxkq5ILMLdAu",
+                amount: response.data.amount,
+                currency: response.data.currency,
+                name: "Technians SofTech Private Limited",
+                description: "Test Transaction",
+                image: "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
+                order_id: response.data.id,
+                handler: async function (response: any) {
+                    const verificationPayload = {
+                        ...response,
+                        package_id: checkoutData.package_id,
+                        package_name: checkoutData.plan,
+                        duration: checkoutData.duration,
+                        userId: userData._id,
+                        amount: checkoutData.price,
+                        sDate: checkoutData.startDate,
+                        eDate: checkoutData.endDate
+                    };
+
+                    await apiCall.post("/payment/payment-verification", verificationPayload);
+                    window.location.href = "https://urlpt.technians.in/settings";
+                },
+                prefill: {
+                    name: data.name,
+                    email: data.email,
+                    contact: userData.mobileNumber
+                },
+                theme: {
+                    color: "#3399cc",
+                },
+            };
+            const rzp1 = new window.Razorpay(options);
+
+            // Add event listeners for payment failure
+            rzp1.on('payment.failed', async function (response: any) {
+                try {
+                    const verificationPayload = {
+                        ...response.error.metadata,
+                        razorpay_order_id: response.error.metadata.order_id,
+                        razorpay_payment_id: response.error.metadata.payment_id,
+                        package_id: checkoutData.package_id,
+                        package_name: checkoutData.plan,
+                        duration: checkoutData.duration,
+                        userId: userData._id,
+                        amount: checkoutData.price,
+                        sDate: checkoutData.startDate,
+                        eDate: checkoutData.endDate,
+                        payment_failed: true,
+                        failure_reason: response.error.description
+                    };
+
+                    await apiCall.post("/payment/payment-verification", verificationPayload);
+                    toast.error(`Payment failed: ${response.error.description}`);
+                } catch (error) {
+                    toast.error("Failed to record payment failure.");
+                    console.error("Payment failure error:", error);
+                }
+            });
+            rzp1.open();
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Something went wrong.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <>
+            <ToastContainer />
+            <div className="container mx-auto p-4">
+                <div className="flex flex-col md:flex-row gap-8">
+                    {/* Checkout Form */}
+                    <form
+                        onSubmit={handleSubmit(onSubmit)}
+                        className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
+                    >
+                        <h2 className="text-2xl font-bold mb-4">Checkout Form</h2>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700"> Name <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("name", { required: 'Name is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Name"
+                            />
+                            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700"> Email <span className="text-red-500">*</span> </label>
+                            <input
+                                type="email"
+                                {...register("email", { required: 'Email is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 cursor-not-allowed"
+                                placeholder="Enter Email"
+                                readOnly
+                            />
+                            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700"> Address Line 1 <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("addressLine1", { required: 'Address Line 1 is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Address Line 1"
+                            />
+                            {errors.addressLine1 && <p className="text-red-500 text-sm mt-1">{errors.addressLine1.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700"> Address Line 2 <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("addressLine2", { required: 'Address Line 2 is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Address Line 2"
+                            />
+                            {errors.addressLine2 && <p className="text-red-500 text-sm mt-1">{errors.addressLine2.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Country <span className="text-red-500">*</span> </label>
+                            <select
+                                {...register("country", { required: 'Country is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                            >
+                                <option value="">Select Country</option>
+                                {countryOptions.map((country) => (
+                                    <option key={country.isoCode} value={country.name}>
+                                        {country.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.country && <p className="text-red-500 text-sm mt-1">{errors.country.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">State <span className="text-red-500">*</span> </label>
+                            <select
+                                {...register("state", { required: 'State is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                disabled={!selectedCountry}
+                            >
+                                <option value="">Select State</option>
+                                {stateOptions.map((state) => (
+                                    <option key={state.isoCode} value={state.name}>
+                                        {state.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.state && <p className="text-red-500 text-sm mt-1">{errors.state.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">City <span className="text-red-500">*</span> </label>
+                            <select
+                                {...register("city", { required: 'City is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                disabled={!selectedState}
+                            >
+                                <option value="">Select City</option>
+                                {cityOptions.map((city) => (
+                                    <option key={city.name} value={city.name}>
+                                        {city.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.city && <p className="text-red-500 text-sm mt-1">{errors.city.message as string}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Pin Code <span className="text-red-500">*</span> </label>
+                            <input
+                                type="text"
+                                {...register("zip", { required: 'Pin Code is required' })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
+                                placeholder="Enter Pin Code"
+                            />
+                            {errors.zip && <p className="text-red-500 text-sm mt-1">{errors.zip.message as string}</p>}
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className={`w-full px-4 py-2 rounded-lg text-white ${loading ? "bg-gray-500 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+                                }`}
+                        >
+                            {loading ? (
+                                <div className="flex justify-center items-center">
+                                    <span className="ml-2">Processing...</span>
+                                </div>
+                            ) : (
+                                "Place Order"
+                            )}
+                        </button>
+                    </form>
+
+                    {/* Order Summary */}
+                    <div className="w-full md:w-1/3 bg-white p-6 rounded-lg shadow-lg">
+                        <h3 className="text-xl font-bold mb-4">Order Summary</h3>
+                        <div className="flex justify-between mb-2">
+                            <span>Package Name</span>
+                            <span>{checkoutData.plan || 'N/A'}</span>
+                        </div>
+                        <div className="flex justify-between mb-2">
+                            <span>Base Price</span>
+                            <span>₹ {totalInrPrice.toFixed(2)}</span>
+                        </div>
+
+                        {/* Updated GST display based on location */}
+                        {watch("country") === BUSINESS_COUNTRY && watch("state") === BUSINESS_STATE ? (
+                            <>
+                                <div className="flex justify-between mb-2">
+                                    <span>CGST {percentages.cgst}%</span>
+                                    <span>₹ {breakdown.cgst.toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between mb-2">
+                                    <span>SGST {percentages.sgst}%</span>
+                                    <span>₹ {breakdown.sgst.toFixed(2)}</span>
+                                </div>
+                            </>
+                        ) : watch("country") === BUSINESS_COUNTRY ? (
+                            <div className="flex justify-between mb-2">
+                                <span>IGST {percentages.igst}%</span>
+                                <span>₹ {breakdown.igst.toFixed(2)}</span>
+                            </div>
+                        ) : (
+                            <div className="flex justify-between mb-2">
+                                <span>GST {percentages.international_gst}%</span>
+                                <span>₹ {breakdown.international_gst.toFixed(2)}</span>
+                            </div>
+                        )}
+
+
+                        <div className="border-t border-gray-300 mt-4 pt-4">
+                            <div className="flex justify-between font-bold">
+                                <span>Total</span>
+                                <span>₹ {roundOfAmount.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default CheckoutForm;

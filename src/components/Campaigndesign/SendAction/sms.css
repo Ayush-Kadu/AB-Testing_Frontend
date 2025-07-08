@@ -1,0 +1,59 @@
+.container-send-sms {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    margin-top: 30px;
+
+  }
+  
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .form-container {
+    /* display: flex; */
+    flex-direction: column;
+  }
+  
+  .sms-input-field {
+    margin-bottom: 15px;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+  
+  .form-container textarea {
+    resize: vertical;
+  }
+  
+  .send-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-left: 8px;
+
+  }
+  
+  .send-button:hover {
+    background-color: #0056b3;
+  }
+  
+  .success-message {
+    margin-top: 10px;
+    color: green;
+    font-weight: bold;
+  }
+  

@@ -1,0 +1,220 @@
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
+import { CiRead } from "react-icons/ci";
+import { ToastContainer, toast } from 'react-toastify';
+import apiCall from "../../utils/apiInterceptor";
+import Me from "../../services/authServices";
+import { setUser } from "../../slices/userSlice";
+import { useDispatch } from "react-redux";
+
+interface FormData {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  website: string;
+  email: string;
+  mobileNumber: string;
+  password: string;
+  // address1: string;
+  // address2: string;
+  // city: string;
+  // state: string;
+  // country: string;
+}
+
+const SignUp: React.FC = () => {
+  const [show, setShow] = useState<boolean>(false);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState<boolean>(false);
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>();
+  const dispatch = useDispatch()
+
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      setLoading(true);
+      const ipData = await fetch('https://api.ipify.org?format=json');
+      const convertIp = await ipData.json();
+      const finalData = { ...(data || {}), IP: convertIp?.ip };
+
+      const responseData: any = await apiCall.post("auth/sign-up", finalData);
+
+      if (responseData && responseData.success === true) {
+        localStorage.setItem("authToken", responseData.token);
+        localStorage.setItem("user", JSON.stringify(responseData.user));
+        const user: any = await Me();
+        if (user?.user) {
+          dispatch(setUser(user?.user))
+        }
+        navigate("/dashboard");
+        toast.success(responseData.message);
+      } else {
+        toast.error(responseData?.message || "Registration failed. Please try again.");
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <ToastContainer />
+      <div style={{ backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/bg.png')` }}>
+        <div className="container md:container md:h-screen flex flex-col md:flex-row items-center justify-center mx-auto">
+          <div className="w-full lg:w-10/12 py-5 md:flex bg-white c-pad items-center justify-between mx-auto shadow-lg">
+            <div className="w-full md:flex bg-white items-center justify-between mx-auto">
+              <div className="left w-full lg:w-5/12 border-r">
+                <div className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0" style={{ minHeight: "500px" }}>
+                  <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/girl.gif" className="w-full" alt="Animation" />
+                  <h2 className="text-base font-normal text-black mb-2 lg:text-[18px] sm:text-sm p-2">AUTOMATE ACROSS YOUR TEAMS</h2>
+                  <p className="text-black px-3 mb-4 text-xs lg:text-xs">URLPT Empowers Everyone In Your Business To Securely Automate Their Work In Minutes, Not Months. No Coding Required.</p>
+                  <button className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]">Learn More</button>
+                </div>
+              </div>
+              <div className="w-full lg:w-7/12" style={{ minHeight: "500px" }}>
+                <div className="flex flex-col justify-between h-full">
+                  <div>
+                    <div className="flex justify-center items-center pt-4 px-4 md:px-0 .c-pad">
+                      <div className="w-full rounded-lg md:px-6">
+                        <h2 className="text-xl md:text-2xl font-extrabold text-black text-left">Sign Up</h2>
+                        <p className="text-[15px] text-black text-left mb-6 py-2">To Access URLPT Home</p>
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                          <div className="mt-2 flex gap-1.5">
+                            <div className="flex-1 pb-5 relative">
+                              <label htmlFor="firstName" className="block text-sm font-medium text-black mb-1">
+                                First Name <span className="text-red-600">*</span>
+                              </label>
+                              <input
+                                id="firstName"
+                                {...register("firstName", { required: "First name is required" })}
+                                type="text"
+                                placeholder="Enter your first name"
+                                className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              {errors.firstName && (
+                                <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.firstName.message}</p>
+                              )}
+                            </div>
+
+                            <div className="flex-1 pb-5 relative">
+                              <label htmlFor="lastName" className="block text-sm font-medium text-black mb-1">
+                                Last Name <span className="text-red-600">*</span>
+                              </label>
+                              <input
+                                id="lastName"
+                                {...register("lastName", { required: "Last name is required" })}
+                                type="text"
+                                placeholder="Enter your last name"
+                                className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              {errors.lastName && (
+                                <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.lastName.message}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="pb-5 flex-col relative">
+                            <label htmlFor="mobileNumber" className="block text-sm font-medium text-black mb-1">
+                              Mobile Number <span className="text-red-600">*</span>
+                            </label>
+                            <input
+                              id="mobileNumber"
+                              {...register("mobileNumber", { required: "Mobile no. is required" })}
+                              type="tel"
+                              placeholder="Enter your mobile number"
+                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            {errors.mobileNumber && (
+                              <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.mobileNumber.message}</p>
+                            )}
+                          </div>
+
+                          <div className="flex-col pb-5 relative">
+                            <label htmlFor="website" className="block text-sm font-medium text-black mb-1">
+                              Website <span className="text-red-600">*</span>
+                            </label>
+                            <input
+                              id="website"
+                              {...register("website", { required: "Website is required" })}
+                              type="text"
+                              placeholder="Enter your website"
+                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            <p className="text-sm text-black-600">You can add more websites later</p>
+                            {errors.website && (
+                              <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.website.message}</p>
+                            )}
+                          </div>
+
+                          <div className="flex-col pb-5 relative">
+                            <label htmlFor="email" className="block text-sm font-medium text-black mb-1">
+                              Email <span className="text-red-600">*</span>
+                            </label>
+                            <input
+                              id="email"
+                              {...register("email", { required: "Email is required" })}
+                              type="email"
+                              placeholder="Enter your email"
+                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            {errors.email && (
+                              <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>
+                            )}
+                          </div>
+
+                          <div className="relative pb-5">
+                            <label htmlFor="password" className="block text-sm font-medium text-black mb-1">
+                              Password <span className="text-red-600">*</span>
+                            </label>
+                            <input
+                              id="password"
+                              {...register("password", { required: "Password is required" })}
+                              type={show ? "text" : "password"}
+                              placeholder="Enter your password"
+                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                            />
+                            <span
+                              onClick={() => setShow(!show)}
+                              className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500"
+                            >
+                              <CiRead />
+                            </span>
+                          </div>
+
+                          <div className="mt-2 py-1">
+                            <button
+                              type="submit"
+                              disabled={loading}
+                              className={`bg-cyan-500 text-white text-sm font-medium w-full md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"} transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
+                            >
+                              {loading ? "Sign up..." : "Sign Up"}
+                            </button>
+                          </div>
+                        </form>
+
+                      </div>
+                    </div>
+                    <div className="flex flex-row items-center my-3 px-4">
+                      <hr className="flex-grow border-gray-400" />
+                      <span className="px-3 text-gray-500">Or</span>
+                      <hr className="flex-grow border-gray-400" />
+                    </div>
+                    <div className="mt-4 text-center">
+                      <p className="text-sm text-black font-normal text-[13px]">Already have a URLPT account?
+                        <Link to="/" className="text-cyan-500 hover:underline cursor-pointer">Login</Link>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+export default SignUp;
