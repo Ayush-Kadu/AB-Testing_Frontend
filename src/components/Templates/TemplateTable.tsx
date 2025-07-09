@@ -1,74 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, Tag, Target, Building, Mail, FileText } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
-import { Typography } from "@mui/material";
+import { Typography, Select, MenuItem, InputLabel, FormControl, Checkbox, ListItemText, OutlinedInput } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-
-// Reusable MultiSelectCheckbox component
-const MultiSelectCheckbox = ({ label, options, selected, setSelected }: {
-    label: string,
-    options: { display: string, value: string }[],
-    selected: string[],
-    setSelected: (val: string[]) => void
-}) => {
-    const [open, setOpen] = useState(false);
-    const ref = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (ref.current && !ref.current.contains(event.target as Node)) {
-                setOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const handleToggle = (value: string) => {
-        if (selected.includes(value)) {
-            setSelected(selected.filter(v => v !== value));
-        } else {
-            setSelected([...selected, value]);
-        }
-    };
-
-    return (
-        <div className="relative w-full md:w-40" ref={ref}>
-            <button
-                type="button"
-                className="border border-gray-300 rounded-md px-4 py-2 w-full text-left bg-white"
-                onClick={() => setOpen(o => !o)}
-            >
-                <span className={selected.length === 0 ? 'text-gray-400' : ''}>
-                    {selected.length === 0
-                        ? `Select ${label}`
-                        : options.filter(opt => selected.includes(opt.value)).map(opt => opt.display).join(', ')
-                    }
-                </span>
-                <span className="float-right">▼</span>
-            </button>
-            {open && (
-                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded shadow-lg max-h-60 overflow-auto">
-                    {options.map(opt => (
-                        <label key={opt.value} className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={selected.includes(opt.value)}
-                                onChange={() => handleToggle(opt.value)}
-                                className="mr-2"
-                            />
-                            {opt.display}
-                        </label>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-};
 
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<any>([]);
@@ -86,8 +24,8 @@ const TemplateTable: React.FC = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [searchTerm, setSearchTerm] = useState<any>('')
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
-    const [selectedIndustry, setSelectedIndustry] = useState<string[]>([]);
-    const [selectedGoal, setSelectedGoal] = useState<string[]>([]);
+    const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
+    const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
 
     const goals = [
         { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
@@ -122,7 +60,7 @@ const TemplateTable: React.FC = () => {
         return () => clearTimeout(timer);
     }, [searchTerm]);
 
-    const depArray = [selectedCategory, selectedSubCategory, debouncedSearchTerm, selectedGoal, selectedIndustry]
+    const depArray = [selectedCategory, selectedSubCategory, debouncedSearchTerm, selectedGoals, selectedIndustries];
     useEffect(() => {
         fetchTemplates();
     }, depArray);
@@ -146,13 +84,8 @@ const TemplateTable: React.FC = () => {
                 if (selectedCategory) queryParams.push(`category=${selectedCategory}`);
                 if (selectedSubCategory) queryParams.push(`subCategory=${selectedSubCategory}`);
                 if (debouncedSearchTerm) queryParams.push(`name=${debouncedSearchTerm}`);
-                // Use array syntax for multi-select
-                if (selectedIndustry.length > 0) {
-                    selectedIndustry.forEach(val => queryParams.push(`industry[]=${encodeURIComponent(val)}`));
-                }
-                if (selectedGoal.length > 0) {
-                    selectedGoal.forEach(val => queryParams.push(`goal[]=${encodeURIComponent(val)}`));
-                }
+                if (selectedIndustries.length > 0) queryParams.push(`industry=${selectedIndustries.join(',')}`);
+                if (selectedGoals.length > 0) queryParams.push(`goal=${selectedGoals.join(',')}`);
 
                 const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
                 const endpoint = `templates/get-templates${queryString}`;
@@ -293,18 +226,99 @@ const TemplateTable: React.FC = () => {
                                     </option>
                                 ))}
                             </select>
-                            <MultiSelectCheckbox
-                                label="Industry"
-                                options={industries}
-                                selected={selectedIndustry}
-                                setSelected={setSelectedIndustry}
-                            />
-                            <MultiSelectCheckbox
-                                label="Goal"
-                                options={goals}
-                                selected={selectedGoal}
-                                setSelected={setSelectedGoal}
-                            />
+
+                            <FormControl sx={{ minWidth: 180, mr: 1 }}>
+                                <Select
+                                    multiple
+                                    value={selectedIndustries}
+                                    onChange={e => setSelectedIndustries(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)}
+                                    displayEmpty
+                                    input={<OutlinedInput sx={{
+                                        height: 40,
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        padding: '0 14px'
+                                    }} />}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                borderRadius: '6px',
+                                                boxShadow: 'none',
+                                                border: '1px solid #d1d5db',
+                                            }
+                                        }
+                                    }}
+                                    sx={{
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        height: 40,
+                                        '.MuiSelect-select': {
+                                            padding: '10px 14px'
+                                        }
+                                    }}
+                                    renderValue={(selected) => selected.length === 0 ? "Select Industry" : selected.map(val => {
+                                        const found = industries.find(i => i.value === val);
+                                        return found ? found.display : val;
+                                    }).join(', ')}
+                                >
+                                    {industries.map((ind) => (
+                                        <MenuItem key={ind.value} value={ind.value}>
+                                            <Checkbox checked={selectedIndustries.indexOf(ind.value) > -1} />
+                                            <ListItemText primary={ind.display} />
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <FormControl sx={{ minWidth: 180 }}>
+                                <Select
+                                    multiple
+                                    value={selectedGoals}
+                                    onChange={e => setSelectedGoals(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)}
+                                    displayEmpty
+                                    input={<OutlinedInput sx={{
+                                        height: 40,
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        padding: '0 14px'
+                                    }} />}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                borderRadius: '6px',
+                                                boxShadow: 'none',
+                                                border: '1px solid #d1d5db',
+                                            }
+                                        }
+                                    }}
+                                    sx={{
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        height: 40,
+                                        '.MuiSelect-select': {
+                                            padding: '10px 14px'
+                                        }
+                                    }}
+                                    renderValue={(selected) => selected.length === 0 ? "Select Goal" : selected.map(val => {
+                                        const found = goals.find(i => i.value === val);
+                                        return found ? found.display : val;
+                                    }).join(', ')}
+                                >
+                                    {goals.map((goal) => (
+                                        <MenuItem key={goal.value} value={goal.value}>
+                                            <Checkbox checked={selectedGoals.indexOf(goal.value) > -1} />
+                                            <ListItemText primary={goal.display} />
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
                         </div>
                     </div>
                 )}
@@ -388,12 +402,12 @@ const TemplateTable: React.FC = () => {
                                                 {getDisplayValue(template.goal, goals)}
                                             </div>
                                         )}
-                                        {template.industry && (
+                                        {/* {template.industry && (
                                             <div className="flex items-center bg-purple-50 text-purple-700 px-2 py-1 rounded-md text-xs">
                                                 <Building size={12} className="mr-1" />
                                                 {getDisplayValue(template.industry, industries)}
                                             </div>
-                                        )}
+                                        )} */}
                                     </div>
 
                                     {/* Footer with date and action */}

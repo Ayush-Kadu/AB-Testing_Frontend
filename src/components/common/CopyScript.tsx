@@ -3,7 +3,7 @@ import { RootState } from "../../store/store";
 import { ToastContainer, toast } from "react-toastify";
 
 
-const baseURL = import.meta.env.VITE_API_URL
+const baseURL = 'http://localhost:5008'
 export const ScriptActions: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
 

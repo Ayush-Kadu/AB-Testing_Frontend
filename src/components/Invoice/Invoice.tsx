@@ -23,7 +23,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
-const baseURL = import.meta.env.VITE_API_URL
+const baseURL = 'http://localhost:5008'
 
 // Extend Transacton interface
 declare interface Transacton {
