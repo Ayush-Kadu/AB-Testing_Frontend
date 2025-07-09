@@ -23,7 +23,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
-const baseURL = 'http://localhost:5008'
+const baseURL = 'https://urlpt-backend.onrender.com'
 
 // Extend Transacton interface
 declare interface Transacton {
