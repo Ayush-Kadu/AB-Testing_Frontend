@@ -226,7 +226,7 @@ const CheckoutForm: React.FC = () => {
                     };
 
                     await apiCall.post("/payment/payment-verification", verificationPayload);
-                    window.location.href = "https://urlpt.technians.in/settings";
+                    window.location.href = "https://urlpt-frontend-by-prince.vercel.app/settings";
                 },
                 prefill: {
                     name: data.name,
