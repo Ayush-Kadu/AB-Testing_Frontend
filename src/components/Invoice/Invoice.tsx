@@ -30,6 +30,7 @@ declare interface Transacton {
   _id: string;
   paymentName: string;
   razorpayOrderId: string;
+  invoiceNumber?: string;
   amount: number;
   email: string;
   status: string;
@@ -61,6 +62,21 @@ const getStatusTextColor = (status: string) => {
 const formatINR = (amount: number) => {
   if (typeof amount !== 'number') return 'N/A';
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(amount);
+};
+
+// Helper to get package color
+const getPackageColor = (packageName: string) => {
+  if (!packageName) return { text: '#666', bg: '#f5f5f5', border: '#e0e0e0' };
+  
+  const packageLower = packageName.toLowerCase();
+  if (packageLower.includes('premium')) return { text: '#1976D2', bg: '#E3F2FD', border: '#1976D2' }; // Premium: blue text, light blue bg, blue border
+  if (packageLower.includes('basic')) return { text: '#388E3C', bg: '#E8F5E9', border: '#4CAF50' }; // Basic: green
+  if (packageLower.includes('gold')) return { text: '#FF9800', bg: '#FFF3E0', border: '#FF9800' }; // Gold: orange
+  if (packageLower.includes('silver')) return { text: '#757575', bg: '#F5F5F5', border: '#9E9E9E' }; // Silver: grey
+  if (packageLower.includes('platinum')) return { text: '#757575', bg: '#F0F0F0', border: '#E5E4E2' }; // Platinum
+  if (packageLower.includes('diamond')) return { text: '#00B8D4', bg: '#E0F7FA', border: '#B9F2FF' }; // Diamond blue
+  
+  return { text: '#2196F3', bg: '#E3F2FD', border: '#2196F3' }; // Default blue
 };
 
 // Helper to get payment method icon
@@ -183,6 +199,9 @@ const InvoiceTable = () => {
                                         />
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>
+                                        Invoice No.
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
                                         Package Name
                                         <TextField
                                             variant="standard"
@@ -250,8 +269,42 @@ const InvoiceTable = () => {
                                     loginData.map((row, index) => (
                                         <TableRow hover key={row._id}>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
-                                            <TableCell>{row.razorpayOrderId || "N/A"}</TableCell>
-                                            <TableCell>{row.paymentName || "N/A"}</TableCell>
+                                            <TableCell>
+                                                <em style={{ fontStyle: 'italic', color: '#666' }}>
+                                                    {row.razorpayOrderId || "N/A"}
+                                                </em>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span style={{
+                                                    fontFamily: 'monospace',
+                                                    fontWeight: 'bold',
+                                                    color: '#1695b4',
+                                                    fontSize: '0.9em'
+                                                }}>
+                                                    {row.invoiceNumber || "N/A"}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                {(() => {
+                                                    const pkg = getPackageColor(row.paymentName);
+                                                    return (
+                                                        <span style={{
+                                                            fontWeight: 'bold',
+                                                            color: pkg.text,
+                                                            backgroundColor: pkg.bg,
+                                                            border: `1px solid ${pkg.border}`,
+                                                            padding: '4px 12px',
+                                                            borderRadius: '6px',
+                                                            fontSize: '0.95em',
+                                                            display: 'inline-block',
+                                                            minWidth: 70,
+                                                            textAlign: 'center',
+                                                        }}>
+                                                            {row.paymentName || 'N/A'}
+                                                        </span>
+                                                    );
+                                                })()}
+                                            </TableCell>
                                             <TableCell>
                                                 <span style={{
                                                     background: getStatusBgColor(row.status),
@@ -264,7 +317,11 @@ const InvoiceTable = () => {
                                                     textAlign: 'center'
                                                 }}>{row.status || "N/A"}</span>
                                             </TableCell>
-                                            <TableCell>{typeof row.amount === 'number' ? formatINR(row.amount) : 'N/A'}</TableCell>
+                                            <TableCell>
+                                                <span style={{ fontWeight: 'bold', fontSize: '1.1em' }}>
+                                                    {typeof row.amount === 'number' ? formatINR(row.amount) : 'N/A'}
+                                                </span>
+                                            </TableCell>
                                             <TableCell>{row.email || "N/A"}</TableCell>
                                             <TableCell>
                                                 <Tooltip title="Download Invoice">
