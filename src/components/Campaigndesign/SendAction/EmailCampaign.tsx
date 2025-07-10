@@ -6,6 +6,25 @@ import { RootState } from '../../../store/store';
 import { Menu, Search, Settings } from 'lucide-react';
 import { Apps } from '@mui/icons-material';
 
+import { FaSearch, FaEllipsisV } from "react-icons/fa";
+import { HiOutlineDotsVertical } from "react-icons/hi";
+import { IoArrowBackSharp } from "react-icons/io5";
+
+type Email = {
+    id: string | number;
+    sender: string;
+    subject: string;
+    preview: string;
+    time: string;
+    isRead: boolean;
+    isStarred?: boolean;
+    hasAttachment?: boolean;
+    isImportant?: boolean;
+    avatar: string;
+};
+
+
+
 const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
     const { template } = props;
     const user = useSelector((state: RootState) => state.user.user);
@@ -22,19 +41,23 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const [errors, setErrors] = useState<{ subject?: string; body?: string; appName?: string }>({});
     const [editorKey, setEditorKey] = useState(0);
     const [editorConfig, setEditorConfig] = useState<any>({ showToolBar: true });
-    const [selectedEmails, setSelectedEmails] = useState(new Set());
-    const [isMobilePreview, setIsMobilePreview] = useState(false);
-    const [emails, setEmails] = useState<any>([]);
 
-    const toggleEmailSelection = (emailId: any) => {
-        const newSelected = new Set(selectedEmails);
-        if (newSelected.has(emailId)) {
-            newSelected.delete(emailId);
-        } else {
-            newSelected.add(emailId);
-        }
-        setSelectedEmails(newSelected);
+    const [selectedEmails, setSelectedEmails] = useState<Set<string | number>>(new Set());
+    const [isMobilePreview, setIsMobilePreview] = useState<boolean>(false);
+    const [emails, setEmails] = useState<Email[]>([]);
+
+    const toggleEmailSelection = (emailId: string | number) => {
+        setSelectedEmails((prevSelected) => {
+            const newSelected = new Set(prevSelected);
+            if (newSelected.has(emailId)) {
+                newSelected.delete(emailId);
+            } else {
+                newSelected.add(emailId);
+            }
+            return newSelected;
+        });
     };
+
 
     useEffect(() => {
         if (template?._id) {
@@ -128,8 +151,8 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 subject: subject,
                 appName: appName,
                 popUpContent,
-            
-                
+
+
             }),
         };
     });
@@ -193,11 +216,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                     <div className="flex justify-between items-center mb-2">
                         <h3 className="text-lg font-semibold">Preview</h3>
                         <div className="flex bg-gray-200 rounded-md p-1">
+
                             <button
                                 onClick={() => setIsMobilePreview(false)}
-                                className={`p-2 rounded-md flex items-center ${
-                                    !isMobilePreview ? 'bg-blue-500 text-white' : 'text-gray-600'
-                                }`}
+                                className={`p-2 rounded-md flex items-center ${!isMobilePreview ? 'bg-blue-500 text-white' : 'text-gray-600'
+                                    }`}
                                 aria-label="Switch to Desktop"
                             >
                                 <svg
@@ -215,11 +238,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     />
                                 </svg>
                             </button>
+
                             <button
                                 onClick={() => setIsMobilePreview(true)}
-                                className={`p-2 rounded-md flex items-center ${
-                                    isMobilePreview ? 'bg-blue-500 text-white' : 'text-gray-600'
-                                }`}
+                                className={`p-2 rounded-md flex items-center ${isMobilePreview ? 'bg-blue-500 text-white' : 'text-gray-600'
+                                    }`}
                                 aria-label="Switch to Mobile"
                             >
                                 <svg
@@ -237,8 +260,10 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     />
                                 </svg>
                             </button>
+
                         </div>
                     </div>
+
 
                     {template?.subCategory === 'SMS' ? (
                         <div className="w-[240px] h-[480px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col items-center justify-start relative">
@@ -268,12 +293,13 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             <div className="w-16 h-1.5 bg-gray-500 rounded-full my-1.5"></div>
                         </div>
                     ) : isMobilePreview ? (
+
                         <div className="w-[320px] h-[568px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col relative">
                             <div className="w-full text-center text-xs py-1 bg-black text-white">
                                 <span>12:45</span>
                             </div>
                             <div className="flex-1 bg-white overflow-y-auto">
-                                {/* <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
+                                <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
                                     <Menu className="w-6 h-6 text-gray-600" />
                                     <img
                                         src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r5.png"
@@ -281,15 +307,17 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                         className="h-6 mx-auto"
                                     />
                                     <Search className="w-6 h-6 text-gray-600" />
-                                </div> */}
+                                </div>
                                 <div className="p-2">
+
+
                                     {emails.length > 0 ? (
+
                                         <>
                                             <div
                                                 key={emails[0].id}
-                                                className={`flex items-center px-2 py-2 border-b border-gray-100 ${
-                                                    !emails[0].isRead ? 'bg-white font-semibold' : 'bg-gray-50'
-                                                } ${selectedEmails.has(emails[0].id) ? 'bg-blue-50' : ''}`}
+                                                className={`flex items-center px-2 py-2 border-b border-gray-100 ${!emails[0].isRead ? 'bg-white font-semibold' : 'bg-gray-50'
+                                                    } ${selectedEmails.has(emails[0].id) ? 'bg-blue-50' : ''}`}
                                                 onClick={() => toggleEmailSelection(emails[0].id)}
                                             >
                                                 <img
@@ -300,9 +328,8 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex justify-between">
                                                         <span
-                                                            className={`text-sm ${
-                                                                !emails[0].isRead ? 'text-gray-900' : 'text-gray-600'
-                                                            }`}
+                                                            className={`text-sm ${!emails[0].isRead ? 'text-gray-900' : 'text-gray-600'
+                                                                }`}
                                                         >
                                                             {emails[0].sender}
                                                         </span>
@@ -316,6 +343,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                     </div>
                                                 </div>
                                             </div>
+
                                             {Array.from({ length: 5 }).map((_, index) => (
                                                 <div
                                                     key={`skeleton-${index}`}
@@ -326,7 +354,10 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                     ></div>
                                                 </div>
                                             ))}
+
                                         </>
+
+
                                     ) : (
                                         Array.from({ length: 5 }).map((_, index) => (
                                             <div
@@ -334,7 +365,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                 className="px-2 py-2 border-b border-gray-100"
                                             >
                                                 <div className="h-4 bg-gray-300 rounded w-full"
-                                                style={{ height: '45px' }}
+                                                    style={{ height: '45px' }}
                                                 ></div>
                                             </div>
                                         ))
@@ -353,81 +384,75 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                 </button>
                             </div>
                         </div>
+
                     ) : (
                         <div
                             className="h-[600px] flex flex-col bg-white border border-gray-300 rounded-lg"
-                            style={{ overflow: 'scroll' }}
-                        >
-                            {/* <div className="flex items-center px-4 py-2 border-b border-gray-200 bg-white">
-                                <div className="flex items-center">
+                            style={{ overflow: 'scroll' }}>
+
+
+                            <div className="flex flex-wrap items-center px-4 py-2 border-b border-gray-200 bg-white">
+                                {/* Logo */}
+                                <div className="flex items-center mb-2 sm:mb-0">
                                     <img
                                         src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r5.png"
                                         alt="Gmail"
                                         className="h-8"
                                     />
                                 </div>
-                                <div className="flex-1 max-w-2xl mx-4">
-                                    <div className="relative">
-                                        <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
-                                            <svg
-                                                className="w-5 h-5 text-gray-500"
-                                                viewBox="0 0 24 24"
-                                                fill="currentColor"
-                                            >
-                                                <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-                                            </svg>
+
+                                {/* Search Bar */}
+                                <div className="flex-1 max-w-2xl mx-4 w-full order-3 sm:order-none">
+                                    <div className="relative w-full">
+                                        <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                            <FaSearch className="w-5 h-5" />
                                         </div>
                                         <input
                                             type="text"
                                             placeholder="Search mail"
-                                            className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-lg text-sm transition-all duration-200 focus:bg-white focus:shadow-sm border-0"
+                                            className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-lg text-sm focus:bg-white focus:shadow-sm transition-all border-0"
                                         />
                                     </div>
                                 </div>
-                                <div className="flex items-center space-x-1">
+
+                                {/* Icons & Avatar */}
+                                <div className="flex items-center space-x-2 ml-auto">
                                     <button className="p-2 bg-gray-100 rounded-full">
-                                        <svg
-                                            className="w-5 h-5 text-gray-600"
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                        >
-                                            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-                                        </svg>
+                                        <HiOutlineDotsVertical className="w-5 h-5 text-gray-600" />
                                     </button>
-                                    <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium ml-2">
+                                    <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
                                         U
                                     </div>
                                 </div>
-                            </div> */}
+                            </div>
+
+
                             <div className="flex flex-1">
                                 <div className="flex-1 flex flex-col bg-gray-50">
                                     <div className="flex-1 overflow-auto">
                                         {emails.length > 0 ? (
                                             <>
                                                 <div
-                                                    style={{height: '45px', marginLeft: "23px"}}
+                                                    style={{ height: '45px', marginLeft: "23px" }}
                                                     key={emails[0].id}
-                                                    className={`flex items-center px-2 py-1 shadow-sm ml-[15px] border-b border-gray-100 cursor-pointer group ${
-                                                        !emails[0].isRead ? 'bg-white font-semibold' : 'bg-gray-50'
-                                                    } ${selectedEmails.has(emails[0].id) ? 'bg-blue-50' : ''}`
-                                                }
+                                                    className={`flex items-center px-2 py-1 shadow-sm ml-[15px] border-b border-gray-100 cursor-pointer group ${!emails[0].isRead ? 'bg-white font-semibold' : 'bg-gray-50'
+                                                        } ${selectedEmails.has(emails[0].id) ? 'bg-blue-50' : ''}`
+                                                    }
                                                     onClick={() => toggleEmailSelection(emails[0].id)}
                                                 >
                                                     <div
-                                                        className={`mr-4 flex-shrink-0 text-sm truncate ${
-                                                            !emails[0].isRead ? 'text-gray-900' : 'text-gray-600'
-                                                        }`}
+                                                        className={`mr-4 flex-shrink-0 text-sm truncate ${!emails[0].isRead ? 'text-gray-900' : 'text-gray-600'
+                                                            }`}
                                                     >
                                                         {emails[0].sender}
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-center text-sm">
                                                             <span
-                                                                className={`mr-2 truncate ${
-                                                                    !emails[0].isRead
-                                                                        ? 'text-gray-900'
-                                                                        : 'text-gray-600'
-                                                                }`}
+                                                                className={`mr-2 truncate ${!emails[0].isRead
+                                                                    ? 'text-gray-900'
+                                                                    : 'text-gray-600'
+                                                                    }`}
                                                             >
                                                                 {emails[0].subject}
                                                             </span>
@@ -451,9 +476,8 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                         </div>
                                                     )}
                                                     <div
-                                                        className={`w-16 text-right text-xs ${
-                                                            !emails[0].isRead ? 'text-gray-900' : 'text-gray-500'
-                                                        }`}
+                                                        className={`w-16 text-right text-xs ${!emails[0].isRead ? 'text-gray-900' : 'text-gray-500'
+                                                            }`}
                                                     >
                                                         {emails[0].time}
                                                     </div>
@@ -464,7 +488,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                         className="px-2 py-1 ml-[15px] border-b border-gray-100"
                                                     >
                                                         <div className="h-4 bg-gray-300 rounded w-full"
-                                                        style={{ height: '45px' }}
+                                                            style={{ height: '45px' }}
                                                         ></div>
                                                     </div>
                                                 ))}
@@ -476,7 +500,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                                     className="px-2 py-1 ml-[15px] border-b border-gray-100"
                                                 >
                                                     <div className="h-4 bg-gray-300 rounded w-full"
-                                                    style={{ height: '45px' }}
+                                                        style={{ height: '45px' }}
                                                     ></div>
                                                 </div>
                                             ))
@@ -484,8 +508,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     </div>
                                 </div>
                             </div>
+
                         </div>
                     )}
+
+
                 </div>
             </div>
         </div>
