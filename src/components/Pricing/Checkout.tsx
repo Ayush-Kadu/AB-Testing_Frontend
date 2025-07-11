@@ -240,14 +240,13 @@ const CheckoutForm: React.FC = () => {
                             orderId: transactionId
                         });
 
-                        if (usermail.status !== 200) {
-                            toast.error('Invoice sending Fail...');
+                        if (usermail?.status == 200) {
+                            toast.success('Invoice sent on your Email.');
                         }
 
                     }
 
-                      window.location.href = `https://urlpt.technians.in/settings`;
-
+                     window.location.assign("/settings");
                 },
                 prefill: {
                     name: data.name,

@@ -438,24 +438,67 @@ const TemplateTable: React.FC = () => {
                                         Tracking Parameters:
                                     </Typography>
 
-                                    <div className="grid gap-3 text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
-                                        {/* Core Limits */}
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Total Appearances</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Button Clicks</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Campaign Closes</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Conversion Rate</span>
-                                        </div>
+                                    <div className="text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
+                                        {/* Email-specific metrics */}
+                                        {template.subCategory === 'Email' && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <span className="font-medium">Emails Sent</span>, 
+                                                <span className="font-medium">Delivery Rate</span>, 
+                                                <span className="font-medium">Open Rate</span>, 
+                                                <span className="font-medium">Click Rate</span>, 
+                                                <span className="font-medium">Reply Rate</span>, 
+                                                <span className="font-medium">Bounce Rate</span>
+                                            </p>
+                                        )}
+
+                                        {/* SMS-specific metrics */}
+                                        {template.subCategory === 'SMS' && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <span className="font-medium">SMS Sent</span>, 
+                                                <span className="font-medium">Delivery Rate</span>, 
+                                                <span className="font-medium">Click Rate</span>, 
+                                                <span className="font-medium">Reply Rate</span>
+                                            </p>
+                                        )}
+
+                                        {/* Onsite Action metrics (Popup, Lightbox, Inline, etc.) */}
+                                        {(template.subCategory === 'Light Box Popup' || 
+                                          template.subCategory === 'Full Screen Welcome Mat' || 
+                                          template.subCategory === 'Content Unlock' || 
+                                          template.subCategory === 'Side Bar' || 
+                                          template.subCategory === 'Side In scroll Bar' || 
+                                          template.subCategory === 'Floating Bar' || 
+                                          template.subCategory === 'Inline Form' || 
+                                          template.subCategory === 'CowntDown Timer') && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <span className="font-medium">Total Appearances</span>, 
+                                                <span className="font-medium">Button Clicks</span>, 
+                                                <span className="font-medium">Campaign Closes</span>, 
+                                                <span className="font-medium">Conversion Rate</span>, 
+                                                <span className="font-medium">Engagement Time</span>, 
+                                                <span className="font-medium">Scroll Depth</span>
+                                            </p>
+                                        )}
+
+                                        {/* Default metrics for unknown types */}
+                                        {!template.subCategory || 
+                                         (template.subCategory !== 'Email' && 
+                                          template.subCategory !== 'SMS' && 
+                                          template.subCategory !== 'Light Box Popup' && 
+                                          template.subCategory !== 'Full Screen Welcome Mat' && 
+                                          template.subCategory !== 'Content Unlock' && 
+                                          template.subCategory !== 'Side Bar' && 
+                                          template.subCategory !== 'Side In scroll Bar' && 
+                                          template.subCategory !== 'Floating Bar' && 
+                                          template.subCategory !== 'Inline Form' && 
+                                          template.subCategory !== 'CowntDown Timer') && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <span className="font-medium">Total Appearances</span>, 
+                                                <span className="font-medium">Button Clicks</span>, 
+                                                <span className="font-medium">Campaign Closes</span>, 
+                                                <span className="font-medium">Conversion Rate</span>
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </div>
