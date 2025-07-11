@@ -23,7 +23,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
-const baseURL = 'https://urlpt.technians.in'
+const baseURL = 'https://urlptapi.technians.in'
 
 // Extend Transacton interface
 declare interface Transacton {

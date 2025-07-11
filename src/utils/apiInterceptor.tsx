@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const baseURL = 'https://urlpt.technians.in'        // Get the token from local storage (or state management)
+const baseURL = 'https://urlptapi.technians.in'        // Get the token from local storage (or state management)
 
 // Create an Axios instance
 const apiCall = axios.create({

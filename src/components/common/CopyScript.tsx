@@ -3,7 +3,7 @@ import { RootState } from "../../store/store";
 import { ToastContainer, toast } from "react-toastify";
 
 
-const baseURL = 'https://urlpt.technians.in'
+const baseURL = 'https://urlptapi.technians.in'
 export const ScriptActions: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
 

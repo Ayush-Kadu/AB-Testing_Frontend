@@ -1,7 +1,7 @@
 import { getFilterScript } from "./campaignFilters";
 import { getTriggerCode } from "./triggers";
 
-const baseURL = 'https://urlpt.technians.in'
+const baseURL = 'https://urlptapi.technians.in'
 
 export const commonDetails = (user: any) => {
     return `

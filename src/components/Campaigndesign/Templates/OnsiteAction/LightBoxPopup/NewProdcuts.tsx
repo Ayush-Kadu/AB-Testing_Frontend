@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
-const baseURL = 'https://urlpt.technians.in';
+const baseURL = 'https://urlptapi.technians.in';
 
 type OfferProps = {
     currentTemplate: any;
