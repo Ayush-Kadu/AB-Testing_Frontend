@@ -104,6 +104,8 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
         }
     }, [currentTemplate]);
 
+    console.log('currentTemplate: ', currentTemplate);
+
     useImperativeHandle(contentRef, () => ({
         getData: () => ({
             content,

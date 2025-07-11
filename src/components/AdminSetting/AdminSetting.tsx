@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { Eye, EyeOff } from "lucide-react";
+import Swal from "sweetalert2";
 
 type GeneralSettingsFormValues = {
     auto_timeout: number;
@@ -35,6 +36,11 @@ type GSTSettingsFormValues = {
     };
 };
 
+type InvoiceSeriesFormValues = {
+    invoice_series: string;
+    current_running_invoice: string;
+};
+
 const AdminSettingUI: React.FC = () => {
     const [showApiKey, setShowApiKey] = useState(false);
     // General Settings Form
@@ -45,6 +51,9 @@ const AdminSettingUI: React.FC = () => {
 
     // GST Settings Form
     const gstForm = useForm<GSTSettingsFormValues>();
+
+    // Invoice Series Form
+    const invoiceSeriesForm = useForm<InvoiceSeriesFormValues>();
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -115,6 +124,23 @@ const AdminSettingUI: React.FC = () => {
                     });
                 }
 
+                // Fetch invoice series settings
+                try {
+                    const invoiceSeriesResponse: any = await apiCall.get("adminSeting/get-invoice-series");
+                    if (invoiceSeriesResponse.success) {
+                        invoiceSeriesForm.setValue("invoice_series", invoiceSeriesResponse?.data?.invoiceSeries || "");
+                        invoiceSeriesForm.setValue("current_running_invoice", invoiceSeriesResponse?.data?.currentRunningInvoice || "");
+                    }
+                } catch (err) {
+                    console.log("Invoice series settings not available");
+                    // Set default invoice series if no data available
+                    const currentDate = new Date();
+                    const year = currentDate.getFullYear().toString().slice(-2);
+                    const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+                    const defaultSeries = `MJ${year}${month}0001`;
+                    invoiceSeriesForm.setValue("invoice_series", defaultSeries);
+                }
+
 
             } catch (err) {
                 toast.error("Failed to fetch user settings");
@@ -122,7 +148,7 @@ const AdminSettingUI: React.FC = () => {
         };
 
         fetchSettings();
-    }, [generalForm.setValue, sendGridForm.setValue, gstForm.setValue]);
+    }, [generalForm.setValue, sendGridForm.setValue, gstForm.setValue, invoiceSeriesForm.setValue]);
 
     const saveGeneralSettings = async (data: GeneralSettingsFormValues) => {
         try {
@@ -204,6 +230,40 @@ const AdminSettingUI: React.FC = () => {
         } catch (error: any) {
             const message =
                 error?.response?.data?.message || error?.message || "Failed to save GST settings.";
+            toast.error(message);
+        }
+    };
+
+    const freezeInvoiceSeries = async (data: InvoiceSeriesFormValues) => {
+        try {
+            await apiCall.post("adminSeting/freeze-invoice-series", {
+                invoiceSeries: data.invoice_series
+            });
+            toast.success("Invoice series frozen successfully.");
+            invoiceSeriesForm.reset({ 
+                invoice_series: data.invoice_series,
+                current_running_invoice: data.current_running_invoice 
+            });
+        } catch (error: any) {
+            const message =
+                error?.response?.data?.message || error?.message || "Failed to freeze invoice series.";
+            toast.error(message);
+        }
+    };
+
+    const restartInvoiceSeries = async (data: InvoiceSeriesFormValues) => {
+        try {
+            await apiCall.post("adminSeting/restart-invoice-series", {
+                invoiceSeries: data.invoice_series
+            });
+            toast.success("Invoice series restarted successfully.");
+            invoiceSeriesForm.reset({ 
+                invoice_series: data.invoice_series,
+                current_running_invoice: data.current_running_invoice 
+            });
+        } catch (error: any) {
+            const message =
+                error?.response?.data?.message || error?.message || "Failed to restart invoice series.";
             toast.error(message);
         }
     };
@@ -469,7 +529,7 @@ const AdminSettingUI: React.FC = () => {
                 </div>
 
                 {/* SendGrid Settings Section */}
-                <div className="mb-8">
+                <div className="mb-8 border-b pb-6">
                     <h3 className="text-xl font-semibold mb-4 text-gray-700">SendGrid Credentials</h3>
 
                     <form onSubmit={sendGridForm.handleSubmit(saveSendGridSettings)} className="space-y-4">
@@ -529,6 +589,111 @@ const AdminSettingUI: React.FC = () => {
                             Save SendGrid Settings
                         </button>
                     </form>
+                </div>
+
+                {/* Invoice Series Setup Section */}
+                <div className="mb-8 border-b pb-6">
+                    <h3 className="text-xl font-semibold mb-4 text-gray-700">Invoice Series Setup</h3>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium">Invoice Series</label>
+                            <input
+                                type="text"
+                                placeholder="MJYYMM#### (e.g., MJ25070001)"
+                                {...invoiceSeriesForm.register("invoice_series", {
+                                    required: "Invoice series is required",
+                                    minLength: {
+                                        value: 1,
+                                        message: "Invoice series must be at least 1 character long",
+                                    },
+                                })}
+                                className="w-full p-2 border rounded"
+                            />
+                            {invoiceSeriesForm.formState.errors.invoice_series && (
+                                <p className="text-red-500 text-sm">
+                                    {invoiceSeriesForm.formState.errors.invoice_series.message}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium">Current Running Invoice</label>
+                            <div className="bg-gray-50 p-4 rounded-lg border">
+                                <div className="flex items-center justify-center space-x-1 text-lg font-mono">
+                                    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-md font-semibold">
+                                        MJ
+                                    </span>
+                                    <span className="text-gray-400">/</span>
+                                    <span className="bg-green-100 text-green-800 px-3 py-1 rounded-md font-semibold">
+                                        {(() => {
+                                            const currentDate = new Date();
+                                            const year = currentDate.getFullYear().toString().slice(-2);
+                                            return year;
+                                        })()}
+                                    </span>
+                                    <span className="text-gray-400">/</span>
+                                    <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-md font-semibold">
+                                        {(() => {
+                                            const currentDate = new Date();
+                                            const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+                                            return month;
+                                        })()}
+                                    </span>
+                                    <span className="text-gray-400">/</span>
+                                    <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-md font-semibold">
+                                        {invoiceSeriesForm.watch("current_running_invoice")?.split(/(?=\d{4}$)/)[1] || "0001"}
+                                    </span>
+                                </div>
+                                <div className="flex justify-center mt-2 space-x-6 text-xs text-gray-500">
+                                    <span>Prefix</span>
+                                    <span>Year</span>
+                                    <span>Month</span>
+                                    <span>Invoice #</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex space-x-4">
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const result = await Swal.fire({
+                                        title: 'Are you sure?',
+                                        text: 'Do you really want to freeze the invoice series? This action cannot be easily undone.',
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#3085d6',
+                                        cancelButtonColor: '#d33',
+                                        confirmButtonText: 'Yes, freeze it!'
+                                    });
+                                    if (result.isConfirmed) {
+                                        invoiceSeriesForm.handleSubmit(freezeInvoiceSeries)();
+                                    }
+                                }}
+                                className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                            >
+                                Freeze Series
+                            </button>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const result = await Swal.fire({
+                                        title: 'Are you sure?',
+                                        text: 'Do you really want to restart the invoice series? This will reset the counter to 0001.',
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#3085d6',
+                                        cancelButtonColor: '#d33',
+                                        confirmButtonText: 'Yes, restart it!'
+                                    });
+                                    if (result.isConfirmed) {
+                                        invoiceSeriesForm.handleSubmit(restartInvoiceSeries)();
+                                    }
+                                }}
+                                className="w-full bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                            >
+                                Restart Series
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

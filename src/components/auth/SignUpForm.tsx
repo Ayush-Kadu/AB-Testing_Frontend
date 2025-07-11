@@ -16,19 +16,17 @@ interface FormData {
   email: string;
   mobileNumber: string;
   password: string;
-  // address1: string;
-  // address2: string;
-  // city: string;
-  // state: string;
-  // country: string;
 }
 
+
+
 const SignUp: React.FC = () => {
+
   const [show, setShow] = useState<boolean>(false);
   const navigate = useNavigate();
   const [loading, setLoading] = useState<boolean>(false);
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>();
-  const dispatch = useDispatch()
+  const { register, handleSubmit, getValues, formState: { errors } } = useForm<FormData>();
+  const dispatch = useDispatch();
 
 
   const onSubmit = async (data: FormData) => {
@@ -59,6 +57,64 @@ const SignUp: React.FC = () => {
     }
   };
 
+  //sanjeev-code
+  const [otpSent, setOtpSent] = useState<boolean>(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [serverOtp, setServerOtp] = useState("");
+  const [emailVerified, setEmailVerified] = useState<boolean>(false);
+
+  const baseURL = "http://localhost:5008/api"
+
+
+  const handleEmailOtpSubmit = async (e?: React.MouseEvent<HTMLButtonElement>) => {
+    if (e) e.preventDefault();
+
+    const email = getValues("email");
+    if (!email) {
+      toast.error("Please enter your email first.");
+      return;
+    }
+
+    var generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    try {
+ 
+      const response = await fetch(`${baseURL}/auth/send-emailotp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          otp: generatedOtp,
+        }),
+      });
+
+      const responseData = await response.json();
+
+      if (!response.ok) {
+        throw new Error(responseData.message || "Failed to send OTP");
+      }
+
+      setServerOtp(generatedOtp);
+      setOtpSent(true);
+      toast.success(`OTP sent to ${email}`);
+     } catch (err) {
+      toast.error("Failed to send OTP. Try again.");
+      console.error("Send OTP error:", err);
+    }
+  };
+
+
+
+  const handleVerifyEmailOtp = () => {
+    if (emailOtp === serverOtp) {
+      setEmailVerified(true);
+      toast.success("Email verified successfully!");
+    } else {
+      toast.error("Incorrect OTP. Please try again.");
+    }
+  };
   return (
     <>
       <ToastContainer />
@@ -69,7 +125,9 @@ const SignUp: React.FC = () => {
               <div className="left w-full lg:w-5/12 border-r">
                 <div className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0" style={{ minHeight: "500px" }}>
                   <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/girl.gif" className="w-full" alt="Animation" />
-                  <h2 className="text-base font-normal text-black mb-2 lg:text-[18px] sm:text-sm p-2">AUTOMATE ACROSS YOUR TEAMS</h2>
+                  <h2 className="text-base font-normal text-black mb-2 lg:text-[18px] sm:text-sm p-2">
+                    AUTOMATE ACROSS YOUR TEAMS
+                  </h2>
                   <p className="text-black px-3 mb-4 text-xs lg:text-xs">URLPT Empowers Everyone In Your Business To Securely Automate Their Work In Minutes, Not Months. No Coding Required.</p>
                   <button className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]">Learn More</button>
                 </div>
@@ -149,22 +207,69 @@ const SignUp: React.FC = () => {
                             )}
                           </div>
 
-                          <div className="flex-col pb-5 relative">
+                          {/* Code By Sanjeev for EMail verification Via Mail */}
+
+
+                          <div className="pb-5">
                             <label htmlFor="email" className="block text-sm font-medium text-black mb-1">
                               Email <span className="text-red-600">*</span>
                             </label>
-                            <input
-                              id="email"
-                              {...register("email", { required: "Email is required" })}
-                              type="email"
-                              placeholder="Enter your email"
-                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
+
+                            <div className="flex flex-col md:flex-row gap-3">
+                              {/* Email Input */}
+                              <input
+                                id="email"
+                                {...register("email", { required: "Email is required" })}
+                                type="email"
+                                placeholder="Enter your email"
+                                className="flex-1 border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                                disabled={emailVerified}
+                              />
+
+                              {/* Send OTP button */}
+                              {!otpSent && !emailVerified && (
+                                <button
+                                  type="button"
+                                  onClick={handleEmailOtpSubmit}
+                                  className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]"
+                                >
+                                  Send OTP
+                                </button>
+                              )}
+
+                              {/* Verified Badge */}
+                              {emailVerified && (
+                                <div className="flex items-center text-green-600 text-sm font-medium">
+                                  ✅ Verified
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Email Error */}
                             {errors.email && (
-                              <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.email.message}</p>
+                              <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+                            )}
+
+                            {/* OTP Input & Verify Button (only after sending OTP & before verification) */}
+                            {otpSent && !emailVerified && (
+                              <div className="mt-3 flex flex-col md:flex-row gap-3">
+                                <input
+                                  type="text"
+                                  value={emailOtp}
+                                  onChange={(e) => setEmailOtp(e.target.value)}
+                                  placeholder="Enter OTP"
+                                  className="flex-1 border-[#bebebe] border bg-white text-[15px] p-3 rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf]"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={handleVerifyEmailOtp}
+                                  className="bg-green-500 text-white text-sm px-4 py-2 rounded-sm hover:bg-green-600 transition"
+                                >
+                                  Verify OTP
+                                </button>
+                              </div>
                             )}
                           </div>
-
                           <div className="relative pb-5">
                             <label htmlFor="password" className="block text-sm font-medium text-black mb-1">
                               Password <span className="text-red-600">*</span>
@@ -187,7 +292,7 @@ const SignUp: React.FC = () => {
                           <div className="mt-2 py-1">
                             <button
                               type="submit"
-                              disabled={loading}
+                              disabled={loading || !emailVerified}
                               className={`bg-cyan-500 text-white text-sm font-medium w-full md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"} transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
                             >
                               {loading ? "Sign up..." : "Sign Up"}

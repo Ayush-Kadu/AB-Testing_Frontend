@@ -5,7 +5,7 @@ import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
-import { Typography } from "@mui/material";
+import { Typography, Select, MenuItem, InputLabel, FormControl, Checkbox, ListItemText, OutlinedInput } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 const TemplateTable: React.FC = () => {
@@ -24,8 +24,8 @@ const TemplateTable: React.FC = () => {
     const [filteredActions, setFilteredActions] = useState<any>([]);
     const [searchTerm, setSearchTerm] = useState<any>('')
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
-    const [selectedIndustry, setSelectedIndustry] = useState<string>('');
-    const [selectedGoal, setSelectedGoal] = useState<string>('');
+    const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
+    const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
 
     const goals = [
         { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
@@ -60,7 +60,7 @@ const TemplateTable: React.FC = () => {
         return () => clearTimeout(timer);
     }, [searchTerm]);
 
-    const depArray = [selectedCategory, selectedSubCategory, debouncedSearchTerm, selectedGoal, selectedIndustry]
+    const depArray = [selectedCategory, selectedSubCategory, debouncedSearchTerm, selectedGoals, selectedIndustries];
     useEffect(() => {
         fetchTemplates();
     }, depArray);
@@ -84,8 +84,8 @@ const TemplateTable: React.FC = () => {
                 if (selectedCategory) queryParams.push(`category=${selectedCategory}`);
                 if (selectedSubCategory) queryParams.push(`subCategory=${selectedSubCategory}`);
                 if (debouncedSearchTerm) queryParams.push(`name=${debouncedSearchTerm}`);
-                if (selectedIndustry) queryParams.push(`industry=${selectedIndustry}`);
-                if (selectedGoal) queryParams.push(`goal=${selectedGoal}`);
+                if (selectedIndustries.length > 0) queryParams.push(`industry=${selectedIndustries.join(',')}`);
+                if (selectedGoals.length > 0) queryParams.push(`goal=${selectedGoals.join(',')}`);
 
                 const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
                 const endpoint = `templates/get-templates${queryString}`;
@@ -227,31 +227,98 @@ const TemplateTable: React.FC = () => {
                                 ))}
                             </select>
 
-                            <select
-                                className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
-                                value={selectedIndustry}
-                                onChange={(e) => setSelectedIndustry(e.target.value)}
-                            >
-                                <option value="">Select Industry</option>
-                                {industries.map((ind) => (
-                                    <option key={ind.value} value={ind.value}>
-                                        {ind.display}
-                                    </option>
-                                ))}
-                            </select>
-
-                            <select
-                                className="border border-gray-300 rounded-md px-4 py-2 w-full md:w-40"
-                                value={selectedGoal}
-                                onChange={(e) => setSelectedGoal(e.target.value)}
-                            >
-                                <option value="">Select Goal</option>
-                                {goals.map((goal) => (
-                                    <option key={goal.value} value={goal.value}>
-                                        {goal.display}
-                                    </option>
-                                ))}
-                            </select>
+                            <FormControl sx={{ minWidth: 180, mr: 1 }}>
+                                <Select
+                                    multiple
+                                    value={selectedIndustries}
+                                    onChange={e => setSelectedIndustries(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)}
+                                    displayEmpty
+                                    input={<OutlinedInput sx={{
+                                        height: 40,
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        padding: '0 14px'
+                                    }} />}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                borderRadius: '6px',
+                                                boxShadow: 'none',
+                                                border: '1px solid #d1d5db',
+                                            }
+                                        }
+                                    }}
+                                    sx={{
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        height: 40,
+                                        '.MuiSelect-select': {
+                                            padding: '10px 14px'
+                                        }
+                                    }}
+                                    renderValue={(selected) => selected.length === 0 ? "Select Industry" : selected.map(val => {
+                                        const found = industries.find(i => i.value === val);
+                                        return found ? found.display : val;
+                                    }).join(', ')}
+                                >
+                                    {industries.map((ind) => (
+                                        <MenuItem key={ind.value} value={ind.value}>
+                                            <Checkbox checked={selectedIndustries.indexOf(ind.value) > -1} />
+                                            <ListItemText primary={ind.display} />
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <FormControl sx={{ minWidth: 180 }}>
+                                <Select
+                                    multiple
+                                    value={selectedGoals}
+                                    onChange={e => setSelectedGoals(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)}
+                                    displayEmpty
+                                    input={<OutlinedInput sx={{
+                                        height: 40,
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        padding: '0 14px'
+                                    }} />}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                borderRadius: '6px',
+                                                boxShadow: 'none',
+                                                border: '1px solid #d1d5db',
+                                            }
+                                        }
+                                    }}
+                                    sx={{
+                                        background: '#fff',
+                                        borderRadius: '6px',
+                                        border: '1px solid #d1d5db',
+                                        fontSize: 16,
+                                        height: 40,
+                                        '.MuiSelect-select': {
+                                            padding: '10px 14px'
+                                        }
+                                    }}
+                                    renderValue={(selected) => selected.length === 0 ? "Select Goal" : selected.map(val => {
+                                        const found = goals.find(i => i.value === val);
+                                        return found ? found.display : val;
+                                    }).join(', ')}
+                                >
+                                    {goals.map((goal) => (
+                                        <MenuItem key={goal.value} value={goal.value}>
+                                            <Checkbox checked={selectedGoals.indexOf(goal.value) > -1} />
+                                            <ListItemText primary={goal.display} />
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
                         </div>
                     </div>
                 )}
@@ -335,12 +402,12 @@ const TemplateTable: React.FC = () => {
                                                 {getDisplayValue(template.goal, goals)}
                                             </div>
                                         )}
-                                        {template.industry && (
+                                        {/* {template.industry && (
                                             <div className="flex items-center bg-purple-50 text-purple-700 px-2 py-1 rounded-md text-xs">
                                                 <Building size={12} className="mr-1" />
                                                 {getDisplayValue(template.industry, industries)}
                                             </div>
-                                        )}
+                                        )} */}
                                     </div>
 
                                     {/* Footer with date and action */}
@@ -371,24 +438,87 @@ const TemplateTable: React.FC = () => {
                                         Tracking Parameters:
                                     </Typography>
 
-                                    <div className="grid gap-3 text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
-                                        {/* Core Limits */}
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Total Appearances</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Button Clicks</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Campaign Closes</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                            <span>Conversion Rate</span>
-                                        </div>
+                                    <div className="text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
+                                        {/* Email-specific metrics */}
+                                        {template.subCategory === 'Email' && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Emails Sent</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Delivery Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Open Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Click Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Reply Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Bounce Rate</span>
+                                            </p>
+                                        )}
+
+                                        {/* SMS-specific metrics */}
+                                        {template.subCategory === 'SMS' && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">SMS Sent</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Delivery Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Click Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Reply Rate</span>
+                                            </p>
+                                        )}
+
+                                        {/* Onsite Action metrics (Popup, Lightbox, Inline, etc.) */}
+                                        {(template.subCategory === 'Light Box Popup' || 
+                                          template.subCategory === 'Full Screen Welcome Mat' || 
+                                          template.subCategory === 'Content Unlock' || 
+                                          template.subCategory === 'Side Bar' || 
+                                          template.subCategory === 'Side In scroll Bar' || 
+                                          template.subCategory === 'Floating Bar' || 
+                                          template.subCategory === 'Inline Form' || 
+                                          template.subCategory === 'CowntDown Timer') && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Total Appearances</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Button Clicks</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Campaign Closes</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Conversion Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Engagement Time</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Scroll Depth</span>
+                                            </p>
+                                        )}
+
+                                        {/* Default metrics for unknown types */}
+                                        {!template.subCategory || 
+                                         (template.subCategory !== 'Email' && 
+                                          template.subCategory !== 'SMS' && 
+                                          template.subCategory !== 'Light Box Popup' && 
+                                          template.subCategory !== 'Full Screen Welcome Mat' && 
+                                          template.subCategory !== 'Content Unlock' && 
+                                          template.subCategory !== 'Side Bar' && 
+                                          template.subCategory !== 'Side In scroll Bar' && 
+                                          template.subCategory !== 'Floating Bar' && 
+                                          template.subCategory !== 'Inline Form' && 
+                                          template.subCategory !== 'CowntDown Timer') && (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Total Appearances</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Button Clicks</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Campaign Closes</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
+                                                <span className="font-medium">Conversion Rate</span>
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </div>

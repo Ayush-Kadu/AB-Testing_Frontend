@@ -34,12 +34,25 @@ const CampaignTriggers = () => {
 
     useEffect(() => {
         const packageDetails = user?.subscription?.packageDetails
-        if (packageDetails) {
-            const filteredTriggers = triggerOptions.filter((el: Trigger) => packageDetails?.triggerType.includes(el.value))
+        console.log('User subscription data:', user?.subscription)
+        console.log('Package details:', packageDetails)
+        console.log('Trigger type from package:', packageDetails?.triggerType)
+        
+        if (packageDetails && packageDetails.triggerType && Array.isArray(packageDetails.triggerType) && packageDetails.triggerType.length > 0) {
+            const filteredTriggers = triggerOptions.filter((el: Trigger) => packageDetails.triggerType.includes(el.value))
+            console.log('Filtered triggers:', filteredTriggers)
             setTriggers(filteredTriggers)
-
+        } else {
+            // Fallback: show all triggers if no subscription or no triggerType found
+            console.log('Using fallback triggers:', triggerOptions)
+            setTriggers(triggerOptions)
         }
     }, [user])
+
+    // Debug log for triggers state
+    useEffect(() => {
+        console.log('Current triggers state:', triggers)
+    }, [triggers])
 
 
     useEffect(() => {

@@ -16,6 +16,7 @@ declare global {
 }
 
 const CheckoutForm: React.FC = () => {
+
     const [loading, setLoading] = useState(false);
     const [userData, setUserData] = useState<any>({});
     const [countryOptions, setCountryOptions] = useState<any[]>([]);
@@ -34,6 +35,7 @@ const CheckoutForm: React.FC = () => {
     const basePrice = parseFloat(checkoutData.totalPayPrice || 0);
     const inrValueData = parseFloat(userData?.adminSettingData?.[0]?.InrValue);
     const totalInrPrice = parseFloat((basePrice * inrValueData).toFixed(2));
+
     // Modified GST calculation function to use dynamic rates
     const calculateGST = (baseAmount: number, country: string, state: string) => {
         if (!gstRates) {
@@ -205,6 +207,8 @@ const CheckoutForm: React.FC = () => {
                 }
             });
 
+            var transactionId = response?.transactionId;
+//console.log(transactionId)
             const options = {
                 key: "rzp_test_V7qxkq5ILMLdAu",
                 amount: response.data.amount,
@@ -214,6 +218,7 @@ const CheckoutForm: React.FC = () => {
                 image: "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
                 order_id: response.data.id,
                 handler: async function (response: any) {
+
                     const verificationPayload = {
                         ...response,
                         package_id: checkoutData.package_id,
@@ -225,8 +230,23 @@ const CheckoutForm: React.FC = () => {
                         eDate: checkoutData.endDate
                     };
 
-                    await apiCall.post("/payment/payment-verification", verificationPayload);
-                    window.location.href = "https://urlpt.technians.in/settings";
+                    const res = await apiCall.post("/payment/payment-verification", verificationPayload);
+
+
+                    if (res) {
+                    //console.log(transactionId)
+
+                        const usermail = await apiCall.post("/payment/success-email", {
+                            orderId: transactionId
+                        });
+
+                        if (usermail?.status == 200) {
+                            toast.success('Invoice sent on your Email.');
+                        }
+
+                    }
+
+                     window.location.assign("/settings");
                 },
                 prefill: {
                     name: data.name,
@@ -237,6 +257,11 @@ const CheckoutForm: React.FC = () => {
                     color: "#3399cc",
                 },
             };
+
+            //  email to user for confirmation of their payment
+
+            //  console.log(response.transactionId);
+
             const rzp1 = new window.Razorpay(options);
 
             // Add event listeners for payment failure
@@ -265,6 +290,8 @@ const CheckoutForm: React.FC = () => {
                 }
             });
             rzp1.open();
+
+
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Something went wrong.");
         } finally {

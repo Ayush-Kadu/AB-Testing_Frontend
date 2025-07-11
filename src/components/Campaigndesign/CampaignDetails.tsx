@@ -10,7 +10,58 @@ import BackButton from '../common/BackButton';
 const CampaignDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
+
+    // Helper for time-limited localStorage
+    const LOCALSTORAGE_EXPIRY_MS = 4 * 60 * 1000; // 4 minutes
+    const FORM_STORAGE_KEY = 'campaignDetailsFormData';
+    const CATEGORY_STORAGE_KEY = 'selectedCategory';
+    const SUBCATEGORY_STORAGE_KEY = 'selectedSubCategory';
+
+    function saveFormWithExpiry(data: any) {
+      const payload = {
+        data,
+        timestamp: Date.now(),
+      };
+      localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(payload));
+    //   console.log('[saveFormWithExpiry] Saved to localStorage:', payload);
+    }
+
+    function loadFormWithExpiry() {
+      const raw = localStorage.getItem(FORM_STORAGE_KEY);
+    //   console.log('[loadFormWithExpiry] Raw from localStorage:', raw);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.timestamp && Date.now() - parsed.timestamp < LOCALSTORAGE_EXPIRY_MS) {
+        //   console.log('[loadFormWithExpiry] Data is valid, restoring:', parsed.data);
+          return parsed.data;
+        } else {
+          localStorage.removeItem(FORM_STORAGE_KEY);
+        //   console.log('[loadFormWithExpiry] Data expired, removed from localStorage');
+          return null;
+        }
+      } catch (e) {
+        localStorage.removeItem(FORM_STORAGE_KEY);
+        // console.error('[loadFormWithExpiry] Error parsing, removed from localStorage', e);
+        return null;
+      }
+    }
+
+    let defaultFormData = {
+      campaignName: '',
+      category: '',
+      subCategory: '',
+      noOfTimeToShow: 1
+    };
+    const loaded = loadFormWithExpiry();
+    if (loaded) {
+      defaultFormData = { ...defaultFormData, ...loaded };
+    }
+
+    const { register, handleSubmit, setValue, formState: { errors }, getValues, reset } = useForm({
+        mode: 'onChange',
+        defaultValues: defaultFormData
+    });
     const [campaignType, setCampaignType] = useState([])
     const [campaignActions, setCampaignActions] = useState<any>([])
     const [filteredActions, setFilteredActions] = useState<any>([]);
@@ -74,27 +125,23 @@ const CampaignDetails = () => {
 
 
     useEffect(() => {
-        if (selectedCategory) {
-            const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
-            setFilteredActions(filtered);
-        } else {
-            setFilteredActions([]);
-        }
-    }, [selectedCategory, campaignActions]);
-
-
-    useEffect(() => {
-        getUserDataAndCampaigns();
-    }, []);
-
-
-
-    useEffect(() => {
         if (id) {
             fetchTemplate(id);
         }
     }, [id]);
 
+    useEffect(() => {
+      getUserDataAndCampaigns();
+    }, []);
+
+    useEffect(() => {
+      if (selectedCategory) {
+        const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
+        setFilteredActions(filtered);
+      } else {
+        setFilteredActions([]);
+      }
+    }, [selectedCategory, campaignActions]);
 
 
     const fetchTemplate = async (templateId: string) => {
@@ -137,6 +184,69 @@ const CampaignDetails = () => {
     };
 
 
+    // Save form data to localStorage immediately on every change, with expiry
+    const saveFormToStorage = (field?: string, value?: any) => {
+      let formData: Record<string, any> = { ...getValues() };
+      if (field && value !== undefined) {
+        formData[field] = value;
+      }
+      saveFormWithExpiry(formData);
+      if (field === 'category') {
+        localStorage.setItem(CATEGORY_STORAGE_KEY, value || '');
+        // console.log('[saveFormToStorage] Saved category:', value);
+      }
+      if (field === 'subCategory') {
+        localStorage.setItem(SUBCATEGORY_STORAGE_KEY, value || '');
+        // console.log('[saveFormToStorage] Saved subCategory:', value);
+      }
+    };
+
+    // Restore selectedCategory and selectedSubCategory state and their logic
+    useEffect(() => {
+      const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
+    //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
+      if (campaignType.length > 0) {
+        if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
+          setSelectedCategory(savedCategory);
+          setValue('category', savedCategory);
+        //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
+        } else {
+          setSelectedCategory('');
+          setValue('category', '');
+        //   console.log('[useEffect] Reset selectedCategory to empty');
+        }
+      }
+    }, [campaignType, setValue]);
+
+    // Restore selectedSubCategory from localStorage after filteredActions loads
+    useEffect(() => {
+      const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
+    //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
+      if (filteredActions.length > 0) {
+        if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
+          setSelectedSubCategory(savedSubCategory);
+          setValue('subCategory', savedSubCategory);
+        //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
+        } else {
+          setSelectedSubCategory('');
+          setValue('subCategory', '');
+        //   console.log('[useEffect] Reset selectedSubCategory to empty');
+        }
+      }
+    }, [filteredActions, setValue]);
+
+    // After campaignType and campaignActions are loaded, restore from localStorage and reset the form
+    useEffect(() => {
+      if (campaignType.length > 0 && campaignActions.length > 0) {
+        const loaded = loadFormWithExpiry();
+        if (loaded) {
+          reset(loaded); // This will update all fields, including campaignName
+          if (loaded.category) setSelectedCategory(loaded.category);
+          if (loaded.subCategory) setSelectedSubCategory(loaded.subCategory);
+        }
+      }
+    }, [campaignType, campaignActions, reset]);
+
 
     return (
         <>
@@ -156,6 +266,10 @@ const CampaignDetails = () => {
                             {...register("campaignName", { required: "Campaign Name is required" })}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                             placeholder="Enter Campaign Name"
+                            onChange={e => {
+                                saveFormToStorage('campaignName', e.target.value);
+                                // console.log('[onChange] campaignName:', e.target.value);
+                            }}
                         />
                         {errors.campaignName && <p className="text-red-500 text-sm mt-1">{errors.campaignName.message as string}</p>}
                     </div>
@@ -166,8 +280,12 @@ const CampaignDetails = () => {
                         </label>
                         <select
                             {...register("category", { required: "Category is required" })}
-                            onChange={(e) => setSelectedCategory(e.target.value)}
                             value={selectedCategory || ""}
+                            onChange={e => {
+                                setSelectedCategory(e.target.value);
+                                saveFormToStorage('category', e.target.value);
+                                // console.log('[onChange] category:', e.target.value);
+                            }}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
                             <option value="">Select Category</option>
@@ -186,7 +304,11 @@ const CampaignDetails = () => {
                         <select
                             {...register("subCategory", { required: "Subcategory is required" })}
                             value={selectedSubCategory || ""}
-                            onChange={(e) => setSelectedSubCategory(e.target.value)}
+                            onChange={e => {
+                                setSelectedSubCategory(e.target.value);
+                                saveFormToStorage('subCategory', e.target.value);
+                                // console.log('[onChange] subCategory:', e.target.value);
+                            }}
                             className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
                         >
                             <option value="">Sub Category</option>

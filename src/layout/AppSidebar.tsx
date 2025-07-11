@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LuHistory } from "react-icons/lu";
 import { MdCampaign } from "react-icons/md";
@@ -14,7 +14,8 @@ import { IoMdContact } from "react-icons/io";
 import { ImProfile } from "react-icons/im";
 import { IoFilterSharp } from "react-icons/io5";
 import { FaFileInvoice } from "react-icons/fa6";
-
+import { BiDollar } from "react-icons/bi";
+import { IoChevronDown, IoChevronForward } from "react-icons/io5";
 
 
 // Assume these icons are imported from an icon library
@@ -40,11 +41,13 @@ type NavItem = {
   label: string;
   icon: React.ReactNode;
   route?: string;
+  children?: NavItem[];
 };
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
+  const [billingOpen, setBillingOpen] = useState(false);
 
   const location = useLocation();
 const isActive = useCallback(
@@ -54,6 +57,18 @@ const isActive = useCallback(
   },
   [location.pathname]
 );
+
+  // Define Billing children routes for easy checking
+  const billingChildRoutes = ["/invoice", "/transaction"];
+
+  // Auto-collapse Billing when navigating away from its children
+  useEffect(() => {
+    if (billingChildRoutes.some(route => location.pathname.startsWith(route))) {
+      setBillingOpen(true);
+    } else {
+      setBillingOpen(false);
+    }
+  }, [location.pathname]);
 
   // Define menu items dynamically based on role
   const navItems: NavItem[] = [
@@ -77,13 +92,33 @@ const isActive = useCallback(
       label: "Segment",
       route: "/segment",
     },
-    {
-      icon: <FaFileInvoice className="w-5 h-5" />,
-      label: "Invoice",
-      route: "/invoice",
-    },
+    // Only show Invoice for non-admin users
+    ...((!user?.role || user?.role !== "admin") ? [
+      {
+        icon: <FaFileInvoice className="w-5 h-5" />,
+        label: "Invoice",
+        route: "/invoice",
+      },
+    ] : []),
+    // Only show Billing group for admin users
     ...(user?.role === "admin"
       ? [
+        {
+          icon: <BiDollar className="w-5 h-5" />,
+          label: "Billing",
+          children: [
+            {
+              icon: <FaFileInvoice className="w-4 h-4" />,
+              label: "Invoice",
+              route: "/invoice",
+            },
+            {
+              icon: <GrTransaction className="w-4 h-4" />,
+              label: "Transactions",
+              route: "/transaction",
+            },
+          ],
+        },
         {
           icon: <RxBackpack className="w-5 h-5" />,
           label: "Package",
@@ -93,11 +128,6 @@ const isActive = useCallback(
           icon: <GoRepoTemplate className="w-5 h-5" />,
           label: "Templates",
           route: "/templates",
-        },
-        {
-          icon: <GrTransaction className="w-5 h-5" />,
-          label: "Transactions",
-          route: "/transaction",
         },
         {
           icon: <FaUsers className="w-5 h-5" />,
@@ -138,24 +168,129 @@ const isActive = useCallback(
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
         <li key={index}>
-          {nav.route && (
-            <Link
-              to={nav.route}
-              className={`menu-item group ${isActive(nav.route) ? "menu-item-active" : "menu-item-inactive"
-                }`}
-            >
-              <span
-                className={`menu-item-icon-size ${isActive(nav.route)
-                  ? "menu-item-icon-active"
-                  : "menu-item-icon-inactive"
+          {nav.children ? (
+            // Collapsible Billing menu
+            nav.label === "Billing" ? (
+              <>
+                <div
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer select-none ${
+                    billingChildRoutes.some(route => location.pathname.startsWith(route))
+                      ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                  }`}
+                  onClick={() => setBillingOpen((open) => !open)}
+                >
+                  <span className={`w-5 h-5 ${
+                    billingChildRoutes.some(route => location.pathname.startsWith(route))
+                      ? "text-blue-600 dark:text-blue-400"
+                      : "text-gray-500 dark:text-gray-400"
+                  }`}>
+                    {nav.icon}
+                  </span>
+                  {(isExpanded || isHovered || isMobileOpen) && (
+                    <>
+                      <span className="text-sm font-medium flex-1">{nav.label}</span>
+                      {billingOpen ? (
+                        <IoChevronDown className="w-4 h-4 ml-auto" />
+                      ) : (
+                        <IoChevronForward className="w-4 h-4 ml-auto" />
+                      )}
+                    </>
+                  )}
+                </div>
+                {(isExpanded || isHovered || isMobileOpen) && billingOpen && (
+                  <ul className="ml-6 mt-2 space-y-1">
+                    {nav.children.map((child, childIndex) => (
+                      <li key={childIndex}>
+                        <Link
+                          to={child.route || ''}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                            isActive(child.route || '')
+                              ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                          }`}
+                        >
+                          <span className={`w-4 h-4 ${
+                            isActive(child.route || '')
+                              ? "text-blue-600 dark:text-blue-400"
+                              : "text-gray-500 dark:text-gray-400"
+                          }`}>
+                            {child.icon}
+                          </span>
+                          <span>{child.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              // Render other parent items (if any in future)
+              <div className="menu-item group">
+                <div className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer ${
+                  nav.children.some(child => isActive(child.route || '')) 
+                    ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400" 
+                    : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                }`}>
+                  <span className={`w-5 h-5 ${
+                    nav.children.some(child => isActive(child.route || ''))
+                      ? "text-blue-600 dark:text-blue-400"
+                      : "text-gray-500 dark:text-gray-400"
+                  }`}>
+                    {nav.icon}
+                  </span>
+                  {(isExpanded || isHovered || isMobileOpen) && (
+                    <span className="text-sm font-medium">{nav.label}</span>
+                  )}
+                </div>
+                {(isExpanded || isHovered || isMobileOpen) && (
+                  <ul className="ml-6 mt-2 space-y-1">
+                    {nav.children.map((child, childIndex) => (
+                      <li key={childIndex}>
+                        <Link
+                          to={child.route || ''}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                            isActive(child.route || '')
+                              ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                          }`}
+                        >
+                          <span className={`w-4 h-4 ${
+                            isActive(child.route || '')
+                              ? "text-blue-600 dark:text-blue-400"
+                              : "text-gray-500 dark:text-gray-400"
+                          }`}>
+                            {child.icon}
+                          </span>
+                          <span>{child.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )
+          ) : (
+            // Render regular menu item
+            nav.route && (
+              <Link
+                to={nav.route}
+                className={`menu-item group ${isActive(nav.route) ? "menu-item-active" : "menu-item-inactive"
                   }`}
               >
-                {nav.icon}
-              </span>
-              {(isExpanded || isHovered || isMobileOpen) && (
-                <span className="menu-item-text">{nav.label}</span>
-              )}
-            </Link>
+                <span
+                  className={`menu-item-icon-size ${isActive(nav.route)
+                    ? "menu-item-icon-active"
+                    : "menu-item-icon-inactive"
+                    }`}
+                >
+                  {nav.icon}
+                </span>
+                {(isExpanded || isHovered || isMobileOpen) && (
+                  <span className="menu-item-text">{nav.label}</span>
+                )}
+              </Link>
+            )
           )}
         </li>
       ))}

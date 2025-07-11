@@ -77,6 +77,8 @@ const CampaignActivityDetail: React.FC = () => {
       }
     };
 
+    
+
     if (type && typeConfig[type as keyof typeof typeConfig]) {
       fetchActivities();
     } else {
