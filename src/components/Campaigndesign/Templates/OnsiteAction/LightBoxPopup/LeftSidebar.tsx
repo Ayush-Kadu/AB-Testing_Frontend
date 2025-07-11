@@ -6,7 +6,7 @@ import apiCall from '../../../../../utils/apiInterceptor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5006'
+const baseURL = 'https://urlpt.technians.in'
 
 
 const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) => {

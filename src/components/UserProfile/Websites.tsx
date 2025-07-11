@@ -7,7 +7,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5006'
+const baseURL = 'https://urlpt.technians.in'
 
 
 const Websites = () => {

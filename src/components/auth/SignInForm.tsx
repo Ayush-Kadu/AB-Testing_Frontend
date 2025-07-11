@@ -8,7 +8,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5006'
+const baseURL = 'https://urlpt.technians.in'
 
 
 type FormValues = {

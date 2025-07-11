@@ -1,7 +1,7 @@
 import { getFilterScript } from "./campaignFilters";
 import { getTriggerCode } from "./triggers";
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5006'
+const baseURL = 'https://urlpt.technians.in'
 
 export const commonDetails = (user: any) => {
     return `
