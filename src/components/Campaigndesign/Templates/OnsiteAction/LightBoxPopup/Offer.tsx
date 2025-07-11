@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
-const baseURL = 'http://localhost:5008';
+const baseURL = import.meta.env.VITE_API_URL;
 
 type OfferProps = {
     currentTemplate: any;

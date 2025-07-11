@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const baseURL = 'http://localhost:5008'        // Get the token from local storage (or state management)
+const baseURL = import.meta.env.VITE_API_URL        // Get the token from local storage (or state management)
 
 // Create an Axios instance
 const apiCall = axios.create({

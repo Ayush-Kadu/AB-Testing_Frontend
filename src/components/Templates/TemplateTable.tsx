@@ -442,11 +442,17 @@ const TemplateTable: React.FC = () => {
                                         {/* Email-specific metrics */}
                                         {template.subCategory === 'Email' && (
                                             <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Emails Sent</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Delivery Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Open Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Click Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Reply Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Bounce Rate</span>
                                             </p>
                                         )}
@@ -454,9 +460,13 @@ const TemplateTable: React.FC = () => {
                                         {/* SMS-specific metrics */}
                                         {template.subCategory === 'SMS' && (
                                             <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">SMS Sent</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Delivery Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Click Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Reply Rate</span>
                                             </p>
                                         )}
@@ -471,11 +481,17 @@ const TemplateTable: React.FC = () => {
                                           template.subCategory === 'Inline Form' || 
                                           template.subCategory === 'CowntDown Timer') && (
                                             <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Total Appearances</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Button Clicks</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Campaign Closes</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Conversion Rate</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Engagement Time</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Scroll Depth</span>
                                             </p>
                                         )}
@@ -493,9 +509,13 @@ const TemplateTable: React.FC = () => {
                                           template.subCategory !== 'Inline Form' && 
                                           template.subCategory !== 'CowntDown Timer') && (
                                             <p className="text-gray-700 leading-relaxed">
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Total Appearances</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Button Clicks</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Campaign Closes</span>, 
+                                                <CheckCircleIcon className="text-green-600 inline mr-1" fontSize="small" />
                                                 <span className="font-medium">Conversion Rate</span>
                                             </p>
                                         )}
