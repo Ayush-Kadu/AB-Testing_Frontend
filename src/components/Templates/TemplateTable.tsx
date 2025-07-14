@@ -260,10 +260,28 @@ const TemplateTable: React.FC = () => {
                                             padding: '10px 14px'
                                         }
                                     }}
-                                    renderValue={(selected) => selected.length === 0 ? "Select Industry" : selected.map(val => {
-                                        const found = industries.find(i => i.value === val);
-                                        return found ? found.display : val;
-                                    }).join(', ')}
+                                    renderValue={(selected) => {
+                                        if (selected.length === 0) return "Select Industry";
+                                        const maxToShow = 1;
+                                        const displayItems = selected
+                                            .slice(0, maxToShow)
+                                            .map(val => {
+                                                const found = industries.find(i => i.value === val);
+                                                return found ? found.display : val;
+                                            });
+                                        const extraCount = selected.length - maxToShow;
+                                        const allItems = selected
+                                            .map(val => {
+                                                const found = industries.find(i => i.value === val);
+                                                return found ? found.display : val;
+                                            })
+                                            .join(', ');
+                                        return (
+                                            <span title={allItems}>
+                                                {displayItems.join(', ')}{extraCount > 0 ? ` +${extraCount}` : ''}
+                                            </span>
+                                        );
+                                    }}
                                 >
                                     {industries.map((ind) => (
                                         <MenuItem key={ind.value} value={ind.value}>
@@ -306,10 +324,28 @@ const TemplateTable: React.FC = () => {
                                             padding: '10px 14px'
                                         }
                                     }}
-                                    renderValue={(selected) => selected.length === 0 ? "Select Goal" : selected.map(val => {
-                                        const found = goals.find(i => i.value === val);
-                                        return found ? found.display : val;
-                                    }).join(', ')}
+                                    renderValue={(selected) => {
+                                        if (selected.length === 0) return "Select Goal";
+                                        const maxToShow = 1;
+                                        const displayItems = selected
+                                            .slice(0, maxToShow)
+                                            .map(val => {
+                                                const found = goals.find(i => i.value === val);
+                                                return found ? found.display : val;
+                                            });
+                                        const extraCount = selected.length - maxToShow;
+                                        const allItems = selected
+                                            .map(val => {
+                                                const found = goals.find(i => i.value === val);
+                                                return found ? found.display : val;
+                                            })
+                                            .join(', ');
+                                        return (
+                                            <span title={allItems}>
+                                                {displayItems.join(', ')}{extraCount > 0 ? ` +${extraCount}` : ''}
+                                            </span>
+                                        );
+                                    }}
                                 >
                                     {goals.map((goal) => (
                                         <MenuItem key={goal.value} value={goal.value}>

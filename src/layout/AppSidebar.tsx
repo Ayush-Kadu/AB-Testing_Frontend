@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LuHistory } from "react-icons/lu";
 import { MdCampaign } from "react-icons/md";
 import { RxBackpack } from "react-icons/rx";
@@ -49,7 +49,54 @@ const AppSidebar: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
   const [billingOpen, setBillingOpen] = useState(false);
 
+  
+  //sanjeev code start
+
+  const userRole = user?.role;
   const location = useLocation();
+  const navigate = useNavigate();
+
+  // Arrow function for checking and redirecting
+  const checkAccessAndRedirect = (
+    userRole: string,
+    currentPath: string,
+    navigate: (path: string) => void
+  ): void => {
+    const adminOnlyPaths = [
+      '/packages',
+      '/segment',
+      '/templates',
+      '/transaction',
+      '/user',
+      '/adminsetting',
+      '/u-profile',
+    ];
+
+    const isAdminRoute = adminOnlyPaths.includes(currentPath);
+
+    if (userRole !== 'admin' && isAdminRoute) {
+      const lastPath = localStorage.getItem('lastVisitedRoute') || '/';
+      if (currentPath !== lastPath) {
+        navigate(lastPath);
+      }
+    } else {
+      // Save this route as last valid route for non-admin users
+      if (userRole !== 'admin') {
+        localStorage.setItem('lastVisitedRoute', currentPath);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (userRole) {
+      checkAccessAndRedirect(userRole, location.pathname, navigate);
+    }
+  }, [location.pathname, userRole]);
+
+  //sanjeev code end
+
+
+  // const location = useLocation();
 const isActive = useCallback(
   (path: string) => {
     const curr = path.split('/')[1]
