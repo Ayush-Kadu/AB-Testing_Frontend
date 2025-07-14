@@ -44,7 +44,7 @@ const SlateEditor = ({ initialValue, onChange, editorConfig }: { initialValue: a
       editor.children = initialValue;
       Transforms.select(editor, Editor.start(editor, []));
     }
-  }, [editor, initialValue]);
+  }, [editor]);
 
   const renderElement = useCallback((props: any) => <Element {...props} />, []);
   const renderLeaf = useCallback((props: any) => <Leaf {...props} />, []);
