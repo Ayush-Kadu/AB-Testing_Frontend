@@ -3,12 +3,11 @@ import SlateEditor from '../../form/input/SlateEditor';
 import { useSelector } from 'react-redux';
 import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
 import { RootState } from '../../../store/store';
+import { Apps } from '@mui/icons-material';
+
 import { FaSearch, FaEllipsisV, FaDesktop, FaMobileAlt, FaTh, FaCog } from "react-icons/fa";
-
-// import { Apps } from '@mui/icons-material';
-// import { HiOutlineDotsVertical } from "react-icons/hi";
-// import { IoArrowBackSharp } from "react-icons/io5";
-
+import { HiOutlineDotsVertical } from "react-icons/hi";
+import { IoArrowBackSharp } from "react-icons/io5";
 
 import { Menu, Search as LucideSearch } from 'lucide-react';
 
@@ -60,7 +59,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             }
             return newSelected;
         });
-
+        
     };
 
 
