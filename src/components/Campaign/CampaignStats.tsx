@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
 import BackButton from '../common/BackButton';
 import { useNavigate } from "react-router-dom";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 interface ButtonStat {
   _id: string;
@@ -30,13 +31,15 @@ const CampaignInsights: React.FC = () => {
   const [campaignData, setCampaignData] = useState<any[]>([]);
   const [campaignName, setCampaignName] = useState<any>('');
   const [totalConversion, setTotalConversion] = useState(0);
+  const [campaignSubCategory, setCampaignSubCategory] = useState<string>("");
 
   const fetchCampaign = async () => {
     try {
-      // Make both API calls in parallel
-      const [conversionResponse, campaignResponse]: [any, any] = await Promise.all([
+      // Make all API calls in parallel
+      const [conversionResponse, campaignResponse, campaignListResponse]: [any, any, any] = await Promise.all([
         apiCall.get(`/campaign/total/conversions/${id}`),
-        apiCall.get(`/campaign/campaign-stat/${id}`)
+        apiCall.get(`/campaign/campaign-stat/${id}`),
+        apiCall.get("/campaign/get-campaign")
       ]);
 
       if (campaignResponse.success) {
@@ -48,6 +51,10 @@ const CampaignInsights: React.FC = () => {
         const name = campaignResponse.data.length > 0 ? campaignResponse.data[0].campaignName : '';
         setTotalAppearances(appearances);
         setCampaignName(name);
+
+        // Find the campaign in the list and set subCategory
+        const campaign = (campaignListResponse.data || []).find((c: any) => c._id === id);
+        setCampaignSubCategory(campaign?.subCategory || "");
 
         // Calculate total closes (✕ button)
         const closeStat = campaignResponse.data.find((btn: ButtonStat) => btn._id === '✕');
@@ -213,6 +220,35 @@ const CampaignInsights: React.FC = () => {
                     </div>
                     <div className="text-sm text-gray-600">Conversion Rate</div>
                   </div>
+                </div>
+              </div>
+
+              {/* Tracking Parameters */}
+              <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 text-center">Tracking Parameters</h2>
+                <div className="text-sm bg-gray-50 p-4 rounded-lg shadow-sm border text-center">
+                  {(() => {
+                    const trackingParamsMap: Record<string, string[]> = {
+                      Email: ["Emails Sent", "Delivery Rate", "Open Rate", "Click Rate", "Reply Rate", "Bounce Rate"],
+                      SMS: ["SMS Sent", "Delivery Rate", "Click Rate", "Reply Rate"],
+                      "Light Box Popup": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "Full Screen Welcome Mat": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "Content Unlock": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "Side Bar": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "Side In scroll Bar": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "Floating Bar": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "Inline Form": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                      "CowntDown Timer": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
+                    };
+                    const params = trackingParamsMap[campaignSubCategory] || ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate"];
+                    return (
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        {params.map((param) => (
+                          <span key={param}><CheckCircleIcon className="text-green-600 mr-1" fontSize="small" />{param}</span>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
