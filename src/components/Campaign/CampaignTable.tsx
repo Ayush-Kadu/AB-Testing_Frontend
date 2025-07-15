@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Box, IconButton, Menu, MenuItem } from "@mui/material";
+import { Button, Box, IconButton, Menu, MenuItem, TextField, FormControl, InputLabel, Select, Grid } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -17,7 +17,7 @@ import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 
 interface Column {
-    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks";
+    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "status";
     label: string;
     minWidth?: number;
     align?: "right";
@@ -28,7 +28,8 @@ const columns: readonly Column[] = [
     { id: "category", label: "Category", minWidth: 200 },
     { id: "subCategory", label: "Sub Category", minWidth: 200 },
     { id: "clicks", label: "Clicks" },
-    { id: "time", label: "Time", minWidth: 100, align: "right" },
+    { id: "status", label: "Status", minWidth: 100 },
+    { id: "time", label: "Created Time", minWidth: 100, align: "right" },
 ];
 
 interface Campaign {
@@ -37,7 +38,10 @@ interface Campaign {
     campaigndesignerName: string;
     popupContent: string;
     createdAt: string;
-    isActive: boolean
+    isActive: boolean;
+    category: string;
+    subCategory: string;
+    clicks?: number;
 }
 
 const CampaignTable = () => {
@@ -52,6 +56,12 @@ const CampaignTable = () => {
     const [subscriptionStartDate, setSubscriptionStartDate] = useState<string>("");
     const [totalCampaignRecords, setTotalCampaignRecords] = useState<number>(0);
     const [userRole, setUserRole] = useState<string>("");
+    
+    // Filter states
+    const [searchTerm, setSearchTerm] = useState<string>("");
+    const [statusFilter, setStatusFilter] = useState<string>("all");
+    const [categoryFilter, setCategoryFilter] = useState<string>("all");
+    const [filteredData, setFilteredData] = useState<Campaign[]>([]);
 
 
     useEffect(() => {
@@ -87,6 +97,33 @@ const CampaignTable = () => {
             fetchCampaignData(page + 1, rowsPerPage);
         }
     }, [subscriptionStartDate, page, rowsPerPage]);
+
+    // Filter data whenever campaignData or filters change
+    useEffect(() => {
+        let filtered = campaignData;
+
+        // Search filter
+        if (searchTerm) {
+            filtered = filtered.filter(campaign =>
+                campaign.campaigndesignerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                campaign.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                campaign.subCategory.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+        }
+
+        // Status filter
+        if (statusFilter !== "all") {
+            const isActive = statusFilter === "active";
+            filtered = filtered.filter(campaign => campaign.isActive === isActive);
+        }
+
+        // Category filter
+        if (categoryFilter !== "all") {
+            filtered = filtered.filter(campaign => campaign.category === categoryFilter);
+        }
+
+        setFilteredData(filtered);
+    }, [campaignData, searchTerm, statusFilter, categoryFilter]);
 
 
     const fetchCampaignData = async (pageNumber: number, limit: number) => {
@@ -156,6 +193,15 @@ const CampaignTable = () => {
 
     }
 
+    const handleResetFilters = () => {
+        setSearchTerm("");
+        setStatusFilter("all");
+        setCategoryFilter("all");
+    };
+
+    // Get unique categories for filter dropdown
+    const uniqueCategories = Array.from(new Set(campaignData.map(campaign => campaign.category)));
+
     return (
         <>
             <ToastContainer position="top-right" autoClose={3000} />
@@ -170,6 +216,71 @@ const CampaignTable = () => {
                         Create Campaign
                     </Button>
                 </Box>
+
+                {/* Filters Section */}
+                <Box sx={{ marginBottom: 3 }}>
+                    <Grid container spacing={2} alignItems="center">
+                        <Grid item xs={12} sm={6} md={3}>
+                            <TextField
+                                fullWidth
+                                label="Search Campaigns"
+                                variant="outlined"
+                                size="small"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Search by name, category..."
+                            />
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={2}>
+                            <FormControl fullWidth size="small">
+                                <InputLabel>Status</InputLabel>
+                                <Select
+                                    value={statusFilter}
+                                    label="Status"
+                                    onChange={(e) => setStatusFilter(e.target.value)}
+                                >
+                                    <MenuItem value="all">All Status</MenuItem>
+                                    <MenuItem value="active">Active</MenuItem>
+                                    <MenuItem value="inactive">Inactive</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={2}>
+                            <FormControl fullWidth size="small">
+                                <InputLabel>Category</InputLabel>
+                                <Select
+                                    value={categoryFilter}
+                                    label="Category"
+                                    onChange={(e) => setCategoryFilter(e.target.value)}
+                                >
+                                    <MenuItem value="all">All Categories</MenuItem>
+                                    {uniqueCategories.map((category) => (
+                                        <MenuItem key={category} value={category}>
+                                            {category}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={2}>
+                            <Button
+                                onClick={handleResetFilters}
+                                variant="outlined"
+                                size="small"
+                                sx={{ 
+                                    borderColor: '#ef4444', 
+                                    color: '#ef4444',
+                                    '&:hover': { 
+                                        borderColor: '#dc2626', 
+                                        backgroundColor: '#fef2f2' 
+                                    }
+                                }}
+                            >
+                                Reset
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Box>
                 {loading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
                         <CircularProgress />
@@ -179,7 +290,7 @@ const CampaignTable = () => {
                         <TablePagination
                             rowsPerPageOptions={[10, 25, 50]}
                             component="div"
-                            count={totalRecords}
+                            count={filteredData.length}
                             rowsPerPage={rowsPerPage}
                             page={page}
                             onPageChange={handleChangePage}
@@ -198,7 +309,7 @@ const CampaignTable = () => {
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {campaignData.map((row: any) => (
+                                    {filteredData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row: any) => (
                                         <TableRow
                                             hover
                                             role="checkbox"
@@ -215,6 +326,15 @@ const CampaignTable = () => {
                                             <TableCell>{row.category}</TableCell>
                                             <TableCell>{row.subCategory}</TableCell>
                                             <TableCell>{row?.clicks ? row.clicks : 0}</TableCell>
+                                            <TableCell>
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                                    row.isActive 
+                                                        ? 'bg-green-100 text-green-800' 
+                                                        : 'bg-red-100 text-red-800'
+                                                }`}>
+                                                    {row.isActive ? 'Active' : 'Inactive'}
+                                                </span>
+                                            </TableCell>
                                             <TableCell align="right">
                                                 <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
                                                     <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
@@ -246,7 +366,7 @@ const CampaignTable = () => {
                         <TablePagination
                             rowsPerPageOptions={[10, 25, 50]}
                             component="div"
-                            count={totalRecords}
+                            count={filteredData.length}
                             rowsPerPage={rowsPerPage}
                             page={page}
                             onPageChange={handleChangePage}

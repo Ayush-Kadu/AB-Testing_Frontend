@@ -223,34 +223,7 @@ const CampaignInsights: React.FC = () => {
                 </div>
               </div>
 
-              {/* Tracking Parameters */}
-              <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-                <h2 className="text-xl font-bold text-gray-900 mb-4 text-center">Tracking Parameters</h2>
-                <div className="text-sm bg-gray-50 p-4 rounded-lg shadow-sm border text-center">
-                  {(() => {
-                    const trackingParamsMap: Record<string, string[]> = {
-                      Email: ["Emails Sent", "Delivery Rate", "Open Rate", "Click Rate", "Reply Rate", "Bounce Rate"],
-                      SMS: ["SMS Sent", "Delivery Rate", "Click Rate", "Reply Rate"],
-                      "Light Box Popup": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "Full Screen Welcome Mat": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "Content Unlock": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "Side Bar": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "Side In scroll Bar": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "Floating Bar": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "Inline Form": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                      "CowntDown Timer": ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate", "Engagement Time", "Scroll Depth"],
-                    };
-                    const params = trackingParamsMap[campaignSubCategory] || ["Total Appearances", "Button Clicks", "Campaign Closes", "Conversion Rate"];
-                    return (
-                      <div className="flex flex-wrap gap-2 justify-center">
-                        {params.map((param) => (
-                          <span key={param}><CheckCircleIcon className="text-green-600 mr-1" fontSize="small" />{param}</span>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                </div>
-              </div>
+
 
               {/* Button Statistics */}
               <div className="bg-white rounded-lg shadow-md p-6">

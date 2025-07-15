@@ -4,10 +4,13 @@ import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
 import Select from 'react-select'; // Import react-select
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 
 const TemplateDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const user = useSelector((state: RootState) => state.user.user);
     const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
     const [campaignType, setCampaignType] = useState([]);
     const [campaignActions, setCampaignActions] = useState<any>([]);
@@ -183,20 +186,29 @@ const TemplateDetails = () => {
             formData.append("templateImage", selectedImage);
         }
 
-        if (currentTemplate?._id) {
-            formData.append("templateId", currentTemplate?._id);
-        }
         formData.append('description', data.description || '');
         if (selectedTeaserImage) {
             formData.append('teaserImage', selectedTeaserImage);
         }
 
         try {
-            const response: any = await apiCall.post(`/templates/add-template`, formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            });
+            let response: any;
+            
+            if (currentTemplate?._id) {
+                // Update existing template
+                response = await apiCall.put(`/templates/edit-template/${currentTemplate._id}`, formData, {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                });
+            } else {
+                // Create new template
+                response = await apiCall.post(`/templates/add-template`, formData, {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                });
+            }
 
             if (response.success) {
                 toast.success(`Template ${currentTemplate?._id ? 'Updated' : 'Created'} successfully!`);
@@ -216,7 +228,7 @@ const TemplateDetails = () => {
                 <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
                     Template Details
                 </h2>
-                <form onSubmit={handleSubmit((data) => onSubmit(data, "published"))} className="space-y-4">
+                <form onSubmit={handleSubmit((data) => onSubmit(data, user?.role === 'admin' ? "published" : "draft"))} className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Template Name <span className="text-red-500">*</span>
@@ -401,6 +413,15 @@ const TemplateDetails = () => {
                         )}
                     </div>
 
+                    {user?.role === 'template_manager' && (
+                        <div className="w-full p-3 bg-blue-50 border border-blue-200 rounded-lg mb-4">
+                            <p className="text-sm text-blue-700">
+                                <strong>Note:</strong> Template managers can only save templates as drafts. 
+                                Only administrators can publish templates to make them available for use.
+                            </p>
+                        </div>
+                    )}
+
                     <div className="flex space-x-4">
                         <button
                             type="button"
@@ -409,12 +430,23 @@ const TemplateDetails = () => {
                         >
                             Save as Draft
                         </button>
-                        <button
-                            type="submit"
-                            className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300"
-                        >
-                            Publish
-                        </button>
+                        {user?.role === 'admin' ? (
+                            <button
+                                type="submit"
+                                className="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-300"
+                            >
+                                Publish
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="w-full bg-gray-400 text-white font-semibold p-3 rounded-lg cursor-not-allowed"
+                                disabled
+                                title="Only admins can publish templates"
+                            >
+                                Publish (Admin Only)
+                            </button>
+                        )}
                     </div>
                 </form>
             </div>

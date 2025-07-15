@@ -60,6 +60,7 @@ import InvoiceTable from "./components/Invoice/Invoice";
 import CampaignStat from "./pages/TempalateStat/TemplateStat";
 import TemplatesTablesUsers from "./pages/Templates/TemplateTableUsers";
 import CampaignActivityDetail from "./pages/TempalateStat/CampaignActivityDetail";
+import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
 
 
 export default function App() {
@@ -143,6 +144,7 @@ export default function App() {
 
 
           <Route index path="/templates" element={<Auth><TemplatesTables /></Auth>} />
+          <Route index path="/draft-templates" element={<Auth><DraftTemplatesPage /></Auth>} />
           <Route index path="/templates/:category/:subCategory" element={<Auth><TemplatesTablesUsers /></Auth>} />
           <Route index path="/transaction" element={<Auth><Transactions /></Auth>} />
           <Route index path="/user" element={<Auth><Users /></Auth>} />

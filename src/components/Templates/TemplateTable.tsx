@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Tag, Target, Building, Mail, FileText } from 'lucide-react';
+import { ArrowRight, Tag, Target, Building, Mail, FileText, RotateCcw, Trash2, Plus } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -7,6 +7,7 @@ import { RootState } from '../../store/store';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
 import { Typography, Select, MenuItem, InputLabel, FormControl, Checkbox, ListItemText, OutlinedInput } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { toast, ToastContainer } from 'react-toastify';
 
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<any>([]);
@@ -26,6 +27,15 @@ const TemplateTable: React.FC = () => {
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
     const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
     const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+
+    // Add reset function
+    const handleResetFilters = () => {
+        setSearchTerm('');
+        setSelectedCategory('');
+        setSelectedSubCategory('');
+        setSelectedIndustries([]);
+        setSelectedGoals([]);
+    };
 
     const goals = [
         { display: "Stop cart abandonment", value: "stop-cart-abandonment" },
@@ -120,6 +130,30 @@ const TemplateTable: React.FC = () => {
         navigate('/template-details/' + templateId);
     };
 
+      const handleDeleteTemplate = async (templateId: string, templateName: string, templateStatus: string) => {
+    // Check if template is published and user is template manager
+    if (templateStatus === 'published' && user?.role === 'template_manager') {
+      toast.error('Cannot delete published templates. Only draft templates can be deleted.');
+      return;
+    }
+
+    if (window.confirm(`Are you sure you want to delete "${templateName}"?`)) {
+      try {
+        const response: any = await apiCall.delete(`/templates/delete-template/${templateId}`);
+        if (response.success) {
+          toast.success('Template deleted successfully');
+          // Refresh the templates list
+          fetchTemplates();
+        } else {
+          toast.error('Failed to delete template');
+        }
+      } catch (error) {
+        console.error('Error deleting template:', error);
+        toast.error('Error deleting template');
+      }
+    }
+  };
+
     const handleShowPreview = (template: any) => {
         template['campaignId'] = campaignId
         setSelectedTemplate(template);
@@ -189,10 +223,30 @@ const TemplateTable: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            {/* Filter and Search Bar */}
+        <>
+            <ToastContainer position="top-right" autoClose={3000} />
+            <div className="min-h-screen bg-gray-100">
+            {/* Header with Create Button */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                {user?.role === 'admin' && (
+                {user?.role === 'template_manager' ? (
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
+                        <button
+                            onClick={() => navigate('/template-details')}
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                        >
+                            <ArrowRight size={16} className="mr-2" />
+                            Create New Template
+                        </button>
+                    </div>
+                ) : user?.role === 'admin' ? (
+                    <div className="mb-6">
+                        <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
+                    </div>
+                ) : null}
+
+                {/* Filter and Search Bar */}
+                {(user?.role === 'admin' || user?.role === 'template_manager') && (
                     <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 mb-6">
                         <div className="flex flex-col md:flex-row flex-grow items-start md:items-center gap-4">
                             <input
@@ -356,6 +410,14 @@ const TemplateTable: React.FC = () => {
                                 </Select>
                             </FormControl>
                         </div>
+                        <button
+                            onClick={handleResetFilters}
+                            className="inline-flex items-center px-4 py-2 border border-red-200 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 shadow-sm hover:shadow-md"
+                            title="Clear all filters"
+                        >
+                            <RotateCcw size={16} className="mr-2" />
+                            Reset
+                        </button>
                     </div>
                 )}
 
@@ -451,7 +513,22 @@ const TemplateTable: React.FC = () => {
                                         <span className="text-sm text-gray-500">
                                             {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
                                         </span>
-                                        {user?.role === 'admin' ? (
+                                        {user?.role === 'template_manager' ? (
+                                            <>
+                                                <button
+                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                                                    onClick={() => handleEditTemplate(template._id)}
+                                                >
+                                                    Edit <ArrowRight size={16} className="ml-1" />
+                                                </button>
+                                                <button
+                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                                                    onClick={() => handleDeleteTemplate(template._id, template.templateName, template.status)}
+                                                >
+                                                    Delete <Trash2 size={16} className="ml-1" />
+                                                </button>
+                                            </>
+                                        ) : user?.role === 'admin' ? (
                                             <button
                                                 className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                                                 onClick={() => handleEditTemplate(template._id)}
@@ -552,6 +629,7 @@ const TemplateTable: React.FC = () => {
                 />
             )}
         </div>
+        </>
     );
 };
 
