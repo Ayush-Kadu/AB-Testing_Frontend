@@ -132,7 +132,7 @@ const AccountSettingUI: React.FC = () => {
     // const downloadInvoice = (subscriptionId: any) => {
     //     console.log('subscriptionId: ', subscriptionId);
     //     const link = document.createElement("a");
-    //     link.href = `http://localhost:5008/api/subscription/download-invoice/${subscriptionId}`;
+    //     link.href = `https://urlptapi.technians.in/api/subscription/download-invoice/${subscriptionId}`;
     //     link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
     //     document.body.appendChild(link);
     //     link.click();
