@@ -61,6 +61,7 @@ import CampaignStat from "./pages/TempalateStat/TemplateStat";
 import TemplatesTablesUsers from "./pages/Templates/TemplateTableUsers";
 import CampaignActivityDetail from "./pages/TempalateStat/CampaignActivityDetail";
 import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
+import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 
 
 export default function App() {
@@ -129,6 +130,8 @@ export default function App() {
           <Route index path="/campaign/:id/builder" element={<Auth><DesignCampaign /></Auth>} />
           <Route index path="/template-details" element={<Auth><TemplateDetail /></Auth>} />
           <Route index path="/template-details/:id" element={<Auth><TemplateDetail /></Auth>} />
+          <Route index path="/template-builder" element={<Auth><TemplateBuilderPage /></Auth>} />
+          <Route index path="/template-builder/:id" element={<Auth><TemplateBuilderPage /></Auth>} />
 
 
 

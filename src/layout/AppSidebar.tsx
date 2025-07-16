@@ -76,6 +76,7 @@ const AppSidebar: React.FC = () => {
     const templateManagerPaths = [
       '/templates',
       '/template-details',
+      '/template-builder',
     ];
 
     const templateManagerAllowedPaths = [
@@ -83,6 +84,7 @@ const AppSidebar: React.FC = () => {
       '/login-history',
       '/templates',
       '/template-details',
+      '/template-builder',
       '/settings',
     ];
 
@@ -134,7 +136,7 @@ const isActive = useCallback(
 
   // Define Billing children routes for easy checking
   const billingChildRoutes = ["/invoice", "/transaction"];
-  const templatesChildRoutes = ["/templates", "/template-details", "/draft-templates"];
+  const templatesChildRoutes = ["/templates", "/template-details", "/template-builder", "/draft-templates"];
 
   // Auto-collapse Billing when navigating away from its children
   useEffect(() => {
@@ -257,7 +259,7 @@ const isActive = useCallback(
             {
               icon: <Plus className="w-4 h-4" />,
               label: "Create New Template",
-              route: "/template-details",
+              route: "/template-builder",
             },
             {
               icon: <List className="w-4 h-4" />,

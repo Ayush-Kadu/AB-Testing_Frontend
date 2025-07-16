@@ -231,13 +231,26 @@ const TemplateTable: React.FC = () => {
                 {user?.role === 'template_manager' ? (
                     <div className="flex justify-between items-center mb-6">
                         <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
-                        <button
-                            onClick={() => navigate('/template-details')}
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                        <div className="flex space-x-3">
+                                                    <button
+                            onClick={() => {
+                                console.log('Template Builder button clicked');
+                                console.log('Navigating to /template-builder');
+                                navigate('/template-builder');
+                            }}
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
                         >
-                            <ArrowRight size={16} className="mr-2" />
-                            Create New Template
+                            <Plus size={16} className="mr-2" />
+                            Template Builder
                         </button>
+                            <button
+                                onClick={() => navigate('/template-details')}
+                                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                            >
+                                <ArrowRight size={16} className="mr-2" />
+                                Create New Template
+                            </button>
+                        </div>
                     </div>
                 ) : user?.role === 'admin' ? (
                     <div className="mb-6">
@@ -520,6 +533,16 @@ const TemplateTable: React.FC = () => {
                                                     onClick={() => handleEditTemplate(template._id)}
                                                 >
                                                     Edit <ArrowRight size={16} className="ml-1" />
+                                                </button>
+                                                <button
+                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+                                                    onClick={() => {
+                                                        console.log('Builder button clicked for template:', template._id);
+                                                        console.log('Navigating to /template-builder/' + template._id);
+                                                        navigate(`/template-builder/${template._id}`);
+                                                    }}
+                                                >
+                                                    Builder <ArrowRight size={16} className="ml-1" />
                                                 </button>
                                                 <button
                                                     className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"

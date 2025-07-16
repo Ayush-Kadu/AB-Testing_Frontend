@@ -1214,3 +1214,9 @@ export const updateCampaign = async (
 
   await apiCall.put(`v2/campaign/update/${id}`, obj)
 };
+
+// Default export for Fast Refresh compatibility
+export default {
+  PublishCode,
+  updateCampaign
+};
