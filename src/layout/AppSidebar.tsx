@@ -33,6 +33,7 @@ import { Plus, List, FileText } from "lucide-react";
 //   TableIcon,
 //   UserCircleIcon,
 // } from "../icons";
+
 import { useSidebar } from "../context/SidebarContext";
 import { HorizontaLDots } from "../icons";
 import { useSelector } from "react-redux";
@@ -46,6 +47,7 @@ type NavItem = {
 };
 
 const AppSidebar: React.FC = () => {
+
   const { isExpanded, isMobileOpen, isHovered } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
   const [billingOpen, setBillingOpen] = useState(false);
@@ -60,10 +62,12 @@ const AppSidebar: React.FC = () => {
 
   // Arrow function for checking and redirecting
   const checkAccessAndRedirect = (
+
     userRole: string,
     currentPath: string,
     navigate: (path: string) => void
   ): void => {
+
     const adminOnlyPaths = [
       '/packages',
       '/segment',
@@ -72,46 +76,28 @@ const AppSidebar: React.FC = () => {
       '/adminsetting',
       '/u-profile',
     ];
-
-    const templateManagerPaths = [
-      '/template-details',
-      '/template-builder',
-    ];
-
+ 
     const templateManagerAllowedPaths = [
       '/dashboard',
       '/login-history',
       '/templates',
       '/template-details',
-      '/template-builder',
       '/settings',
     ];
 
     const isAdminRoute = adminOnlyPaths.includes(currentPath);
-    const isTemplateManagerRoute = templateManagerPaths.some(path => currentPath.startsWith(path));
-    const isTemplateManagerAllowedRoute = templateManagerAllowedPaths.some(path => currentPath.startsWith(path));
+     const isTemplateManagerAllowedRoute = templateManagerAllowedPaths.some(path => currentPath.startsWith(path));
 
     // Check if user has access to the current path
     let hasAccess = false;
     
-    if (userRole === 'admin') {
+    if (userRole === 'admin' ) {
       hasAccess = true; // Admin has access to everything
     } else if (userRole === 'template_manager') {
       hasAccess = isTemplateManagerAllowedRoute; // Template manager only has access to allowed paths
     } else {
-      // Regular users have access to non-admin routes and template viewing routes
-      const isTemplateViewingRoute = currentPath.startsWith('/templates');
-      hasAccess = !isAdminRoute && (!isTemplateManagerRoute || isTemplateViewingRoute);
+      hasAccess = !isAdminRoute ; // Regular users have access to non-admin and non-template-manager routes
     }
-
-    console.log('AppSidebar - Access check:', {
-      currentPath,
-      userRole,
-      isAdminRoute,
-      isTemplateManagerRoute,
-      isTemplateViewingRoute: currentPath.startsWith('/templates'),
-      hasAccess
-    });
 
     if (!hasAccess) {
       const lastPath = localStorage.getItem('lastVisitedRoute') || '/dashboard';
@@ -128,7 +114,6 @@ const AppSidebar: React.FC = () => {
 
   useEffect(() => {
     if (userRole) {
-      console.log('AppSidebar - Checking access for:', { userRole, pathname: location.pathname });
       checkAccessAndRedirect(userRole, location.pathname, navigate);
     }
   }, [location.pathname, userRole]);
@@ -147,7 +132,7 @@ const isActive = useCallback(
 
   // Define Billing children routes for easy checking
   const billingChildRoutes = ["/invoice", "/transaction"];
-  const templatesChildRoutes = ["/templates", "/template-details", "/template-builder", "/draft-templates"];
+  const templatesChildRoutes = ["/templates", "/template-details", "/draft-templates"];
 
   // Auto-collapse Billing when navigating away from its children
   useEffect(() => {
@@ -270,7 +255,7 @@ const isActive = useCallback(
             {
               icon: <Plus className="w-4 h-4" />,
               label: "Create New Template",
-              route: "/template-builder",
+              route: "/template-details",
             },
             {
               icon: <List className="w-4 h-4" />,
