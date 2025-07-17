@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Box, IconButton, Menu, MenuItem, TextField, FormControl, InputLabel, Select, Grid } from "@mui/material";
+import { Button, Box, IconButton, Menu, MenuItem, TextField, FormControl, InputLabel, Select, Grid, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -17,10 +17,10 @@ import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 
 interface Column {
-    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "status";
+    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "status" | "view";
     label: string;
     minWidth?: number;
-    align?: "right";
+    align?: "right" | "center";
 }
 
 const columns: readonly Column[] = [
@@ -30,6 +30,7 @@ const columns: readonly Column[] = [
     { id: "clicks", label: "Clicks" },
     { id: "status", label: "Status", minWidth: 100 },
     { id: "time", label: "Created Time", minWidth: 100, align: "right" },
+    { id: "view", label: "View Campaign", minWidth: 120, align: "center" },
 ];
 
 interface Campaign {
@@ -62,6 +63,11 @@ const CampaignTable = () => {
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [categoryFilter, setCategoryFilter] = useState<string>("all");
     const [filteredData, setFilteredData] = useState<Campaign[]>([]);
+
+    // Preview modal states
+    const [previewModalOpen, setPreviewModalOpen] = useState<boolean>(false);
+    const [selectedCampaign, setSelectedCampaign] = useState<any>(null);
+    const [previewLoading, setPreviewLoading] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -96,6 +102,36 @@ const CampaignTable = () => {
             fetchCampaignData(page + 1, rowsPerPage);
         }
     }, [subscriptionStartDate, page, rowsPerPage]);
+
+    // Handle escape key to close modal
+    useEffect(() => {
+        const handleEscapeKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && previewModalOpen) {
+                handleClosePreview();
+            }
+        };
+
+        if (previewModalOpen) {
+            document.addEventListener('keydown', handleEscapeKey);
+            document.body.style.overflow = 'hidden';
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleEscapeKey);
+            document.body.style.overflow = 'unset';
+        };
+    }, [previewModalOpen]);
+
+    // Auto-refresh click counts every 30 seconds
+    useEffect(() => {
+        if (campaignData.length > 0) {
+            const interval = setInterval(() => {
+                refreshClickCounts();
+            }, 30000); // 30 seconds
+
+            return () => clearInterval(interval);
+        }
+    }, [campaignData.length]);
 
     // Filter data whenever campaignData or filters change
     useEffect(() => {
@@ -133,7 +169,33 @@ const CampaignTable = () => {
             });
 
             if (response.success) {
-                setCampaignData(response.data);
+                // Fetch click counts for each campaign using the same method as CampaignStats
+                const campaignsWithClicks = await Promise.all(
+                    response.data.map(async (campaign: any) => {
+                        try {
+                            const clickResponse: any = await apiCall.get(`/campaign/campaign-stat/${campaign._id}`);
+                            if (clickResponse.success && clickResponse.data.length > 0) {
+                                // Calculate total clicks excluding the close button (✕)
+                                const totalClicks = clickResponse.data
+                                    .filter((btn: any) => btn._id !== '✕')
+                                    .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
+                                
+                                return {
+                                    ...campaign,
+                                    clicks: totalClicks
+                                };
+                            }
+                        } catch (error) {
+                            console.error(`Error fetching clicks for campaign ${campaign._id}:`, error);
+                        }
+                        return {
+                            ...campaign,
+                            clicks: campaign.clicks || 0
+                        };
+                    })
+                );
+
+                setCampaignData(campaignsWithClicks);
                 setTotalRecords(response.totalCampaigns);
                 setTotalCampaignRecords(response.campaignSinceSubscription);
             }
@@ -192,28 +254,761 @@ const CampaignTable = () => {
 
     }
 
+    const handleViewCampaign = async (campaign: any) => {
+        setPreviewLoading(true);
+        setPreviewModalOpen(true);
+        
+        try {
+            // Fetch complete campaign details including template information
+            const response: any = await apiCall.get(`/campaign/get-campaign/${campaign._id}`);
+            if (response.success) {
+                console.log('Campaign data received:', response.data);
+                console.log('Campaign elements:', response.data.elements);
+                console.log('Template elements:', response.data.templateId?.elements);
+                setSelectedCampaign(response.data);
+            } else {
+                console.log('Using fallback campaign data:', campaign);
+                setSelectedCampaign(campaign);
+            }
+        } catch (error) {
+            console.error('Error fetching campaign details:', error);
+            setSelectedCampaign(campaign);
+        } finally {
+            setPreviewLoading(false);
+        }
+    };
+
+    const handleClosePreview = () => {
+        setPreviewModalOpen(false);
+        setSelectedCampaign(null);
+    };
+
+    const handleModalBackdropClick = (event: React.MouseEvent) => {
+        if (event.target === event.currentTarget) {
+            handleClosePreview();
+        }
+    };
+
     const handleResetFilters = () => {
         setSearchTerm("");
         setStatusFilter("all");
         setCategoryFilter("all");
     };
 
+    const refreshClickCounts = async () => {
+        try {
+            const updatedCampaigns = await Promise.all(
+                campaignData.map(async (campaign: any) => {
+                    try {
+                        const clickResponse: any = await apiCall.get(`/campaign/campaign-stat/${campaign._id}`);
+                        if (clickResponse.success && clickResponse.data.length > 0) {
+                            // Calculate total clicks excluding the close button (✕)
+                            const totalClicks = clickResponse.data
+                                .filter((btn: any) => btn._id !== '✕')
+                                .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
+                            
+                            return {
+                                ...campaign,
+                                clicks: totalClicks
+                            };
+                        }
+                    } catch (error) {
+                        console.error(`Error fetching clicks for campaign ${campaign._id}:`, error);
+                    }
+                    return campaign;
+                })
+            );
+            setCampaignData(updatedCampaigns);
+            toast.success('Click counts refreshed successfully!');
+        } catch (error) {
+            console.error("Error refreshing click counts:", error);
+            toast.error('Failed to refresh click counts');
+        }
+    };
+
     // Get unique categories for filter dropdown
     const uniqueCategories = Array.from(new Set(campaignData.map(campaign => campaign.subCategory)));
+
+    // Campaign Preview Modal Component
+    const CampaignPreviewModal = () => {
+        if (!selectedCampaign) return null;
+
+        // Function to extract elements from HTML content
+        const extractElementsFromHTML = (htmlContent: string) => {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlContent;
+            
+            const elements: any[] = [];
+            
+            // Extract headings
+            tempDiv.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el, index) => {
+                const element = el as HTMLElement;
+                elements.push({
+                    type: 'heading',
+                    content: element.textContent || '',
+                    style: {
+                        color: element.style.color || '#ffffff',
+                        fontSize: element.style.fontSize || '24px',
+                        fontWeight: element.style.fontWeight || 'bold',
+                        textAlign: element.style.textAlign || 'center'
+                    }
+                });
+            });
+            
+            // Extract text/paragraphs
+            tempDiv.querySelectorAll('p, div').forEach((el, index) => {
+                const element = el as HTMLElement;
+                if (element.textContent && element.textContent.trim() && !el.querySelector('h1, h2, h3, h4, h5, h6, button, a')) {
+                    elements.push({
+                        type: 'text',
+                        content: element.textContent.trim(),
+                        style: {
+                            color: element.style.color || '#ffffff',
+                            fontSize: element.style.fontSize || '16px',
+                            textAlign: element.style.textAlign || 'center'
+                        }
+                    });
+                }
+            });
+            
+            // Extract buttons
+            tempDiv.querySelectorAll('button').forEach((el, index) => {
+                const element = el as HTMLButtonElement;
+                elements.push({
+                    type: 'button',
+                    content: element.textContent || '',
+                    style: {
+                        backgroundColor: element.style.backgroundColor || '#FACC15',
+                        color: element.style.color || '#4C1D95',
+                        fontSize: element.style.fontSize || '16px',
+                        fontWeight: element.style.fontWeight || '600',
+                        borderRadius: element.style.borderRadius || '25px'
+                    }
+                });
+            });
+            
+            // Extract links
+            tempDiv.querySelectorAll('a').forEach((el, index) => {
+                const element = el as HTMLAnchorElement;
+                elements.push({
+                    type: 'link',
+                    content: element.textContent || '',
+                    style: {
+                        color: element.style.color || '#ffffff',
+                        fontSize: element.style.fontSize || '14px',
+                        textDecoration: element.style.textDecoration || 'underline'
+                    }
+                });
+            });
+            
+            // Extract images
+            tempDiv.querySelectorAll('img').forEach((el, index) => {
+                const element = el as HTMLImageElement;
+                elements.push({
+                    type: 'image',
+                    src: element.src || '',
+                    alt: element.alt || '',
+                    style: {
+                        width: element.style.width || '100%',
+                        height: element.style.height || 'auto',
+                        borderRadius: element.style.borderRadius || '8px'
+                    }
+                });
+            });
+            
+            return elements;
+        };
+
+        // Function to render template elements as a visual preview
+        const renderTemplateVisualPreview = (elements: any[]) => {
+            if (!elements || elements.length === 0) return null;
+
+            // Get the main color from the first element or use default
+            const mainColor = elements[0]?.style?.backgroundColor || '#dc2626'; // Default red color
+
+            return (
+                <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                    <div className="text-center mb-4">
+                        <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
+                        <p className="text-sm text-gray-500">Visual representation of your campaign</p>
+                    </div>
+                    <div 
+                        className="space-y-4 p-6 rounded-lg"
+                        style={{ backgroundColor: mainColor }}
+                    >
+                        {elements.map((element: any, index: number) => {
+                            const style = element.style || {};
+                            const content = element.content || element.placeholder || element.text || '';
+                            
+                            return (
+                                <div key={index} className="p-3 rounded">
+                                    {element.type === 'heading' && (
+                                        <h3 
+                                            className="text-lg font-bold mb-2"
+                                            style={{
+                                                color: style.color || '#000',
+                                                textAlign: style.textAlign || 'center',
+                                                fontSize: style.fontSize || '1.5rem',
+                                                fontWeight: style.fontWeight || 'bold',
+                                                marginBottom: style.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {content}
+                                        </h3>
+                                    )}
+                                    {element.type === 'subheading' && (
+                                        <h4 
+                                            className="text-md font-medium mb-2"
+                                            style={{
+                                                color: style.color || '#374151',
+                                                textAlign: style.textAlign || 'center',
+                                                fontSize: style.fontSize || '1rem',
+                                                fontWeight: style.fontWeight || 'normal',
+                                                marginBottom: style.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {content}
+                                        </h4>
+                                    )}
+                                    {element.type === 'text' && (
+                                        <p 
+                                            className="text-sm mb-2"
+                                            style={{
+                                                color: style.color || '#6b7280',
+                                                textAlign: style.textAlign || 'center',
+                                                fontSize: style.fontSize || '0.875rem',
+                                                fontWeight: style.fontWeight || 'normal',
+                                                marginBottom: style.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {content}
+                                        </p>
+                                    )}
+                                    {element.type === 'button' && (
+                                        <button 
+                                            className="px-4 py-2 rounded font-medium text-sm w-full"
+                                            style={{
+                                                backgroundColor: style.backgroundColor || '#FACC15',
+                                                color: style.color || '#4C1D95',
+                                                border: style.border || 'none',
+                                                borderRadius: style.borderRadius || '25px',
+                                                fontSize: style.fontSize || '16px',
+                                                fontWeight: style.fontWeight || '600',
+                                                padding: style.padding || '12px 24px',
+                                                cursor: 'pointer',
+                                                marginBottom: style.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {content || 'Button'}
+                                        </button>
+                                    )}
+                                    {element.type === 'link' && (
+                                        <a 
+                                            href="#"
+                                            className="text-sm block text-center"
+                                            style={{
+                                                color: style.color || '#ffffff',
+                                                textAlign: style.textAlign || 'center',
+                                                fontSize: style.fontSize || '14px',
+                                                textDecoration: style.textDecoration || 'underline',
+                                                cursor: 'pointer',
+                                                marginBottom: style.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {content || 'Link'}
+                                        </a>
+                                    )}
+                                    {element.type === 'image' && (
+                                        <div className="text-center">
+                                            {element.src ? (
+                                                <img 
+                                                    src={element.src} 
+                                                    alt={element.alt || 'Campaign Image'}
+                                                    style={{
+                                                        width: style.width || '100%',
+                                                        height: style.height || 'auto',
+                                                        borderRadius: style.borderRadius || '8px',
+                                                        margin: style.margin || '16px 0'
+                                                    }}
+                                                />
+                                            ) : (
+                                                <div 
+                                                    className="bg-gray-200 rounded border-2 border-dashed border-gray-400 flex items-center justify-center"
+                                                    style={{
+                                                        width: style.width || '200px',
+                                                        height: style.height || '150px',
+                                                        margin: '0 auto'
+                                                    }}
+                                                >
+                                                    <span className="text-gray-500 text-sm">
+                                                        {content || 'Image Placeholder'}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        // Function to render content and styles as visual preview
+        const renderContentVisualPreview = (content: any, styles: any, mainColor: string) => {
+            if (!content || Object.keys(content).length === 0) return null;
+
+            return (
+                <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                    <div className="text-center mb-4">
+                        <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
+                        <p className="text-sm text-gray-500">Visual representation of your campaign</p>
+                    </div>
+                    <div 
+                        className="space-y-4 p-6 rounded-lg"
+                        style={{ backgroundColor: mainColor }}
+                    >
+                        {Object.keys(content).map((key: string, index: number) => {
+                            const elementContent = content[key];
+                            const elementStyles = styles[key] || {};
+                            
+                            if (!elementContent) return null;
+                            
+                            return (
+                                <div key={index} className="p-3 rounded">
+                                    {key === 'heading' && (
+                                        <h3 
+                                            className="text-lg font-bold mb-2"
+                                            style={{
+                                                color: elementStyles.color || '#ffffff',
+                                                textAlign: elementStyles.textAlign || 'center',
+                                                fontSize: elementStyles.fontSize || '1.5rem',
+                                                fontWeight: elementStyles.fontWeight || 'bold',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </h3>
+                                    )}
+                                    {key === 'subheading' && (
+                                        <h4 
+                                            className="text-md font-medium mb-2"
+                                            style={{
+                                                color: elementStyles.color || '#ffffff',
+                                                textAlign: elementStyles.textAlign || 'center',
+                                                fontSize: elementStyles.fontSize || '1rem',
+                                                fontWeight: elementStyles.fontWeight || 'normal',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </h4>
+                                    )}
+                                    {key === 'paintHeading' && (
+                                        <h2 
+                                            className="text-xl font-bold mb-2"
+                                            style={{
+                                                color: elementStyles.color || '#ffffff',
+                                                textAlign: elementStyles.textAlign || 'center',
+                                                fontSize: elementStyles.fontSize || '1.25rem',
+                                                fontWeight: elementStyles.fontWeight || 'bold',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </h2>
+                                    )}
+                                    {key === 'buttonText' && (
+                                        <button 
+                                            className="px-4 py-2 rounded font-medium text-sm w-full"
+                                            style={{
+                                                backgroundColor: elementStyles.backgroundColor || '#FACC15',
+                                                color: elementStyles.color || '#4C1D95',
+                                                border: elementStyles.border || 'none',
+                                                borderRadius: elementStyles.borderRadius || '25px',
+                                                fontSize: elementStyles.fontSize || '16px',
+                                                fontWeight: elementStyles.fontWeight || '600',
+                                                padding: elementStyles.padding || '12px 24px',
+                                                cursor: 'pointer',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </button>
+                                    )}
+                                    {key === 'secondaryButtonText' && (
+                                        <button 
+                                            className="px-4 py-2 rounded font-medium text-sm w-full"
+                                            style={{
+                                                backgroundColor: elementStyles.backgroundColor || '#ffffff',
+                                                color: elementStyles.color || '#000000',
+                                                border: elementStyles.border || '1px solid #ffffff',
+                                                borderRadius: elementStyles.borderRadius || '25px',
+                                                fontSize: elementStyles.fontSize || '14px',
+                                                fontWeight: elementStyles.fontWeight || '500',
+                                                padding: elementStyles.padding || '10px 20px',
+                                                cursor: 'pointer',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </button>
+                                    )}
+                                    {key === 'text' && (
+                                        <p 
+                                            className="text-sm mb-2"
+                                            style={{
+                                                color: elementStyles.color || '#ffffff',
+                                                textAlign: elementStyles.textAlign || 'center',
+                                                fontSize: elementStyles.fontSize || '0.875rem',
+                                                fontWeight: elementStyles.fontWeight || 'normal',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </p>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        const renderTemplatePreview = () => {
+            return (
+                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                                Campaign Preview
+                            </h3>
+                            <button
+                                onClick={handleClosePreview}
+                                className="text-gray-400 hover:text-gray-600 transition-colors"
+                            >
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div className="space-y-6">
+                            {/* Campaign Details Section */}
+                            <div className="bg-gray-50 rounded-lg p-4">
+                                <h4 className="font-semibold text-gray-900 mb-3">Campaign Details</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <span className="font-medium text-gray-700">Campaign Name:</span>
+                                        <div className="text-gray-900 mt-1">{selectedCampaign.campaigndesignerName || selectedCampaign.campaignName}</div>
+                                    </div>
+                                    <div>
+                                        <span className="font-medium text-gray-700">Status:</span>
+                                        <div className="mt-1">
+                                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                                selectedCampaign.isActive 
+                                                    ? 'bg-green-100 text-green-800' 
+                                                    : 'bg-red-100 text-red-800'
+                                            }`}>
+                                                {selectedCampaign.isActive ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span className="font-medium text-gray-700">Category:</span>
+                                        <div className="text-gray-900 mt-1">{selectedCampaign.category}</div>
+                                    </div>
+                                    <div>
+                                        <span className="font-medium text-gray-700">Sub Category:</span>
+                                        <div className="text-gray-900 mt-1">{selectedCampaign.subCategory}</div>
+                                    </div>
+                                    <div>
+                                        <span className="font-medium text-gray-700">Clicks:</span>
+                                        <div className="text-gray-900 mt-1">{selectedCampaign.clicks || 0}</div>
+                                    </div>
+                                    <div>
+                                        <span className="font-medium text-gray-700">Created:</span>
+                                        <div className="text-gray-900 mt-1">
+                                            {format(parseISO(selectedCampaign.createdAt), "MMM dd, yyyy 'at' hh:mm a")}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Template Information Section */}
+                            {selectedCampaign.templateId && (
+                                <div className="bg-blue-50 rounded-lg p-4">
+                                    <h4 className="font-semibold text-gray-900 mb-3">Template Information</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <span className="font-medium text-gray-700">Template Name:</span>
+                                            <div className="text-gray-900 mt-1">{selectedCampaign.templateId.templateName || 'N/A'}</div>
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-700">Template Slug:</span>
+                                            <div className="text-gray-900 mt-1">{selectedCampaign.templateId.slug || 'N/A'}</div>
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-700">Template Status:</span>
+                                            <div className="mt-1">
+                                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                                    selectedCampaign.templateId.status === 'published'
+                                                        ? 'bg-green-100 text-green-800' 
+                                                        : 'bg-yellow-100 text-yellow-800'
+                                                }`}>
+                                                    {selectedCampaign.templateId.status || 'N/A'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-700">Template Category:</span>
+                                            <div className="text-gray-900 mt-1">{selectedCampaign.templateId.category || 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Campaign Content Section */}
+                            <div className="bg-gray-50 rounded-lg p-4">
+                                <h4 className="font-semibold text-gray-900 mb-3">Campaign Content</h4>
+                                <div className="space-y-6">
+                                    {/* Visual Preview - Single Section */}
+                                    {(() => {
+                                        // Check for elements array first (template builder campaigns with actual elements)
+                                        if (selectedCampaign.elements && selectedCampaign.elements.length > 0) {
+                                            return (
+                                                <div>
+                                                    <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
+                                                    {renderTemplateVisualPreview(selectedCampaign.elements)}
+                                                </div>
+                                            );
+                                        }
+                                        
+                                        // Check for template elements (template builder campaigns with template elements)
+                                        if (selectedCampaign.templateId && selectedCampaign.templateId.elements && selectedCampaign.templateId.elements.length > 0) {
+                                            return (
+                                                <div>
+                                                    <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
+                                                    {renderTemplateVisualPreview(selectedCampaign.templateId.elements)}
+                                                </div>
+                                            );
+                                        }
+                                        
+                                        // Check for content and styles (dynamic template campaigns)
+                                        if (selectedCampaign.content && selectedCampaign.styles && Object.keys(selectedCampaign.content).length > 0) {
+                                            return (
+                                                <div>
+                                                    <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
+                                                    {renderContentVisualPreview(
+                                                        selectedCampaign.content, 
+                                                        selectedCampaign.styles, 
+                                                        selectedCampaign.templateId?.mainColor || '#6B21A8'
+                                                    )}
+                                                </div>
+                                            );
+                                        }
+                                        
+                                        // Check for popupContent (HTML campaigns - regular templates)
+                                        if (selectedCampaign.popupContent) {
+                                            return (
+                                                <div>
+                                                    <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
+                                                    <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                                                        <div className="text-center mb-4">
+                                                            <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
+                                                            <p className="text-sm text-gray-500">Visual representation of your campaign</p>
+                                                        </div>
+                                                        <div 
+                                                            className="rounded-lg overflow-hidden"
+                                                            style={{ 
+                                                                backgroundColor: '#dc2626', // Default red background
+                                                                minHeight: '300px',
+                                                                position: 'relative'
+                                                            }}
+                                                        >
+                                                            <div 
+                                                                className="p-6"
+                                                                dangerouslySetInnerHTML={{ 
+                                                                    __html: selectedCampaign.popupContent 
+                                                                }}
+                                                                style={{
+                                                                    color: '#ffffff',
+                                                                    fontFamily: 'Arial, sans-serif',
+                                                                    fontSize: '14px',
+                                                                    lineHeight: '1.5'
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+                                        
+                                        return null;
+                                    })()}
+                                    
+                                    {/* Raw Content */}
+                                    <div className="bg-white rounded-lg p-4 border">
+                                        {selectedCampaign.popupContent ? (
+                                            <div 
+                                                className="prose prose-sm max-w-none"
+                                                dangerouslySetInnerHTML={{ 
+                                                    __html: selectedCampaign.popupContent 
+                                                }}
+                                            />
+                                        ) : selectedCampaign.content && selectedCampaign.styles ? (
+                                            <div className="space-y-4">
+                                                <div className="text-sm text-gray-600 mb-3 font-medium">Campaign Content & Styles:</div>
+                                                <div className="bg-gray-100 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                                    <div className="mb-4">
+                                                        <h6 className="font-medium text-gray-700 mb-2">Content:</h6>
+                                                        <pre className="text-xs text-gray-800 bg-white p-3 rounded border overflow-x-auto">
+                                                            {JSON.stringify(selectedCampaign.content, null, 2)}
+                                                        </pre>
+                                                    </div>
+                                                    <div>
+                                                        <h6 className="font-medium text-gray-700 mb-2">Styles:</h6>
+                                                        <pre className="text-xs text-gray-800 bg-white p-3 rounded border overflow-x-auto">
+                                                            {JSON.stringify(selectedCampaign.styles, null, 2)}
+                                                        </pre>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : selectedCampaign.elements ? (
+                                            <div className="space-y-4">
+                                                <div className="text-sm text-gray-600 mb-3 font-medium">Template Elements:</div>
+                                                <div className="bg-gray-100 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                                    {selectedCampaign.elements.map((element: any, index: number) => (
+                                                        <div key={index} className="mb-4 p-3 bg-white rounded border">
+                                                            <div className="font-medium text-gray-700 mb-2 text-sm">
+                                                                {element.type} {index + 1}
+                                                            </div>
+                                                            <div className="text-gray-900 text-sm">
+                                                                {element.content || element.placeholder || 'No content'}
+                                                            </div>
+                                                            {element.style && (
+                                                                <div className="mt-2 text-xs text-gray-500">
+                                                                    <strong>Style:</strong> {JSON.stringify(element.style)}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ) : selectedCampaign.templateId && selectedCampaign.templateId.elements ? (
+                                            <div className="space-y-4">
+                                                <div className="text-sm text-gray-600 mb-3 font-medium">Template Elements:</div>
+                                                <div className="bg-gray-100 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                                    {selectedCampaign.templateId.elements.map((element: any, index: number) => (
+                                                        <div key={index} className="mb-4 p-3 bg-white rounded border">
+                                                            <div className="font-medium text-gray-700 mb-2 text-sm">
+                                                                {element.type} {index + 1}
+                                                            </div>
+                                                            <div className="text-gray-900 text-sm">
+                                                                {element.content || element.placeholder || 'No content'}
+                                                            </div>
+                                                            {element.style && (
+                                                                <div className="mt-2 text-xs text-gray-500">
+                                                                    <strong>Style:</strong> {JSON.stringify(element.style)}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-gray-500 text-center py-8">
+                                                <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                <div className="text-sm">No content available for preview</div>
+                                                <div className="text-xs text-gray-400 mt-1">This campaign may not have been configured yet</div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Campaign Configuration Section */}
+                            {(selectedCampaign.triggerType || selectedCampaign.pageTime || selectedCampaign.scrollPercentage) && (
+                                <div className="bg-green-50 rounded-lg p-4">
+                                    <h4 className="font-semibold text-gray-900 mb-3">Campaign Configuration</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        {selectedCampaign.triggerType && (
+                                            <div>
+                                                <span className="font-medium text-gray-700">Trigger Type:</span>
+                                                <div className="text-gray-900 mt-1">{selectedCampaign.triggerType}</div>
+                                            </div>
+                                        )}
+                                        {selectedCampaign.pageTime && (
+                                            <div>
+                                                <span className="font-medium text-gray-700">Page Time:</span>
+                                                <div className="text-gray-900 mt-1">{selectedCampaign.pageTime}</div>
+                                            </div>
+                                        )}
+                                        {selectedCampaign.scrollPercentage && (
+                                            <div>
+                                                <span className="font-medium text-gray-700">Scroll Percentage:</span>
+                                                <div className="text-gray-900 mt-1">{selectedCampaign.scrollPercentage}</div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        
+        };
+
+        return (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={handleModalBackdropClick}>
+                <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                    {previewLoading ? (
+                        <div className="flex items-center justify-center h-64">
+                            <CircularProgress />
+                        </div>
+                    ) : (
+                        renderTemplatePreview()
+                    )}
+                </div>
+            </div>
+        );
+    };
 
     return (
         <>
             <ToastContainer position="top-right" autoClose={3000} />
+            {previewModalOpen && <CampaignPreviewModal />}
             <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
                     <h2>Campaigns</h2>
-                    <Button
-                        onClick={handleCreateCampaign}
-                        sx={{ backgroundColor: "#5856d6", "&:hover": { backgroundColor: "#4844b3" } }}
-                        variant="contained"
-                    >
-                        Create Campaign
-                    </Button>
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                        <Button
+                            onClick={refreshClickCounts}
+                            variant="outlined"
+                            sx={{ 
+                                borderColor: '#10b981', 
+                                color: '#10b981',
+                                '&:hover': { 
+                                    borderColor: '#059669', 
+                                    backgroundColor: '#f0fdf4' 
+                                }
+                            }}
+                        >
+                            Refresh Clicks
+                        </Button>
+                        <Button
+                            onClick={handleCreateCampaign}
+                            sx={{ backgroundColor: "#5856d6", "&:hover": { backgroundColor: "#4844b3" } }}
+                            variant="contained"
+                        >
+                            Create Campaign
+                        </Button>
+                    </Box>
                 </Box>
 
                 {/* Filters Section */}
@@ -343,7 +1138,13 @@ const CampaignTable = () => {
                                             <TableCell>{row.campaigndesignerName}</TableCell>
                                             <TableCell>{row.category}</TableCell>
                                             <TableCell>{row.subCategory}</TableCell>
-                                            <TableCell>{row?.clicks ? row.clicks : 0}</TableCell>
+                                            <TableCell>
+                                                <span className={`font-medium ${
+                                                    row.clicks > 0 ? 'text-green-600' : 'text-gray-500'
+                                                }`}>
+                                                    {row.clicks || 0}
+                                                </span>
+                                            </TableCell>
                                             <TableCell>
                                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.isActive
                                                     ? 'bg-green-100 text-green-800'
@@ -356,6 +1157,27 @@ const CampaignTable = () => {
                                                 <Tooltip title={format(parseISO(row.createdAt), "dd-MM-yyyy, hh:mm a")} arrow>
                                                     <span>{formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}</span>
                                                 </Tooltip>
+                                            </TableCell>
+                                            <TableCell align="center">
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        handleViewCampaign(row);
+                                                    }}
+                                                    sx={{
+                                                        textTransform: 'none',
+                                                        borderColor: '#667eea',
+                                                        color: '#667eea',
+                                                        '&:hover': {
+                                                            borderColor: '#5a67d8',
+                                                            backgroundColor: '#f7fafc',
+                                                        },
+                                                    }}
+                                                >
+                                                    View
+                                                </Button>
                                             </TableCell>
                                             <TableCell className="action-cell">
                                                 <IconButton onClick={(event) => {
