@@ -74,7 +74,6 @@ const AppSidebar: React.FC = () => {
     ];
 
     const templateManagerPaths = [
-      '/templates',
       '/template-details',
       '/template-builder',
     ];
@@ -100,8 +99,19 @@ const AppSidebar: React.FC = () => {
     } else if (userRole === 'template_manager') {
       hasAccess = isTemplateManagerAllowedRoute; // Template manager only has access to allowed paths
     } else {
-      hasAccess = !isAdminRoute && !isTemplateManagerRoute; // Regular users have access to non-admin and non-template-manager routes
+      // Regular users have access to non-admin routes and template viewing routes
+      const isTemplateViewingRoute = currentPath.startsWith('/templates');
+      hasAccess = !isAdminRoute && (!isTemplateManagerRoute || isTemplateViewingRoute);
     }
+
+    console.log('AppSidebar - Access check:', {
+      currentPath,
+      userRole,
+      isAdminRoute,
+      isTemplateManagerRoute,
+      isTemplateViewingRoute: currentPath.startsWith('/templates'),
+      hasAccess
+    });
 
     if (!hasAccess) {
       const lastPath = localStorage.getItem('lastVisitedRoute') || '/dashboard';
@@ -118,6 +128,7 @@ const AppSidebar: React.FC = () => {
 
   useEffect(() => {
     if (userRole) {
+      console.log('AppSidebar - Checking access for:', { userRole, pathname: location.pathname });
       checkAccessAndRedirect(userRole, location.pathname, navigate);
     }
   }, [location.pathname, userRole]);

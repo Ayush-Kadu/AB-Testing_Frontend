@@ -3,11 +3,12 @@ import { ArrowRight, Tag } from 'lucide-react';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
+import { toast, ToastContainer } from 'react-toastify';
 
 
 
 const TemplateTableUser: React.FC = () => {
-    const { category, subCategory } = useParams();
+    const { category: encodedCategory, subCategory: encodedSubCategory } = useParams();
     const [loading, setLoading] = useState<boolean>(true);
     const [templates, setTemplates] = useState<any>([]);
     const [selectedTemplate, setSelectedTemplate] = useState<any | null>(null);
@@ -15,12 +16,20 @@ const TemplateTableUser: React.FC = () => {
     const campaignId = location.state?.campaignId;
     const navigate = useNavigate();
 
+    // Decode URL parameters
+    const category = encodedCategory ? decodeURIComponent(encodedCategory) : '';
+    const subCategory = encodedSubCategory ? decodeURIComponent(encodedSubCategory) : '';
+
+
+
 
 
 
     const fetchTemplates = async () => {
-        try {
-            setLoading(true);
+                    try {
+                setLoading(true);
+
+
 
             const queryParams: string[] = [];
 
@@ -29,14 +38,16 @@ const TemplateTableUser: React.FC = () => {
 
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
             const endpoint = `templates/get-templates${queryString}`;
-
+            
             const response: any = await apiCall.get(endpoint);
 
             if (response.success) {
                 setTemplates(response.data);
+            } else {
+                console.error('TemplateTableUser - API returned error:', response);
             }
         } catch (error) {
-            console.error('Failed to fetch templates:', error);
+            console.error('TemplateTableUser - Failed to fetch templates:', error);
         } finally {
             setLoading(false);
         }
@@ -69,7 +80,9 @@ const TemplateTableUser: React.FC = () => {
 
 
     return (
-        <div className="min-h-screen bg-gray-100">
+        <>
+            <ToastContainer style={{ zIndex: 9999 }} />
+            <div className="min-h-screen bg-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 {loading ? (
                     <div className="flex justify-center py-20">
@@ -144,6 +157,7 @@ const TemplateTableUser: React.FC = () => {
             )}
 
         </div>
+        </>
     );
 };
 
