@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Save, Eye, Code } from 'lucide-react';
 import TemplateBuilder from '../../components/Templates/TemplateBuilder';
 import apiCall from '../../utils/apiInterceptor';
@@ -10,25 +10,31 @@ import PageMeta from '../../components/common/PageMeta';
 const TemplateBuilderPage: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
     const [template, setTemplate] = useState<any>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    
+    // Get templateId from URL params or navigation state
+    const templateId = id || location.state?.templateId;
 
     // Debug logging
     console.log('TemplateBuilderPage rendered');
-    console.log('Template ID:', id);
+    console.log('Template ID from URL params:', id);
+    console.log('Template ID from state:', location.state?.templateId);
+    console.log('Final templateId:', templateId);
     console.log('Current pathname:', window.location.pathname);
 
     useEffect(() => {
-        if (id) {
+        if (templateId) {
             fetchTemplate();
         }
-    }, [id]);
+    }, [templateId]);
 
     const fetchTemplate = async () => {
         try {
             setLoading(true);
-            console.log('TemplateBuilderPage - Fetching template with ID:', id);
-            const response: any = await apiCall.get(`templates/get-template/${id}`);
+            console.log('TemplateBuilderPage - Fetching template with ID:', templateId);
+            const response: any = await apiCall.get(`templates/get-template/${templateId}`);
             console.log('TemplateBuilderPage - API response:', response);
             console.log('TemplateBuilderPage - Response data:', response?.data);
             
@@ -64,7 +70,7 @@ const TemplateBuilderPage: React.FC = () => {
     return (
         <>
             <PageMeta
-                title={`${id ? 'Edit' : 'Create'} Template | Template Builder`}
+                title={`${templateId ? 'Edit' : 'Create'} Template | Template Builder`}
                 description="Design and create custom templates with our visual template builder"
             />
             
@@ -82,7 +88,7 @@ const TemplateBuilderPage: React.FC = () => {
                             </button>
                             <div>
                                 <h1 className="text-2xl font-bold text-gray-900">
-                                    {id ? 'Edit Template' : 'Create New Template'}
+                                    {templateId ? 'Edit Template' : 'Create New Template'}
                                 </h1>
                                 <p className="text-sm text-gray-600">
                                     Design your template with our visual builder

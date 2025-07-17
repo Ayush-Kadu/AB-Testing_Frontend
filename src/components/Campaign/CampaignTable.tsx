@@ -421,10 +421,22 @@ const CampaignTable = () => {
 
         // Function to render template elements as a visual preview
         const renderTemplateVisualPreview = (elements: any[]) => {
-            if (!elements || elements.length === 0) return null;
+            console.log('renderTemplateVisualPreview called with elements:', elements);
+            
+            if (!elements || elements.length === 0) {
+                console.log('No elements provided to renderTemplateVisualPreview');
+                return (
+                    <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                        <div className="text-center">
+                            <div className="text-gray-500 text-sm">No template elements found</div>
+                        </div>
+                    </div>
+                );
+            }
 
             // Get the main color from the first element or use default
             const mainColor = elements[0]?.style?.backgroundColor || '#dc2626'; // Default red color
+            console.log('Using main color:', mainColor);
 
             return (
                 <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
@@ -437,6 +449,7 @@ const CampaignTable = () => {
                         style={{ backgroundColor: mainColor }}
                     >
                         {elements.map((element: any, index: number) => {
+                            console.log('Rendering element:', element);
                             const style = element.style || {};
                             const content = element.content || element.placeholder || element.text || '';
                             
@@ -446,7 +459,7 @@ const CampaignTable = () => {
                                         <h3 
                                             className="text-lg font-bold mb-2"
                                             style={{
-                                                color: style.color || '#000',
+                                                color: style.color || '#ffffff',
                                                 textAlign: style.textAlign || 'center',
                                                 fontSize: style.fontSize || '1.5rem',
                                                 fontWeight: style.fontWeight || 'bold',
@@ -557,7 +570,18 @@ const CampaignTable = () => {
 
         // Function to render content and styles as visual preview
         const renderContentVisualPreview = (content: any, styles: any, mainColor: string) => {
-            if (!content || Object.keys(content).length === 0) return null;
+            console.log('renderContentVisualPreview called with:', { content, styles, mainColor });
+            
+            if (!content || Object.keys(content).length === 0) {
+                console.log('No content provided to renderContentVisualPreview');
+                return (
+                    <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                        <div className="text-center">
+                            <div className="text-gray-500 text-sm">No content found</div>
+                        </div>
+                    </div>
+                );
+            }
 
             return (
                 <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
@@ -669,6 +693,51 @@ const CampaignTable = () => {
                                             {elementContent}
                                         </p>
                                     )}
+                                    {key === 'image' && (
+                                        <div className="text-center">
+                                            {elementContent ? (
+                                                <img 
+                                                    src={elementContent} 
+                                                    alt="Campaign Image"
+                                                    style={{
+                                                        width: elementStyles.width || '100%',
+                                                        height: elementStyles.height || 'auto',
+                                                        borderRadius: elementStyles.borderRadius || '8px',
+                                                        margin: elementStyles.margin || '16px 0',
+                                                        maxWidth: '100%',
+                                                        objectFit: 'cover'
+                                                    }}
+                                                />
+                                            ) : (
+                                                <div 
+                                                    className="bg-gray-200 rounded border-2 border-dashed border-gray-400 flex items-center justify-center"
+                                                    style={{
+                                                        width: elementStyles.width || '200px',
+                                                        height: elementStyles.height || '150px',
+                                                        margin: '0 auto'
+                                                    }}
+                                                >
+                                                    <span className="text-gray-500 text-sm">Image Placeholder</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                    {key === 'linkText' && (
+                                        <a 
+                                            href="#"
+                                            className="text-sm block text-center"
+                                            style={{
+                                                color: elementStyles.color || '#ffffff',
+                                                textAlign: elementStyles.textAlign || 'center',
+                                                fontSize: elementStyles.fontSize || '14px',
+                                                textDecoration: elementStyles.textDecoration || 'underline',
+                                                cursor: 'pointer',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </a>
+                                    )}
                                 </div>
                             );
                         })}
@@ -776,8 +845,16 @@ const CampaignTable = () => {
                                 <div className="space-y-6">
                                     {/* Visual Preview - Single Section */}
                                     {(() => {
-                                        // Check for elements array first (template builder campaigns with actual elements)
+                                        console.log('Rendering preview for campaign:', selectedCampaign);
+                                        console.log('Campaign elements:', selectedCampaign.elements);
+                                        console.log('Template elements:', selectedCampaign.templateId?.elements);
+                                        console.log('Campaign content:', selectedCampaign.content);
+                                        console.log('Campaign styles:', selectedCampaign.styles);
+                                        console.log('Popup content:', selectedCampaign.popupContent);
+                                        
+                                        // Check for campaign elements first (template builder campaigns with actual campaign elements)
                                         if (selectedCampaign.elements && selectedCampaign.elements.length > 0) {
+                                            console.log('Rendering template visual preview with campaign elements');
                                             return (
                                                 <div>
                                                     <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
@@ -786,18 +863,9 @@ const CampaignTable = () => {
                                             );
                                         }
                                         
-                                        // Check for template elements (template builder campaigns with template elements)
-                                        if (selectedCampaign.templateId && selectedCampaign.templateId.elements && selectedCampaign.templateId.elements.length > 0) {
-                                            return (
-                                                <div>
-                                                    <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
-                                                    {renderTemplateVisualPreview(selectedCampaign.templateId.elements)}
-                                                </div>
-                                            );
-                                        }
-                                        
-                                        // Check for content and styles (dynamic template campaigns)
+                                        // Check for content and styles (dynamic template campaigns) - PRIORITY OVER TEMPLATE ELEMENTS
                                         if (selectedCampaign.content && selectedCampaign.styles && Object.keys(selectedCampaign.content).length > 0) {
+                                            console.log('Rendering content visual preview');
                                             return (
                                                 <div>
                                                     <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
@@ -810,8 +878,20 @@ const CampaignTable = () => {
                                             );
                                         }
                                         
+                                        // Check for template elements (template builder campaigns with template elements) - FALLBACK
+                                        if (selectedCampaign.templateId && selectedCampaign.templateId.elements && selectedCampaign.templateId.elements.length > 0) {
+                                            console.log('Rendering template visual preview with template elements (fallback)');
+                                            return (
+                                                <div>
+                                                    <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
+                                                    {renderTemplateVisualPreview(selectedCampaign.templateId.elements)}
+                                                </div>
+                                            );
+                                        }
+                                        
                                         // Check for popupContent (HTML campaigns - regular templates)
                                         if (selectedCampaign.popupContent) {
+                                            console.log('Rendering popup content preview');
                                             return (
                                                 <div>
                                                     <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
@@ -846,7 +926,18 @@ const CampaignTable = () => {
                                             );
                                         }
                                         
-                                        return null;
+                                        console.log('No preview content found');
+                                        return (
+                                            <div>
+                                                <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
+                                                <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                                                    <div className="text-center">
+                                                        <div className="text-gray-500 text-sm">No visual preview available</div>
+                                                        <div className="text-gray-400 text-xs mt-1">This campaign may not have visual content configured</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
                                     })()}
                                     
                                     {/* Raw Content */}

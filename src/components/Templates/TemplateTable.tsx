@@ -130,6 +130,10 @@ const TemplateTable: React.FC = () => {
         navigate('/template-details/' + templateId);
     };
 
+    const handleOpenBuilder = (templateId: string) => {
+        navigate('/template-builder', { state: { templateId } });
+    };
+
     const handleDeleteTemplate = async (templateId: string, templateName: string, templateStatus: string) => {
         // Check if template is published and user is template manager
         if (templateStatus === 'published' && user?.role === 'template_manager') {
@@ -232,11 +236,11 @@ const TemplateTable: React.FC = () => {
                     <div className="flex justify-between items-center mb-6">
                         <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
                         <button
-                            onClick={() => navigate('/template-details')}
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                            onClick={() => navigate('/template-builder')}
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
                         >
                             <ArrowRight size={16} className="mr-2" />
-                            Create New Template
+                            Template Builder
                         </button>
                     </div>
                 ) : user?.role === 'admin' ? (
@@ -500,6 +504,12 @@ const TemplateTable: React.FC = () => {
                                         </span>
                                         {user?.role === 'template_manager' ? (
                                             <>
+                                                <button
+                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+                                                    onClick={() => handleOpenBuilder(template._id)}
+                                                >
+                                                    Builder <ArrowRight size={16} className="ml-1" />
+                                                </button>
                                                 <button
                                                     className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                                                     onClick={() => handleEditTemplate(template._id)}

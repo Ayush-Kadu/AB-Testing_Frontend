@@ -6,6 +6,7 @@ import { ToastContainer } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import BackButton from '../common/BackButton';
+import { Plus, X, ChevronDown } from 'lucide-react';
 interface Trigger {
     value: string
     label: string
@@ -27,8 +28,30 @@ const CampaignTriggers = () => {
     const { register, handleSubmit, setValue, formState: { errors } } = useForm({ mode: 'onChange' });
     const [triggerType, setTriggerType] = useState<any>('')
     const [triggers, setTriggers] = useState<Trigger[]>([])
-    const [segments, setSegments] = useState<any>([])
-    const [segment, setSegment] = useState<string>('')
+    const [filterFields, setFilterField] = useState<any>([])
+    const [filters, setFilters] = useState([
+        {
+            id: 1,
+            condition: 'include',
+            field: 'name',
+            value: '',
+            values: [] as string[],
+            logicalOperator: null
+        }
+    ]);
+
+    const conditions = [
+        { value: 'include', display: 'Include' },
+        { value: 'exclude', display: 'Exclude' },
+        { value: 'equal', display: 'Equal' },
+        { value: 'not_equal', display: 'Not Equal' },
+        { value: 'contains', display: 'Contains' },
+        { value: 'not_contains', display: 'Does Not Contain' },
+        { value: 'starts_with', display: 'Starts With' },
+        { value: 'ends_with', display: 'Ends With' },
+        { value: 'greater_than', display: 'Greater Than' },
+        { value: 'less_than', display: 'Less Than' }
+    ];
 
 
 
@@ -63,20 +86,136 @@ const CampaignTriggers = () => {
 
 
     useEffect(() => {
-        fetchSegments()
+        getFilters()
     }, []);
 
-    const fetchSegments = async () => {
+    const getFilters = async () => {
         try {
-            const segments: any = await apiCall.get('/segment/get-segments-dropdown');
-            if (segments.success) {
-                setSegments(segments.data)
+            const filters: any = await apiCall.get('filters')
+            if (filters.success) {
+                setFilterField(filters.data)
             }
-
         } catch (error) {
             console.log('error: ', error);
         }
     }
+
+    const addFilter = () => {
+        const newFilter = {
+            id: Date.now(),
+            condition: 'include',
+            field: 'name',
+            value: '',
+            values: [] as string[],
+            logicalOperator: null
+        };
+        setFilters([...filters, newFilter]);
+    };
+
+    const removeFilter = (id: any) => {
+        const newFilters = filters.filter(filter => filter.id !== id);
+        setFilters(newFilters);
+    };
+
+    const updateFilter = (id: any, field: any, value: any) => {
+        setFilters(filters.map(filter =>
+            filter.id === id ? { ...filter, [field]: value } : filter
+        ));
+    };
+
+    const handleValueInput = (id: any, e: React.ChangeEvent<HTMLInputElement>) => {
+        const inputValue = e.target.value;
+        const lastChar = inputValue[inputValue.length - 1];
+
+        if (lastChar === ',') {
+            const newValue = inputValue.slice(0, -1).trim();
+            if (newValue) {
+                const filter = filters.find(f => f.id === id);
+                if (filter) {
+                    const newValues = [...filter.values, newValue];
+                    setFilters(filters.map(f =>
+                        f.id === id
+                            ? { ...f, values: newValues, value: '' }
+                            : f
+                    ));
+                }
+                return;
+            }
+        }
+
+        updateFilter(id, 'value', inputValue);
+    };
+
+    const removeValue = (id: any, index: number) => {
+        const filter = filters.find(f => f.id === id);
+        if (filter) {
+            const newValues = [...filter.values];
+            newValues.splice(index, 1);
+            setFilters(filters.map(f =>
+                f.id === id
+                    ? { ...f, values: newValues }
+                    : f
+            ));
+        }
+    };
+
+    const CustomSelect: React.FC<any> = ({ value, onChange, options, placeholder, className = "" }) => {
+        const [isOpen, setIsOpen] = useState(false);
+        const selectedOption = options.find((opt: any) => opt.value === value);
+
+        return (
+            <div className={`relative ${className}`}>
+                <button
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-left text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 flex items-center justify-between hover:border-gray-400 transition-colors"
+                >
+                    <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
+                        {selectedOption ? selectedOption.display : placeholder}
+                    </span>
+                    <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {isOpen && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+                        {options.map((option: any) => (
+                            <button
+                                key={option.value}
+                                type="button"
+                                onClick={() => {
+                                    onChange(option.value);
+                                    setIsOpen(false);
+                                }}
+                                className="w-full px-3 py-2 text-left text-sm hover:bg-gray-50 focus:bg-gray-50 focus:outline-none first:rounded-t-lg last:rounded-b-lg"
+                            >
+                                {option.display}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    const LogicalOperatorButton: React.FC<any> = ({ value, onChange, options }) => {
+        return (
+            <div className="flex bg-gray-100 rounded-lg p-1">
+                {options.map((option: any) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => onChange(option.value)}
+                        className={`px-3 py-1 text-xs font-medium rounded transition-colors ${value === option.value
+                            ? 'bg-white text-gray-900 shadow-sm'
+                            : 'text-gray-600 hover:text-gray-900'
+                            }`}
+                    >
+                        {option.display}
+                    </button>
+                ))}
+            </div>
+        );
+    };
 
 
 
@@ -90,11 +229,8 @@ const CampaignTriggers = () => {
             if (template.success) {
                 const temp = template?.data;
                 const triggerType = temp?.triggerType
-                const segment = temp?.segmentId?._id
 
                 setValue('noOfTimeToShow', temp?.noOfTimeToShow)
-                setValue('segment', segment)
-                setSegment(segment)
 
                 if (triggerType) {
                     setTriggerType(triggerType)
@@ -135,8 +271,8 @@ const CampaignTriggers = () => {
     }
 
     const onSubmit = async (data: any) => {
-        data.segmentId = data.segment
-        delete data.segment
+        // Add filter data to the payload
+        data.filters = filters;
         if (id) {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
@@ -255,23 +391,123 @@ const CampaignTriggers = () => {
                     </div>
 
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            Segment
-                        </label>
-                        <select
-                            {...register("segment")}
-                            value={segment || ""}
-                            onChange={(e) => setSegment(e.target.value)}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                        >
-                            <option value="">Select Segment</option>
-                            {segments.map((option: any) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                    {/* Visitor Filter Section */}
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Visitor Filter
+                            </label>
+                            <button
+                                type="button"
+                                onClick={addFilter}
+                                className="inline-flex items-center px-3 py-1 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:border-blue-300 transition-colors"
+                            >
+                                <Plus className="h-4 w-4 mr-1" />
+                                Add Filter
+                            </button>
+                        </div>
+
+                        {filters.map((filter, index) => (
+                            <div key={filter.id} className="space-y-3">
+                                {/* Logical Operator (for filters after the first one) */}
+                                {index > 0 && (
+                                    <div className="flex justify-center">
+                                        <LogicalOperatorButton
+                                            value={filter.logicalOperator}
+                                            onChange={(value: any) => updateFilter(filter.id, 'logicalOperator', value)}
+                                            options={[
+                                                { value: 'AND', display: 'AND' },
+                                                { value: 'OR', display: 'OR' }
+                                            ]}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Filter Row */}
+                                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-4">
+                                    {/* Field and Condition in one row */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {/* Field */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
+                                                Field
+                                            </label>
+                                            <CustomSelect
+                                                value={filter.field}
+                                                onChange={(value: any) => updateFilter(filter.id, 'field', value)}
+                                                options={filterFields}
+                                                placeholder="Select field"
+                                            />
+                                        </div>
+
+                                        {/* Condition */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
+                                                Condition
+                                            </label>
+                                            <CustomSelect
+                                                value={filter.condition}
+                                                onChange={(value: any) => updateFilter(filter.id, 'condition', value)}
+                                                options={conditions}
+                                                placeholder="Select condition"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Value - full width */}
+                                    <div>
+                                        <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
+                                            Value (comma separated)
+                                        </label>
+
+                                        {/* Chips display */}
+                                        {filter.values.length > 0 && (
+                                            <div className="flex flex-wrap gap-2 mb-2">
+                                                {filter.values.map((val, idx) => (
+                                                    <div key={idx} className="flex items-center bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-xs">
+                                                        {val}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeValue(filter.id, idx)}
+                                                            className="ml-1 text-blue-500 hover:text-blue-700"
+                                                        >
+                                                            <X className="h-3 w-3" />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <input
+                                            type="text"
+                                            value={filter.value}
+                                            onChange={(e) => handleValueInput(filter.id, e)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Backspace' && filter.value === '' && filter.values.length > 0) {
+                                                    removeValue(filter.id, filter.values.length - 1);
+                                                }
+                                            }}
+                                            placeholder="Enter value"
+                                            className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        />
+                                    </div>
+
+                                    {/* Remove Button */}
+                                    {filters.length > 1 && (
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => removeFilter(filter.id)}
+                                                className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Remove filter"
+                                            >
+                                                <X className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
                     </div>
 
                     <div className="flex justify-between gap-4">

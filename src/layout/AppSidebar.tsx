@@ -82,6 +82,7 @@ const AppSidebar: React.FC = () => {
       '/login-history',
       '/templates',
       '/template-details',
+      '/template-builder',
       '/settings',
     ];
 
@@ -124,7 +125,18 @@ const AppSidebar: React.FC = () => {
   // const location = useLocation();
 const isActive = useCallback(
   (path: string) => {
-    const curr = path.split('/')[1]
+    if (!path) return false;
+    
+    // Handle exact matches first
+    if (location.pathname === path) return true;
+    
+    // Handle template-builder specifically
+    if (path === '/template-builder' && location.pathname.startsWith('/template-builder')) {
+      return true;
+    }
+    
+    // Handle other routes
+    const curr = path.split('/')[1];
     return location.pathname.includes(curr);
   },
   [location.pathname]
@@ -132,7 +144,7 @@ const isActive = useCallback(
 
   // Define Billing children routes for easy checking
   const billingChildRoutes = ["/invoice", "/transaction"];
-  const templatesChildRoutes = ["/templates", "/template-details", "/draft-templates"];
+  const templatesChildRoutes = ["/templates", "/template-details", "/draft-templates", "/template-builder"];
 
   // Auto-collapse Billing when navigating away from its children
   useEffect(() => {
@@ -170,14 +182,6 @@ const isActive = useCallback(
         icon: <MdCampaign className="w-5 h-5" />,
         label: "Campaign",
         route: "/campaign",
-      },
-    ] : []),
-    // Only show Segment for non-template-manager users
-    ...((!user?.role || user?.role !== "template_manager") ? [
-      {
-        icon: <IoFilterSharp className="w-5 h-5" />,
-        label: "Segment",
-        route: "/segment",
       },
     ] : []),
     // Only show Invoice for non-admin and non-template-manager users
@@ -255,7 +259,7 @@ const isActive = useCallback(
             {
               icon: <Plus className="w-4 h-4" />,
               label: "Create New Template",
-              route: "/template-details",
+              route: "/template-builder",
             },
             {
               icon: <List className="w-4 h-4" />,
