@@ -56,13 +56,12 @@ const CampaignTable = () => {
     const [subscriptionStartDate, setSubscriptionStartDate] = useState<string>("");
     const [totalCampaignRecords, setTotalCampaignRecords] = useState<number>(0);
     const [userRole, setUserRole] = useState<string>("");
-    
+
     // Filter states
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [categoryFilter, setCategoryFilter] = useState<string>("all");
     const [filteredData, setFilteredData] = useState<Campaign[]>([]);
-
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -119,12 +118,12 @@ const CampaignTable = () => {
 
         // Category filter
         if (categoryFilter !== "all") {
-            filtered = filtered.filter(campaign => campaign.category === categoryFilter);
+            filtered = filtered.filter(campaign => campaign.subCategory === categoryFilter);
         }
+
 
         setFilteredData(filtered);
     }, [campaignData, searchTerm, statusFilter, categoryFilter]);
-
 
     const fetchCampaignData = async (pageNumber: number, limit: number) => {
         setLoading(true);
@@ -200,7 +199,7 @@ const CampaignTable = () => {
     };
 
     // Get unique categories for filter dropdown
-    const uniqueCategories = Array.from(new Set(campaignData.map(campaign => campaign.category)));
+    const uniqueCategories = Array.from(new Set(campaignData.map(campaign => campaign.subCategory)));
 
     return (
         <>
@@ -218,7 +217,7 @@ const CampaignTable = () => {
                 </Box>
 
                 {/* Filters Section */}
-                <Box sx={{ marginBottom: 3 }}>
+                <Box sx={{ mb: 3 }}>
                     <Grid container spacing={2} alignItems="center">
                         <Grid item xs={12} sm={6} md={3}>
                             <TextField
@@ -231,6 +230,7 @@ const CampaignTable = () => {
                                 placeholder="Search by name, category..."
                             />
                         </Grid>
+
                         <Grid item xs={12} sm={6} md={2}>
                             <FormControl fullWidth size="small">
                                 <InputLabel>Status</InputLabel>
@@ -245,13 +245,22 @@ const CampaignTable = () => {
                                 </Select>
                             </FormControl>
                         </Grid>
-                        <Grid item xs={12} sm={6} md={2}>
+
+                        <Grid item xs={12} sm={6} md={3}>
                             <FormControl fullWidth size="small">
                                 <InputLabel>Category</InputLabel>
                                 <Select
                                     value={categoryFilter}
                                     label="Category"
                                     onChange={(e) => setCategoryFilter(e.target.value)}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            style: {
+                                                maxHeight: 200,
+                                                width: 240,
+                                            },
+                                        },
+                                    }}
                                 >
                                     <MenuItem value="all">All Categories</MenuItem>
                                     {uniqueCategories.map((category) => (
@@ -262,25 +271,34 @@ const CampaignTable = () => {
                                 </Select>
                             </FormControl>
                         </Grid>
+
                         <Grid item xs={12} sm={6} md={2}>
                             <Button
                                 onClick={handleResetFilters}
                                 variant="outlined"
                                 size="small"
-                                sx={{ 
-                                    borderColor: '#ef4444', 
+                                sx={{
+                                    fontWeight: 500,
+                                    textTransform: 'none',
+                                    borderColor: '#ef4444',
                                     color: '#ef4444',
-                                    '&:hover': { 
-                                        borderColor: '#dc2626', 
-                                        backgroundColor: '#fef2f2' 
-                                    }
+                                    px: 2,
+                                    py: 0.5,
+                                    borderRadius: 2,
+                                    transition: 'all 0.2s ease-in-out',
+                                    '&:hover': {
+                                        borderColor: '#dc2626',
+                                        backgroundColor: '#fef2f2',
+                                        color: '#dc2626'
+                                    },
                                 }}
                             >
-                                Reset
+                                Reset Filters
                             </Button>
                         </Grid>
                     </Grid>
                 </Box>
+
                 {loading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
                         <CircularProgress />
@@ -327,11 +345,10 @@ const CampaignTable = () => {
                                             <TableCell>{row.subCategory}</TableCell>
                                             <TableCell>{row?.clicks ? row.clicks : 0}</TableCell>
                                             <TableCell>
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                                    row.isActive 
-                                                        ? 'bg-green-100 text-green-800' 
-                                                        : 'bg-red-100 text-red-800'
-                                                }`}>
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.isActive
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-red-100 text-red-800'
+                                                    }`}>
                                                     {row.isActive ? 'Active' : 'Inactive'}
                                                 </span>
                                             </TableCell>

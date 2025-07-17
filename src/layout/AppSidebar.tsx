@@ -46,6 +46,7 @@ type NavItem = {
 };
 
 const AppSidebar: React.FC = () => {
+
   const { isExpanded, isMobileOpen, isHovered } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
   const [billingOpen, setBillingOpen] = useState(false);
@@ -60,10 +61,12 @@ const AppSidebar: React.FC = () => {
 
   // Arrow function for checking and redirecting
   const checkAccessAndRedirect = (
+
     userRole: string,
     currentPath: string,
     navigate: (path: string) => void
   ): void => {
+
     const adminOnlyPaths = [
       '/packages',
       '/segment',
@@ -72,12 +75,7 @@ const AppSidebar: React.FC = () => {
       '/adminsetting',
       '/u-profile',
     ];
-
-    const templateManagerPaths = [
-      '/templates',
-      '/template-details',
-    ];
-
+ 
     const templateManagerAllowedPaths = [
       '/dashboard',
       '/login-history',
@@ -87,18 +85,17 @@ const AppSidebar: React.FC = () => {
     ];
 
     const isAdminRoute = adminOnlyPaths.includes(currentPath);
-    const isTemplateManagerRoute = templateManagerPaths.some(path => currentPath.startsWith(path));
-    const isTemplateManagerAllowedRoute = templateManagerAllowedPaths.some(path => currentPath.startsWith(path));
+     const isTemplateManagerAllowedRoute = templateManagerAllowedPaths.some(path => currentPath.startsWith(path));
 
     // Check if user has access to the current path
     let hasAccess = false;
     
-    if (userRole === 'admin') {
+    if (userRole === 'admin' ) {
       hasAccess = true; // Admin has access to everything
     } else if (userRole === 'template_manager') {
       hasAccess = isTemplateManagerAllowedRoute; // Template manager only has access to allowed paths
     } else {
-      hasAccess = !isAdminRoute && !isTemplateManagerRoute; // Regular users have access to non-admin and non-template-manager routes
+      hasAccess = !isAdminRoute ; // Regular users have access to non-admin and non-template-manager routes
     }
 
     if (!hasAccess) {

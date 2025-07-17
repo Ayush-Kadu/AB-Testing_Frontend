@@ -33,6 +33,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
     const [subject, setSubject] = useState(template?.templateId?.subject || '');
     const [appName, setAppName] = useState(template?.appName || 'Your App');
+    
     const [body, setBody] = useState([
         {
             type: 'paragraph',
@@ -170,6 +171,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             </div>
 
             {template?.subCategory !== 'SMS' && (
+
                 <div className="w-1/2 space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -233,7 +235,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                         </div>
                     </div>
 
-                    {/* SMS Preview */}
+                    {/* SMS Preview both desktop and mobileview is same */}
                     {template?.subCategory === 'SMS' ? (
                         <div className="w-[240px] h-[480px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col items-center justify-start relative">
                             <div className="w-full text-center text-xs py-1 bg-black text-white">12:45</div>
@@ -255,6 +257,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
                         // Mobile Preview
                     ) : isMobilePreview ? (
+                        //email mobile preview 
                         <div className="w-[320px] h-[568px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col relative">
                             <div className="w-full text-center text-xs py-1 bg-black text-white">12:45</div>
                             <div className="flex-1 bg-white overflow-y-auto">
@@ -303,8 +306,8 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             </div>
                         </div>
 
-                        // Desktop Preview
-                    ) : (
+                     ) : ( 
+                        //email desktop view
                         <div className="h-[600px] flex flex-col bg-white border border-gray-300 rounded-lg overflow-scroll">
                             <div className="flex flex-wrap items-center px-4 py-2 border-b border-gray-200 bg-white">
                                 <img src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r5.png" alt="Gmail" className="h-8" />
