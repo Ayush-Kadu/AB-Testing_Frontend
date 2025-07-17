@@ -16,6 +16,7 @@ import { IoFilterSharp } from "react-icons/io5";
 import { FaFileInvoice } from "react-icons/fa6";
 import { BiDollar } from "react-icons/bi";
 import { IoChevronDown, IoChevronForward } from "react-icons/io5";
+import { Plus, List, FileText } from "lucide-react";
 
 
 // Assume these icons are imported from an icon library
@@ -48,6 +49,7 @@ const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
   const [billingOpen, setBillingOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
 
   
   //sanjeev code start
@@ -65,17 +67,42 @@ const AppSidebar: React.FC = () => {
     const adminOnlyPaths = [
       '/packages',
       '/segment',
-      '/templates',
       '/transaction',
       '/user',
       '/adminsetting',
       '/u-profile',
     ];
 
-    const isAdminRoute = adminOnlyPaths.includes(currentPath);
+    const templateManagerPaths = [
+      '/templates',
+      '/template-details',
+    ];
 
-    if (userRole !== 'admin' && isAdminRoute) {
-      const lastPath = localStorage.getItem('lastVisitedRoute') || '/';
+    const templateManagerAllowedPaths = [
+      '/dashboard',
+      '/login-history',
+      '/templates',
+      '/template-details',
+      '/settings',
+    ];
+
+    const isAdminRoute = adminOnlyPaths.includes(currentPath);
+    const isTemplateManagerRoute = templateManagerPaths.some(path => currentPath.startsWith(path));
+    const isTemplateManagerAllowedRoute = templateManagerAllowedPaths.some(path => currentPath.startsWith(path));
+
+    // Check if user has access to the current path
+    let hasAccess = false;
+    
+    if (userRole === 'admin') {
+      hasAccess = true; // Admin has access to everything
+    } else if (userRole === 'template_manager') {
+      hasAccess = isTemplateManagerAllowedRoute; // Template manager only has access to allowed paths
+    } else {
+      hasAccess = !isAdminRoute && !isTemplateManagerRoute; // Regular users have access to non-admin and non-template-manager routes
+    }
+
+    if (!hasAccess) {
+      const lastPath = localStorage.getItem('lastVisitedRoute') || '/dashboard';
       if (currentPath !== lastPath) {
         navigate(lastPath);
       }
@@ -107,6 +134,7 @@ const isActive = useCallback(
 
   // Define Billing children routes for easy checking
   const billingChildRoutes = ["/invoice", "/transaction"];
+  const templatesChildRoutes = ["/templates", "/template-details", "/draft-templates"];
 
   // Auto-collapse Billing when navigating away from its children
   useEffect(() => {
@@ -114,6 +142,15 @@ const isActive = useCallback(
       setBillingOpen(true);
     } else {
       setBillingOpen(false);
+    }
+  }, [location.pathname]);
+
+  // Auto-collapse Templates when navigating away from its children
+  useEffect(() => {
+    if (templatesChildRoutes.some(route => location.pathname.startsWith(route))) {
+      setTemplatesOpen(true);
+    } else {
+      setTemplatesOpen(false);
     }
   }, [location.pathname]);
 
@@ -129,18 +166,24 @@ const isActive = useCallback(
       label: "Login History",
       route: "/login-history",
     },
-    {
-      icon: <MdCampaign className="w-5 h-5" />,
-      label: "Campaign",
-      route: "/campaign",
-    },
-    {
-      icon: <IoFilterSharp className="w-5 h-5" />,
-      label: "Segment",
-      route: "/segment",
-    },
-    // Only show Invoice for non-admin users
-    ...((!user?.role || user?.role !== "admin") ? [
+    // Only show Campaign for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <MdCampaign className="w-5 h-5" />,
+        label: "Campaign",
+        route: "/campaign",
+      },
+    ] : []),
+    // Only show Segment for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <IoFilterSharp className="w-5 h-5" />,
+        label: "Segment",
+        route: "/segment",
+      },
+    ] : []),
+    // Only show Invoice for non-admin and non-template-manager users
+    ...((!user?.role || (user?.role !== "admin" && user?.role !== "template_manager")) ? [
       {
         icon: <FaFileInvoice className="w-5 h-5" />,
         label: "Invoice",
@@ -174,7 +217,18 @@ const isActive = useCallback(
         {
           icon: <GoRepoTemplate className="w-5 h-5" />,
           label: "Templates",
-          route: "/templates",
+          children: [
+            {
+              icon: <List className="w-4 h-4" />,
+              label: "View All Templates",
+              route: "/templates",
+            },
+            {
+              icon: <FileText className="w-4 h-4" />,
+              label: "Draft Templates",
+              route: "/draft-templates",
+            },
+          ],
         },
         {
           icon: <FaUsers className="w-5 h-5" />,
@@ -193,21 +247,56 @@ const isActive = useCallback(
         },
       ]
       : []),
-    {
-      icon: <IoMdContact className="w-5 h-5" />,
-      label: "Contacts",
-      route: "/contact",
-    },
-    {
-      icon: <SiConvertio className="w-5 h-5" />,
-      label: "Conversion",
-      route: "/conversion",
-    },
-    {
-      icon: <CgUserList className="w-5 h-5" />,
-      label: "Visitors",
-      route: "/visitors",
-    },
+    // Show Templates for template_manager role
+    ...(user?.role === "template_manager"
+      ? [
+        {
+          icon: <GoRepoTemplate className="w-5 h-5" />,
+          label: "Templates",
+          children: [
+            {
+              icon: <Plus className="w-4 h-4" />,
+              label: "Create New Template",
+              route: "/template-details",
+            },
+            {
+              icon: <List className="w-4 h-4" />,
+              label: "View All Templates",
+              route: "/templates",
+            },
+          ],
+        },
+        {
+          icon: <IoMdSettings className="w-5 h-5" />,
+          label: "Account Settings",
+          route: "/settings",
+        },
+      ]
+      : []),
+    // Only show Contacts for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <IoMdContact className="w-5 h-5" />,
+        label: "Contacts",
+        route: "/contact",
+      },
+    ] : []),
+    // Only show Conversion for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <SiConvertio className="w-5 h-5" />,
+        label: "Conversion",
+        route: "/conversion",
+      },
+    ] : []),
+    // Only show Visitors for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <CgUserList className="w-5 h-5" />,
+        label: "Visitors",
+        route: "/visitors",
+      },
+    ] : []),
   ];
 
 
@@ -246,6 +335,61 @@ const isActive = useCallback(
                   )}
                 </div>
                 {(isExpanded || isHovered || isMobileOpen) && billingOpen && (
+                  <ul className="ml-6 mt-2 space-y-1">
+                    {nav.children.map((child, childIndex) => (
+                      <li key={childIndex}>
+                        <Link
+                          to={child.route || ''}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                            isActive(child.route || '')
+                              ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                          }`}
+                        >
+                          <span className={`w-4 h-4 ${
+                            isActive(child.route || '')
+                              ? "text-blue-600 dark:text-blue-400"
+                              : "text-gray-500 dark:text-gray-400"
+                          }`}>
+                            {child.icon}
+                          </span>
+                          <span>{child.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : nav.label === "Templates" ? (
+              // Collapsible Templates menu
+              <>
+                <div
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer select-none ${
+                    templatesChildRoutes.some(route => location.pathname.startsWith(route))
+                      ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                  }`}
+                  onClick={() => setTemplatesOpen((open) => !open)}
+                >
+                  <span className={`w-5 h-5 ${
+                    templatesChildRoutes.some(route => location.pathname.startsWith(route))
+                      ? "text-blue-600 dark:text-blue-400"
+                      : "text-gray-500 dark:text-gray-400"
+                  }`}>
+                    {nav.icon}
+                  </span>
+                  {(isExpanded || isHovered || isMobileOpen) && (
+                    <>
+                      <span className="text-sm font-medium flex-1">{nav.label}</span>
+                      {templatesOpen ? (
+                        <IoChevronDown className="w-4 h-4 ml-auto" />
+                      ) : (
+                        <IoChevronForward className="w-4 h-4 ml-auto" />
+                      )}
+                    </>
+                  )}
+                </div>
+                {(isExpanded || isHovered || isMobileOpen) && templatesOpen && (
                   <ul className="ml-6 mt-2 space-y-1">
                     {nav.children.map((child, childIndex) => (
                       <li key={childIndex}>

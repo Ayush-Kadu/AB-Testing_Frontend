@@ -27,6 +27,7 @@ type Email = {
 
 
 const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
+    
     const { template } = props;
     const user = useSelector((state: RootState) => state.user.user);
 
