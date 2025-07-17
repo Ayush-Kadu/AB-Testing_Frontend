@@ -15,15 +15,20 @@ apiCall.interceptors.request.use(
         const authToken = localStorage.getItem('authToken')
         // Request interceptor
         
-    if (authToken) {
-      config.headers.Authorization = `Bearer ${authToken}`;
-    }
+        if (authToken) {
+            config.headers.Authorization = `Bearer ${authToken}`;
+        }
 
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
+        // Don't set Content-Type for FormData (let browser set it automatically)
+        if (config.data instanceof FormData) {
+            delete config.headers['Content-Type'];
+        }
+
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
 );
 
 // Response interceptor

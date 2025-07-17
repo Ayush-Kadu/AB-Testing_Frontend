@@ -63,7 +63,7 @@ const SignUp: React.FC = () => {
   const [serverOtp, setServerOtp] = useState("");
   const [emailVerified, setEmailVerified] = useState<boolean>(false);
 
-  const baseURL = "http://localhost:5008/api"
+  const baseURL = "https://urlptapi.technians.in/api"
 
 
   const handleEmailOtpSubmit = async (e?: React.MouseEvent<HTMLButtonElement>) => {

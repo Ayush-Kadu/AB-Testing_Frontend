@@ -13,6 +13,7 @@ import BlackFriday from './Templates/OnsiteAction/LightBoxPopup/BlackFriday';
 import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
 import LeftSidebarOffer from './Templates/OnsiteAction/LightBoxPopup/LeftSidebar';
 import BlackFridayBottom from './Templates/OnsiteAction/FloatingBars/BlackFridayBottom';
+import DynamicTemplateRenderer from './DynamicTemplateRenderer';
 import BackButton from '../common/BackButton';
 
 const CampaignBuilder: React.FC = () => {
@@ -30,6 +31,9 @@ const CampaignBuilder: React.FC = () => {
             let campaign: any = await apiCall.get('/campaign/get-campaign/' + campaignId)
             if (campaign.success) {
                 campaign = campaign?.data
+                console.log('CampaignBuilder - Fetched campaign:', campaign);
+                console.log('CampaignBuilder - Template ID:', campaign?.templateId);
+                console.log('CampaignBuilder - Template slug:', campaign?.templateId?.slug);
                 setCurrentTemplate(campaign)
             }
         } catch (error) {
@@ -154,6 +158,17 @@ const CampaignBuilder: React.FC = () => {
                         ref={contentRef}
                         currentTemplate={currentTemplate}
                     />}
+                    {/* Dynamic template renderer for templates created through template manager */}
+                    {currentTemplate?.templateId && !['offer', 'sidebar_offer', 'welcome_screen_mat', 'content_unlock', 'floating_bar', 'countdown_timer', 'black_friday', 'new_products', 'left_sidebar_offer', 'black_friday_bottom_bar'].includes(currentTemplate?.templateId?.slug) && (
+                        <>
+                            {console.log('CampaignBuilder - Using DynamicTemplateRenderer for slug:', currentTemplate?.templateId?.slug)}
+                            {console.log('CampaignBuilder - Passing template data to DynamicTemplateRenderer:', currentTemplate.templateId)}
+                            <DynamicTemplateRenderer
+                                ref={contentRef}
+                                currentTemplate={currentTemplate.templateId}
+                            />
+                        </>
+                    )}
                 </div>
             )}
 

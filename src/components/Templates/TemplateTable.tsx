@@ -226,24 +226,24 @@ const TemplateTable: React.FC = () => {
         <>
             <ToastContainer position="top-right" autoClose={3000} />
             <div className="min-h-screen bg-gray-100">
-                {/* Header with Create Button */}
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    {user?.role === 'template_manager' ? (
-                        <div className="flex justify-between items-center mb-6">
-                            <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
-                            <button
-                                onClick={() => navigate('/template-details')}
-                                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-                            >
-                                <ArrowRight size={16} className="mr-2" />
-                                Create New Template
-                            </button>
-                        </div>
-                    ) : user?.role === 'admin' ? (
-                        <div className="mb-6">
-                            <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
-                        </div>
-                    ) : null}
+            {/* Header with Create Button */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                {user?.role === 'template_manager' ? (
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
+                        <button
+                            onClick={() => navigate('/template-details')}
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                        >
+                            <ArrowRight size={16} className="mr-2" />
+                            Create New Template
+                        </button>
+                    </div>
+                ) : user?.role === 'admin' ? (
+                    <div className="mb-6">
+                        <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
+                    </div>
+                ) : null}
 
                     {/* Filter and Search Bar */}
                     {(user?.role === 'admin' || user?.role === 'template_manager') && (
@@ -493,42 +493,42 @@ const TemplateTable: React.FC = () => {
                                         )} */}
                                         </div>
 
-                                        {/* Footer with date and action */}
-                                        <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-100">
-                                            <span className="text-sm text-gray-500">
-                                                {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
-                                            </span>
-                                            {user?.role === 'template_manager' ? (
-                                                <>
-                                                    <button
-                                                        className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-                                                        onClick={() => handleEditTemplate(template._id)}
-                                                    >
-                                                        Edit <ArrowRight size={16} className="ml-1" />
-                                                    </button>
-                                                    <button
-                                                        className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
-                                                        onClick={() => handleDeleteTemplate(template._id, template.templateName, template.status)}
-                                                    >
-                                                        Delete <Trash2 size={16} className="ml-1" />
-                                                    </button>
-                                                </>
-                                            ) : user?.role === 'admin' ? (
+                                    {/* Footer with date and action */}
+                                    <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-100">
+                                        <span className="text-sm text-gray-500">
+                                            {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
+                                        </span>
+                                        {user?.role === 'template_manager' ? (
+                                            <>
                                                 <button
                                                     className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                                                     onClick={() => handleEditTemplate(template._id)}
                                                 >
                                                     Edit <ArrowRight size={16} className="ml-1" />
                                                 </button>
-                                            ) : (
                                                 <button
-                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
-                                                    onClick={() => handleUse(template._id)}
+                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                                                    onClick={() => handleDeleteTemplate(template._id, template.templateName, template.status)}
                                                 >
-                                                    Use <ArrowRight size={16} className="ml-1" />
+                                                    Delete <Trash2 size={16} className="ml-1" />
                                                 </button>
-                                            )}
-                                        </div>
+                                            </>
+                                        ) : user?.role === 'admin' ? (
+                                            <button
+                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                                                onClick={() => handleEditTemplate(template._id)}
+                                            >
+                                                Edit <ArrowRight size={16} className="ml-1" />
+                                            </button>
+                                        ) : (
+                                            <button
+                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+                                                onClick={() => handleUse(template._id)}
+                                            >
+                                                Use <ArrowRight size={16} className="ml-1" />
+                                            </button>
+                                        )}
+                                    </div>
 
                                     </div>
                                     <div className="mt-6 ml-2 mr-2">
