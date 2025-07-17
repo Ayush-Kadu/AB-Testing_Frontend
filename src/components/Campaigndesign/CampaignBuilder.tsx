@@ -166,6 +166,7 @@ const CampaignBuilder: React.FC = () => {
                             <DynamicTemplateRenderer
                                 ref={contentRef}
                                 currentTemplate={currentTemplate.templateId}
+                                campaignId={currentTemplate._id}
                             />
                         </>
                     )}

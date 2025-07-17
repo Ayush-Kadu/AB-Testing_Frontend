@@ -7,9 +7,10 @@ const baseURL = 'https://urlptapi.technians.in';
 
 interface DynamicTemplateRendererProps {
     currentTemplate: any;
+    campaignId?: string; // Add campaignId prop
 }
 
-const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({ currentTemplate }, contentRef: ForwardedRef<any>) => {
+const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({ currentTemplate, campaignId }, contentRef: ForwardedRef<any>) => {
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({});
     const [styles, setStyles] = useState<any>({});
@@ -272,7 +273,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 
                 function completelyClosePopup() {
                     completelyClosed = true;
-                    localStorage.setItem('${currentTemplate._id}', 'true');
+                    localStorage.setItem('${campaignId || currentTemplate._id}', 'true');
                     const overlay = document.querySelector('div[data-popup="true"]');
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
@@ -285,7 +286,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     // Track popup appearance only once per session
                     if (!sessionShown) {
                         postData('increase-appear', {
-                            campaignId: '${currentTemplate._id}',
+                            campaignId: '${campaignId || currentTemplate._id}',
                             visitorId, 
                             visitId
                         });
@@ -428,7 +429,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     closeBtn.onclick = async () => {
                         const payload = {
-                            campaignId: '${currentTemplate._id}',
+                            campaignId: '${campaignId || currentTemplate._id}',
                             buttonValue: '✕',
                             visitorId, 
                             visitId
@@ -445,7 +446,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             return `
                             ctaBtn.addEventListener('click', async() => {
                                 const payload = {
-                                    campaignId: '${currentTemplate._id}',
+                                    campaignId: '${campaignId || currentTemplate._id}',
                                     buttonValue: ctaBtn.textContent,
                                     visitorId, 
                                     visitId
@@ -461,7 +462,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             return `
                             noThanks.onclick = async () => {
                                 const payload = {
-                                    campaignId: '${currentTemplate._id}',
+                                    campaignId: '${campaignId || currentTemplate._id}',
                                     buttonValue: noThanks.textContent,
                                     visitorId, 
                                     visitId
@@ -495,7 +496,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 }
 
                 // Check if popup was permanently closed
-                if (localStorage.getItem('${currentTemplate._id}') === 'true') {
+                if (localStorage.getItem('${campaignId || currentTemplate._id}') === 'true') {
                     completelyClosed = true;
                 } else {
                     if (document.readyState === 'loading') {
