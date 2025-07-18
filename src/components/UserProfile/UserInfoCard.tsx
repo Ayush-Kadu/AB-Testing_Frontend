@@ -17,6 +17,7 @@ const UserInfoCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
   const dispatch = useDispatch<AppDispatch>();
   const user = useSelector((state: RootState) => state.user.user);
+  const [activePlan, setActivePlan] = useState<any>(null);
 
   const [userData, setUserData] = useState({
     firstName: "",
@@ -39,6 +40,52 @@ const UserInfoCard: React.FC = () => {
       });
     }
   }, [user]);
+
+  useEffect(() => {
+    const checkSubscriptionStatus = async () => {
+      try {
+        const user: any = await Me();
+
+        if (user?.user?.subscription && user?.user?.subscription?.status === "active") {
+          setActivePlan(user?.user?.subscription);
+        } else {
+          await handleCancelSubscription();
+        }
+      } catch (error) {
+        console.error("Error checking subscription status:", error);
+      }
+    };
+
+    checkSubscriptionStatus();
+  }, []);
+
+  const handleCancelSubscription = async () => {
+    try {
+      const response: any = await apiCall.get(`/subscription/user-subscription`);
+      console.log("Cancel Response:", response);
+
+      if (Array.isArray(response) && response.length > 0) {
+        const newPlan = response[0];
+
+        const formattedPlan = {
+          subCriptionType: newPlan.name,
+          price: newPlan.price,
+          duration: newPlan.billingCycle,
+          packageDetails: {
+            noOfCampaign: newPlan.noOfCampaign,
+            noOfVisitors: newPlan.noOfVisitors,
+          },
+          status: "deactive",
+        };
+
+        setActivePlan(formattedPlan);
+      } else {
+        console.error("Unexpected response format:", response);
+      }
+    } catch (error) {
+      console.error("Error canceling subscription:", error);
+    }
+  };
 
   // Validation Schema
   const validationSchema = Yup.object({
@@ -117,6 +164,28 @@ const UserInfoCard: React.FC = () => {
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Client Id</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                   {user?._id}
+                </p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Billing Start Date</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                  {activePlan?.startDate ? new Date(activePlan.startDate).toLocaleDateString('en-US', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                  }) : "N/A"}
+                </p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Next Billing Date</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                  {activePlan?.endDate ? new Date(activePlan.endDate).toLocaleDateString('en-US', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                  }) : "N/A"}
                 </p>
               </div>
             </div>

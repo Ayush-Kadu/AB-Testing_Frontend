@@ -39,8 +39,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     // Initialize content and styles from template data
     useEffect(() => {
         console.log('DynamicTemplateRenderer - currentTemplate:', currentTemplate);
-        console.log('Template elements:', currentTemplate?.elements);
-        console.log('Template mainColor:', currentTemplate?.mainColor);
+        console.log('Template elements:', currentTemplate?.templateId?.elements);
+        console.log('Template mainColor:', currentTemplate?.templateId?.mainColor);
         
         if (currentTemplate?.hasContent) {
             if (currentTemplate?.content) {
@@ -49,14 +49,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             if (currentTemplate?.styles) {
                 setStyles(currentTemplate.styles);
             }
-        } else if (currentTemplate?.elements && Array.isArray(currentTemplate.elements)) {
-            console.log('Processing elements:', currentTemplate.elements);
+        } else if (currentTemplate?.templateId?.elements && Array.isArray(currentTemplate.templateId.elements)) {
+            console.log('Processing elements:', currentTemplate.templateId.elements);
             
             // Convert elements to content and styles format
             const newContent: any = {};
             const newStyles: any = {};
             
-            currentTemplate.elements.forEach((element: any, index: number) => {
+            currentTemplate.templateId.elements.forEach((element: any, index: number) => {
                 console.log('Processing element:', element);
                 
                 if (element.type === 'heading') {
@@ -308,7 +308,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     overlay.style.zIndex = '99999999';
 
                     const container = document.createElement('div');
-                    container.style.backgroundColor = '${currentTemplate?.mainColor || '#6B21A8'}';
+                    container.style.backgroundColor = '${currentTemplate?.templateId?.mainColor || '#6B21A8'}';
                     container.style.borderRadius = '1rem';
                     container.style.padding = '2rem';
                     container.style.width = '90%';
@@ -406,41 +406,38 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (key === 'linkText') {
                             return `
                             const noThanks = document.createElement('div');
-                            noThanks.textContent = "${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}";
-                            noThanks.style.fontSize = '0.875rem';
-                            noThanks.style.fontWeight = 'normal';
-                            noThanks.textDecoration = 'underline';
-                            noThanks.style.cursor = 'pointer';
+                            noThanks.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             noThanks.style.color = '${color}';
+                            noThanks.style.fontSize = '0.875rem';
+                            noThanks.style.cursor = 'pointer';
+                            noThanks.style.textDecoration = 'underline';
+                            noThanks.style.marginTop = '0.5rem';
                             `;
                         }
                         return '';
                     }).join('\n')}
 
-                    // Close Button
-                    const closeBtn = document.createElement('div');
-                    closeBtn.innerHTML = '&times;';
+                    // Close button
+                    const closeBtn = document.createElement('button');
+                    closeBtn.innerHTML = '×';
                     closeBtn.style.position = 'absolute';
-                    closeBtn.style.top = '0.5rem';
-                    closeBtn.style.right = '0.75rem';
+                    closeBtn.style.top = '10px';
+                    closeBtn.style.right = '10px';
+                    closeBtn.style.background = 'none';
+                    closeBtn.style.border = 'none';
+                    closeBtn.style.color = 'white';
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.color = '#fff';
+                    closeBtn.style.fontWeight = 'bold';
+                    closeBtn.style.zIndex = '1';
 
-                    closeBtn.onclick = async () => {
-                        const payload = {
-                            campaignId: '${campaignId || currentTemplate._id}',
-                            buttonValue: '✕',
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData('increase-counter', payload);
+                    closeBtn.addEventListener('click', () => {
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
-                    };
+                    });
 
+                    // Add event listeners for buttons
                     ${Object.keys(content).map(key => {
                         if (key === 'buttonText') {
                             return `
@@ -516,12 +513,12 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     const renderTemplatePreview = () => {
         console.log('Rendering template preview with content:', content);
         console.log('Rendering template preview with styles:', styles);
-        console.log('Template mainColor:', currentTemplate?.mainColor);
+        console.log('Template mainColor:', currentTemplate?.templateId?.mainColor);
         
         return (
             <div 
                 className="relative rounded-lg shadow-lg p-8 w-96 text-center overflow-hidden"
-                style={{ backgroundColor: currentTemplate?.mainColor || '#6B21A8' }}
+                style={{ backgroundColor: currentTemplate?.templateId?.mainColor || '#6B21A8' }}
             >
                 <div className="absolute top-0 left-0 w-32 h-32 bg-orange-400 rounded-full -translate-x-16 -translate-y-16 opacity-50"></div>
                 <div className="absolute bottom-0 right-0 w-40 h-40 bg-pink-400 rounded-bl-full translate-x-12 translate-y-12 opacity-50"></div>

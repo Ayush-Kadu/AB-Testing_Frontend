@@ -165,7 +165,7 @@ const CampaignBuilder: React.FC = () => {
                             {console.log('CampaignBuilder - Passing template data to DynamicTemplateRenderer:', currentTemplate.templateId)}
                             <DynamicTemplateRenderer
                                 ref={contentRef}
-                                currentTemplate={currentTemplate.templateId}
+                                currentTemplate={currentTemplate}
                                 campaignId={currentTemplate._id}
                             />
                         </>
