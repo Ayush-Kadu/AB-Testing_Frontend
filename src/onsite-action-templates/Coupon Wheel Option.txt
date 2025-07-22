@@ -1,0 +1,15 @@
+A "Coupon Wheel Option" refers to an online marketing strategy used by businesses to collect email addresses and engage website visitors by offering them discounts or coupons in exchange for their contact information. The concept is often implemented through a pop-up or interactive widget on a website.
+
+Here's how it generally works:
+
+Pop-Up or Widget: When a user visits a website, a pop-up or widget appears on the screen, often in the form of a spinning wheel or a similar interactive element.
+
+Engagement: The user is encouraged to interact with the wheel by giving it a spin. The wheel contains various segments, each representing different discounts, coupons, or offers.
+
+Winning Prize: After the wheel stops spinning, the user is awarded the discount or coupon that corresponds to the segment the wheel lands on.
+
+Email Collection: To claim their prize, the user is prompted to provide their email address or other contact information. This information is used to send them the coupon code or discount details.
+
+Email Marketing: The collected email addresses are then added to the business's email marketing list. This enables the business to send future promotional emails, newsletters, and updates to the users who participated in the coupon wheel option.
+
+The coupon wheel option strategy is designed to increase user engagement, capture leads, and drive sales by offering potential customers a fun and interactive way to get discounts. It's important for businesses to ensure that their coupon wheel implementation is user-friendly and aligns with their overall branding and marketing strategy.

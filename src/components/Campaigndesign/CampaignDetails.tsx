@@ -168,21 +168,51 @@ const CampaignDetails = () => {
     }
   }
 
+  // const onSubmit = async (data: any) => {
+  //   if (id) {
+  //     const endpoint = `/campaign/update-campaign/${id}`
+  //     const res: any = await apiCall.put(endpoint, data)
+  //     if (res.success) {
+  //       navigate(`/campaign/triggers/${res.data?._id}`)
+  //     }
+  //   } else {
+  //     const endpoint = `/campaign/create-campaign`
+  //     const res: any = await apiCall.post(endpoint, data)
+  //     if (res.success) {
+  //       navigate(`/campaign/triggers/${res.data?._id}`)
+  //     }
+  //   }
+  // };
+
+  
   const onSubmit = async (data: any) => {
+
     if (id) {
       const endpoint = `/campaign/update-campaign/${id}`
       const res: any = await apiCall.put(endpoint, data)
       if (res.success) {
-        navigate(`/campaign/triggers/${res.data?._id}`)
+
+        if (selectedCategory === 'Send Action') {
+          navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } })
+        } else {
+          navigate(`/campaign/triggers/${res.data?._id}`);
+        }
       }
     } else {
       const endpoint = `/campaign/create-campaign`
       const res: any = await apiCall.post(endpoint, data)
       if (res.success) {
-        navigate(`/campaign/triggers/${res.data?._id}`)
+
+        if (selectedCategory === 'Send Action') {
+          navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } });
+        } else {
+          navigate(`/campaign/triggers/${res.data?._id}`);
+
+        }
       }
     }
   };
+
 
 
   // Save form data to localStorage immediately on every change, with expiry

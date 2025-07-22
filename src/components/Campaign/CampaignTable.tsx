@@ -15,6 +15,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
+import { useTheme } from "../../context/ThemeContext";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "status" | "view";
@@ -46,6 +47,7 @@ interface Campaign {
 }
 
 const CampaignTable = () => {
+
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [campaignData, setCampaignData] = useState<Campaign[]>([]);
@@ -95,7 +97,6 @@ const CampaignTable = () => {
 
         fetchUser();
     }, []);
-
 
     useEffect(() => {
         if (subscriptionStartDate) {
@@ -179,7 +180,7 @@ const CampaignTable = () => {
                                 const totalClicks = clickResponse.data
                                     .filter((btn: any) => btn._id !== '✕')
                                     .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
-                                
+
                                 return {
                                     ...campaign,
                                     clicks: totalClicks
@@ -257,7 +258,7 @@ const CampaignTable = () => {
     const handleViewCampaign = async (campaign: any) => {
         setPreviewLoading(true);
         setPreviewModalOpen(true);
-        
+
         try {
             // Fetch complete campaign details including template information
             const response: any = await apiCall.get(`/campaign/get-campaign/${campaign._id}`);
@@ -306,7 +307,7 @@ const CampaignTable = () => {
                             const totalClicks = clickResponse.data
                                 .filter((btn: any) => btn._id !== '✕')
                                 .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
-                            
+
                             return {
                                 ...campaign,
                                 clicks: totalClicks
@@ -319,7 +320,7 @@ const CampaignTable = () => {
                 })
             );
             setCampaignData(updatedCampaigns);
-            toast.success('Click counts refreshed successfully!');
+            //  toast.success('Click counts refreshed successfully!');
         } catch (error) {
             console.error("Error refreshing click counts:", error);
             toast.error('Failed to refresh click counts');
@@ -329,6 +330,19 @@ const CampaignTable = () => {
     // Get unique categories for filter dropdown
     const uniqueCategories = Array.from(new Set(campaignData.map(campaign => campaign.subCategory)));
 
+    const { theme } = useTheme();
+
+    const getThemeStyles = (theme: string) => ({
+        bg: theme === "dark" ? "#101828" : "#fff",
+        color: theme === "dark" ? "#fff" : "#000",
+        border: theme === "dark" ? "#fff" : "#000",
+        inputBorder: theme === "dark" ? "#fff" : "#000",
+        tableBorder: theme === "dark" ? "#333" : undefined,
+        hoverBg: theme === "dark" ? "#222" : "#f5f5f5",
+    });
+    const themeStyles = getThemeStyles(theme);
+
+
     // Campaign Preview Modal Component
     const CampaignPreviewModal = () => {
         if (!selectedCampaign) return null;
@@ -337,9 +351,9 @@ const CampaignTable = () => {
         const extractElementsFromHTML = (htmlContent: string) => {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = htmlContent;
-            
+
             const elements: any[] = [];
-            
+
             // Extract headings
             tempDiv.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el, index) => {
                 const element = el as HTMLElement;
@@ -354,7 +368,7 @@ const CampaignTable = () => {
                     }
                 });
             });
-            
+
             // Extract text/paragraphs
             tempDiv.querySelectorAll('p, div').forEach((el, index) => {
                 const element = el as HTMLElement;
@@ -370,7 +384,7 @@ const CampaignTable = () => {
                     });
                 }
             });
-            
+
             // Extract buttons
             tempDiv.querySelectorAll('button').forEach((el, index) => {
                 const element = el as HTMLButtonElement;
@@ -386,7 +400,7 @@ const CampaignTable = () => {
                     }
                 });
             });
-            
+
             // Extract links
             tempDiv.querySelectorAll('a').forEach((el, index) => {
                 const element = el as HTMLAnchorElement;
@@ -400,7 +414,7 @@ const CampaignTable = () => {
                     }
                 });
             });
-            
+
             // Extract images
             tempDiv.querySelectorAll('img').forEach((el, index) => {
                 const element = el as HTMLImageElement;
@@ -415,14 +429,14 @@ const CampaignTable = () => {
                     }
                 });
             });
-            
+
             return elements;
         };
 
         // Function to render template elements as a visual preview
         const renderTemplateVisualPreview = (elements: any[]) => {
             console.log('renderTemplateVisualPreview called with elements:', elements);
-            
+
             if (!elements || elements.length === 0) {
                 console.log('No elements provided to renderTemplateVisualPreview');
                 return (
@@ -436,7 +450,8 @@ const CampaignTable = () => {
 
             // Get the main color from the first element or use default
             const mainColor = elements[0]?.style?.backgroundColor || '#dc2626'; // Default red color
-            console.log('Using main color:', mainColor);
+            //console.log('Using main color:', mainColor);
+
 
             return (
                 <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
@@ -444,7 +459,7 @@ const CampaignTable = () => {
                         <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
                         <p className="text-sm text-gray-500">Visual representation of your campaign</p>
                     </div>
-                    <div 
+                    <div
                         className="space-y-4 p-6 rounded-lg"
                         style={{ backgroundColor: mainColor }}
                     >
@@ -452,11 +467,11 @@ const CampaignTable = () => {
                             console.log('Rendering element:', element);
                             const style = element.style || {};
                             const content = element.content || element.placeholder || element.text || '';
-                            
+
                             return (
                                 <div key={index} className="p-3 rounded">
                                     {element.type === 'heading' && (
-                                        <h3 
+                                        <h3
                                             className="text-lg font-bold mb-2"
                                             style={{
                                                 color: style.color || '#ffffff',
@@ -470,7 +485,7 @@ const CampaignTable = () => {
                                         </h3>
                                     )}
                                     {element.type === 'subheading' && (
-                                        <h4 
+                                        <h4
                                             className="text-md font-medium mb-2"
                                             style={{
                                                 color: style.color || '#374151',
@@ -484,7 +499,7 @@ const CampaignTable = () => {
                                         </h4>
                                     )}
                                     {element.type === 'text' && (
-                                        <p 
+                                        <p
                                             className="text-sm mb-2"
                                             style={{
                                                 color: style.color || '#6b7280',
@@ -498,7 +513,7 @@ const CampaignTable = () => {
                                         </p>
                                     )}
                                     {element.type === 'button' && (
-                                        <button 
+                                        <button
                                             className="px-4 py-2 rounded font-medium text-sm w-full"
                                             style={{
                                                 backgroundColor: style.backgroundColor || '#FACC15',
@@ -516,7 +531,7 @@ const CampaignTable = () => {
                                         </button>
                                     )}
                                     {element.type === 'link' && (
-                                        <a 
+                                        <a
                                             href="#"
                                             className="text-sm block text-center"
                                             style={{
@@ -534,8 +549,8 @@ const CampaignTable = () => {
                                     {element.type === 'image' && (
                                         <div className="text-center">
                                             {element.src ? (
-                                                <img 
-                                                    src={element.src} 
+                                                <img
+                                                    src={element.src}
                                                     alt={element.alt || 'Campaign Image'}
                                                     style={{
                                                         width: style.width || '100%',
@@ -545,7 +560,7 @@ const CampaignTable = () => {
                                                     }}
                                                 />
                                             ) : (
-                                                <div 
+                                                <div
                                                     className="bg-gray-200 rounded border-2 border-dashed border-gray-400 flex items-center justify-center"
                                                     style={{
                                                         width: style.width || '200px',
@@ -571,7 +586,7 @@ const CampaignTable = () => {
         // Function to render content and styles as visual preview
         const renderContentVisualPreview = (content: any, styles: any, mainColor: string) => {
             console.log('renderContentVisualPreview called with:', { content, styles, mainColor });
-            
+
             if (!content || Object.keys(content).length === 0) {
                 console.log('No content provided to renderContentVisualPreview');
                 return (
@@ -589,20 +604,20 @@ const CampaignTable = () => {
                         <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
                         <p className="text-sm text-gray-500">Visual representation of your campaign</p>
                     </div>
-                    <div 
+                    <div
                         className="space-y-4 p-6 rounded-lg"
                         style={{ backgroundColor: mainColor }}
                     >
                         {Object.keys(content).map((key: string, index: number) => {
                             const elementContent = content[key];
                             const elementStyles = styles[key] || {};
-                            
+
                             if (!elementContent) return null;
-                            
+
                             return (
                                 <div key={index} className="p-3 rounded">
                                     {key === 'heading' && (
-                                        <h3 
+                                        <h3
                                             className="text-lg font-bold mb-2"
                                             style={{
                                                 color: elementStyles.color || '#ffffff',
@@ -616,7 +631,7 @@ const CampaignTable = () => {
                                         </h3>
                                     )}
                                     {key === 'subheading' && (
-                                        <h4 
+                                        <h4
                                             className="text-md font-medium mb-2"
                                             style={{
                                                 color: elementStyles.color || '#ffffff',
@@ -630,7 +645,7 @@ const CampaignTable = () => {
                                         </h4>
                                     )}
                                     {key === 'paintHeading' && (
-                                        <h2 
+                                        <h2
                                             className="text-xl font-bold mb-2"
                                             style={{
                                                 color: elementStyles.color || '#ffffff',
@@ -644,7 +659,7 @@ const CampaignTable = () => {
                                         </h2>
                                     )}
                                     {key === 'buttonText' && (
-                                        <button 
+                                        <button
                                             className="px-4 py-2 rounded font-medium text-sm w-full"
                                             style={{
                                                 backgroundColor: elementStyles.backgroundColor || '#FACC15',
@@ -662,7 +677,7 @@ const CampaignTable = () => {
                                         </button>
                                     )}
                                     {key === 'secondaryButtonText' && (
-                                        <button 
+                                        <button
                                             className="px-4 py-2 rounded font-medium text-sm w-full"
                                             style={{
                                                 backgroundColor: elementStyles.backgroundColor || '#ffffff',
@@ -680,7 +695,7 @@ const CampaignTable = () => {
                                         </button>
                                     )}
                                     {key === 'text' && (
-                                        <p 
+                                        <p
                                             className="text-sm mb-2"
                                             style={{
                                                 color: elementStyles.color || '#ffffff',
@@ -696,8 +711,8 @@ const CampaignTable = () => {
                                     {key === 'image' && (
                                         <div className="text-center">
                                             {elementContent ? (
-                                                <img 
-                                                    src={elementContent} 
+                                                <img
+                                                    src={elementContent}
                                                     alt="Campaign Image"
                                                     style={{
                                                         width: elementStyles.width || '100%',
@@ -709,7 +724,7 @@ const CampaignTable = () => {
                                                     }}
                                                 />
                                             ) : (
-                                                <div 
+                                                <div
                                                     className="bg-gray-200 rounded border-2 border-dashed border-gray-400 flex items-center justify-center"
                                                     style={{
                                                         width: elementStyles.width || '200px',
@@ -723,7 +738,7 @@ const CampaignTable = () => {
                                         </div>
                                     )}
                                     {key === 'linkText' && (
-                                        <a 
+                                        <a
                                             href="#"
                                             className="text-sm block text-center"
                                             style={{
@@ -748,6 +763,7 @@ const CampaignTable = () => {
 
         const renderTemplatePreview = () => {
             return (
+
                 <div className="bg-white rounded-lg shadow-lg overflow-hidden">
                     <div className="p-6">
                         <div className="flex items-center justify-between mb-4">
@@ -763,8 +779,9 @@ const CampaignTable = () => {
                                 </svg>
                             </button>
                         </div>
-                        
+
                         <div className="space-y-6">
+                            
                             {/* Campaign Details Section */}
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h4 className="font-semibold text-gray-900 mb-3">Campaign Details</h4>
@@ -776,11 +793,10 @@ const CampaignTable = () => {
                                     <div>
                                         <span className="font-medium text-gray-700">Status:</span>
                                         <div className="mt-1">
-                                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                                selectedCampaign.isActive 
-                                                    ? 'bg-green-100 text-green-800' 
-                                                    : 'bg-red-100 text-red-800'
-                                            }`}>
+                                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${selectedCampaign.isActive
+                                                ? 'bg-green-100 text-green-800'
+                                                : 'bg-red-100 text-red-800'
+                                                }`}>
                                                 {selectedCampaign.isActive ? 'Active' : 'Inactive'}
                                             </span>
                                         </div>
@@ -822,11 +838,10 @@ const CampaignTable = () => {
                                         <div>
                                             <span className="font-medium text-gray-700">Template Status:</span>
                                             <div className="mt-1">
-                                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                                    selectedCampaign.templateId.status === 'published'
-                                                        ? 'bg-green-100 text-green-800' 
-                                                        : 'bg-yellow-100 text-yellow-800'
-                                                }`}>
+                                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${selectedCampaign.templateId.status === 'published'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-yellow-100 text-yellow-800'
+                                                    }`}>
                                                     {selectedCampaign.templateId.status || 'N/A'}
                                                 </span>
                                             </div>
@@ -851,7 +866,7 @@ const CampaignTable = () => {
                                         console.log('Campaign content:', selectedCampaign.content);
                                         console.log('Campaign styles:', selectedCampaign.styles);
                                         console.log('Popup content:', selectedCampaign.popupContent);
-                                        
+
                                         // Check for campaign elements first (template builder campaigns with actual campaign elements)
                                         if (selectedCampaign.elements && selectedCampaign.elements.length > 0) {
                                             console.log('Rendering template visual preview with campaign elements');
@@ -862,7 +877,7 @@ const CampaignTable = () => {
                                                 </div>
                                             );
                                         }
-                                        
+
                                         // Check for content and styles (dynamic template campaigns) - PRIORITY OVER TEMPLATE ELEMENTS
                                         if (selectedCampaign.content && selectedCampaign.styles && Object.keys(selectedCampaign.content).length > 0) {
                                             console.log('Rendering content visual preview');
@@ -870,14 +885,14 @@ const CampaignTable = () => {
                                                 <div>
                                                     <h5 className="text-sm font-medium text-gray-700 mb-3">Visual Preview</h5>
                                                     {renderContentVisualPreview(
-                                                        selectedCampaign.content, 
-                                                        selectedCampaign.styles, 
+                                                        selectedCampaign.content,
+                                                        selectedCampaign.styles,
                                                         selectedCampaign.templateId?.mainColor || '#6B21A8'
                                                     )}
                                                 </div>
                                             );
                                         }
-                                        
+
                                         // Check for template elements (template builder campaigns with template elements) - FALLBACK
                                         if (selectedCampaign.templateId && selectedCampaign.templateId.elements && selectedCampaign.templateId.elements.length > 0) {
                                             console.log('Rendering template visual preview with template elements (fallback)');
@@ -888,7 +903,7 @@ const CampaignTable = () => {
                                                 </div>
                                             );
                                         }
-                                        
+
                                         // Check for popupContent (HTML campaigns - regular templates)
                                         if (selectedCampaign.popupContent) {
                                             console.log('Rendering popup content preview');
@@ -900,18 +915,18 @@ const CampaignTable = () => {
                                                             <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
                                                             <p className="text-sm text-gray-500">Visual representation of your campaign</p>
                                                         </div>
-                                                        <div 
+                                                        <div
                                                             className="rounded-lg overflow-hidden"
-                                                            style={{ 
+                                                            style={{
                                                                 backgroundColor: '#dc2626', // Default red background
                                                                 minHeight: '300px',
                                                                 position: 'relative'
                                                             }}
                                                         >
-                                                            <div 
+                                                            <div
                                                                 className="p-6"
-                                                                dangerouslySetInnerHTML={{ 
-                                                                    __html: selectedCampaign.popupContent 
+                                                                dangerouslySetInnerHTML={{
+                                                                    __html: selectedCampaign.popupContent
                                                                 }}
                                                                 style={{
                                                                     color: '#ffffff',
@@ -925,7 +940,7 @@ const CampaignTable = () => {
                                                 </div>
                                             );
                                         }
-                                        
+
                                         console.log('No preview content found');
                                         return (
                                             <div>
@@ -939,14 +954,14 @@ const CampaignTable = () => {
                                             </div>
                                         );
                                     })()}
-                                    
+
                                     {/* Raw Content */}
                                     <div className="bg-white rounded-lg p-4 border">
                                         {selectedCampaign.popupContent ? (
-                                            <div 
+                                            <div
                                                 className="prose prose-sm max-w-none"
-                                                dangerouslySetInnerHTML={{ 
-                                                    __html: selectedCampaign.popupContent 
+                                                dangerouslySetInnerHTML={{
+                                                    __html: selectedCampaign.popupContent
                                                 }}
                                             />
                                         ) : selectedCampaign.content && selectedCampaign.styles ? (
@@ -1048,15 +1063,21 @@ const CampaignTable = () => {
                                     </div>
                                 </div>
                             )}
+
                         </div>
                     </div>
                 </div>
+
             );
-        
+
         };
 
         return (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={handleModalBackdropClick}>
+            <div
+                className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4"
+                style={{ zIndex: 100000, position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh" }}
+                onClick={handleModalBackdropClick}
+            >
                 <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
                     {previewLoading ? (
                         <div className="flex items-center justify-center h-64">
@@ -1070,23 +1091,45 @@ const CampaignTable = () => {
         );
     };
 
+
+
     return (
         <>
             <ToastContainer position="top-right" autoClose={3000} />
             {previewModalOpen && <CampaignPreviewModal />}
-            <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+
+            <Paper sx={{
+                width: "100%",
+                overflow: "hidden",
+                padding: 2,
+                backgroundColor: themeStyles.bg,
+                color: themeStyles.color,
+                boxShadow: "none"
+            }}>
+                <Box sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 2,
+                    backgroundColor: themeStyles.bg,
+                    color: themeStyles.color,
+                }}>
                     <h2>Campaigns</h2>
-                    <Box sx={{ display: "flex", gap: 2 }}>
+                    <Box sx={{
+                        display: "flex",
+                        gap: 2,
+                        backgroundColor: themeStyles.bg,
+                        color: themeStyles.color,
+                    }}>
                         <Button
                             onClick={refreshClickCounts}
                             variant="outlined"
-                            sx={{ 
-                                borderColor: '#10b981', 
+                            sx={{
+                                borderColor: '#10b981',
                                 color: '#10b981',
-                                '&:hover': { 
-                                    borderColor: '#059669', 
-                                    backgroundColor: '#f0fdf4' 
+                                '&:hover': {
+                                    borderColor: '#059669',
+                                    backgroundColor: '#f0fdf4'
                                 }
                             }}
                         >
@@ -1103,9 +1146,19 @@ const CampaignTable = () => {
                 </Box>
 
                 {/* Filters Section */}
-                <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={2} alignItems="center">
-                        <Grid item xs={12} sm={6} md={3}>
+                <Box sx={{
+                    mb: 3,
+                    backgroundColor: themeStyles.bg,
+                    color: themeStyles.color,
+                }}>
+                    <Grid container spacing={2} alignItems="center" sx={{
+                        backgroundColor: themeStyles.bg,
+                        color: themeStyles.color,
+                    }}>
+                        <Grid item xs={12} sm={6} md={3} sx={{
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}>
                             <TextField
                                 fullWidth
                                 label="Search Campaigns"
@@ -1114,43 +1167,125 @@ const CampaignTable = () => {
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Search by name, category..."
+                                InputProps={{
+                                    sx: {
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                        '& fieldset': {
+                                            borderColor: themeStyles.inputBorder,
+                                        },
+                                    },
+                                }}
+                                InputLabelProps={{
+                                    sx: {
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                    },
+                                }}
                             />
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={2}>
+                        <Grid item xs={12} sm={6} md={2} sx={{
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}>
                             <FormControl fullWidth size="small">
-                                <InputLabel>Status</InputLabel>
+                                <InputLabel sx={{
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                }}>Status</InputLabel>
                                 <Select
                                     value={statusFilter}
                                     label="Status"
                                     onChange={(e) => setStatusFilter(e.target.value)}
-                                >
-                                    <MenuItem value="all">All Status</MenuItem>
-                                    <MenuItem value="active">Active</MenuItem>
-                                    <MenuItem value="inactive">Inactive</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <FormControl fullWidth size="small">
-                                <InputLabel>Category</InputLabel>
-                                <Select
-                                    value={categoryFilter}
-                                    label="Category"
-                                    onChange={(e) => setCategoryFilter(e.target.value)}
+                                    sx={{
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                        '& .MuiSelect-icon': {
+                                            color: themeStyles.color,
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                            borderColor: themeStyles.inputBorder,
+                                        },
+                                    }}
                                     MenuProps={{
                                         PaperProps: {
-                                            style: {
-                                                maxHeight: 200,
-                                                width: 240,
+                                            sx: {
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
                                             },
                                         },
                                     }}
                                 >
-                                    <MenuItem value="all">All Categories</MenuItem>
+                                    <MenuItem value="all" sx={{
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                        '&.Mui-selected': {
+                                            color: themeStyles.color,
+                                            backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
+                                        },
+                                        '&.Mui-selected:hover': {
+                                            color: themeStyles.color,
+                                            backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
+                                        },
+                                        '&:hover': {
+                                            color: themeStyles.color,
+                                            backgroundColor: themeStyles.hoverBg,
+                                        },
+                                    }}>All Status</MenuItem>
+                                    <MenuItem value="active" sx={{
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                    }}>Active</MenuItem>
+                                    <MenuItem value="inactive" sx={{
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                    }}>Inactive</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3} sx={{
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}>
+                            <FormControl fullWidth size="small">
+                                <InputLabel sx={{
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                }}>Category</InputLabel>
+                                <Select
+                                    value={categoryFilter}
+                                    label="Category"
+                                    onChange={(e) => setCategoryFilter(e.target.value)}
+                                    sx={{
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                        '& .MuiSelect-icon': {
+                                            color: themeStyles.color,
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                            borderColor: themeStyles.inputBorder,
+                                        },
+                                    }}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
+                                            },
+                                        },
+                                    }}
+                                >
+                                    <MenuItem value="all" sx={{
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                    }}>All Categories</MenuItem>
                                     {uniqueCategories.map((category) => (
-                                        <MenuItem key={category} value={category}>
+                                        <MenuItem key={category} value={category} sx={{
+                                            color: themeStyles.color,
+                                            backgroundColor: themeStyles.bg,
+                                        }}>
                                             {category}
                                         </MenuItem>
                                     ))}
@@ -1158,24 +1293,21 @@ const CampaignTable = () => {
                             </FormControl>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={2}>
+                        <Grid item xs={12} sm={6} md={2} sx={{
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}>
                             <Button
                                 onClick={handleResetFilters}
                                 variant="outlined"
                                 size="small"
                                 sx={{
-                                    fontWeight: 500,
-                                    textTransform: 'none',
-                                    borderColor: '#ef4444',
-                                    color: '#ef4444',
-                                    px: 2,
-                                    py: 0.5,
-                                    borderRadius: 2,
-                                    transition: 'all 0.2s ease-in-out',
+                                    color: themeStyles.color,
+                                    backgroundColor: theme === "dark" ? "#333" : "#fff",
+                                    borderColor: themeStyles.inputBorder,
                                     '&:hover': {
-                                        borderColor: '#dc2626',
-                                        backgroundColor: '#fef2f2',
-                                        color: '#dc2626'
+                                        backgroundColor: themeStyles.hoverBg,
+                                        color: themeStyles.color,
                                     },
                                 }}
                             >
@@ -1183,10 +1315,14 @@ const CampaignTable = () => {
                             </Button>
                         </Grid>
                     </Grid>
+
                 </Box>
 
                 {loading ? (
-                    <Box sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
+                    <Box sx={{
+                        display: "flex", justifyContent: "center", padding: 2, backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                        color: theme === "dark" ? "#fff" : "#000",
+                    }}>
                         <CircularProgress />
                     </Box>
                 ) : (
@@ -1199,9 +1335,39 @@ const CampaignTable = () => {
                             page={page}
                             onPageChange={handleChangePage}
                             onRowsPerPageChange={handleChangeRowsPerPage}
+
+                            sx={{
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                                '& .MuiTablePagination-toolbar': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                },
+                                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiSelect-icon': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiTablePagination-actions svg': {
+                                    color: themeStyles.color,
+                                },
+                            }}
                         />
-                        <TableContainer sx={{ maxHeight: 440 }}>
-                            <Table stickyHeader aria-label="campaign table">
+                        <TableContainer sx={{
+                            maxHeight: 440,
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}>
+                            <Table stickyHeader
+                                aria-label="campaign table"
+                                sx={{
+                                    '& td, & th': {
+                                        color: themeStyles.color,
+                                        backgroundColor: themeStyles.bg,
+                                        borderColor: themeStyles.border,
+                                    },
+                                }}>
                                 <TableHead>
                                     <TableRow>
                                         {columns.map((column) => (
@@ -1230,9 +1396,8 @@ const CampaignTable = () => {
                                             <TableCell>{row.category}</TableCell>
                                             <TableCell>{row.subCategory}</TableCell>
                                             <TableCell>
-                                                <span className={`font-medium ${
-                                                    row.clicks > 0 ? 'text-green-600' : 'text-gray-500'
-                                                }`}>
+                                                <span className={`font-medium ${row.clicks > 0 ? 'text-green-600' : 'text-gray-500'
+                                                    }`}>
                                                     {row.clicks || 0}
                                                 </span>
                                             </TableCell>
@@ -1258,12 +1423,12 @@ const CampaignTable = () => {
                                                         handleViewCampaign(row);
                                                     }}
                                                     sx={{
-                                                        textTransform: 'none',
-                                                        borderColor: '#667eea',
-                                                        color: '#667eea',
+                                                        color: themeStyles.color,
+                                                        backgroundColor: theme === "dark" ? "#333" : "#fff",
+                                                        borderColor: themeStyles.border,
                                                         '&:hover': {
-                                                            borderColor: '#5a67d8',
-                                                            backgroundColor: '#f7fafc',
+                                                            backgroundColor: themeStyles.hoverBg,
+                                                            color: themeStyles.color,
                                                         },
                                                     }}
                                                 >
@@ -1274,6 +1439,12 @@ const CampaignTable = () => {
                                                 <IconButton onClick={(event) => {
                                                     event.stopPropagation();
                                                     handleMenuOpen(event, row._id);
+                                                }} sx={{
+                                                    color: themeStyles.color,
+                                                    backgroundColor: themeStyles.bg,
+                                                    '&:hover': {
+                                                        backgroundColor: themeStyles.hoverBg,
+                                                    },
                                                 }}>
                                                     <MoreVertIcon />
                                                 </IconButton>
@@ -1281,9 +1452,35 @@ const CampaignTable = () => {
                                                     anchorEl={anchorEl[row._id]}
                                                     open={Boolean(anchorEl[row._id])}
                                                     onClose={() => handleMenuClose(row._id)}
+                                                    MenuListProps={{
+                                                        sx: {
+                                                            backgroundColor: themeStyles.bg,
+                                                            color: themeStyles.color,
+                                                        },
+                                                    }}
+                                                    PaperProps={{
+                                                        sx: {
+                                                            backgroundColor: themeStyles.bg,
+                                                            color: themeStyles.color,
+                                                        },
+                                                    }}
                                                 >
-                                                    <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
-                                                    <MenuItem onClick={() => handleStatus(row)}>
+                                                    <MenuItem onClick={() => handleEdit(row._id)} sx={{
+                                                        color: themeStyles.color,
+                                                        backgroundColor: themeStyles.bg,
+                                                        '&:hover': {
+                                                            backgroundColor: themeStyles.hoverBg,
+                                                            color: themeStyles.color,
+                                                        },
+                                                    }}>Edit</MenuItem>
+                                                    <MenuItem onClick={() => handleStatus(row)} sx={{
+                                                        color: themeStyles.color,
+                                                        backgroundColor: themeStyles.bg,
+                                                        '&:hover': {
+                                                            backgroundColor: themeStyles.hoverBg,
+                                                            color: themeStyles.color,
+                                                        },
+                                                    }}>
                                                         {row?.isActive ? "Deactivate" : "Activate"}
                                                     </MenuItem>
                                                 </Menu>
@@ -1301,10 +1498,29 @@ const CampaignTable = () => {
                             page={page}
                             onPageChange={handleChangePage}
                             onRowsPerPageChange={handleChangeRowsPerPage}
+
+                            sx={{
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                                '& .MuiTablePagination-toolbar': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                },
+                                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiSelect-icon': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiTablePagination-actions svg': {
+                                    color: themeStyles.color,
+                                },
+                            }}
                         />
                     </>
                 )}
             </Paper>
+
         </>
 
     );

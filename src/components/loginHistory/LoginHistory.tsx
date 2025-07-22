@@ -18,6 +18,7 @@ import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { useTheme } from "../../context/ThemeContext";
 
 interface LoginHistory {
     _id: string;
@@ -113,9 +114,15 @@ const LoginHistoryTable = () => {
         const value = event.target.value as string;
         setTempSearch((prev) => ({ ...prev, [field]: value }));
     };
+    const { theme } = useTheme();
 
     return (
-        <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+        <Paper sx={{
+            width: "100%", overflow: "hidden", padding: 2,
+            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+            color: theme === "dark" ? "#fff" : "#000",
+            boxShadow: "none"
+        }}>
             {loading ? (
                 <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
                     <CircularProgress />
@@ -123,6 +130,11 @@ const LoginHistoryTable = () => {
             ) : (
                 <>
                     <TablePagination
+                        sx={{
+                            fontWeight: "bold",
+                            color: theme === "dark" ? "#fff" : "#000",
+                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                        }}
                         rowsPerPageOptions={[10, 25, 50]}
                         component="div"
                         count={totalRecords}
@@ -132,12 +144,32 @@ const LoginHistoryTable = () => {
                         onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
                     />
                     <TableContainer sx={{ maxHeight: 440 }}>
-                        <Table stickyHeader aria-label="login history table">
+                        <Table stickyHeader aria-label="login history table"
+                            sx={{
+                                '& td, & th': {
+                                    color: theme === "dark" ? "#fff" : "#000",
+                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    borderColor: theme === "dark" ? "#333" : undefined,
+                                },
+                            }}
+                        >
                             <TableHead>
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>User Name</TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>Sr Num.</TableCell>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>User Name</TableCell>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>
                                         User Email
                                         <TextField
                                             variant="standard"
@@ -145,9 +177,30 @@ const LoginHistoryTable = () => {
                                             value={tempSearch.email}
                                             onChange={(e) => handleSearchChange(e, "email")}
                                             fullWidth
+
+                                            InputProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                    '&:before': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                    },
+                                                    '&:after': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                    },
+                                                },
+                                            }}
+                                            InputLabelProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // label color
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>
                                         Action
                                         <Select
                                             size="small"
@@ -155,14 +208,92 @@ const LoginHistoryTable = () => {
                                             value={tempSearch.authType !== undefined ? tempSearch.authType : ""}
                                             onChange={(e: any) => handleSearchChange(e, "authType")}
                                             displayEmpty
+                                            MenuProps={{
+                                                PaperProps: {
+                                                    sx: {
+                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                    },
+                                                },
+                                            }}
+                                            sx={{
+                                                color: theme === "dark" ? "#fff" : "#000",
+                                                '& .MuiSelect-icon': {
+                                                    color: theme === "dark" ? "#fff" : "#000",
+                                                },
+                                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                            }}
                                         >
-                                            <MenuItem value="">All</MenuItem>
-                                            <MenuItem value="Login">Login</MenuItem>
-                                            {/* <MenuItem value="Signup">Signup</MenuItem> */}
-                                            <MenuItem value="Logout">Logout</MenuItem>
+                                            <MenuItem
+                                                value=""
+                                                sx={{
+                                                    color: theme === "dark" ? "#fff" : "#000",
+                                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                    '&.Mui-selected': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
+                                                    },
+                                                    '&.Mui-selected:hover': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
+                                                    },
+                                                    '&:hover': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
+                                                    },
+                                                }}
+                                            >
+                                                All
+                                            </MenuItem>
+                                            <MenuItem
+                                                value="Login"
+                                                sx={{
+                                                    color: theme === "dark" ? "#fff" : "#000",
+                                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                    '&.Mui-selected': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
+                                                    },
+                                                    '&.Mui-selected:hover': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
+                                                    },
+                                                    '&:hover': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
+                                                    },
+                                                }}
+                                            >
+                                                Login
+                                            </MenuItem>
+                                            <MenuItem
+                                                value="Logout"
+                                                sx={{
+                                                    color: theme === "dark" ? "#fff" : "#000",
+                                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                    '&.Mui-selected': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
+                                                    },
+                                                    '&.Mui-selected:hover': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
+                                                    },
+                                                    '&:hover': {
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
+                                                    },
+                                                }}
+                                            >
+                                                Logout
+                                            </MenuItem>
                                         </Select>
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>
                                         Method
                                         <TextField
                                             variant="standard"
@@ -170,9 +301,29 @@ const LoginHistoryTable = () => {
                                             value={tempSearch.method}
                                             onChange={(e: any) => handleSearchChange(e, "method")}
                                             fullWidth
+                                            InputProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                    '&:before': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                    },
+                                                    '&:after': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                    },
+                                                },
+                                            }}
+                                            InputLabelProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // label color
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>
                                         IP Address
                                         <TextField
                                             variant="standard"
@@ -180,9 +331,29 @@ const LoginHistoryTable = () => {
                                             value={tempSearch.ip}
                                             onChange={(e: any) => handleSearchChange(e, "ip")}
                                             fullWidth
+                                            InputProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                    '&:before': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                    },
+                                                    '&:after': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                    },
+                                                },
+                                            }}
+                                            InputLabelProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // label color
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>
                                         Location
                                         <TextField
                                             variant="standard"
@@ -190,9 +361,29 @@ const LoginHistoryTable = () => {
                                             value={tempSearch.location}
                                             onChange={(e: any) => handleSearchChange(e, "location")}
                                             fullWidth
+                                            InputProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                    '&:before': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                    },
+                                                    '&:after': {
+                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                    },
+                                                },
+                                            }}
+                                            InputLabelProps={{
+                                                sx: {
+                                                    color: theme === "dark" ? "#fff" : "#000", // label color
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: "bold" }}>Created At</TableCell>
+                                    <TableCell sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}>Created At</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -228,6 +419,11 @@ const LoginHistoryTable = () => {
                         </Table>
                     </TableContainer>
                     <TablePagination
+                        sx={{
+                            fontWeight: "bold",
+                            color: theme === "dark" ? "#fff" : "#000",
+                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                        }}
                         rowsPerPageOptions={[10, 25, 50]}
                         component="div"
                         count={totalRecords}

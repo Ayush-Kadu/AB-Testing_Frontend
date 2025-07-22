@@ -1,10 +1,15 @@
 import { Link } from "react-router-dom";
+import { FiChevronRight } from "react-icons/fi";
+import { useTheme } from "@mui/material/styles";
 
 interface BreadcrumbProps {
   pageTitle: string;
 }
 
 const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
+  const theme = useTheme();
+  const isDarkMode = theme.palette.mode === "dark";
+
   const basePath: { title: string; url?: string }[] = [
     { title: "Dashboard", url: "/dashboard" }
   ];
@@ -20,10 +25,8 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
   basePath.push({ title: pageTitle });
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 sticky top-[77px] bg-white z-[9] py-[5px] px-[15px] items-center">
-      <h2
-        style={{ marginBottom: 0 }}
-        className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-[0px]">
+    <div className="flex flex-wrap items-center justify-between gap-3 sticky top-[77px] bg-white dark:bg-gray-900 z-[9] py-[5px] px-[15px]">
+      <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-0">
         {pageTitle}
       </h2>
       <nav>
@@ -36,22 +39,10 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
                   className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400"
                 >
                   {item.title}
-                  <svg
-                    className="stroke-current"
-                    width="17"
-                    height="16"
-                    viewBox="0 0 17 16"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <FiChevronRight
+                    size={16}
+                    color={isDarkMode ? "#ccc" : "#6b7280"} // Tailwind gray-400 for light mode
+                  />
                 </Link>
               ) : (
                 <span className="text-gray-800 dark:text-white/90">{item.title}</span>
