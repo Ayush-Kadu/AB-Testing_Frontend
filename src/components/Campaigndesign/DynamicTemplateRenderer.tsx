@@ -340,8 +340,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             return `
                             const headline = document.createElement('div');
                             headline.style.whiteSpace = 'pre-wrap';
-                            headline.style.fontSize = '1.5rem';
-                            headline.style.fontWeight = 'bold';
+                            headline.style.fontSize = '${elementStyles.fontSize || '1.5rem'}';
+                            headline.style.fontWeight = '${elementStyles.fontWeight || 'bold'}';
+                            headline.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
                             headline.style.marginBottom = '1rem';
                             headline.style.color = '${color}';
                             headline.innerHTML = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
@@ -349,8 +350,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (key === 'subheading') {
                             return `
                             const subtext = document.createElement('div');
-                            subtext.style.fontSize = '1rem';
-                            subtext.style.fontWeight = 'normal';
+                            subtext.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            subtext.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
+                            subtext.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
                             subtext.style.marginBottom = '1.5rem';
                             subtext.style.color = '${color}';
                             subtext.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
@@ -358,35 +360,38 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (key === 'text') {
                             return `
                             const textElement = document.createElement('div');
-                            textElement.style.fontSize = '1rem';
-                            textElement.style.fontWeight = 'normal';
+                            textElement.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            textElement.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
+                            textElement.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
                             textElement.style.marginBottom = '1rem';
                             textElement.style.color = '${color}';
                             textElement.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
                         } else if (key === 'image') {
+                            const imageStyles = styles.image || {};
                             return `
                             const imageElement = document.createElement('img');
                             imageElement.src = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             imageElement.alt = '${content.imageAlt || 'Template Image'}';
-                            imageElement.style.width = '100%';
-                            imageElement.style.height = 'auto';
-                            imageElement.style.margin = '1rem 0';
-                            imageElement.style.borderRadius = '0.5rem';
+                            imageElement.style.width = '${imageStyles.width || '100%'}';
+                            imageElement.style.height = '${imageStyles.height || 'auto'}';
+                            imageElement.style.margin = '${imageStyles.margin || '1rem 0'}';
+                            imageElement.style.borderRadius = '${imageStyles.borderRadius || '0.5rem'}';
                             imageElement.style.maxWidth = '100%';
                             `;
                         } else if (key === 'buttonText') {
+                            const buttonStyles = styles.buttonText || {};
                             return `
                             const ctaBtn = document.createElement('button');
                             ctaBtn.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
-                            ctaBtn.style.backgroundColor = '#FACC15';
-                            ctaBtn.style.color = '#4C1D95';
-                            ctaBtn.style.fontSize = '1rem';
-                            ctaBtn.style.fontWeight = '600';
-                            ctaBtn.style.padding = '0.75rem 1.5rem';
-                            ctaBtn.style.borderRadius = '9999px';
-                            ctaBtn.style.marginBottom = '1rem';
-                            ctaBtn.style.border = 'none';
+                            ctaBtn.style.backgroundColor = '${buttonStyles.backgroundColor || '#FACC15'}';
+                            ctaBtn.style.color = '${buttonStyles.color || '#4C1D95'}';
+                            ctaBtn.style.fontSize = '${buttonStyles.fontSize || '1rem'}';
+                            ctaBtn.style.fontWeight = '${buttonStyles.fontWeight || '600'}';
+                            ctaBtn.style.padding = '${buttonStyles.padding || '0.75rem 1.5rem'}';
+                            ctaBtn.style.borderRadius = '${buttonStyles.borderRadius || '9999px'}';
+                            ctaBtn.style.marginBottom = '${buttonStyles.marginBottom || '1rem'}';
+                            ctaBtn.style.border = '${buttonStyles.border || 'none'}';
                             ctaBtn.style.cursor = 'pointer';
                             `;
                         } else if (key === 'linkText') {
@@ -394,7 +399,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             const noThanks = document.createElement('div');
                             noThanks.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             noThanks.style.color = '${color}';
-                            noThanks.style.fontSize = '0.875rem';
+                            noThanks.style.fontSize = '${elementStyles.fontSize || '0.875rem'}';
+                            noThanks.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
+                            noThanks.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
                             noThanks.style.cursor = 'pointer';
                             noThanks.style.textDecoration = 'underline';
                             noThanks.style.marginTop = '0.5rem';
