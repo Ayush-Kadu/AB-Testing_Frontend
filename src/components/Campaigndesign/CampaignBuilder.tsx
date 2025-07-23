@@ -74,6 +74,12 @@ const CampaignBuilder: React.FC = () => {
             if (data?.appName) {
                 payload['appName'] = data?.appName
             }
+            if (data?.showTeaser !== undefined) {
+                payload['showTeaser'] = data?.showTeaser
+            }
+            if (data?.teaserText) {
+                payload['teaserText'] = data?.teaserText
+            }
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
             if (res.success) {
                 toast.success('Campaign saved successfully.')

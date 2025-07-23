@@ -14,6 +14,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({});
     const [styles, setStyles] = useState<any>({});
+    const [showTeaser, setShowTeaser] = useState(false);
+    const [teaserText, setTeaserText] = useState('Show Offer');
 
     const fontSizeOptions: any = [
         { label: "Extra Small", value: "text-xs" },
@@ -48,6 +50,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             }
             if (currentTemplate?.styles) {
                 setStyles(currentTemplate.styles);
+            }
+            // Initialize showTeaser from existing campaign data
+            if (currentTemplate?.showTeaser !== undefined) {
+                setShowTeaser(currentTemplate.showTeaser);
+            }
+            // Initialize teaserText from existing campaign data
+            if (currentTemplate?.teaserText) {
+                setTeaserText(currentTemplate.teaserText);
             }
         } else if (currentTemplate?.templateId?.elements && Array.isArray(currentTemplate.templateId.elements)) {
             console.log('Processing elements:', currentTemplate.templateId.elements);
@@ -139,7 +149,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     }, [currentTemplate]);
 
     useImperativeHandle(contentRef, () => ({
-        getData: () => ({ content, styles, popUpContent: getScript() })
+        getData: () => ({ content, styles, popUpContent: getScript(), showTeaser, teaserText })
     }));
 
     const handleSelect = (element: any) => {
@@ -203,55 +213,29 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 function createMiniButton() {
                     if (document.querySelector('.dynamic-template-mini-btn')) return;
                     
+                    const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
-                    miniBtnContainer.style.cssText = \`
-                        position: fixed;
-                        bottom: 20px;
-                        left: 20px;
-                        display: flex;
-                        align-items: center;
-                        background-color: #5CE1E6;
-                        color: #FFFFFF;
-                        border-radius: 0.5rem;
-                        overflow: hidden;
-                        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-                        z-index: 99999998;
-                    \`;
-                    
+                    miniBtnContainer.style.cssText = isMobile ? 
+                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
+                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;\`;
+
                     const miniBtn = document.createElement('button');
-                    miniBtn.textContent = 'Show Offer';
-                    miniBtn.style.cssText = \`
-                        font-size: 0.875rem;
-                        font-weight: 500;
-                        padding: 0.5rem 1rem;
-                        border: none;
-                        background: transparent;
-                        color: inherit;
-                        cursor: pointer;
-                    \`;
+                    miniBtn.textContent = '${teaserText}';
+                    miniBtn.style.cssText = isMobile ? 
+                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;\` : 
+                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;\`;
                     
                     const divider = document.createElement('span');
-                    divider.style.cssText = \`
-                        width: 1px;
-                        height: 20px;
-                        background-color: rgba(255,255,255,0.3);
-                    \`;
-                    
+                    divider.style.cssText = isMobile ? 
+                        \`display: none;\` : 
+                        \`width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);\`;
+
                     const permanentCloseBtn = document.createElement('button');
                     permanentCloseBtn.innerHTML = '×';
-                    permanentCloseBtn.style.cssText = \`
-                        font-size: 1rem;
-                        font-weight: bold;
-                        padding: 0 0.75rem;
-                        height: 100%;
-                        border: none;
-                        background: transparent;
-                        color: inherit;
-                        cursor: pointer;
-                        display: flex;
-                        align-items: center;
-                    \`;
+                    permanentCloseBtn.style.cssText = isMobile ? 
+                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\` : 
+                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\`;
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
@@ -266,7 +250,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     };
                     
                     miniBtnContainer.appendChild(miniBtn);
-                    miniBtnContainer.appendChild(divider);
+                    if (!isMobile) {
+                        miniBtnContainer.appendChild(divider);
+                    }
                     miniBtnContainer.appendChild(permanentCloseBtn);
                     document.body.appendChild(miniBtnContainer);
                 }
@@ -435,6 +421,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;
+                        ${showTeaser ? 'createMiniButton();' : ''}
                     });
 
                     // Add event listeners for buttons
@@ -631,6 +618,43 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     onContentChange={handleContentChange}
                     onStyleChange={handleStyleChange}
                 />
+                
+                {/* Teaser Settings */}
+                <div className="mt-6 p-4 border border-gray-200 rounded-lg">
+                    <h3 className="text-lg font-semibold mb-4">Campaign Settings</h3>
+                    <div className="flex items-center space-x-2 mb-4">
+                        <input
+                            type="checkbox"
+                            id="showTeaser"
+                            checked={showTeaser}
+                            onChange={(e) => setShowTeaser(e.target.checked)}
+                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <label htmlFor="showTeaser" className="text-sm font-medium text-gray-700">
+                            Show teaser when popup is closed
+                        </label>
+                    </div>
+                    
+                    {showTeaser && (
+                        <div className="mb-4">
+                            <label htmlFor="teaserText" className="block text-sm font-medium text-gray-700 mb-2">
+                                Teaser Text
+                            </label>
+                            <input
+                                type="text"
+                                id="teaserText"
+                                value={teaserText}
+                                onChange={(e) => setTeaserText(e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Enter teaser text..."
+                            />
+                        </div>
+                    )}
+                    
+                    <p className="text-xs text-gray-500">
+                        When enabled, a small teaser button will appear after the popup is closed, allowing users to reopen it.
+                    </p>
+                </div>
             </div>
         </div>
     );
