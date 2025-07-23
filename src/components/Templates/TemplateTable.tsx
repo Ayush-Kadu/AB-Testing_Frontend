@@ -5,9 +5,12 @@ import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
-import { Typography, Select, MenuItem, InputLabel, FormControl, Checkbox, ListItemText, OutlinedInput } from "@mui/material";
+import { Typography, Box, TextField, Button, Select, MenuItem, InputLabel, FormControl, Checkbox, ListItemText, OutlinedInput } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { toast, ToastContainer } from 'react-toastify';
+import { useTheme } from '../../context/ThemeContext';
+
+
 
 const TemplateTable: React.FC = () => {
     const [templates, setTemplates] = useState<any>([]);
@@ -226,187 +229,291 @@ const TemplateTable: React.FC = () => {
         return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
     };
 
+    const { theme } = useTheme();
+
+    const getThemeStyles = (theme: string) => ({
+        bg: theme === "dark" ? "#101828" : "#fff",
+        color: theme === "dark" ? "#fff" : "#000",
+        border: theme === "dark" ? "#fff" : "#000",
+        inputBorder: theme === "dark" ? "#fff" : "#000",
+        tableBorder: theme === "dark" ? "#333" : undefined,
+        hoverBg: theme === "dark" ? "#222" : "#f5f5f5",
+        subText: theme === "dark" ? "#9ca3af" : "#6b7280",
+        icon: theme === "dark" ? "#9ca3af" : "#6b7280",
+        tagBg: theme === "dark" ? "#2b2b2b" : "#eff6ff", // soft blue/gray bg
+        tagText: theme === "dark" ? "#90cdf4" : "#1d4ed8", // light blue/dark blue
+
+        // button colors
+        greenText: theme === "dark" ? "#4ade80" : "#047857",
+        greenBg: theme === "dark" ? "#14532d" : "#d1fae5",
+
+        blueText: theme === "dark" ? "#60a5fa" : "#4160b6ff",
+        blueBg: theme === "dark" ? "#1e40af" : "#dbeafe",
+
+        redText: theme === "dark" ? "#f87171" : "#b91c1c",
+        redBg: theme === "dark" ? "#7f1d1d" : "#fee2e2",
+    });
+    const themeStyles = getThemeStyles(theme);
+
     return (
         <>
             <ToastContainer position="top-right" autoClose={3000} />
-            <div className="min-h-screen bg-gray-100">
-            {/* Header with Create Button */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                {user?.role === 'template_manager' ? (
-                    <div className="flex justify-between items-center mb-6">
-                        <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
-                        <button
-                            onClick={() => navigate('/template-builder')}
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
-                        >
-                            <ArrowRight size={16} className="mr-2" />
-                            Template Builder
-                        </button>
-                    </div>
-                ) : user?.role === 'admin' ? (
-                    <div className="mb-6">
-                        <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
-                    </div>
-                ) : null}
+            <div className="min-h-screen">
+                {/* Header with Create Button */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                    
+                    {user?.role === 'template_manager' ? (
+                        <div className="flex justify-between items-center mb-6">
+                            <h1 className="text-2xl font-bold text-gray-900">Templates</h1>
+                            <button
+                                onClick={() => navigate('/template-builder')}
+                                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+                            >
+                                <ArrowRight size={16} className="mr-2" />
+                                Template Builder
+                            </button>
+                        </div>
+                    ) : <></>}
 
                     {/* Filter and Search Bar */}
                     {(user?.role === 'admin' || user?.role === 'template_manager') && (
-                        <div className="flex flex-nowrap overflow-x-auto gap-4 mb-6 items-center">
-                            <input
+
+                        <Box
+                            display="flex"
+                            flexWrap="nowrap"
+                            overflow="auto" // hides scrollbar
+                            height={64}
+                            mb={3}
+                            alignItems="center"
+                            gap={1}
+                        >
+                            {/* Search Input */}
+                            <TextField
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                type="text"
                                 placeholder="Search..."
-                                className="border border-gray-300 rounded-md px-4 py-2 min-w-[200px] md:w-60"
+                                variant="outlined"
+                                size="small"
+                                sx={{
+                                    minWidth: 200,
+                                    width: { md: 240 },
+                                    backgroundColor: themeStyles.bg,
+                                    color: themeStyles.color,
+                                    '& .MuiOutlinedInput-root': {
+                                        color: themeStyles.color,
+                                        '& fieldset': {
+                                            borderColor: themeStyles.inputBorder,
+                                        },
+                                    },
+                                }}
                             />
 
-                            <select
-                                className="border border-gray-300 rounded-md px-4 py-2 min-w-[150px] md:w-40"
-                                onChange={(e) => setSelectedCategory(e.target.value)}
-                                value={selectedCategory || ""}
-
-                            >
-                                <option value="">Select Category</option>
-                                {campaignType?.map((el: any) => (
-                                    <option key={el._id} value={el.value}>
-                                        {el.label}
-                                    </option>
-                                ))}
-                            </select>
-
-                            <select
-                                className="border border-gray-300 rounded-md px-4 py-2 min-w-[150px] md:w-40"
-                                onChange={(e) => setSelectedSubCategory(e.target.value)}
-                                value={selectedSubCategory || ""}
-
-                            >
-                                <option value="">Select Subcategory</option>
-                                {filteredActions?.map((el: any) => (
-                                    <option key={el._id} value={el.value}>
-                                        {el.label}
-                                    </option>
-                                ))}
-                            </select>
-
-                            <FormControl sx={{ minWidth: 150, width: 180 }}>
+                            {/* Category Select */}
+                            <FormControl sx={{ minWidth: 150, width: 'auto' }}>
                                 <Select
-                                    multiple
-                                    value={selectedIndustries}
-                                    onChange={(e) =>
-                                        setSelectedIndustries(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)
-                                    }
+                                    value={selectedCategory || ""}
+                                    onChange={(e) => setSelectedCategory(e.target.value)}
                                     displayEmpty
                                     input={
                                         <OutlinedInput
+                                            placeholder="Select Category"
                                             sx={{
                                                 height: 40,
-                                                background: '#fff',
-                                                borderRadius: '6px',
-                                                border: '1px solid #d1d5db',
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
+                                                borderRadius: "6px",
+                                                border: `1px solid ${themeStyles.inputBorder}`,
                                                 fontSize: 16,
-                                                padding: '0 14px',
+                                                padding: "0 14px",
                                             }}
                                         />
                                     }
                                     MenuProps={{
                                         PaperProps: {
-                                            style: {
-                                                maxHeight: 300,
-                                                width: 240,
+                                            sx: {
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
                                             },
                                         },
                                     }}
-                                    sx={{
-                                        height: 40,
-                                        '.MuiSelect-select': { padding: '10px 14px' },
+                                >
+                                    <MenuItem value="" sx={{ color: themeStyles.color }}>
+                                        Select Category
+                                    </MenuItem>
+                                    {campaignType?.map((el: any) => (
+                                        <MenuItem key={el._id} value={el.value} sx={{ color: themeStyles.color }}>
+                                            {el.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
+                            {/* Subcategory Select */}
+                            <FormControl sx={{ minWidth: 150, width: 160 }}>
+                                <Select
+                                    value={selectedSubCategory || ""}
+                                    onChange={(e) => setSelectedSubCategory(e.target.value)}
+                                    displayEmpty
+                                    input={
+                                        <OutlinedInput
+                                            placeholder="Select Subcategory"
+                                            sx={{
+                                                height: 40,
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
+                                                borderRadius: "6px",
+                                                border: `1px solid ${themeStyles.inputBorder}`,
+                                                fontSize: 16,
+                                                padding: "0 14px",
+                                            }}
+                                        />
+                                    }
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
+                                            },
+                                        },
                                     }}
+                                >
+                                    <MenuItem value="">
+                                        Select Subcategory
+                                    </MenuItem>
+                                    {filteredActions?.map((el: any) => (
+                                        <MenuItem key={el._id} value={el.value}>
+                                            {el.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
+                            {/* Industry MultiSelect */}
+                            <FormControl sx={{ minWidth: 150, width: 180 }}>
+                                <Select
+                                    multiple
+                                    value={selectedIndustries}
+                                    onChange={(e) =>
+                                        setSelectedIndustries(
+                                            typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value
+                                        )
+                                    }
+                                    displayEmpty
+                                    input={
+                                        <OutlinedInput
+                                            placeholder="Select Industry"
+                                            sx={{
+                                                height: 40,
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
+                                                borderRadius: "6px",
+                                                border: `1px solid ${themeStyles.inputBorder}`,
+                                                fontSize: 16,
+                                                padding: "0 14px",
+                                            }}
+                                        />
+                                    }
                                     renderValue={(selected) => {
-                                        if (selected.length === 0) return 'Select Industry';
+                                        if (selected.length === 0) return "Select Industry";
                                         const displayItems = selected
                                             .slice(0, 1)
                                             .map((val) => industries.find((i) => i.value === val)?.display || val);
                                         const extraCount = selected.length - 1;
-                                        return (
-                                            <span title={selected.map((val) => industries.find((i) => i.value === val)?.display || val).join(', ')}>
-                                                {displayItems.join(', ')}
-                                                {extraCount > 0 ? ` +${extraCount}` : ''}
-                                            </span>
-                                        );
+                                        return `${displayItems.join(", ")}${extraCount > 0 ? ` +${extraCount}` : ""}`;
+                                    }}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            style: {
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color, maxHeight: 300, width: 240
+                                            },
+                                        },
                                     }}
                                 >
                                     {industries.map((ind) => (
                                         <MenuItem key={ind.value} value={ind.value}>
-                                            <Checkbox checked={selectedIndustries.includes(ind.value)} />
+                                            <Checkbox sx={{ color: themeStyles.color }} checked={selectedIndustries.includes(ind.value)} />
                                             <ListItemText primary={ind.display} />
                                         </MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
 
+                            {/* Goal MultiSelect */}
                             <FormControl sx={{ minWidth: 150, width: 180 }}>
                                 <Select
                                     multiple
                                     value={selectedGoals}
                                     onChange={(e) =>
-                                        setSelectedGoals(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)
+                                        setSelectedGoals(
+                                            typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value
+                                        )
                                     }
                                     displayEmpty
                                     input={
                                         <OutlinedInput
+                                            placeholder="Select Goal"
                                             sx={{
                                                 height: 40,
-                                                background: '#fff',
-                                                borderRadius: '6px',
-                                                border: '1px solid #d1d5db',
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color,
+                                                borderRadius: "6px",
+                                                border: `1px solid ${themeStyles.inputBorder}`,
                                                 fontSize: 16,
-                                                padding: '0 14px',
+                                                padding: "0 14px",
                                             }}
                                         />
                                     }
-                                    MenuProps={{
-                                        PaperProps: {
-                                            style: {
-                                                maxHeight: 300,
-                                                width: 240,
-                                            },
-                                        },
-                                    }}
-                                    sx={{
-                                        height: 40,
-                                        '.MuiSelect-select': { padding: '10px 14px' },
-                                    }}
                                     renderValue={(selected) => {
-                                        if (selected.length === 0) return 'Select Goal';
+                                        if (selected.length === 0) return "Select Goal";
                                         const displayItems = selected
                                             .slice(0, 1)
                                             .map((val) => goals.find((i) => i.value === val)?.display || val);
                                         const extraCount = selected.length - 1;
-                                        return (
-                                            <span title={selected.map((val) => goals.find((i) => i.value === val)?.display || val).join(', ')}>
-                                                {displayItems.join(', ')}
-                                                {extraCount > 0 ? ` +${extraCount}` : ''}
-                                            </span>
-                                        );
+                                        return `${displayItems.join(", ")}${extraCount > 0 ? ` +${extraCount}` : ""}`;
+                                    }}
+                                    MenuProps={{
+                                        PaperProps: {
+                                            style: {
+                                                backgroundColor: themeStyles.bg,
+                                                color: themeStyles.color, maxHeight: 300, width: 240
+                                            },
+                                        },
                                     }}
                                 >
                                     {goals.map((goal) => (
                                         <MenuItem key={goal.value} value={goal.value}>
-                                            <Checkbox checked={selectedGoals.includes(goal.value)} />
+                                            <Checkbox sx={{ color: themeStyles.color }} checked={selectedGoals.includes(goal.value)} />
                                             <ListItemText primary={goal.display} />
                                         </MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
 
-                            <button
+                            {/* Reset Button */}
+                            <Button
+                                variant="outlined"
+                                color="error"
                                 onClick={handleResetFilters}
-                                className="inline-flex items-center px-4 py-2 border border-red-200 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 shadow-sm hover:shadow-md min-w-[120px]"
-                                title="Clear all filters"
+                                startIcon={<RotateCcw size={16} />}
+                                sx={{
+                                    minWidth: 120,
+                                    fontWeight: 500,
+                                    borderRadius: "6px",
+                                    boxShadow: 1,
+                                    transition: "all 0.2s",
+                                    backgroundColor: theme === "dark" ? "#2c2c2c" : "#fdecea",
+                                    color: theme === "dark" ? "#f8d7da" : "#f70505ff",
+                                    borderColor: "#f5c6cb",
+                                    "&:hover": {
+                                        backgroundColor: theme === "dark" ? "#3a3a3a" : "#f9d5d5",
+                                        boxShadow: 2,
+                                    },
+                                }}
                             >
-                                <RotateCcw size={16} className="mr-2" />
                                 Reset
-                            </button>
-                        </div>
+                            </Button>
+                        </Box>
 
                     )}
 
@@ -416,20 +523,32 @@ const TemplateTable: React.FC = () => {
                             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
                         </div>
                     ) : templates.length === 0 ? (
-                        <div className="bg-white rounded-lg shadow p-6 text-center">
-                            <p className="text-gray-500">No templates found. Try another search or category.</p>
+                        <div className=" rounded-lg shadow p-6 text-center" style={themeStyles}>
+                            <p>No templates found. Try another search or category.</p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             {templates.map((template: any) => (
                                 <div
                                     key={template._id}
-                                    className="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition-shadow duration-300"
+                                    className="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition-shadow duration-300 border"
+                                    style={{
+                                        borderColor: themeStyles.inputBorder, // or themeStyles.border if you use that key
+                                        backgroundColor: themeStyles.bg,
+                                        color: themeStyles.color,
+                                    }}
                                 >
-                                    <div className="relative h-48 bg-gray-200">
+
+                                    <div
+                                        className="relative h-48"
+                                        style={{
+                                            backgroundColor: themeStyles.bg,
+                                            color: themeStyles.color,
+                                        }}
+                                    >
                                         {template.previewImage ? (
                                             <div className="w-full h-full overflow-hidden">
-                                                <img
+                                                <img style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(0.85)', transition: 'transform 0.3s ease-in-out' }}
                                                     src={template.previewImage}
                                                     alt={template.templateName}
                                                     className="w-full h-full object-cover transform scale-[0.85] hover:scale-100 transition-transform duration-300 ease-in-out cursor-pointer"
@@ -437,25 +556,42 @@ const TemplateTable: React.FC = () => {
                                                 />
                                             </div>
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-500">
+                                            <div className="w-full h-full flex items-center justify-center" style={{ color: themeStyles.color }}>
                                                 No Preview
                                             </div>
                                         )}
+
                                         <div className="absolute top-2 right-2">
-                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${template.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                                                }`}>
+                                            <span
+                                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${template.status === 'published'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-yellow-100 text-yellow-800'
+                                                    }`}
+                                            >
                                                 {template.status}
                                             </span>
                                         </div>
                                     </div>
 
-                                    <div className="p-4">
+                                    <div
+                                        className="p-4 border rounded-md"
+                                        style={{
+                                            backgroundColor: themeStyles.bg,
+                                            color: themeStyles.color,
+                                        }}
+                                    >
                                         {/* Template Name */}
                                         <div className="flex justify-between items-start mb-2">
-                                            <h3 className="text-lg font-medium text-gray-900 line-clamp-2 leading-tight">
+                                            <h3
+                                                className="text-lg font-medium text-gray-900 line-clamp-2 leading-tight"
+                                                style={{ color: themeStyles.color }}
+                                            >
                                                 {template.templateName}
                                             </h3>
-                                            <div className="flex items-center text-xs text-gray-500 ml-2">
+                                            <div
+                                                className="flex items-center text-xs text-gray-500 ml-2"
+                                                style={{ color: themeStyles.subText }}
+                                            >
                                                 <Tag size={12} className="mr-1" />
                                                 {template.subCategory}
                                             </div>
@@ -464,8 +600,15 @@ const TemplateTable: React.FC = () => {
                                         {/* Subject (for email templates) */}
                                         {template.subject && (
                                             <div className="flex items-start mb-2">
-                                                <Mail size={14} className="text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
-                                                <span className="text-sm text-gray-600 line-clamp-1">
+                                                <Mail
+                                                    size={14}
+                                                    className="text-gray-400 mr-2 mt-0.5 flex-shrink-0"
+                                                    style={{ color: themeStyles.icon }}
+                                                />
+                                                <span
+                                                    className="text-sm text-gray-600 line-clamp-1"
+                                                    style={{ color: themeStyles.subText }}
+                                                >
                                                     {truncateText(template.subject, 50)}
                                                 </span>
                                             </div>
@@ -474,8 +617,15 @@ const TemplateTable: React.FC = () => {
                                         {/* Description */}
                                         {template.description && (
                                             <div className="flex items-start mb-2">
-                                                <FileText size={14} className="text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
-                                                <span className="text-sm text-gray-600 line-clamp-2">
+                                                <FileText
+                                                    size={14}
+                                                    className="text-gray-400 mr-2 mt-0.5 flex-shrink-0"
+                                                    style={{ color: themeStyles.icon }}
+                                                />
+                                                <span
+                                                    className="text-sm text-gray-600 line-clamp-2"
+                                                    style={{ color: themeStyles.subText }}
+                                                >
                                                     {truncateText(template.description, 80)}
                                                 </span>
                                             </div>
@@ -484,92 +634,158 @@ const TemplateTable: React.FC = () => {
                                         {/* Goal and Industry */}
                                         <div className="flex flex-wrap gap-2 mb-3">
                                             {template.goal && (
-                                                <div className="flex items-center bg-blue-50 text-blue-700 px-2 py-1 rounded-md text-xs">
-                                                    <Target size={12} className="mr-1" />
+                                                <div
+                                                    className="flex items-center px-2 py-1 rounded-md text-xs"
+                                                    style={{
+                                                        backgroundColor: themeStyles.tagBg || '#eff6ff', // fallback to blue-50
+                                                        color: themeStyles.tagText || '#1d4ed8', // fallback to blue-700
+                                                    }}
+                                                >
+                                                    <Target
+                                                        size={12}
+                                                        className="mr-1"
+                                                        style={{ color: themeStyles.tagText || '#1d4ed8' }}
+                                                    />
                                                     {getDisplayValue(template.goal, goals)}
                                                 </div>
                                             )}
-                                            {/* {template.industry && (
-                                            <div className="flex items-center bg-purple-50 text-purple-700 px-2 py-1 rounded-md text-xs">
-                                                <Building size={12} className="mr-1" />
-                                                {getDisplayValue(template.industry, industries)}
-                                            </div>
-                                        )} */}
+
+                                            {/* 
+                                        {template.industry && (
+                                        <div className="flex items-center bg-purple-50 text-purple-700 px-2 py-1 rounded-md text-xs">
+                                            <Building size={12} className="mr-1" />
+                                            {getDisplayValue(template.industry, industries)}
+                                        </div>
+                                        )} 
+                                        */}
                                         </div>
 
-                                    {/* Footer with date and action */}
-                                    <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-100">
-                                        <span className="text-sm text-gray-500">
-                                            {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : 'No date'}
-                                        </span>
-                                        {user?.role === 'template_manager' ? (
-                                            <>
+                                        {/* Footer with date and action */}
+                                        <div
+                                            className="flex justify-between items-center mt-4 pt-3 border-t"
+                                            style={{ borderColor: themeStyles.inputBorder }}
+                                        >
+                                            <span
+                                                className="text-sm"
+                                                style={{ color: themeStyles.subText }}
+                                            >
+                                                {template.createdAt ? new Date(template.createdAt).toLocaleDateString() : "No date"}
+                                            </span>
+
+                                            {user?.role === "template_manager" ? (
+                                                <>
+                                                    <button
+                                                        className="inline-flex items-center px-3 py-1 rounded-md font-medium text-sm leading-4"
+                                                        style={{
+                                                            color: themeStyles.greenText,
+                                                            backgroundColor: themeStyles.greenBg,
+                                                            border: `1px solid ${themeStyles.greenText}`,
+                                                        }}
+                                                        onClick={() => handleOpenBuilder(template._id)}
+                                                    >
+                                                        Builder <ArrowRight size={16} className="ml-1" />
+                                                    </button>
+                                                    <button
+                                                        className="inline-flex items-center px-3 py-1 rounded-md font-medium text-sm leading-4"
+                                                        style={{
+                                                            color: themeStyles.blueText,
+                                                            backgroundColor: themeStyles.blueBg,
+                                                            border: `1px solid ${themeStyles.blueText}`,
+                                                            marginLeft: 8,
+                                                        }}
+                                                        onClick={() => handleEditTemplate(template._id)}
+                                                    >
+                                                        Edit <ArrowRight size={16} className="ml-1" />
+                                                    </button>
+                                                    <button
+                                                        className="inline-flex items-center px-3 py-1 rounded-md font-medium text-sm leading-4"
+                                                        style={{
+                                                            color: themeStyles.redText,
+                                                            backgroundColor: themeStyles.redBg,
+                                                            border: `1px solid ${themeStyles.redText}`,
+                                                            marginLeft: 8,
+                                                        }}
+                                                        onClick={() =>
+                                                            handleDeleteTemplate(template._id, template.templateName, template.status)
+                                                        }
+                                                    >
+                                                        Delete <Trash2 size={16} className="ml-1" />
+                                                    </button>
+                                                </>
+                                            ) : user?.role === "admin" ? (
                                                 <button
-                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
-                                                    onClick={() => handleOpenBuilder(template._id)}
-                                                >
-                                                    Builder <ArrowRight size={16} className="ml-1" />
-                                                </button>
-                                                <button
-                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                                                    className="inline-flex items-center px-3 py-1 rounded-md font-medium text-sm leading-4"
+                                                    style={{
+                                                        color: themeStyles.blueText,
+                                                        backgroundColor: themeStyles.blueBg,
+                                                        border: `1px solid ${themeStyles.blueText}`,
+                                                    }}
                                                     onClick={() => handleEditTemplate(template._id)}
                                                 >
                                                     Edit <ArrowRight size={16} className="ml-1" />
                                                 </button>
+                                            ) : (
                                                 <button
-                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
-                                                    onClick={() => handleDeleteTemplate(template._id, template.templateName, template.status)}
+                                                    className="inline-flex items-center px-3 py-1 rounded-md font-medium text-sm leading-4"
+                                                    style={{
+                                                        color: themeStyles.greenText,
+                                                        backgroundColor: themeStyles.greenBg,
+                                                        border: `1px solid ${themeStyles.greenText}`,
+                                                    }}
+                                                    onClick={() => handleUse(template._id)}
                                                 >
-                                                    Delete <Trash2 size={16} className="ml-1" />
+                                                    Use <ArrowRight size={16} className="ml-1" />
                                                 </button>
-                                            </>
-                                        ) : user?.role === 'admin' ? (
-                                            <button
-                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-                                                onClick={() => handleEditTemplate(template._id)}
-                                            >
-                                                Edit <ArrowRight size={16} className="ml-1" />
-                                            </button>
-                                        ) : (
-                                            <button
-                                                className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
-                                                onClick={() => handleUse(template._id)}
-                                            >
-                                                Use <ArrowRight size={16} className="ml-1" />
-                                            </button>
-                                        )}
-                                    </div>
+                                            )}
+                                        </div>
 
                                     </div>
+
+
                                     <div className="mt-6 ml-2 mr-2">
-                                        <Typography variant="subtitle1" className="font-bold mb-2">
+                                        <Typography
+                                            variant="subtitle1"
+                                            style={{ fontWeight: 'bold', marginBottom: 8, color: themeStyles.color }}
+                                        >
                                             Tracking Parameters:
                                         </Typography>
 
-                                        <div className="text-sm bg-gray-50 p-4 rounded-lg shadow-sm border">
+                                        <div
+                                            style={{
+                                                fontSize: 14,
+                                                backgroundColor: themeStyles.bg,
+                                                padding: 16,
+                                                borderRadius: 8,
+                                                boxShadow: themeStyles.color,  // you can define this in themeStyles
+                                                color: themeStyles.color,
+                                                lineHeight: 1.5,
+                                                borderTop: `1px solid ${themeStyles.inputBorder || '#ccc'}`,
+                                                margin: '16px 0',
+                                            }}
+                                        >
                                             {/* Email-specific metrics */}
                                             {template.subCategory === 'Email' && (
-                                                <p className="text-gray-700 leading-relaxed">
-                                                    <span className="font-medium">Emails Sent</span>,
-                                                    <span className="font-medium">Delivery Rate</span>,
-                                                    <span className="font-medium">Open Rate</span>,
-                                                    <span className="font-medium">Click Rate</span>,
-                                                    <span className="font-medium">Reply Rate</span>,
-                                                    <span className="font-medium">Bounce Rate</span>
+                                                <p style={{ color: themeStyles.color, fontWeight: 'normal', lineHeight: 1.5 }}>
+                                                    <span style={{ fontWeight: '600' }}>Emails Sent</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Delivery Rate</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Open Rate</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Click Rate</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Reply Rate</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Bounce Rate</span>
                                                 </p>
                                             )}
 
                                             {/* SMS-specific metrics */}
                                             {template.subCategory === 'SMS' && (
-                                                <p className="text-gray-700 leading-relaxed">
-                                                    <span className="font-medium">SMS Sent</span>,
-                                                    <span className="font-medium">Delivery Rate</span>,
-                                                    <span className="font-medium">Click Rate</span>,
-                                                    <span className="font-medium">Reply Rate</span>
+                                                <p style={{ color: themeStyles.color, fontWeight: 'normal', lineHeight: 1.5 }}>
+                                                    <span style={{ fontWeight: '600' }}>SMS Sent</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Delivery Rate</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Click Rate</span>,{' '}
+                                                    <span style={{ fontWeight: '600' }}>Reply Rate</span>
                                                 </p>
                                             )}
 
-                                            {/* Onsite Action metrics (Popup, Lightbox, Inline, etc.) */}
+                                            {/* Onsite Action metrics */}
                                             {(template.subCategory === 'Light Box Popup' ||
                                                 template.subCategory === 'Full Screen Welcome Mat' ||
                                                 template.subCategory === 'Content Unlock' ||
@@ -578,18 +794,18 @@ const TemplateTable: React.FC = () => {
                                                 template.subCategory === 'Floating Bar' ||
                                                 template.subCategory === 'Inline Form' ||
                                                 template.subCategory === 'CowntDown Timer') && (
-                                                    <p className="text-gray-700 leading-relaxed">
-                                                        <span className="font-medium">Total Appearances</span>,
-                                                        <span className="font-medium">Button Clicks</span>,
-                                                        <span className="font-medium">Campaign Closes</span>,
-                                                        <span className="font-medium">Conversion Rate</span>,
-                                                        <span className="font-medium">Engagement Time</span>,
-                                                        <span className="font-medium">Scroll Depth</span>
+                                                    <p style={{ color: themeStyles.color, fontWeight: 'normal', lineHeight: 1.5 }}>
+                                                        <span style={{ fontWeight: '600' }}>Total Appearances</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Button Clicks</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Campaign Closes</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Conversion Rate</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Engagement Time</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Scroll Depth</span>
                                                     </p>
                                                 )}
 
-                                            {/* Default metrics for unknown types */}
-                                            {!template.subCategory ||
+                                            {/* Default metrics */}
+                                            {(!template.subCategory ||
                                                 (template.subCategory !== 'Email' &&
                                                     template.subCategory !== 'SMS' &&
                                                     template.subCategory !== 'Light Box Popup' &&
@@ -599,16 +815,19 @@ const TemplateTable: React.FC = () => {
                                                     template.subCategory !== 'Side In scroll Bar' &&
                                                     template.subCategory !== 'Floating Bar' &&
                                                     template.subCategory !== 'Inline Form' &&
-                                                    template.subCategory !== 'CowntDown Timer') && (
-                                                    <p className="text-gray-700 leading-relaxed">
-                                                        <span className="font-medium">Total Appearances</span>,
-                                                        <span className="font-medium">Button Clicks</span>,
-                                                        <span className="font-medium">Campaign Closes</span>,
-                                                        <span className="font-medium">Conversion Rate</span>
+                                                    template.subCategory !== 'CowntDown Timer')) && (
+                                                    <p style={{ color: themeStyles.color, fontWeight: 'normal', lineHeight: 1.5 }}>
+                                                        <span style={{ fontWeight: '600' }}>Total Appearances</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Button Clicks</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Campaign Closes</span>,{' '}
+                                                        <span style={{ fontWeight: '600' }}>Conversion Rate</span>
                                                     </p>
                                                 )}
                                         </div>
                                     </div>
+
+
+
                                 </div>
                             ))}
                         </div>
@@ -623,7 +842,7 @@ const TemplateTable: React.FC = () => {
                         campaignId={campaignId}
                     />
                 )}
-            </div>
+            </div >
         </>
     );
 };

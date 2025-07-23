@@ -19,6 +19,7 @@ import { MoreVert } from "@mui/icons-material";
 import apiCall from "../../utils/apiInterceptor";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../../context/ThemeContext";
 
 interface PricingPlan {
     _id: string;
@@ -122,10 +123,30 @@ const PackagesTable = () => {
         navigate("/add-package");
     };
 
+
+    const { theme } = useTheme();
+
+    const getThemeStyles = (theme: string) => ({
+        bg: theme === "dark" ? "#101828" : "#fff",
+        color: theme === "dark" ? "#fff" : "#000",
+        border: theme === "dark" ? "#fff" : "#000",
+        inputBorder: theme === "dark" ? "#fff" : "#000",
+        tableBorder: theme === "dark" ? "#333" : undefined,
+        hoverBg: theme === "dark" ? "#222" : "#f5f5f5",
+    });
+    const themeStyles = getThemeStyles(theme);
+
     return (
         <>
             <Toaster position="top-right" reverseOrder={false} />
-            <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+            <Paper sx={{
+                width: "100%",
+                overflow: "hidden",
+                padding: 2,
+                backgroundColor: themeStyles.bg,
+                color: themeStyles.color,
+                boxShadow: "none",
+            }}>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
                     <h2>Campaigns</h2>
                     <Button
@@ -154,9 +175,35 @@ const PackagesTable = () => {
                             page={page}
                             onPageChange={handleChangePage}
                             onRowsPerPageChange={handleChangeRowsPerPage}
-                        />
-                        <TableContainer sx={{ maxHeight: 440 }}>
-                            <Table stickyHeader aria-label="pricing table">
+                            sx={{
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                                '& .MuiTablePagination-toolbar': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                },
+                                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiSelect-icon': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiTablePagination-actions svg': {
+                                    color: themeStyles.color,
+                                },
+                            }} />
+                        <TableContainer sx={{
+                            maxHeight: 440,
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}>
+                            <Table stickyHeader aria-label="pricing table" sx={{
+                                '& td, & th': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                    borderColor: themeStyles.border,
+                                },
+                            }}>
                                 <TableHead>
                                     <TableRow>
                                         <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
@@ -190,13 +237,20 @@ const PackagesTable = () => {
                                             <TableCell>{row.noOfVisitors}</TableCell>
                                             <TableCell>{Array.isArray(row.category) ? row.category.join(", ") : row.category}</TableCell>
                                             <TableCell>
-                                                <IconButton onClick={(event) => handleMenuOpen(event, row._id)}>
+                                                <IconButton onClick={(event) => handleMenuOpen(event, row._id)} sx={{ color: themeStyles.color }}>
                                                     <MoreVert />
                                                 </IconButton>
                                                 <Menu
                                                     anchorEl={anchorEl[row._id]}
                                                     open={Boolean(anchorEl[row._id])}
                                                     onClose={() => handleMenuClose(row._id)}
+                                                    sx={{
+                                                        "& .MuiPaper-root": {
+                                                            backgroundColor: themeStyles.bg,
+                                                            color: themeStyles.color,
+                                                            border: `1px solid ${themeStyles.border}`,
+                                                        },
+                                                    }}
                                                 >
                                                     {!row.isDefault && (
                                                         <MenuItem onClick={() => handleMakeDefault(row._id)}>
@@ -221,7 +275,23 @@ const PackagesTable = () => {
                             page={page}
                             onPageChange={handleChangePage}
                             onRowsPerPageChange={handleChangeRowsPerPage}
-                        />
+                            sx={{
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                                '& .MuiTablePagination-toolbar': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                },
+                                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiSelect-icon': {
+                                    color: themeStyles.color,
+                                },
+                                '& .MuiTablePagination-actions svg': {
+                                    color: themeStyles.color,
+                                },
+                            }} />
                     </>
                 )}
             </Paper>
