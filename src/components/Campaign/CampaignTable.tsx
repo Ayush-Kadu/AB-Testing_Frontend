@@ -262,15 +262,35 @@ const CampaignTable = () => {
         try {
             // Fetch complete campaign details including template information
             const response: any = await apiCall.get(`/campaign/get-campaign/${campaign._id}`);
-            if (response.success) {
-                console.log('Campaign data received:', response.data);
-                console.log('Campaign elements:', response.data.elements);
-                console.log('Template elements:', response.data.templateId?.elements);
-                setSelectedCampaign(response.data);
-            } else {
-                console.log('Using fallback campaign data:', campaign);
-                setSelectedCampaign(campaign);
+            let campaignData = response.success ? response.data : campaign;
+
+            // Fetch dynamic click data for the campaign
+            try {
+                const clickResponse: any = await apiCall.get(`/campaign/campaign-stat/${campaign._id}`);
+                if (clickResponse.success && clickResponse.data.length > 0) {
+                    // Calculate total clicks excluding the close button (✕)
+                    const totalClicks = clickResponse.data
+                        .filter((btn: any) => btn._id !== '✕')
+                        .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
+
+                    campaignData = {
+                        ...campaignData,
+                        clicks: totalClicks
+                    };
+                }
+            } catch (clickError) {
+                console.error(`Error fetching clicks for campaign ${campaign._id}:`, clickError);
+                // Keep the original clicks data if fetch fails
+                campaignData = {
+                    ...campaignData,
+                    clicks: campaignData.clicks || 0
+                };
             }
+
+            console.log('Campaign data received:', campaignData);
+            console.log('Campaign elements:', campaignData.elements);
+            console.log('Template elements:', campaignData.templateId?.elements);
+            setSelectedCampaign(campaignData);
         } catch (error) {
             console.error('Error fetching campaign details:', error);
             setSelectedCampaign(campaign);
@@ -811,7 +831,11 @@ const CampaignTable = () => {
                                     </div>
                                     <div>
                                         <span className="font-medium text-gray-700">Clicks:</span>
-                                        <div className="text-gray-900 mt-1">{selectedCampaign.clicks || 0}</div>
+                                        <div className="mt-1">
+                                            <span className={`font-medium ${selectedCampaign.clicks > 0 ? 'text-green-600' : 'text-gray-500'}`}>
+                                                {selectedCampaign.clicks || 0}
+                                            </span>
+                                        </div>
                                     </div>
                                     <div>
                                         <span className="font-medium text-gray-700">Created:</span>
