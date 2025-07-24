@@ -6620,7 +6620,11 @@ to {
         console.log('🚀 Filter script starting execution...');
         console.log('📊 Total filters to evaluate:', ${t0?t0.length:0});
 
-        function getCookie(name) {
+        // Filter evaluation function
+        function evaluateFilters() {
+            console.log('🔍 Starting filter evaluation...');
+            
+            function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
             for (let i = 0; i < ca.length; i++) {
@@ -6782,7 +6786,7 @@ to {
                             console.log('🍪 Cookie value for ${h0.field}:', ${h0.field});
                             if (!checkFilterCondition(${h0.field}, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `}else a0.includes(h0.field)?d0=`${d0} 
@@ -6790,7 +6794,7 @@ to {
                             console.log('🔗 URL param value for ${h0.field}:', ${h0.field});
                             if (!checkFilterCondition(${h0.field}, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `:n0.includes(h0.field)?d0=`${d0} 
@@ -6813,7 +6817,7 @@ to {
                             console.log('🎯 First UTM value for ${h0.field}:', firstUTMParam);
                             if (!checkFilterCondition(firstUTMParam, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `:s0.includes(h0.field)?d0=`${d0} 
@@ -6835,7 +6839,7 @@ to {
                             console.log('🌐 IP value:', userIp);
                             if (!checkFilterCondition(userIp, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: IP condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: IP');
                         `:o0.includes(h0.field)?d0=`${d0} 
@@ -6867,7 +6871,7 @@ to {
                             const locationValue = userLocation ? userLocation["${h0.field}"] : null;
                             if (!checkFilterCondition(locationValue, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `:r0.includes(h0.field)?d0=`${d0} 
@@ -6875,7 +6879,7 @@ to {
                             console.log('🚦 Traffic value for ${h0.field}:', trafficValue);
                             if (!checkFilterCondition(trafficValue, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `:i0.includes(h0.field)?d0=`${d0} 
@@ -6885,7 +6889,7 @@ to {
                             console.log('📱 Device value for ${h0.field}:', deviceValue);
                             if (!checkFilterCondition(deviceValue, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `:h0.field==="urlpt_ref"?d0=`${d0} 
@@ -6893,7 +6897,7 @@ to {
                             console.log('🔗 Referrer value:', referrer);
                             if (!checkFilterCondition(referrer, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: referrer condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: referrer');
                         `:h0.field==="urlpt_url"?d0=`${d0} 
@@ -6901,7 +6905,7 @@ to {
                             console.log('🌐 Full URL:', fullUrl);
                             if (!checkFilterCondition(fullUrl, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: URL condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: URL');
                         `:h0.field==="urlpt_ref_domain"?d0=`${d0} 
@@ -6920,7 +6924,7 @@ to {
                             console.log('🏠 Referrer domain:', refDomain);
                             if (!checkFilterCondition(refDomain, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: referrer domain condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: referrer domain');
                         `:h0.field==="urlpt_url_base"?d0=`${d0} 
@@ -6928,7 +6932,7 @@ to {
                             console.log('🏠 URL base:', urlBase);
                             if (!checkFilterCondition(urlBase, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: URL base condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: URL base');
                         `:h0.field==="urlpt_landing_page_base"?d0=`${d0} 
@@ -6940,28 +6944,39 @@ to {
                                     var baseUrl = url.hostname + url.pathname;
                                     if (!checkFilterCondition(baseUrl, "${h0.value}", "${h0.condition||"contains"}")) {
                                         console.log('❌ Filter failed: landing page base condition not met');
-                                        return;
+                                        return false;
                                     }
                                     console.log('✅ Filter passed: landing page base');
                                 } catch (error) {
                                     console.log('❌ Filter failed: invalid landing page URL');
-                                    return;
+                                    return false;
                                 }
                             } else {
                                 console.log('❌ Filter failed: no landing page data');
-                                return;
+                                return false;
                             }
                         `:d0=`${d0} 
                             var ${h0.field} = getCookie("${h0.field}");
                             console.log('🍪 Default cookie value for ${h0.field}:', ${h0.field});
                             if (!checkFilterCondition(${h0.field}, "${h0.value}", "${h0.condition||"contains"}")) {
                                 console.log('❌ Filter failed: ${h0.field} condition not met');
-                                return;
+                                return false;
                             }
                             console.log('✅ Filter passed: ${h0.field}');
                         `}return d0=`${d0} 
-                console.log('All filters passed - campaign will be shown');
-            `,d0},TimeOnPage=t0=>`
+                console.log('✅ All filters passed - campaign will be shown');
+                return true;
+            }
+            
+            // Execute the filter evaluation
+            const filterResult = evaluateFilters();
+            if (!filterResult) {
+                console.log('❌ Filter evaluation failed - campaign will not be shown');
+                return false;
+            }
+            console.log('✅ Filter evaluation passed - campaign will be shown');
+            return true;
+        `,d0},TimeOnPage=t0=>`
     setTimeout(() => {
             showPopup();
         }, Number("${t0}") * 1000);

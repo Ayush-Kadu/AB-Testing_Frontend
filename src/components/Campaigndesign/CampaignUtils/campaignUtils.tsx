@@ -57,6 +57,22 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
                 return;
             }
             
+            // Execute filter script if it exists
+            ${hasFilterScript ? `
+            try {
+                // Execute the filter evaluation
+                const filterResult = evaluateFilters();
+                if (!filterResult) {
+                    console.log('❌ Filter evaluation failed - campaign will not be shown');
+                    return; // Don't show campaign if filter check fails
+                }
+                console.log('✅ Filter evaluation passed - campaign will be shown');
+            } catch (error) {
+                console.log('❌ Filter check failed:', error);
+                return; // Don't show campaign if filter check fails
+            }
+            ` : ''}
+            
             let popUpShown = false;
             var showPopUp = () => {
                 const container = document.createElement('div');
