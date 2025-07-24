@@ -80,6 +80,13 @@ const CampaignBuilder: React.FC = () => {
             if (data?.teaserText) {
                 payload['teaserText'] = data?.teaserText
             }
+            
+            // Add filters to payload if they exist
+            if (currentTemplate?.filters && currentTemplate.filters.length > 0) {
+                payload['filters'] = currentTemplate.filters;
+                console.log('🔍 Adding filters to payload:', currentTemplate.filters);
+            }
+            
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
             if (res.success) {
                 toast.success('Campaign saved successfully.')
