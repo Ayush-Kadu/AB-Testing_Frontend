@@ -7,6 +7,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
+import CryptoJS from 'crypto-js';
 
 interface FormData {
   firstName: string;
@@ -63,8 +64,9 @@ const SignUp: React.FC = () => {
   const [serverOtp, setServerOtp] = useState("");
   const [emailVerified, setEmailVerified] = useState<boolean>(false);
 
-  const baseURL = "https://urlptapi.technians.in/api"
+  const baseURL = 'https://urlptapi.technians.in'
 
+  const secretKey = 'OTPHashingBySanjeevTechnians$'; // Use a secure key in production
 
   const handleEmailOtpSubmit = async (e?: React.MouseEvent<HTMLButtonElement>) => {
     if (e) e.preventDefault();
@@ -75,18 +77,18 @@ const SignUp: React.FC = () => {
       return;
     }
 
-    var generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    const encryptedOtp = CryptoJS.AES.encrypt(generatedOtp, secretKey).toString();
 
     try {
- 
-      const response = await fetch(`${baseURL}/auth/send-emailotp`, {
+      const response = await fetch(`${baseURL}/api/auth/send-emailotp`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           email,
-          otp: generatedOtp,
+          otp: encryptedOtp, // Use encrypted OTP
         }),
       });
 
@@ -99,8 +101,8 @@ const SignUp: React.FC = () => {
       setServerOtp(generatedOtp);
       setOtpSent(true);
       toast.success(`OTP sent to ${email}`);
-     } catch (err) {
-      toast.error("Failed to send OTP. Try again.");
+    } catch (err) {
+      toast.error("Failed to send OTP: " + (err instanceof Error ? err.message : "Unknown error"));
       console.error("Send OTP error:", err);
     }
   };
