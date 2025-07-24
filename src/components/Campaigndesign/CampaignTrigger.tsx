@@ -256,7 +256,27 @@ const CampaignTriggers = () => {
                 const temp = template?.data;
                 const triggerType = temp?.triggerType
 
+                console.log('🔍 Loading campaign data:', temp);
+                console.log('🔍 Campaign filters:', temp?.filters);
+
                 setValue('noOfTimeToShow', temp?.noOfTimeToShow)
+
+                // Load filters if they exist
+                if (temp?.filters && Array.isArray(temp.filters) && temp.filters.length > 0) {
+                    console.log('✅ Loading existing filters:', temp.filters);
+                    const formattedFilters = temp.filters.map((filter: any, index: number) => ({
+                        id: Date.now() + index, // Generate unique ID
+                        condition: filter.condition || 'contains',
+                        field: filter.field || '',
+                        value: filter.value || '',
+                        values: filter.values || [],
+                        logicalOperator: filter.logicalOperator || null
+                    }));
+                    setFilters(formattedFilters);
+                } else {
+                    console.log('ℹ️ No existing filters found, using default');
+                    // Keep the default filter if no filters exist
+                }
 
                 if (triggerType) {
                     setTriggerType(triggerType)
@@ -286,8 +306,6 @@ const CampaignTriggers = () => {
                         default:
                             break;
                     }
-
-
                 }
             }
 
@@ -299,10 +317,14 @@ const CampaignTriggers = () => {
     const onSubmit = async (data: any) => {
         // Add filter data to the payload
         data.filters = filters;
+        console.log('🚀 Submitting campaign with filters:', filters);
+        console.log('📊 Filter data being sent:', data.filters);
+        
         if (id) {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
+                console.log('✅ Campaign updated successfully');
                 if (res.data?.hasContent) {
                     navigate(`/campaign/${res.data?._id}/builder`)
                 } else {

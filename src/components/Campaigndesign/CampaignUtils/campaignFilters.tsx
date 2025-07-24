@@ -1,4 +1,5 @@
 export const getFilterScript = (filters: any = [])=>{
+    console.log('🔍 Generating filter script with filters:', filters);
 
     // Cookie-based filters - these are stored in browser cookies
     const cookieFilter = [
@@ -58,12 +59,86 @@ export const getFilterScript = (filters: any = [])=>{
         "organic_source_str": "organic_source_str"
     }
 
+    // Device info script for device detection
+    const deviceInfoScript = `
+        function getUserDeviceInfo() {
+            const userAgent = navigator.userAgent;
+            const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+            const isTablet = /Tablet|iPad/i.test(userAgent);
+            const isTV = /TV/i.test(userAgent);
+            const isMac = /Macintosh|MacIntel|MacPPC|Mac68K/i.test(userAgent);
+            const isWindows = /Win32|Win64|Windows|WinCE/i.test(userAgent);
+            const isLinux = /Linux/i.test(userAgent) && !isMobile;
+
+            let deviceType = 'Desktop';
+            let os = 'Unknown';
+            let deviceModel = 'Unknown';
+
+            if (isMobile) {
+                deviceType = 'Mobile';
+                if (/Android/i.test(userAgent)) {
+                    os = 'Android';
+                    const androidMatch = userAgent.match(/\(Linux;.*?; ([^;]+)(?:Build|[;)])/i);
+                    if (androidMatch && androidMatch[1]) {
+                        deviceModel = androidMatch[1].trim();
+                    }
+                } else if (/iPhone|iPod/i.test(userAgent)) {
+                    os = 'iOS';
+                    deviceModel = /iPhone|iPod/i.test(userAgent) ?
+                        (userAgent.match(/iPhone\s*([^;]+)/i) ?
+                            userAgent.match(/iPhone\s*([^;]+)/i)[1] : 'iPhone') : 'iPod';
+                } else if (/Windows Phone/i.test(userAgent)) {
+                    os = 'Windows Phone';
+                }
+            } else if (isTablet) {
+                deviceType = 'Tablet';
+                if (/iPad/i.test(userAgent)) {
+                    os = 'iOS';
+                    deviceModel = 'iPad';
+                } else if (/Android/i.test(userAgent)) {
+                    os = 'Android';
+                    deviceModel = 'Android Tablet';
+                }
+            } else if (isTV) {
+                deviceType = 'TV';
+            } else {
+                if (isMac) os = 'MacOS';
+                else if (isWindows) os = 'Windows';
+                else if (isLinux) os = 'Linux';
+            }
+
+            let browser = 'Unknown';
+            if (/Chrome/i.test(userAgent) && !/Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Chrome';
+            else if (/Firefox/i.test(userAgent)) browser = 'Firefox';
+            else if (/Safari/i.test(userAgent) && !/Chrome|Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Safari';
+            else if (/Edge/i.test(userAgent)) browser = 'Edge';
+            else if (/Opera|OPR/i.test(userAgent)) browser = 'Opera';
+            else if (/MSIE|Trident/i.test(userAgent)) browser = 'Internet Explorer';
+
+            return {
+                screenWidth: window.screen.width,
+                screenHeight: window.screen.height,
+                deviceType: deviceType,
+                deviceModel: deviceModel,
+                os: os,
+                browser: browser,
+                language: navigator.language || navigator.userLanguage,
+                colorDepth: window.screen.colorDepth,
+                pixelRatio: window.devicePixelRatio || 1,
+                touchScreen: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
+                userAgent: userAgent
+            };
+        }
+    `
+
 
 
 
 
    
     let script = `
+        console.log('🚀 Filter script starting execution...');
+        console.log('📊 Total filters to evaluate:', ${filters ? filters.length : 0});
 
         function getCookie(name) {
             const nameEQ = name + '=';
@@ -206,7 +281,32 @@ export const getFilterScript = (filters: any = [])=>{
                     
                     // Add debug logging for filter evaluation
                     script = `${script} 
-                        console.log('Evaluating filter:', { field: "${filter.field}", value: "${filter.value}" });
+                        console.log('🔍 Evaluating filter ${i + 1}/${filters.length}:', { 
+                            field: "${filter.field}", 
+                            value: "${filter.value}", 
+                            condition: "${filter.condition || 'contains'}" 
+                        });
+                    `
+                    
+                    // Helper function to check filter condition
+                    script = `${script}
+                        function checkFilterCondition(value, filterValue, condition) {
+                            if (!value) return false;
+                            const val = value.toString().toLowerCase();
+                            const filterVal = filterValue.toString().toLowerCase();
+                            
+                            console.log('🔍 Checking condition:', { value: val, filterValue: filterVal, condition: condition });
+                            
+                            if (condition === 'exclude') {
+                                const result = !val.includes(filterVal);
+                                console.log('❌ Exclude condition result:', result);
+                                return result;
+                            } else {
+                                const result = val.includes(filterVal);
+                                console.log('✅ Contains condition result:', result);
+                                return result;
+                            }
+                        }
                     `
                     
                     // Cookie-based filters
@@ -214,21 +314,24 @@ export const getFilterScript = (filters: any = [])=>{
                         const cookieName = cookieKey[filter.field] || filter.field;
                         script = `${script} 
                             var ${filter.field} = getCookie("${cookieName}");
-                            console.log('Cookie value for ${filter.field}:', ${filter.field});
-                            if (!${filter.field} || !${filter.field}.toLowerCase().includes("${filter.value}".toLowerCase())) {
-                                console.log('Filter failed: ${filter.field} does not contain "${filter.value}"');
+                            console.log('🍪 Cookie value for ${filter.field}:', ${filter.field});
+                            if (!checkFilterCondition(${filter.field}, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
-                            console.log('Filter passed: ${filter.field}');
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                     // URL parameter filters
                     else if(paramsFilter.includes(filter.field)){
                         script = `${script} 
                             var ${filter.field} = getParams("${filter.field}");
-                            if (!${filter.field} || !${filter.field}.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🔗 URL param value for ${filter.field}:', ${filter.field});
+                            if (!checkFilterCondition(${filter.field}, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                     // First touch UTM filters
@@ -250,9 +353,12 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             
                             let firstUTMParam = getFirstUTM("${filter.field}");
-                            if (!firstUTMParam || !firstUTMParam.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🎯 First UTM value for ${filter.field}:', firstUTMParam);
+                            if (!checkFilterCondition(firstUTMParam, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                     // IP-based filters
@@ -273,12 +379,12 @@ export const getFilterScript = (filters: any = [])=>{
                             };
 
                             var userIp = await getUserIp();
-                            console.log('IP value:', userIp);
-                            if (!userIp || !userIp.toLowerCase().includes("${filter.value}".toLowerCase())) {
-                                console.log('Filter failed: IP does not contain "${filter.value}"');
+                            console.log('🌐 IP value:', userIp);
+                            if (!checkFilterCondition(userIp, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: IP condition not met');
                                 return;
                             }
-                            console.log('Filter passed: IP');
+                            console.log('✅ Filter passed: IP');
                         `
                     }
                     // Location-based filters
@@ -308,19 +414,25 @@ export const getFilterScript = (filters: any = [])=>{
                             };
                             
                             const userLocation = await getUserLocation();
-                            if (!userLocation || !userLocation["${filter.field}"] || 
-                                !userLocation["${filter.field}"].toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('📍 Location data:', userLocation);
+                            const locationValue = userLocation ? userLocation["${filter.field}"] : null;
+                            if (!checkFilterCondition(locationValue, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                     // Traffic source filters
                     else if(trafficSourceFilter.includes(filter.field)){
                         script = `${script} 
                             var trafficValue = trafficData.${filter.field === 'organic_source_str' ? 'organicSourceStr' : filter.field};
-                            if (!trafficValue || !trafficValue.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🚦 Traffic value for ${filter.field}:', trafficValue);
+                            if (!checkFilterCondition(trafficValue, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                     // Device info filters
@@ -329,26 +441,35 @@ export const getFilterScript = (filters: any = [])=>{
                             ${deviceInfoScript}
                             var deviceInfo = getUserDeviceInfo();
                             var deviceValue = deviceInfo.${filter.field === 'utm_device' ? 'deviceType' : filter.field === 'utm_devicemodel' ? 'deviceModel' : 'userAgent'};
-                            if (!deviceValue || !deviceValue.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('📱 Device value for ${filter.field}:', deviceValue);
+                            if (!checkFilterCondition(deviceValue, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                     // Special case filters
                     else if(filter.field === 'urlpt_ref'){
                         script = `${script} 
                             var referrer = document.referrer;
-                            if (!referrer || !referrer.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🔗 Referrer value:', referrer);
+                            if (!checkFilterCondition(referrer, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: referrer condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: referrer');
                         `
                     }
                     else if(filter.field === 'urlpt_url'){
                         script = `${script} 
                             var fullUrl = window.location.href;
-                            if (!fullUrl.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🌐 Full URL:', fullUrl);
+                            if (!checkFilterCondition(fullUrl, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: URL condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: URL');
                         `
                     }
                     else if(filter.field === 'urlpt_ref_domain'){
@@ -365,33 +486,44 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             
                             var refDomain = getReferringDomain();
-                            if (!refDomain || !refDomain.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🏠 Referrer domain:', refDomain);
+                            if (!checkFilterCondition(refDomain, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: referrer domain condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: referrer domain');
                         `
                     }
                     else if(filter.field === 'urlpt_url_base'){
                         script = `${script} 
                             var urlBase = window.location.hostname + window.location.pathname;
-                            if (!urlBase.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🏠 URL base:', urlBase);
+                            if (!checkFilterCondition(urlBase, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: URL base condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: URL base');
                         `
                     }
                     else if(filter.field === 'urlpt_landing_page_base'){
                         script = `${script} 
                             var landingPageBase = getCookie('urlpt_landing_page');
+                            console.log('🏠 Landing page base:', landingPageBase);
                             if (landingPageBase) {
                                 try {
                                     const url = new URL(landingPageBase);
                                     var baseUrl = url.hostname + url.pathname;
-                                    if (!baseUrl.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                    if (!checkFilterCondition(baseUrl, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                        console.log('❌ Filter failed: landing page base condition not met');
                                         return;
                                     }
+                                    console.log('✅ Filter passed: landing page base');
                                 } catch (error) {
+                                    console.log('❌ Filter failed: invalid landing page URL');
                                     return;
                                 }
                             } else {
+                                console.log('❌ Filter failed: no landing page data');
                                 return;
                             }
                         `
@@ -400,9 +532,12 @@ export const getFilterScript = (filters: any = [])=>{
                     else {
                         script = `${script} 
                             var ${filter.field} = getCookie("${filter.field}");
-                            if (!${filter.field} || !${filter.field}.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                            console.log('🍪 Default cookie value for ${filter.field}:', ${filter.field});
+                            if (!checkFilterCondition(${filter.field}, "${filter.value}", "${filter.condition || 'contains'}")) {
+                                console.log('❌ Filter failed: ${filter.field} condition not met');
                                 return;
                             }
+                            console.log('✅ Filter passed: ${filter.field}');
                         `
                     }
                 }
@@ -415,75 +550,3 @@ export const getFilterScript = (filters: any = [])=>{
     
     return script
 }
-
-
-const deviceInfoScript = `
-    function getUserDeviceInfo() {
-        const userAgent = navigator.userAgent;
-        const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
-        const isTablet = /Tablet|iPad/i.test(userAgent);
-        const isTV = /TV/i.test(userAgent);
-        const isMac = /Macintosh|MacIntel|MacPPC|Mac68K/i.test(userAgent);
-        const isWindows = /Win32|Win64|Windows|WinCE/i.test(userAgent);
-        const isLinux = /Linux/i.test(userAgent) && !isMobile;
-
-        let deviceType = 'Desktop';
-        let os = 'Unknown';
-        let deviceModel = 'Unknown';
-
-        if (isMobile) {
-            deviceType = 'Mobile';
-            if (/Android/i.test(userAgent)) {
-                os = 'Android';
-                const androidMatch = userAgent.match(/\(Linux;.*?; ([^;]+)(?:Build|[;)])/i);
-                if (androidMatch && androidMatch[1]) {
-                    deviceModel = androidMatch[1].trim();
-                }
-            } else if (/iPhone|iPod/i.test(userAgent)) {
-                os = 'iOS';
-                deviceModel = /iPhone|iPod/i.test(userAgent) ?
-                    (userAgent.match(/iPhone\s*([^;]+)/i) ?
-                        userAgent.match(/iPhone\s*([^;]+)/i)[1] : 'iPhone') : 'iPod';
-            } else if (/Windows Phone/i.test(userAgent)) {
-                os = 'Windows Phone';
-            }
-        } else if (isTablet) {
-            deviceType = 'Tablet';
-            if (/iPad/i.test(userAgent)) {
-                os = 'iOS';
-                deviceModel = 'iPad';
-            } else if (/Android/i.test(userAgent)) {
-                os = 'Android';
-                deviceModel = 'Android Tablet';
-            }
-        } else if (isTV) {
-            deviceType = 'TV';
-        } else {
-            if (isMac) os = 'MacOS';
-            else if (isWindows) os = 'Windows';
-            else if (isLinux) os = 'Linux';
-        }
-
-        let browser = 'Unknown';
-        if (/Chrome/i.test(userAgent) && !/Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Chrome';
-        else if (/Firefox/i.test(userAgent)) browser = 'Firefox';
-        else if (/Safari/i.test(userAgent) && !/Chrome|Chromium|Edge|OPR|Opera/i.test(userAgent)) browser = 'Safari';
-        else if (/Edge/i.test(userAgent)) browser = 'Edge';
-        else if (/Opera|OPR/i.test(userAgent)) browser = 'Opera';
-        else if (/MSIE|Trident/i.test(userAgent)) browser = 'Internet Explorer';
-
-        return {
-            screenWidth: window.screen.width,
-            screenHeight: window.screen.height,
-            deviceType: deviceType,
-            deviceModel: deviceModel,
-            os: os,
-            browser: browser,
-            language: navigator.language || navigator.userLanguage,
-            colorDepth: window.screen.colorDepth,
-            pixelRatio: window.devicePixelRatio || 1,
-            touchScreen: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
-            userAgent: userAgent
-        };
-    }
-`
