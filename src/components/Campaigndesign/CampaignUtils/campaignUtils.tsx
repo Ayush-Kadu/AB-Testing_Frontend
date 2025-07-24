@@ -190,7 +190,7 @@ export const generateMailScript = (template: any, user: any) => {
             
             const email = getCookie('email')
             if (email) {
-                fetch('https://urlptapi.technians.in/api/script/send-mail', {
+                fetch('https://urlptapi.technians.in/apiscript/send-mail', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -239,7 +239,7 @@ export const generateSMSScript = (template: any, user: any) => {
             
             const mobileNum = getCookie('mobileNum')
             if (mobileNum) {
-                fetch('https://urlptapi.technians.in/api/script/send-sms', {
+                fetch('https://urlptapi.technians.in/apiscript/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
