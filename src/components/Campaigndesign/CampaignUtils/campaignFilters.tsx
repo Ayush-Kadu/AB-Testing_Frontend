@@ -1,25 +1,61 @@
 export const getFilterScript = (filters: any = [])=>{
 
-    const cookieFilter = ["visitorId", "urlpt_landing_page", "_fbc", "_fbp", "urlpt_original_ref"]
+    // Cookie-based filters - these are stored in browser cookies
+    const cookieFilter = [
+        "visitorId", "visitId", "urlpt_landing_page", "urlpt_landing_page_base", 
+        "_fbc", "_fbp", "urlpt_original_ref", "urlpt_ref", "urlpt_ref_domain",
+        "urlpt_url", "urlpt_url_base", "email", "name", "mobile", "gaclientid"
+    ]
+    
+    // URL parameter filters - these come from current URL parameters
     const paramsFilter = [
         'utm_source', 'utm_medium', 'utm_campaign',
         'utm_term', 'utm_content', 'utm_device',
         'utm_devicemodel'
     ]
+    
+    // First touch UTM filters - these are stored in cookies with 'first_' prefix
     const firstTouchUTM = [
         'first_utm_source', 'first_utm_medium', 'first_utm_campaign',
         'first_utm_term', 'first_utm_content', 'first_utm_device',
-        'first_utm_devicemodel', 'fbclid', 'msclkid', 'gclid'
+        'first_utm_devicemodel', 'first_fbclid', 'first_msclkid', 'first_gclid'
     ]
 
+    // Location-based filters - these require API calls
     const locationFilter = [
         'country', 'state', 'city'
     ]
+    
+    // Traffic source filters - these are computed from traffic data
+    const trafficSourceFilter = [
+        'traffic_source', 'first_traffic_source', 'organic_source', 'organic_source_str'
+    ]
+    
+    // Device info filters - these come from device detection
+    const deviceFilter = [
+        'utm_device', 'utm_devicemodel', 'user_agent'
+    ]
+    
+    // IP-based filters - these require API calls
+    const ipFilter = [
+        'urlpt_ip'
+    ]
+    
+    // Cookie name mapping for special cases
     const cookieKey: any = {
-        "visitorId" : 'visitId',
+        "visitorId": 'visitorId',
+        "visitId": 'visitId',
         'gaclientid': '_ga',
         "_fbc": "_fbc",
-        "_fbp": "_fbp"
+        "_fbp": "_fbp",
+        "email": "email",
+        "name": "fname",
+        "mobile": "phone",
+        "urlpt_ip": "urlpt_ip",
+        "traffic_source": "traffic_source",
+        "first_traffic_source": "first_traffic_source",
+        "organic_source": "organic_source",
+        "organic_source_str": "organic_source_str"
     }
 
 
@@ -167,195 +203,215 @@ export const getFilterScript = (filters: any = [])=>{
             if(filters && filters.length){
                 for(let i = 0; i<filters.length; i++){
                     const filter: any = filters[i]
-            if(cookieFilter.includes(filter.field)){
-                script = `${script} 
-                    var ${filter.field} = getCookie("${cookieKey[filter.field]}")
-                    if (!${filter.field}?.includes("${filter.value}")) {
-                        return
-                    }
-                `
-            }else if(paramsFilter.includes(filter.field)){
-                script = `${script} 
-                    var ${filter.field} = getParams("${filter.field}")
-                    if (!${filter.field}?.includes("${filter.value}")) {
-                        return
-                    }
-                `
-            }else if(filter.field == 'gaclientid'){
-                script = `${script} 
-                    var ${filter.field} = getCookie("${cookieKey[filter.field]}")
-                    if(!${filter.field}.includes("${filter.value}")){
-                        return
-                    }
-                `
-            }else if(filter.field == 'urlpt_ip'){
-                script = `${script} 
-                    const getUserIp = async () => {
-                        try {
-                            const ipData = await fetch('https://api.ipify.org?format=json');
-                            if (ipData.ok) {
-                                const data = await ipData.json();
-                                return data?.ip;
+                    
+                    // Add debug logging for filter evaluation
+                    script = `${script} 
+                        console.log('Evaluating filter:', { field: "${filter.field}", value: "${filter.value}" });
+                    `
+                    
+                    // Cookie-based filters
+                    if(cookieFilter.includes(filter.field)){
+                        const cookieName = cookieKey[filter.field] || filter.field;
+                        script = `${script} 
+                            var ${filter.field} = getCookie("${cookieName}");
+                            console.log('Cookie value for ${filter.field}:', ${filter.field});
+                            if (!${filter.field} || !${filter.field}.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                console.log('Filter failed: ${filter.field} does not contain "${filter.value}"');
+                                return;
                             }
-                            throw new Error('Failed to fetch IP');
-                        } catch (error) {
-                            console.error('Error fetching IP:', error);
-                            return null;
-                        }
-                    };
-
-                    var userIp = await getUserIp()
-                    if (!userIp?.includes("${filter.value}")) {
-                        return
+                            console.log('Filter passed: ${filter.field}');
+                        `
                     }
-
-                    
-                `
-            }else if(firstTouchUTM.includes(filter.field)){
-                script = `${script} 
-                    function getFirstUTM(param) {
-                        const firstTouchKey = param;
-                        let value = getCookie(firstTouchKey);
-
-                        if (!value) {
-                            const paramValue = getParams(param); // Gets URL parameters
-                            if (paramValue) {
-                                value = paramValue
-                                setCookie(paramValue, value, 365);
+                    // URL parameter filters
+                    else if(paramsFilter.includes(filter.field)){
+                        script = `${script} 
+                            var ${filter.field} = getParams("${filter.field}");
+                            if (!${filter.field} || !${filter.field}.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
                             }
-                        }
-
-                        return value || null;
+                        `
                     }
-                    
-                    let firstUTMParam = getFirstUTM("${filter.field}")
+                    // First touch UTM filters
+                    else if(firstTouchUTM.includes(filter.field)){
+                        script = `${script} 
+                            function getFirstUTM(param) {
+                                const firstTouchKey = param;
+                                let value = getCookie(firstTouchKey);
 
-                    if (!firstUTMParam?.includes("${filter.value}")) {
-                        return
-                    }
-                                `
-            }else if(locationFilter.includes(filter.field)){
-                script = `${script} 
-                    const getUserLocation = async () => {
-                        try {
-                            const response = await fetch('https://ipapi.co/json/');
-                            if (response.ok) {
-                                const data = await response.json();
-                                console.log('Location Data:', data);
-                                return {
-                                    ip: data.ip,
-                                    city: data.city,
-                                    region: data.region,
-                                    country: data.country_name,
-                                    postal: data.postal,
-                                    timezone: data.timezone,
-                                    latitude: data.latitude,
-                                    longitude: data.longitude
-                                };
+                                if (!value) {
+                                    const paramValue = getParams(param.replace('first_', ''));
+                                    if (paramValue) {
+                                        value = paramValue;
+                                        setCookie(firstTouchKey, value, 365);
+                                    }
+                                }
+
+                                return value || null;
                             }
-                            throw new Error('Failed to fetch location');
-                        } catch (error) {
-                            console.error('Error fetching location:', error);
-                            return null;
-                        }
-                    };
-                    
-                    const userLocation = await getUserLocation();
-                    console.log('userLocation: ', userLocation);
-                    if (!userLocation["${filter.field}"]?.toLowerCase()?.includes("${filter.value}".toLowerCase())) {
-                        return
+                            
+                            let firstUTMParam = getFirstUTM("${filter.field}");
+                            if (!firstUTMParam || !firstUTMParam.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
                     }
-                    
-                    
-                `
-            }else if(filter.field == 'urlpt_ref'){
-                script = `${script} 
-                    var referrer = document.referrer;
-                    if(referrer.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'urlpt_url'){
-                script = `${script} 
-                    var fullUrl = window.location.href;
-                    if(!fullUrl.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'urlpt_ref_domain'){
-                script = `${script} 
-                    function getReferringDomain() {
-                        const referrer = document.referrer;
-                        if (!referrer) return null;
-                        try {
-                            const url = new URL(referrer);
-                            return url.hostname; // e.g., "example.com"
-                        } catch (error) {
-                            return null; // Invalid URL
-                        }
+                    // IP-based filters
+                    else if(ipFilter.includes(filter.field)){
+                        script = `${script} 
+                            const getUserIp = async () => {
+                                try {
+                                    const ipData = await fetch('https://api.ipify.org?format=json');
+                                    if (ipData.ok) {
+                                        const data = await ipData.json();
+                                        return data?.ip;
+                                    }
+                                    throw new Error('Failed to fetch IP');
+                                } catch (error) {
+                                    console.error('Error fetching IP:', error);
+                                    return null;
+                                }
+                            };
+
+                            var userIp = await getUserIp();
+                            console.log('IP value:', userIp);
+                            if (!userIp || !userIp.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                console.log('Filter failed: IP does not contain "${filter.value}"');
+                                return;
+                            }
+                            console.log('Filter passed: IP');
+                        `
                     }
-                        
-                    var refDomain = getReferringDomain()
-                    if(!refDomain.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'urlpt_url_base'){
-                script = `${script} 
-                    var fullUrl = window.location.hostname;
-                    if(!fullUrl.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'organic_source'){
-                script = `${script} 
-                    var organicSource = trafficData.organicSource;
-                    if(!organicSource.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'traffic_source'){
-                script = `${script} 
-                    var trafficSource = trafficData.trafficSource;
-                    if(!trafficSource.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'first_traffic_source'){
-                script = `${script} 
-                    var firstTrafficSource = trafficData.firstTrafficSource;
-                    if(!firstTrafficSource.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'user_agent'){
-                script = `${script} 
-                    ${deviceInfoScript}
-                    var deviceInfo = getUserDeviceInfo()
-                    if(!deviceInfo?.userAgent?.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'utm_devicemodel'){
-                script = `${script} 
-                    ${deviceInfoScript}
-                    var deviceInfo = getUserDeviceInfo()
-                    if(!deviceInfo?.deviceModel?.includes("${filter.value}")){
-                        return
-                    }    
-                `
-            }else if(filter.field == 'utm_device'){
-                script = `${script} 
-                    ${deviceInfoScript}
-                    var deviceInfo = getUserDeviceInfo()
-                    if(!deviceInfo?.utm_device?.includes("${filter.value}")){
-                        return
-                    }    
-                `
+                    // Location-based filters
+                    else if(locationFilter.includes(filter.field)){
+                        script = `${script} 
+                            const getUserLocation = async () => {
+                                try {
+                                    const response = await fetch('https://ipapi.co/json/');
+                                    if (response.ok) {
+                                        const data = await response.json();
+                                        return {
+                                            ip: data.ip,
+                                            city: data.city,
+                                            region: data.region,
+                                            country: data.country_name,
+                                            postal: data.postal,
+                                            timezone: data.timezone,
+                                            latitude: data.latitude,
+                                            longitude: data.longitude
+                                        };
+                                    }
+                                    throw new Error('Failed to fetch location');
+                                } catch (error) {
+                                    console.error('Error fetching location:', error);
+                                    return null;
+                                }
+                            };
+                            
+                            const userLocation = await getUserLocation();
+                            if (!userLocation || !userLocation["${filter.field}"] || 
+                                !userLocation["${filter.field}"].toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    // Traffic source filters
+                    else if(trafficSourceFilter.includes(filter.field)){
+                        script = `${script} 
+                            var trafficValue = trafficData.${filter.field === 'organic_source_str' ? 'organicSourceStr' : filter.field};
+                            if (!trafficValue || !trafficValue.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    // Device info filters
+                    else if(deviceFilter.includes(filter.field)){
+                        script = `${script} 
+                            ${deviceInfoScript}
+                            var deviceInfo = getUserDeviceInfo();
+                            var deviceValue = deviceInfo.${filter.field === 'utm_device' ? 'deviceType' : filter.field === 'utm_devicemodel' ? 'deviceModel' : 'userAgent'};
+                            if (!deviceValue || !deviceValue.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    // Special case filters
+                    else if(filter.field === 'urlpt_ref'){
+                        script = `${script} 
+                            var referrer = document.referrer;
+                            if (!referrer || !referrer.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    else if(filter.field === 'urlpt_url'){
+                        script = `${script} 
+                            var fullUrl = window.location.href;
+                            if (!fullUrl.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    else if(filter.field === 'urlpt_ref_domain'){
+                        script = `${script} 
+                            function getReferringDomain() {
+                                const referrer = document.referrer;
+                                if (!referrer) return null;
+                                try {
+                                    const url = new URL(referrer);
+                                    return url.hostname;
+                                } catch (error) {
+                                    return null;
+                                }
+                            }
+                            
+                            var refDomain = getReferringDomain();
+                            if (!refDomain || !refDomain.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    else if(filter.field === 'urlpt_url_base'){
+                        script = `${script} 
+                            var urlBase = window.location.hostname + window.location.pathname;
+                            if (!urlBase.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                    else if(filter.field === 'urlpt_landing_page_base'){
+                        script = `${script} 
+                            var landingPageBase = getCookie('urlpt_landing_page');
+                            if (landingPageBase) {
+                                try {
+                                    const url = new URL(landingPageBase);
+                                    var baseUrl = url.hostname + url.pathname;
+                                    if (!baseUrl.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                        return;
+                                    }
+                                } catch (error) {
+                                    return;
+                                }
+                            } else {
+                                return;
+                            }
+                        `
+                    }
+                    // Default case - try to get from cookie
+                    else {
+                        script = `${script} 
+                            var ${filter.field} = getCookie("${filter.field}");
+                            if (!${filter.field} || !${filter.field}.toLowerCase().includes("${filter.value}".toLowerCase())) {
+                                return;
+                            }
+                        `
+                    }
+                }
             }
-
-        }
-    }
+            
+            // Add final success message
+            script = `${script} 
+                console.log('All filters passed - campaign will be shown');
+            `
     
     return script
 }

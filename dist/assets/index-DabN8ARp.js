@@ -6547,7 +6547,7 @@ to {
   > * {
     pointer-events: auto;
   }
-`,R=16,Oe=({reverseOrder:t0,position:e0="top-center",toastOptions:a0,gutter:n0,children:o0,containerStyle:r0,containerClassName:i0})=>{let{toasts:s0,handlers:l0}=O(a0);return reactExports.createElement("div",{id:"_rht_toaster",style:{position:"fixed",zIndex:9999,top:R,left:R,right:R,bottom:R,pointerEvents:"none",...r0},className:i0,onMouseEnter:l0.startPause,onMouseLeave:l0.endPause},s0.map(u0=>{let d0=u0.position||e0,c0=l0.calculateOffset(u0,{reverseOrder:t0,gutter:n0,defaultPosition:e0}),h0=Ee(d0,c0);return reactExports.createElement(ve,{id:u0.id,key:u0.id,onHeightUpdate:l0.updateHeight,className:u0.visible?De:"",style:h0},u0.type==="custom"?f(u0.message,u0):o0?o0(u0):reactExports.createElement(C,{toast:u0,position:d0}))}))},Vt=c;const EmailAction=()=>{const[t0,e0]=reactExports.useState({from:"sk259454@gmail.com",to:"",subject:"",emailbody:""}),[a0,n0]=reactExports.useState(""),[o0,r0]=reactExports.useState(!1),[i0,s0]=reactExports.useState(""),l0=h0=>{const{id:S0,value:C0}=h0.target;e0({...t0,[S0]:C0}),n0(""),s0("")},u0=()=>{const{from:h0,to:S0,subject:C0,emailbody:R0}=t0,A0=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;return!h0||!S0||!C0||!R0?(Vt.error("All fields are required!"),!1):!A0.test(h0)||!A0.test(S0)?(Vt.error("Invalid email format!"),!1):!0},d0=h0=>{h0.preventDefault(),u0()&&(r0(!0),window.Email.send({Host:"smtp.elasticemail.com",Username:"dagar11011101@gmail.com",Password:"BD975C9FD1C0A7B42390E13B227497650713",To:t0.to,From:t0.from,Subject:t0.subject,Body:t0.emailbody}).then(S0=>{r0(!1),e0({from:"",to:"",subject:"",emailbody:""}),n0("Your message has been sent!"),Vt.success("Your email has been sent!"),console.log(S0)}).catch(S0=>{r0(!1),s0("An error has occurred"),console.error(S0),Vt.error("Error")}))},c0=h0=>{if(h0.preventDefault(),!u0())return;const S0=JSON.parse(localStorage.getItem("EmailData"))||[],C0={formData:t0};S0.push(C0),localStorage.setItem("EmailData",JSON.stringify(S0)),e0({from:"",to:"",subject:"",emailbody:""}),Vt.success("EmailData Save Successfully!")};return jsxRuntimeExports.jsx("div",{className:"email-app-container layout-container",children:jsxRuntimeExports.jsx("main",{className:"email-main-content layout-content",children:jsxRuntimeExports.jsxs("div",{className:"email-form-container content-container",children:[jsxRuntimeExports.jsx("h1",{style:{margin:"10px"},children:"Email Generate"}),jsxRuntimeExports.jsxs("form",{className:"send-email-form",autoComplete:"off",children:[jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("input",{type:"email",id:"from",className:"email-textfield",value:t0.from,onChange:l0,placeholder:"From",required:!0})}),jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("input",{type:"email",id:"to",className:"email-textfield",value:t0.to,onChange:l0,placeholder:"To",required:!0})}),jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("input",{type:"text",id:"subject",className:"email-textfield",value:t0.subject,onChange:l0,placeholder:"Subject",required:!0})}),jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("textarea",{id:"emailbody",className:"email-textarea",value:t0.emailbody,onChange:l0,placeholder:"Email body",required:!0})}),jsxRuntimeExports.jsxs("div",{children:[jsxRuntimeExports.jsx("button",{style:{backgroundColor:"#3baddc"},type:"submit",className:"email-button",onClick:d0,disabled:o0,children:"Send"}),jsxRuntimeExports.jsx("button",{style:{backgroundColor:"#3baddc"},type:"submit",className:"email-button",onClick:c0,disabled:o0,children:"Save"}),o0&&jsxRuntimeExports.jsx("div",{className:"loading-spinner"}),jsxRuntimeExports.jsx("span",{className:"success-message",children:a0}),jsxRuntimeExports.jsx("span",{className:"error-message",children:i0})]})]})]})})})},SmsAction=()=>{const[t0,e0]=reactExports.useState(""),[a0,n0]=reactExports.useState(""),o0=async()=>{if(!a0||!t0){Vt.error("Recipient's Phone Number and Message are required.");return}try{if((await fetch("https://urlptapi.technians.in//send-message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:t0,to:a0})})).ok)Vt.success("Message sent successfully!"),e0(""),n0("");else throw new Error("Failed to send message")}catch(r0){console.error("Error sending message:",r0),Vt.error("Failed to send message")}};return jsxRuntimeExports.jsxs("div",{className:"container-send-sms",children:[jsxRuntimeExports.jsx("h2",{children:"Send SMS"}),jsxRuntimeExports.jsxs("div",{className:"form-container",children:[jsxRuntimeExports.jsx("input",{className:"sms-input-field",type:"text",placeholder:"Recipient's Phone Number",value:a0,onChange:r0=>n0(r0.target.value),required:!0}),jsxRuntimeExports.jsx("textarea",{className:"sms-input-field",placeholder:"Type your message here...",value:t0,onChange:r0=>e0(r0.target.value),required:!0}),jsxRuntimeExports.jsx("button",{className:"send-button",onClick:o0,children:"Save SMS"})]})]})},WhatsAppMessageGenerator=()=>{const[t0,e0]=reactExports.useState(""),[a0,n0]=reactExports.useState(""),[o0,r0]=reactExports.useState(""),i0=async s0=>{s0.preventDefault();const l0={body:`Hi ${t0}, ${o0}`,to:a0};try{(await fetch("https://urlptapi.technians.in//send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(l0)})).ok?(r0(""),n0(""),e0(""),Vt.success("WhatsApp message sent successfully!")):Vt.error("Failed to send WhatsApp message")}catch(u0){console.error("Error sending WhatsApp message:",u0),Vt.error("Failed to send WhatsApp message")}};return jsxRuntimeExports.jsxs("div",{className:"container-sms",children:[jsxRuntimeExports.jsx("h2",{children:"WhatsApp Message Generator"}),jsxRuntimeExports.jsxs("form",{onSubmit:i0,children:[jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("input",{type:"text",placeholder:"Enter your name",value:t0,onChange:s0=>e0(s0.target.value),required:!0})}),jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("input",{type:"tel",placeholder:"Enter recipient's phone number",value:a0,onChange:s0=>n0(s0.target.value),required:!0})}),jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("textarea",{placeholder:"Type your message here...",value:o0,onChange:s0=>r0(s0.target.value),required:!0})}),jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("button",{type:"submit",children:"Send via WhatsApp"})})]})]})},getFilterScript=(t0=[])=>{const e0=["visitorId","urlpt_landing_page","_fbc","_fbp","urlpt_original_ref"],a0=["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_device","utm_devicemodel"],n0=["first_utm_source","first_utm_medium","first_utm_campaign","first_utm_term","first_utm_content","first_utm_device","first_utm_devicemodel","fbclid","msclkid","gclid"],o0=["country","state","city"],r0={visitorId:"visitId",gaclientid:"_ga",_fbc:"_fbc",_fbp:"_fbp"};let i0=`
+`,R=16,Oe=({reverseOrder:t0,position:e0="top-center",toastOptions:a0,gutter:n0,children:o0,containerStyle:r0,containerClassName:i0})=>{let{toasts:s0,handlers:l0}=O(a0);return reactExports.createElement("div",{id:"_rht_toaster",style:{position:"fixed",zIndex:9999,top:R,left:R,right:R,bottom:R,pointerEvents:"none",...r0},className:i0,onMouseEnter:l0.startPause,onMouseLeave:l0.endPause},s0.map(u0=>{let d0=u0.position||e0,c0=l0.calculateOffset(u0,{reverseOrder:t0,gutter:n0,defaultPosition:e0}),h0=Ee(d0,c0);return reactExports.createElement(ve,{id:u0.id,key:u0.id,onHeightUpdate:l0.updateHeight,className:u0.visible?De:"",style:h0},u0.type==="custom"?f(u0.message,u0):o0?o0(u0):reactExports.createElement(C,{toast:u0,position:d0}))}))},Vt=c;const EmailAction=()=>{const[t0,e0]=reactExports.useState({from:"sk259454@gmail.com",to:"",subject:"",emailbody:""}),[a0,n0]=reactExports.useState(""),[o0,r0]=reactExports.useState(!1),[i0,s0]=reactExports.useState(""),l0=h0=>{const{id:S0,value:C0}=h0.target;e0({...t0,[S0]:C0}),n0(""),s0("")},u0=()=>{const{from:h0,to:S0,subject:C0,emailbody:R0}=t0,A0=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;return!h0||!S0||!C0||!R0?(Vt.error("All fields are required!"),!1):!A0.test(h0)||!A0.test(S0)?(Vt.error("Invalid email format!"),!1):!0},d0=h0=>{h0.preventDefault(),u0()&&(r0(!0),window.Email.send({Host:"smtp.elasticemail.com",Username:"dagar11011101@gmail.com",Password:"BD975C9FD1C0A7B42390E13B227497650713",To:t0.to,From:t0.from,Subject:t0.subject,Body:t0.emailbody}).then(S0=>{r0(!1),e0({from:"",to:"",subject:"",emailbody:""}),n0("Your message has been sent!"),Vt.success("Your email has been sent!"),console.log(S0)}).catch(S0=>{r0(!1),s0("An error has occurred"),console.error(S0),Vt.error("Error")}))},c0=h0=>{if(h0.preventDefault(),!u0())return;const S0=JSON.parse(localStorage.getItem("EmailData"))||[],C0={formData:t0};S0.push(C0),localStorage.setItem("EmailData",JSON.stringify(S0)),e0({from:"",to:"",subject:"",emailbody:""}),Vt.success("EmailData Save Successfully!")};return jsxRuntimeExports.jsx("div",{className:"email-app-container layout-container",children:jsxRuntimeExports.jsx("main",{className:"email-main-content layout-content",children:jsxRuntimeExports.jsxs("div",{className:"email-form-container content-container",children:[jsxRuntimeExports.jsx("h1",{style:{margin:"10px"},children:"Email Generate"}),jsxRuntimeExports.jsxs("form",{className:"send-email-form",autoComplete:"off",children:[jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("input",{type:"email",id:"from",className:"email-textfield",value:t0.from,onChange:l0,placeholder:"From",required:!0})}),jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("input",{type:"email",id:"to",className:"email-textfield",value:t0.to,onChange:l0,placeholder:"To",required:!0})}),jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("input",{type:"text",id:"subject",className:"email-textfield",value:t0.subject,onChange:l0,placeholder:"Subject",required:!0})}),jsxRuntimeExports.jsx("div",{className:"email-input-field",children:jsxRuntimeExports.jsx("textarea",{id:"emailbody",className:"email-textarea",value:t0.emailbody,onChange:l0,placeholder:"Email body",required:!0})}),jsxRuntimeExports.jsxs("div",{children:[jsxRuntimeExports.jsx("button",{style:{backgroundColor:"#3baddc"},type:"submit",className:"email-button",onClick:d0,disabled:o0,children:"Send"}),jsxRuntimeExports.jsx("button",{style:{backgroundColor:"#3baddc"},type:"submit",className:"email-button",onClick:c0,disabled:o0,children:"Save"}),o0&&jsxRuntimeExports.jsx("div",{className:"loading-spinner"}),jsxRuntimeExports.jsx("span",{className:"success-message",children:a0}),jsxRuntimeExports.jsx("span",{className:"error-message",children:i0})]})]})]})})})},SmsAction=()=>{const[t0,e0]=reactExports.useState(""),[a0,n0]=reactExports.useState(""),o0=async()=>{if(!a0||!t0){Vt.error("Recipient's Phone Number and Message are required.");return}try{if((await fetch("https://urlptapi.technians.in//send-message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:t0,to:a0})})).ok)Vt.success("Message sent successfully!"),e0(""),n0("");else throw new Error("Failed to send message")}catch(r0){console.error("Error sending message:",r0),Vt.error("Failed to send message")}};return jsxRuntimeExports.jsxs("div",{className:"container-send-sms",children:[jsxRuntimeExports.jsx("h2",{children:"Send SMS"}),jsxRuntimeExports.jsxs("div",{className:"form-container",children:[jsxRuntimeExports.jsx("input",{className:"sms-input-field",type:"text",placeholder:"Recipient's Phone Number",value:a0,onChange:r0=>n0(r0.target.value),required:!0}),jsxRuntimeExports.jsx("textarea",{className:"sms-input-field",placeholder:"Type your message here...",value:t0,onChange:r0=>e0(r0.target.value),required:!0}),jsxRuntimeExports.jsx("button",{className:"send-button",onClick:o0,children:"Save SMS"})]})]})},WhatsAppMessageGenerator=()=>{const[t0,e0]=reactExports.useState(""),[a0,n0]=reactExports.useState(""),[o0,r0]=reactExports.useState(""),i0=async s0=>{s0.preventDefault();const l0={body:`Hi ${t0}, ${o0}`,to:a0};try{(await fetch("https://urlptapi.technians.in//send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(l0)})).ok?(r0(""),n0(""),e0(""),Vt.success("WhatsApp message sent successfully!")):Vt.error("Failed to send WhatsApp message")}catch(u0){console.error("Error sending WhatsApp message:",u0),Vt.error("Failed to send WhatsApp message")}};return jsxRuntimeExports.jsxs("div",{className:"container-sms",children:[jsxRuntimeExports.jsx("h2",{children:"WhatsApp Message Generator"}),jsxRuntimeExports.jsxs("form",{onSubmit:i0,children:[jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("input",{type:"text",placeholder:"Enter your name",value:t0,onChange:s0=>e0(s0.target.value),required:!0})}),jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("input",{type:"tel",placeholder:"Enter recipient's phone number",value:a0,onChange:s0=>n0(s0.target.value),required:!0})}),jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("textarea",{placeholder:"Type your message here...",value:o0,onChange:s0=>r0(s0.target.value),required:!0})}),jsxRuntimeExports.jsx("div",{className:"form-group",children:jsxRuntimeExports.jsx("button",{type:"submit",children:"Send via WhatsApp"})})]})]})},getFilterScript=(t0=[])=>{const e0=["visitorId","visitId","urlpt_landing_page","urlpt_landing_page_base","_fbc","_fbp","urlpt_original_ref","urlpt_ref","urlpt_ref_domain","urlpt_url","urlpt_url_base","email","name","mobile","gaclientid"],a0=["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_device","utm_devicemodel"],n0=["first_utm_source","first_utm_medium","first_utm_campaign","first_utm_term","first_utm_content","first_utm_device","first_utm_devicemodel","first_fbclid","first_msclkid","first_gclid"],o0=["country","state","city"],r0=["traffic_source","first_traffic_source","organic_source","organic_source_str"],i0=["utm_device","utm_devicemodel","user_agent"],s0=["urlpt_ip"],l0={visitorId:"visitorId",visitId:"visitId",gaclientid:"_ga",_fbc:"_fbc",_fbp:"_fbp",email:"email",name:"fname",mobile:"phone",urlpt_ip:"urlpt_ip",traffic_source:"traffic_source",first_traffic_source:"first_traffic_source",organic_source:"organic_source",organic_source_str:"organic_source_str"};let u0=`
 
         function getCookie(name) {
             const nameEQ = name + '=';
@@ -6682,160 +6682,158 @@ to {
             }
             
             
-            `;if(t0&&t0.length)for(let s0=0;s0<t0.length;s0++){const l0=t0[s0];e0.includes(l0.field)?i0=`${i0} 
-                    var ${l0.field} = getCookie("${r0[l0.field]}")
-                    if (!${l0.field}?.includes("${l0.value}")) {
-                        return
-                    }
-                `:a0.includes(l0.field)?i0=`${i0} 
-                    var ${l0.field} = getParams("${l0.field}")
-                    if (!${l0.field}?.includes("${l0.value}")) {
-                        return
-                    }
-                `:l0.field=="gaclientid"?i0=`${i0} 
-                    var ${l0.field} = getCookie("${r0[l0.field]}")
-                    if(!${l0.field}.includes("${l0.value}")){
-                        return
-                    }
-                `:l0.field=="urlpt_ip"?i0=`${i0} 
-                    const getUserIp = async () => {
-                        try {
-                            const ipData = await fetch('https://api.ipify.org?format=json');
-                            if (ipData.ok) {
-                                const data = await ipData.json();
-                                return data?.ip;
+            `;if(t0&&t0.length)for(let d0=0;d0<t0.length;d0++){const c0=t0[d0];if(u0=`${u0} 
+                        console.log('Evaluating filter:', { field: "${c0.field}", value: "${c0.value}" });
+                    `,e0.includes(c0.field)){const h0=l0[c0.field]||c0.field;u0=`${u0} 
+                            var ${c0.field} = getCookie("${h0}");
+                            console.log('Cookie value for ${c0.field}:', ${c0.field});
+                            if (!${c0.field} || !${c0.field}.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                console.log('Filter failed: ${c0.field} does not contain "${c0.value}"');
+                                return;
                             }
-                            throw new Error('Failed to fetch IP');
-                        } catch (error) {
-                            console.error('Error fetching IP:', error);
-                            return null;
-                        }
-                    };
-
-                    var userIp = await getUserIp()
-                    if (!userIp?.includes("${l0.value}")) {
-                        return
-                    }
-
-                    
-                `:n0.includes(l0.field)?i0=`${i0} 
-                    function getFirstUTM(param) {
-                        const firstTouchKey = param;
-                        let value = getCookie(firstTouchKey);
-
-                        if (!value) {
-                            const paramValue = getParams(param); // Gets URL parameters
-                            if (paramValue) {
-                                value = paramValue
-                                setCookie(paramValue, value, 365);
+                            console.log('Filter passed: ${c0.field}');
+                        `}else a0.includes(c0.field)?u0=`${u0} 
+                            var ${c0.field} = getParams("${c0.field}");
+                            if (!${c0.field} || !${c0.field}.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
                             }
-                        }
+                        `:n0.includes(c0.field)?u0=`${u0} 
+                            function getFirstUTM(param) {
+                                const firstTouchKey = param;
+                                let value = getCookie(firstTouchKey);
 
-                        return value || null;
-                    }
-                    
-                    let firstUTMParam = getFirstUTM("${l0.field}")
+                                if (!value) {
+                                    const paramValue = getParams(param.replace('first_', ''));
+                                    if (paramValue) {
+                                        value = paramValue;
+                                        setCookie(firstTouchKey, value, 365);
+                                    }
+                                }
 
-                    if (!firstUTMParam?.includes("${l0.value}")) {
-                        return
-                    }
-                                `:o0.includes(l0.field)?i0=`${i0} 
-                    const getUserLocation = async () => {
-                        try {
-                            const response = await fetch('https://ipapi.co/json/');
-                            if (response.ok) {
-                                const data = await response.json();
-                                console.log('Location Data:', data);
-                                return {
-                                    ip: data.ip,
-                                    city: data.city,
-                                    region: data.region,
-                                    country: data.country_name,
-                                    postal: data.postal,
-                                    timezone: data.timezone,
-                                    latitude: data.latitude,
-                                    longitude: data.longitude
-                                };
+                                return value || null;
                             }
-                            throw new Error('Failed to fetch location');
-                        } catch (error) {
-                            console.error('Error fetching location:', error);
-                            return null;
-                        }
-                    };
-                    
-                    const userLocation = await getUserLocation();
-                    console.log('userLocation: ', userLocation);
-                    if (!userLocation["${l0.field}"]?.toLowerCase()?.includes("${l0.value}".toLowerCase())) {
-                        return
-                    }
-                    
-                    
-                `:l0.field=="urlpt_ref"?i0=`${i0} 
-                    var referrer = document.referrer;
-                    if(referrer.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="urlpt_url"?i0=`${i0} 
-                    var fullUrl = window.location.href;
-                    if(!fullUrl.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="urlpt_ref_domain"?i0=`${i0} 
-                    function getReferringDomain() {
-                        const referrer = document.referrer;
-                        if (!referrer) return null;
-                        try {
-                            const url = new URL(referrer);
-                            return url.hostname; // e.g., "example.com"
-                        } catch (error) {
-                            return null; // Invalid URL
-                        }
-                    }
-                        
-                    var refDomain = getReferringDomain()
-                    if(!refDomain.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="urlpt_url_base"?i0=`${i0} 
-                    var fullUrl = window.location.hostname;
-                    if(!fullUrl.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="organic_source"?i0=`${i0} 
-                    var organicSource = trafficData.organicSource;
-                    if(!organicSource.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="traffic_source"?i0=`${i0} 
-                    var trafficSource = trafficData.trafficSource;
-                    if(!trafficSource.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="first_traffic_source"?i0=`${i0} 
-                    var firstTrafficSource = trafficData.firstTrafficSource;
-                    if(!firstTrafficSource.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="user_agent"?i0=`${i0} 
-                    ${deviceInfoScript}
-                    var deviceInfo = getUserDeviceInfo()
-                    if(!deviceInfo?.userAgent?.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="utm_devicemodel"?i0=`${i0} 
-                    ${deviceInfoScript}
-                    var deviceInfo = getUserDeviceInfo()
-                    if(!deviceInfo?.deviceModel?.includes("${l0.value}")){
-                        return
-                    }    
-                `:l0.field=="utm_device"&&(i0=`${i0} 
-                    ${deviceInfoScript}
-                    var deviceInfo = getUserDeviceInfo()
-                    if(!deviceInfo?.utm_device?.includes("${l0.value}")){
-                        return
-                    }    
-                `)}return i0},deviceInfoScript=`
+                            
+                            let firstUTMParam = getFirstUTM("${c0.field}");
+                            if (!firstUTMParam || !firstUTMParam.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:s0.includes(c0.field)?u0=`${u0} 
+                            const getUserIp = async () => {
+                                try {
+                                    const ipData = await fetch('https://api.ipify.org?format=json');
+                                    if (ipData.ok) {
+                                        const data = await ipData.json();
+                                        return data?.ip;
+                                    }
+                                    throw new Error('Failed to fetch IP');
+                                } catch (error) {
+                                    console.error('Error fetching IP:', error);
+                                    return null;
+                                }
+                            };
+
+                            var userIp = await getUserIp();
+                            console.log('IP value:', userIp);
+                            if (!userIp || !userIp.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                console.log('Filter failed: IP does not contain "${c0.value}"');
+                                return;
+                            }
+                            console.log('Filter passed: IP');
+                        `:o0.includes(c0.field)?u0=`${u0} 
+                            const getUserLocation = async () => {
+                                try {
+                                    const response = await fetch('https://ipapi.co/json/');
+                                    if (response.ok) {
+                                        const data = await response.json();
+                                        return {
+                                            ip: data.ip,
+                                            city: data.city,
+                                            region: data.region,
+                                            country: data.country_name,
+                                            postal: data.postal,
+                                            timezone: data.timezone,
+                                            latitude: data.latitude,
+                                            longitude: data.longitude
+                                        };
+                                    }
+                                    throw new Error('Failed to fetch location');
+                                } catch (error) {
+                                    console.error('Error fetching location:', error);
+                                    return null;
+                                }
+                            };
+                            
+                            const userLocation = await getUserLocation();
+                            if (!userLocation || !userLocation["${c0.field}"] || 
+                                !userLocation["${c0.field}"].toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:r0.includes(c0.field)?u0=`${u0} 
+                            var trafficValue = trafficData.${c0.field==="organic_source_str"?"organicSourceStr":c0.field};
+                            if (!trafficValue || !trafficValue.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:i0.includes(c0.field)?u0=`${u0} 
+                            ${deviceInfoScript}
+                            var deviceInfo = getUserDeviceInfo();
+                            var deviceValue = deviceInfo.${c0.field==="utm_device"?"deviceType":c0.field==="utm_devicemodel"?"deviceModel":"userAgent"};
+                            if (!deviceValue || !deviceValue.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:c0.field==="urlpt_ref"?u0=`${u0} 
+                            var referrer = document.referrer;
+                            if (!referrer || !referrer.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:c0.field==="urlpt_url"?u0=`${u0} 
+                            var fullUrl = window.location.href;
+                            if (!fullUrl.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:c0.field==="urlpt_ref_domain"?u0=`${u0} 
+                            function getReferringDomain() {
+                                const referrer = document.referrer;
+                                if (!referrer) return null;
+                                try {
+                                    const url = new URL(referrer);
+                                    return url.hostname;
+                                } catch (error) {
+                                    return null;
+                                }
+                            }
+                            
+                            var refDomain = getReferringDomain();
+                            if (!refDomain || !refDomain.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:c0.field==="urlpt_url_base"?u0=`${u0} 
+                            var urlBase = window.location.hostname + window.location.pathname;
+                            if (!urlBase.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `:c0.field==="urlpt_landing_page_base"?u0=`${u0} 
+                            var landingPageBase = getCookie('urlpt_landing_page');
+                            if (landingPageBase) {
+                                try {
+                                    const url = new URL(landingPageBase);
+                                    var baseUrl = url.hostname + url.pathname;
+                                    if (!baseUrl.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                        return;
+                                    }
+                                } catch (error) {
+                                    return;
+                                }
+                            } else {
+                                return;
+                            }
+                        `:u0=`${u0} 
+                            var ${c0.field} = getCookie("${c0.field}");
+                            if (!${c0.field} || !${c0.field}.toLowerCase().includes("${c0.value}".toLowerCase())) {
+                                return;
+                            }
+                        `}return u0=`${u0} 
+                console.log('All filters passed - campaign will be shown');
+            `,u0},deviceInfoScript=`
     function getUserDeviceInfo() {
         const userAgent = navigator.userAgent;
         const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
