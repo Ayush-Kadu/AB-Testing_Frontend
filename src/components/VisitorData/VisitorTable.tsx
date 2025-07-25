@@ -11,11 +11,15 @@ import {
     TableRow,
     TextField,
     CircularProgress,
-    Tooltip
+    Tooltip,
+    Dialog, DialogTitle, DialogContent, IconButton
 } from "@mui/material";
+import CloseIcon from '@mui/icons-material/Close';
+
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
+import { useTheme } from "../../context/ThemeContext";
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -129,6 +133,9 @@ const VisitorsTable = () => {
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
 
+    const [openModal, setOpenModal] = useState(false);
+    const [selectedVisitorData, setSelectedVisitorData] = useState<VisitorData[]>([]);
+
     useEffect(() => {
         const timer = setTimeout(() => {
             setSearchQuery(tempSearch);
@@ -136,6 +143,7 @@ const VisitorsTable = () => {
         return () => clearTimeout(timer);
     }, [tempSearch]);
 
+    const [fullVisitorMap, setFullVisitorMap] = useState<Map<string, VisitorData[]>>(new Map());
 
     useEffect(() => {
         fetchVisitorData();
@@ -144,15 +152,40 @@ const VisitorsTable = () => {
     const fetchVisitorData = async () => {
         setLoading(true);
         try {
-            const response: any = await apiCall.get("v2/visitors/getvisitor", {
+            // Step 1: Fetch full data only to get total unique visitor count
+            const fullResponse = await apiCall.get("v2/visitors/getvisitor", {
                 params: {
-                    page,
-                    limit: rowsPerPage,
+                    page: 0,
+                    limit: 100000,  // large number to get all visits (may not be efficient for very big data)
                     ...searchQuery
                 }
             });
-            setVisitorData(response.data || []);
-            setTotalRecords(response.total || 0);
+            const fullData = fullResponse.data || [];
+
+            // Group by visitorId to get unique visitors count
+            const visitorIds = new Set(fullData.map((item: { visitorId: any; }) => item.visitorId));
+            const totalUniqueVisitors = visitorIds.size;
+
+            setTotalRecords(totalUniqueVisitors);
+
+            // Step 2: Fetch current page of unique visitors (simulate pagination by unique visitors)
+            // For that, you have to slice unique visitorIds manually and get their first visit or so.
+
+            const groupedVisitorMap = new Map<string, VisitorData[]>();
+            for (const item of fullData) {
+                if (!groupedVisitorMap.has(item.visitorId)) {
+                    groupedVisitorMap.set(item.visitorId, []);
+                }
+                groupedVisitorMap.get(item.visitorId)!.push(item);
+            }
+            const uniqueVisitors = Array.from(groupedVisitorMap.values()).map(group => group[0]);
+
+            // paginate uniqueVisitors manually:
+            const paginatedVisitors = uniqueVisitors.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
+
+            setVisitorData(paginatedVisitors);
+            setFullVisitorMap(groupedVisitorMap);
+
         } catch (error) {
             console.error("Error fetching visitor data:", error);
         } finally {
@@ -165,10 +198,16 @@ const VisitorsTable = () => {
         setTempSearch(prev => ({ ...prev, [field]: value }));
         setPage(0);
     };
+    const { theme } = useTheme();
 
     return (
         <>
-            <Paper sx={{ width: "100%", overflow: "hidden", padding: 2 }}>
+            <Paper sx={{
+                width: "100%", overflow: "hidden", padding: 2,
+                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                color: theme === "dark" ? "#fff" : "#000",
+                boxShadow: "none"
+            }}>
                 {loading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
                         <CircularProgress />
@@ -176,6 +215,11 @@ const VisitorsTable = () => {
                 ) : (
                     <>
                         <TablePagination
+                            sx={{
+                                fontWeight: "bold",
+                                color: theme === "dark" ? "#fff" : "#000",
+                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                            }}
                             rowsPerPageOptions={[10, 25, 50]}
                             component="div"
                             count={totalRecords}
@@ -188,11 +232,22 @@ const VisitorsTable = () => {
                             }}
                         />
                         <TableContainer sx={{ maxHeight: 600 }}>
-                            <Table stickyHeader>
+                            <Table stickyHeader sx={{
+                                '& td, & th': {
+                                    color: theme === "dark" ? "#fff" : "#000",
+                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    borderColor: theme === "dark" ? "#333" : undefined,
+                                },
+                            }}>
                                 <TableHead>
                                     <TableRow>
                                         {columns.map((column) => (
-                                            <TableCell key={column.id} sx={{ fontWeight: "bold", minWidth: column.minWidth }}>
+                                            <TableCell key={column.id} sx={{
+                                                fontWeight: "bold",
+                                                color: theme === "dark" ? "#fff" : "#000",
+                                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                minWidth: column.minWidth
+                                            }}>
                                                 {column.label}
                                                 {column.searchable && (
                                                     <TextField
@@ -201,6 +256,22 @@ const VisitorsTable = () => {
                                                         value={tempSearch[column.id] || ""}
                                                         onChange={(e: any) => handleSearchChange(e, column.id)}
                                                         fullWidth
+                                                        InputProps={{
+                                                            sx: {
+                                                                color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                                '&:before': {
+                                                                    borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                                },
+                                                                '&:after': {
+                                                                    borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                                },
+                                                            },
+                                                        }}
+                                                        InputLabelProps={{
+                                                            sx: {
+                                                                color: theme === "dark" ? "#fff" : "#000", // label color
+                                                            },
+                                                        }}
                                                     />
                                                 )}
                                             </TableCell>
@@ -210,17 +281,34 @@ const VisitorsTable = () => {
                                 <TableBody>
                                     {visitorData.length > 0 ? (
                                         visitorData.map((row, index) => (
-                                            <TableRow hover key={index}>
+
+                                            <TableRow hover key={index} onClick={() => {
+                                                const visitorId = row.visitorId;
+                                                const fullData = fullVisitorMap.get(visitorId) || [];
+                                                setSelectedVisitorData(fullData);
+                                                setOpenModal(true);
+                                            }} style={{ cursor: "pointer" }}>
+
                                                 {columns.map((column) => {
                                                     if (column.id === "srNo") {
                                                         return (
-                                                            <TableCell key={column.id}>
+                                                            <TableCell key={column.id} sx={{
+                                                                fontWeight: "bold",
+                                                                color: theme === "dark" ? "#fff" : "#000",
+                                                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                minWidth: column.minWidth
+                                                            }}>
                                                                 {index + 1 + page * rowsPerPage}.
                                                             </TableCell>
                                                         );
                                                     } else if (column.id === "createdAt") {
                                                         return (
-                                                            <TableCell key={column.id}>
+                                                            <TableCell key={column.id} sx={{
+                                                                fontWeight: "bold",
+                                                                color: theme === "dark" ? "#fff" : "#000",
+                                                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                minWidth: column.minWidth
+                                                            }}>
                                                                 {row.createdAt ? (
                                                                     <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
                                                                         <span>
@@ -232,7 +320,11 @@ const VisitorsTable = () => {
                                                         );
                                                     } else {
                                                         return (
-                                                            <TableCell key={column.id}>
+                                                            <TableCell key={column.id} sx={{
+                                                                color: theme === "dark" ? "#fff" : "#000",
+                                                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                minWidth: column.minWidth
+                                                            }}>
                                                                 {row[column.id as keyof VisitorData] || "N/A"}
                                                             </TableCell>
                                                         );
@@ -242,7 +334,11 @@ const VisitorsTable = () => {
                                         ))
                                     ) : (
                                         <TableRow>
-                                            <TableCell colSpan={columns.length} align="center">
+                                            <TableCell colSpan={columns.length} align="center" sx={{
+                                                fontWeight: "bold",
+                                                color: theme === "dark" ? "#fff" : "#000",
+                                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                            }}>
                                                 No visitor data found
                                             </TableCell>
                                         </TableRow>
@@ -261,10 +357,89 @@ const VisitorsTable = () => {
                                 setRowsPerPage(parseInt(e.target.value, 10));
                                 setPage(0);
                             }}
+                            sx={{
+                                fontWeight: "bold",
+                                color: theme === "dark" ? "#fff" : "#000",
+                                backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                            }}
                         />
                     </>
                 )}
             </Paper>
+
+            <Dialog
+                open={openModal}
+                onClose={() => setOpenModal(false)}
+                fullWidth
+                maxWidth="xl"
+                sx={{
+                    zIndex: 100000,
+                    '& .MuiDialog-paper': {
+                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                        color: theme === "dark" ? "#fff" : "#000"
+                    }
+                }}
+            ><DialogTitle
+                sx={{
+                    backgroundColor: theme === "dark" ? "#1A1A1A" : "#f5f5f5",
+                    color: theme === "dark" ? "#fff" : "#000",
+                    fontWeight: "bold",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    paddingRight: 2
+                }}
+            >
+                    All Visits for Visitor ID: {selectedVisitorData[0]?.visitorId}
+                    <IconButton
+                        onClick={() => setOpenModal(false)}
+                        sx={{
+                            color: theme === "dark" ? "#fff" : "#000"
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+                </DialogTitle>
+
+
+                <DialogContent
+                    sx={{
+                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                        color: theme === "dark" ? "#fff" : "#000",
+                    }}
+                >
+                    <Table size="small" sx={{
+                        '& td, & th': {
+                            borderColor: theme === "dark" ? "#333" : "#ddd",
+                            color: theme === "dark" ? "#fff" : "#000",
+                            backgroundColor: theme === "dark" ? "#101828" : "#fff"
+                        }
+                    }}>
+                        <TableHead>
+                            <TableRow>
+                                {columns.map(col => (
+                                    <TableCell key={col.id} sx={{ fontWeight: "bold" }}>
+                                        {col.label}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {selectedVisitorData.map((visit, idx) => (
+                                <TableRow key={idx}>
+                                    {columns.map(col => (
+                                        <TableCell key={col.id}>
+                                            {col.id === "srNo"
+                                                ? idx + 1
+                                                : visit[col.id as keyof VisitorData] || "N/A"}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </DialogContent>
+            </Dialog>
         </>
     );
 };
