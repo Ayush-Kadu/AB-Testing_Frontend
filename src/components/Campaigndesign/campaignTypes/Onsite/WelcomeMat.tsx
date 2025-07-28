@@ -77,6 +77,8 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             const contentElement = document.createElement("p");
             const emailInput = document.createElement("input");
             const subscribeButton = document.createElement("button");
+
+            // here we add the code for console 
             
             popup.style.position = "fixed";
             popup.style.top = "7%";
