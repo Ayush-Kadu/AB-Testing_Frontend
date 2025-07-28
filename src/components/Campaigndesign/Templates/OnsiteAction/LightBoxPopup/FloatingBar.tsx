@@ -103,7 +103,66 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
         const scriptData = `
             (function () {
                 var popUpShown = false;
+                var sessionShown = false;
+                
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                    }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
+                
+                console.log('🔧 Floating Bar (Template Builder): Script initialized');
+                console.log('🔧 Floating Bar (Template Builder): visitorId =', visitorId);
+                console.log('🔧 Floating Bar (Template Builder): visitId =', visitId);
+                
+                async function postData(endpoint, body) {
+                    try {
+                        console.log('📡 API Call:', endpoint, body);
+                        const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        const data = await response.json();
+                        console.log('✅ API Response:', endpoint, data);
+                        return data;
+                    } catch (error) {
+                        console.error('❌ API Error:', endpoint, error);
+                        throw error;
+                    }
+                }
+                
                 function main() {
+                    console.log('🚀 Floating Bar (Template Builder): main() called');
+                    if (popUpShown) {
+                        console.log('⚠️ Floating Bar (Template Builder): Popup already shown, returning');
+                        return;
+                    }
+                    console.log('✅ Floating Bar (Template Builder): Setting popUpShown = true');
+                    popUpShown = true;
+                    
+                    // Track popup appearance only once per session
+                    if (!sessionShown) {
+                        console.log('📊 Floating Bar (Template Builder): Tracking appearance');
+                        postData('increase-appear', {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            visitorId, 
+                            visitId
+                        });
+                        sessionShown = true;
+                        console.log('✅ Floating Bar (Template Builder): Appearance tracked successfully');
+                    }
+                    
                     document.body.style.overflow = 'auto';
                     const bar = document.createElement('div');
                     bar.setAttribute('data-newsletter-bar', 'true');
@@ -166,57 +225,89 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     ctaBtn.onmouseover = () => { ctaBtn.style.backgroundColor = '#2563EB'; };
                     ctaBtn.onmouseout = () => { ctaBtn.style.backgroundColor = '#3B82F6'; };
 
-                    ctaBtn.onclick = () => {
+                    // Add click tracking to CTA button
+                    ctaBtn.addEventListener('click', async () => {
                         const email = emailInput.value;
-                        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                            bar.remove();
-                            console.log('Subscribed with:', email);
-                        } else {
-                            emailInput.style.borderColor = '#EF4444';
-                            emailInput.placeholder = 'Valid email required';
+                        if (!email) {
+                            alert('Please enter your email address.');
+                            return;
                         }
-                    };
+                        
+                        console.log('📊 Floating Bar (Template Builder): Tracking CTA button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Floating Bar (Template Builder): CTA button tracked successfully');
 
-                    // Continue Link
-                    const continueLink = document.createElement('div');
-                    continueLink.textContent = '${content.linkText}';
-                    continueLink.style.fontSize = '0.875rem';
-                    continueLink.style.color = '${styles.linkText.color}';
-                    continueLink.style.textDecoration = 'underline';
-                    continueLink.style.cursor = 'pointer';
-                    continueLink.style.marginLeft = '0.5rem';
+                        // Store email submission
+                        try {
+                            console.log('📧 Floating Bar (Template Builder): Storing email submission -', email);
+                            await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ 
+                                    email, 
+                                    clientId: '{{USER_ID}}',
+                                    visitorId,
+                                    visitId,
+                                    campaignId: '{{CAMPAIGN_ID}}'
+                                })
+                            });
+                            console.log("✅ Floating Bar (Template Builder): Content unlocked for:", email);
+                        } catch (error) {
+                            console.error("❌ Floating Bar (Template Builder): Error storing email submission:", error);
+                        }
+                        
+                        bar.remove();
+                        console.log('Subscribed with:', email);
+                    });
 
-                    // Close Button
-                    const closeBtn = document.createElement('div');
-                    closeBtn.innerHTML = '×';
-                    closeBtn.style.fontSize = '1rem';
+                    // Close button
+                    const closeBtn = document.createElement('button');
+                    closeBtn.textContent = '${content.linkText}';
+                    closeBtn.style.backgroundColor = 'transparent';
+                    closeBtn.style.color = '${styles.linkText.color}';
+                    closeBtn.style.fontSize = '0.875rem';
+                    closeBtn.style.fontWeight = '400';
+                    closeBtn.style.padding = '0.5rem 1rem';
+                    closeBtn.style.border = 'none';
                     closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.color = '#6B7280';
-                    closeBtn.style.marginLeft = '0.5rem';
-
-                    closeBtn.onclick = () => { bar.remove(); };
-                    continueLink.onclick = closeBtn.onclick;
+                    closeBtn.style.textDecoration = 'underline';
+                    
+                    // Add click tracking to close button
+                    closeBtn.addEventListener('click', async () => {
+                        console.log('📊 Floating Bar (Template Builder): Tracking close button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: closeBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Floating Bar (Template Builder): Close button tracked successfully');
+                        
+                        bar.remove();
+                    });
 
                     // Assemble newsletter bar
                     container.appendChild(headline);
                     container.appendChild(emailInput);
                     container.appendChild(ctaBtn);
-                    container.appendChild(continueLink);
                     container.appendChild(closeBtn);
                     bar.appendChild(container);
                     document.body.appendChild(bar);
-                    popUpShown = true;
                 }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function () {
-                        ${trigger}
-                    });
-                } else {
-                    ${trigger}
-                }
+                
+                ${trigger}
             })();
         `;
+
         return scriptData;
     };
 

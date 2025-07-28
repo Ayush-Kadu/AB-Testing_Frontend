@@ -101,7 +101,66 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
         const scriptData = `
             (function () {
                 var popUpShown = false;
+                var sessionShown = false;
+                
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                    }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
+                
+                console.log('🔧 Content Unlock (Template Builder): Script initialized');
+                console.log('🔧 Content Unlock (Template Builder): visitorId =', visitorId);
+                console.log('🔧 Content Unlock (Template Builder): visitId =', visitId);
+                
+                async function postData(endpoint, body) {
+                    try {
+                        console.log('📡 API Call:', endpoint, body);
+                        const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        const data = await response.json();
+                        console.log('✅ API Response:', endpoint, data);
+                        return data;
+                    } catch (error) {
+                        console.error('❌ API Error:', endpoint, error);
+                        throw error;
+                    }
+                }
+                
                 function main() {
+                    console.log('🚀 Content Unlock (Template Builder): main() called');
+                    if (popUpShown) {
+                        console.log('⚠️ Content Unlock (Template Builder): Popup already shown, returning');
+                        return;
+                    }
+                    console.log('✅ Content Unlock (Template Builder): Setting popUpShown = true');
+                    popUpShown = true;
+                    
+                    // Track popup appearance only once per session
+                    if (!sessionShown) {
+                        console.log('📊 Content Unlock (Template Builder): Tracking appearance');
+                        postData('increase-appear', {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            visitorId, 
+                            visitId
+                        });
+                        sessionShown = true;
+                        console.log('✅ Content Unlock (Template Builder): Appearance tracked successfully');
+                    }
+                    
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-content-unlock', 'true');
@@ -179,66 +238,95 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         ctaBtn.style.transform = 'scale(1)'; 
                         ctaBtn.style.boxShadow = 'none';
                     };
-
-                    ctaBtn.onclick = () => {
+                    
+                    // Add click tracking to CTA button
+                    ctaBtn.addEventListener('click', async () => {
                         const email = emailInput.value;
-                        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                            document.body.style.overflow = '';
-                            overlay.remove();
-                            // Simulate content unlock (e.g., redirect or reveal content)
-                            console.log('Content unlocked for:', email);
-                        } else {
-                            emailInput.style.borderColor = '#FF2E63';
-                            emailInput.placeholder = 'Please enter a valid email';
+                        if (!email) {
+                            alert('Please enter your email address.');
+                            return;
                         }
-                    };
+                        
+                        console.log('📊 Content Unlock (Template Builder): Tracking CTA button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Content Unlock (Template Builder): CTA button tracked successfully');
 
-                    // Continue Link
-                    const continueLink = document.createElement('div');
-                    continueLink.textContent = '${content.linkText}';
-                    continueLink.style.fontSize = '1rem';
-                    continueLink.style.fontWeight = 'normal';
-                    continueLink.style.color = '${styles.linkText.color}';
-                    continueLink.style.textDecoration = 'underline';
-                    continueLink.style.cursor = 'pointer';
-
-                    // Close Button
-                    const closeBtn = document.createElement('div');
-                    closeBtn.innerHTML = '×';
-                    closeBtn.style.position = 'absolute';
-                    closeBtn.style.top = '1rem';
-                    closeBtn.style.right = '1rem';
-                    closeBtn.style.fontSize = '1.5rem';
-                    closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.color = '#00F5FF';
-
-                    closeBtn.onclick = () => {
+                        // Store email submission
+                        try {
+                            console.log('📧 Content Unlock (Template Builder): Storing email submission -', email);
+                            await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ 
+                                    email, 
+                                    clientId: '{{USER_ID}}',
+                                    visitorId,
+                                    visitId,
+                                    campaignId: '{{CAMPAIGN_ID}}'
+                                })
+                            });
+                            console.log("✅ Content Unlock (Template Builder): Content unlocked for:", email);
+                        } catch (error) {
+                            console.error("❌ Content Unlock (Template Builder): Error storing email submission:", error);
+                        }
+                        
+                        // Simulate content unlock (e.g., redirect or reveal content)
+                        console.log('Content unlocked for:', email);
                         document.body.style.overflow = '';
                         overlay.remove();
-                    };
-                    continueLink.onclick = closeBtn.onclick;
+                        popUpShown = false;
+                    });
+
+                    // Skip link
+                    const skipLink = document.createElement('div');
+                    skipLink.textContent = '${content.linkText}';
+                    skipLink.style.color = '${styles.linkText.color}';
+                    skipLink.style.fontSize = '1rem';
+                    skipLink.style.fontWeight = 'normal';
+                    skipLink.style.cursor = 'pointer';
+                    skipLink.style.textDecoration = 'underline';
+                    skipLink.onmouseover = () => { skipLink.style.opacity = '0.7'; };
+                    skipLink.onmouseout = () => { skipLink.style.opacity = '1'; };
+                    
+                    // Add click tracking to skip link
+                    skipLink.addEventListener('click', async () => {
+                        console.log('📊 Content Unlock (Template Builder): Tracking skip link click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: skipLink.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Content Unlock (Template Builder): Skip link tracked successfully');
+                        
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        popUpShown = false;
+                    });
 
                     // Assemble content unlock
-                    container.appendChild(closeBtn);
                     container.appendChild(headline);
                     container.appendChild(subtext);
                     container.appendChild(emailInput);
                     container.appendChild(ctaBtn);
-                    container.appendChild(continueLink);
+                    container.appendChild(skipLink);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                    contentUnlockShown = true;
                 }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function () {
-                        ${trigger}
-                    });
-                } else {
-                    ${trigger}
-                }
+                
+                ${trigger}
             })();
         `;
+
         return scriptData;
     };
 

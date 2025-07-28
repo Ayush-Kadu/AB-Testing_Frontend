@@ -10853,7 +10853,66 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
         `};return jsxRuntimeExports.jsxs("div",{className:"flex flex-col md:flex-row w-full min-h-screen bg-gray-100",children:[jsxRuntimeExports.jsx("div",{className:"w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200",children:jsxRuntimeExports.jsxs("div",{className:"relative bg-gray-800 rounded-lg shadow-lg p-12 w-full max-w-lg text-center",children:[jsxRuntimeExports.jsx("div",{className:"absolute inset-0 bg-gradient-to-br from-cyan-500 to-pink-500 opacity-20 rounded-lg pointer-events-none"}),jsxRuntimeExports.jsx("div",{className:`w-full ${i0.heading.fontSize} ${i0.heading.fontFamily} mb-6 leading-tight whitespace-pre-wrap cursor-pointer ${a0==="heading"?"ring-2 ring-cyan-500":""}`,style:{color:i0.heading.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("heading"),children:o0.heading}),jsxRuntimeExports.jsx("div",{className:`w-full ${i0.subheading.fontSize} ${i0.subheading.fontFamily} mb-8 cursor-pointer ${a0==="subheading"?"ring-2 ring-cyan-500":""}`,style:{color:i0.subheading.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("subheading"),children:o0.subheading}),jsxRuntimeExports.jsx("input",{type:"email",placeholder:"Enter your email",className:"w-full p-3 mb-6 border border-cyan-500 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500",disabled:!0}),jsxRuntimeExports.jsx("button",{className:`w-full bg-gradient-to-r from-cyan-500 to-pink-500 ${i0.buttonText.fontSize} ${i0.buttonText.fontFamily} py-4 px-8 rounded-full mb-6 hover:from-cyan-600 hover:to-pink-600 transition cursor-pointer ${a0==="buttonText"?"ring-2 ring-cyan-500":""}`,style:{color:i0.buttonText.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("buttonText"),children:o0.buttonText}),jsxRuntimeExports.jsx("div",{className:`w-full ${i0.linkText.fontSize} ${i0.linkText.fontFamily} cursor-pointer hover:underline ${a0==="linkText"?"ring-2 ring-cyan-500":""}`,style:{color:i0.linkText.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("linkText"),children:o0.linkText})]})}),jsxRuntimeExports.jsx("div",{className:"w-full md:w-1/2 p-4 bg-white overflow-y-auto",children:jsxRuntimeExports.jsx(EditorPanel,{selectedElement:a0,content:o0,styles:i0,fontSizeOptions:l0,fontFamilyOptions:u0,onContentChange:c0,onStyleChange:h0})})]})}),NewsletterBar=reactExports.forwardRef(({currentTemplate:t0},e0)=>{const[a0,n0]=reactExports.useState(null),[o0,r0]=reactExports.useState({heading:"Join Our Newsletter!",subheading:"",buttonText:"Subscribe",linkText:"No thanks"}),[i0,s0]=reactExports.useState({heading:{color:"#1F2937",fontSize:"text-base",fontFamily:"font-semibold"},subheading:{color:"#4B5563",fontSize:"text-sm",fontFamily:"font-normal"},buttonText:{color:"#FFFFFF",fontSize:"text-sm",fontFamily:"font-semibold"},linkText:{color:"#6B7280",fontSize:"text-sm",fontFamily:"font-normal"}}),l0=[{label:"Extra Small",value:"text-xs"},{label:"Small",value:"text-sm"},{label:"Base",value:"text-base"},{label:"Large",value:"text-lg"},{label:"Extra Large",value:"text-xl"},{label:"2XL",value:"text-2xl"},{label:"3XL",value:"text-3xl"},{label:"4XL",value:"text-4xl"}],u0=[{label:"Normal",value:"font-normal"},{label:"Medium",value:"font-medium"},{label:"Semi Bold",value:"font-semibold"},{label:"Bold",value:"font-bold"},{label:"Extra Bold",value:"font-extrabold"}];reactExports.useEffect(()=>{t0.hasContent&&(t0.content&&r0(t0.content),t0.styles&&s0(t0.styles))},[]),reactExports.useImperativeHandle(e0,()=>({getData:()=>({content:o0,styles:i0,popUpContent:S0()})}));const d0=g0=>p0=>{p0.stopPropagation(),console.log("Selected element:",g0),n0(g0)},c0=(g0,p0)=>{r0(A0=>({...A0,[g0]:p0}))},h0=(g0,p0,A0)=>{s0(C0=>({...C0,[g0]:{...C0[g0],[p0]:A0}}))},S0=()=>{const g0=getTrigger(t0);return`
             (function () {
                 var popUpShown = false;
+                var sessionShown = false;
+                
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                    }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
+                
+                console.log('🔧 Floating Bar (Template Builder): Script initialized');
+                console.log('🔧 Floating Bar (Template Builder): visitorId =', visitorId);
+                console.log('🔧 Floating Bar (Template Builder): visitId =', visitId);
+                
+                async function postData(endpoint, body) {
+                    try {
+                        console.log('📡 API Call:', endpoint, body);
+                        const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        const data = await response.json();
+                        console.log('✅ API Response:', endpoint, data);
+                        return data;
+                    } catch (error) {
+                        console.error('❌ API Error:', endpoint, error);
+                        throw error;
+                    }
+                }
+                
                 function main() {
+                    console.log('🚀 Floating Bar (Template Builder): main() called');
+                    if (popUpShown) {
+                        console.log('⚠️ Floating Bar (Template Builder): Popup already shown, returning');
+                        return;
+                    }
+                    console.log('✅ Floating Bar (Template Builder): Setting popUpShown = true');
+                    popUpShown = true;
+                    
+                    // Track popup appearance only once per session
+                    if (!sessionShown) {
+                        console.log('📊 Floating Bar (Template Builder): Tracking appearance');
+                        postData('increase-appear', {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            visitorId, 
+                            visitId
+                        });
+                        sessionShown = true;
+                        console.log('✅ Floating Bar (Template Builder): Appearance tracked successfully');
+                    }
+                    
                     document.body.style.overflow = 'auto';
                     const bar = document.createElement('div');
                     bar.setAttribute('data-newsletter-bar', 'true');
@@ -10916,55 +10975,86 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     ctaBtn.onmouseover = () => { ctaBtn.style.backgroundColor = '#2563EB'; };
                     ctaBtn.onmouseout = () => { ctaBtn.style.backgroundColor = '#3B82F6'; };
 
-                    ctaBtn.onclick = () => {
+                    // Add click tracking to CTA button
+                    ctaBtn.addEventListener('click', async () => {
                         const email = emailInput.value;
-                        if (/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) {
-                            bar.remove();
-                            console.log('Subscribed with:', email);
-                        } else {
-                            emailInput.style.borderColor = '#EF4444';
-                            emailInput.placeholder = 'Valid email required';
+                        if (!email) {
+                            alert('Please enter your email address.');
+                            return;
                         }
-                    };
+                        
+                        console.log('📊 Floating Bar (Template Builder): Tracking CTA button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Floating Bar (Template Builder): CTA button tracked successfully');
 
-                    // Continue Link
-                    const continueLink = document.createElement('div');
-                    continueLink.textContent = '${o0.linkText}';
-                    continueLink.style.fontSize = '0.875rem';
-                    continueLink.style.color = '${i0.linkText.color}';
-                    continueLink.style.textDecoration = 'underline';
-                    continueLink.style.cursor = 'pointer';
-                    continueLink.style.marginLeft = '0.5rem';
+                        // Store email submission
+                        try {
+                            console.log('📧 Floating Bar (Template Builder): Storing email submission -', email);
+                            await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ 
+                                    email, 
+                                    clientId: '{{USER_ID}}',
+                                    visitorId,
+                                    visitId,
+                                    campaignId: '{{CAMPAIGN_ID}}'
+                                })
+                            });
+                            console.log("✅ Floating Bar (Template Builder): Content unlocked for:", email);
+                        } catch (error) {
+                            console.error("❌ Floating Bar (Template Builder): Error storing email submission:", error);
+                        }
+                        
+                        bar.remove();
+                        console.log('Subscribed with:', email);
+                    });
 
-                    // Close Button
-                    const closeBtn = document.createElement('div');
-                    closeBtn.innerHTML = '×';
-                    closeBtn.style.fontSize = '1rem';
+                    // Close button
+                    const closeBtn = document.createElement('button');
+                    closeBtn.textContent = '${o0.linkText}';
+                    closeBtn.style.backgroundColor = 'transparent';
+                    closeBtn.style.color = '${i0.linkText.color}';
+                    closeBtn.style.fontSize = '0.875rem';
+                    closeBtn.style.fontWeight = '400';
+                    closeBtn.style.padding = '0.5rem 1rem';
+                    closeBtn.style.border = 'none';
                     closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.color = '#6B7280';
-                    closeBtn.style.marginLeft = '0.5rem';
-
-                    closeBtn.onclick = () => { bar.remove(); };
-                    continueLink.onclick = closeBtn.onclick;
+                    closeBtn.style.textDecoration = 'underline';
+                    
+                    // Add click tracking to close button
+                    closeBtn.addEventListener('click', async () => {
+                        console.log('📊 Floating Bar (Template Builder): Tracking close button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: closeBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Floating Bar (Template Builder): Close button tracked successfully');
+                        
+                        bar.remove();
+                    });
 
                     // Assemble newsletter bar
                     container.appendChild(headline);
                     container.appendChild(emailInput);
                     container.appendChild(ctaBtn);
-                    container.appendChild(continueLink);
                     container.appendChild(closeBtn);
                     bar.appendChild(container);
                     document.body.appendChild(bar);
-                    popUpShown = true;
                 }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function () {
-                        ${g0}
-                    });
-                } else {
-                    ${g0}
-                }
+                
+                ${g0}
             })();
         `};return jsxRuntimeExports.jsxs("div",{className:"flex flex-col md:flex-row w-full min-h-screen bg-gray-100",children:[jsxRuntimeExports.jsx(WireFrame,{children:jsxRuntimeExports.jsx("div",{className:"w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200",children:jsxRuntimeExports.jsxs("div",{className:"w-full max-w-md bg-white p-3 flex items-center justify-center gap-3 shadow-lg flex-wrap",children:[jsxRuntimeExports.jsx("div",{className:`flex-shrink-0 ${i0.heading.fontSize} ${i0.heading.fontFamily} whitespace-pre-wrap cursor-pointer ${a0==="heading"?"ring-2 ring-blue-500":""}`,style:{color:i0.heading.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("heading"),children:o0.heading}),jsxRuntimeExports.jsx("input",{type:"email",placeholder:"Your email",className:"p-2 border border-gray-300 rounded bg-gray-50 text-sm max-w-[180px] w-full focus:outline-none focus:ring-2 focus:ring-blue-500",disabled:!0}),jsxRuntimeExports.jsx("button",{className:`bg-blue-500 ${i0.buttonText.fontSize} ${i0.buttonText.fontFamily} py-2 px-4 rounded hover:bg-blue-600 transition cursor-pointer ${a0==="buttonText"?"ring-2 ring-blue-500":""}`,style:{color:i0.buttonText.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("buttonText"),children:o0.buttonText}),jsxRuntimeExports.jsx("div",{className:`ml-2 ${i0.linkText.fontSize} ${i0.linkText.fontFamily} cursor-pointer hover:underline ${a0==="linkText"?"ring-2 ring-blue-500":""}`,style:{color:i0.linkText.color,pointerEvents:"auto",position:"relative",zIndex:10},onClick:d0("linkText"),children:o0.linkText}),jsxRuntimeExports.jsx("div",{className:"ml-2 text-gray-500 cursor-pointer",style:{pointerEvents:"auto",position:"relative",zIndex:10},onClick:()=>console.log("Close clicked"),children:"×"})]})})}),jsxRuntimeExports.jsx("div",{className:"w-full md:w-1/3 p-4 bg-white overflow-y-auto",children:jsxRuntimeExports.jsx(EditorPanel,{selectedElement:a0,content:o0,styles:i0,fontSizeOptions:l0,fontFamilyOptions:u0,onContentChange:c0,onStyleChange:h0})})]})}),CountdownTimer=reactExports.forwardRef(({currentTemplate:t0},e0)=>{const[a0,n0]=reactExports.useState(null),[o0,r0]=reactExports.useState({heading:"Limited Time Offer",subheading:"This special offer expires soon. Don’t miss out!",buttonText:"Claim Now"}),[i0,s0]=reactExports.useState({heading:{color:"#FFFFFF",fontSize:"text-3xl",fontFamily:"font-bold"},subheading:{color:"#FFFFFF",fontSize:"text-lg",fontFamily:"font-normal"},buttonText:{color:"#FFFFFF",fontSize:"text-lg",fontFamily:"font-semibold"}}),l0=()=>{if(!(t0!=null&&t0.updatedAt)||!(t0!=null&&t0.timerTime))return 600;const B0=new Date(t0.updatedAt).getTime(),f0=t0.timerTime*3600,v0=B0+f0*1e3,U0=Date.now(),b0=Math.floor((v0-U0)/1e3);return b0>0?b0:0},[u0,d0]=reactExports.useState(l0()),c0=[{label:"Extra Small",value:"text-xs"},{label:"Small",value:"text-sm"},{label:"Base",value:"text-base"},{label:"Large",value:"text-lg"},{label:"Extra Large",value:"text-xl"},{label:"2XL",value:"text-2xl"},{label:"3XL",value:"text-3xl"},{label:"4XL",value:"text-4xl"}],h0=[{label:"Normal",value:"font-normal"},{label:"Medium",value:"font-medium"},{label:"Semi Bold",value:"font-semibold"},{label:"Bold",value:"font-bold"},{label:"Extra Bold",value:"font-extrabold"}];reactExports.useEffect(()=>{t0!=null&&t0.hasContent&&(t0.content&&(console.log("currentTemplate: ",t0),r0(t0.content)),t0.styles&&s0(t0.styles)),d0(l0())},[t0]),reactExports.useEffect(()=>{const B0=setInterval(()=>{d0(f0=>f0>0?f0-1:0)},1e3);return()=>clearInterval(B0)},[]);const S0=B0=>{const f0=Math.floor(B0/86400),v0=Math.floor(B0%(3600*24)/3600),U0=Math.floor(B0%3600/60),b0=B0%60;return{days:f0.toString().padStart(2,"0"),hours:v0.toString().padStart(2,"0"),minutes:U0.toString().padStart(2,"0"),seconds:b0.toString().padStart(2,"0")}},{days:g0,hours:p0,minutes:A0,seconds:C0}=S0(u0);reactExports.useImperativeHandle(e0,()=>({getData:()=>({content:o0,styles:i0,popUpContent:T0()})}));const y0=B0=>f0=>{f0.stopPropagation(),n0(B0)},E0=(B0,f0)=>{r0(v0=>({...v0,[B0]:f0}))},M0=(B0,f0,v0)=>{s0(U0=>({...U0,[B0]:{...U0[B0],[f0]:v0}}))},T0=()=>{const B0=getTrigger(t0);return`
         (function () {
