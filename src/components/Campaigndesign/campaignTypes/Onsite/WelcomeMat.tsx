@@ -1,6 +1,5 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
-import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
 const baseURL = 'https://urlptapi.technians.in';
 
@@ -198,20 +197,70 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     if (triggerData.triggerType === "Time On Page") {
         console.log('🔧 Welcome Mat: Using TimeOnPage trigger');
         popUpData = `${popUpData}
-    ${TimeOnPage(triggerData.timeOnPage)}
-    `;
+        setTimeout(() => {
+            console.log('🔧 Welcome Mat: TimeOnPage trigger - calling showPopup()');
+            showPopup();
+        }, Number("${triggerData.timeOnPage}") * 1000);
+        });
+        `;
     }else if (triggerData.triggerType === "scroll") {
         console.log('🔧 Welcome Mat: Using Scroll trigger');
         popUpData = `${popUpData}
-        ${Scroll(triggerData.scrollPercentage)}`;
+        window.addEventListener("scroll", () => {
+            if (popUpShown) return;
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${triggerData.scrollPercentage}) {
+                console.log('🔧 Welcome Mat: Scroll trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `;
     }else if (triggerData.triggerType === "Exit intent") {
         console.log('🔧 Welcome Mat: Using ExitIntent trigger');
         popUpData = `${popUpData}
-        ${ExitIntent()}`;
+        document.addEventListener("mouseout", function (evt) {
+            if (popUpShown) return;
+            if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                console.log('🔧 Welcome Mat: ExitIntent trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `;
     }else if (triggerData.triggerType === "Date And Time") {
         console.log('🔧 Welcome Mat: Using DateAndTime trigger');
         popUpData = `${popUpData}
-        ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
+        function checkTimeForPopup() {
+            const startTime = new Date("${triggerData.startDate}").getTime();
+            const endTime = new Date("${triggerData.endDate}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        console.log('🔧 Welcome Mat: DateAndTime trigger - calling showPopup()');
+                        showPopup();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+        });
+        `;
     }else {
         console.log('🔧 Welcome Mat: Using default trigger (showPopup immediately)');
         popUpData = `${popUpData}

@@ -7379,11 +7379,61 @@ to {
            
         }
     `;return console.log("🔧 Content Unlock: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Content Unlock: Using TimeOnPage trigger"),s0=`${s0}
-    ${TimeOnPage(a0.timeOnPage)}
-    `):a0.triggerType==="scroll"?(console.log("🔧 Content Unlock: Using Scroll trigger"),s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Content Unlock: Using ExitIntent trigger"),s0=`${s0}
-        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Content Unlock: Using DateAndTime trigger"),s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Content Unlock: Using default trigger (showPopup immediately)"),s0=`${s0}
+        setTimeout(() => {
+            console.log('🔧 Content Unlock: TimeOnPage trigger - calling showPopup()');
+            showPopup();
+        }, Number("${a0.timeOnPage}") * 1000);
+        });
+        `):a0.triggerType==="scroll"?(console.log("🔧 Content Unlock: Using Scroll trigger"),s0=`${s0}
+        window.addEventListener("scroll", () => {
+            if (popUpShown) return;
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${a0.scrollPercentage}) {
+                console.log('🔧 Content Unlock: Scroll trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Exit intent"?(console.log("🔧 Content Unlock: Using ExitIntent trigger"),s0=`${s0}
+        document.addEventListener("mouseout", function (evt) {
+            if (popUpShown) return;
+            if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                console.log('🔧 Content Unlock: ExitIntent trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Date And Time"?(console.log("🔧 Content Unlock: Using DateAndTime trigger"),s0=`${s0}
+        function checkTimeForPopup() {
+            const startTime = new Date("${a0.startDate}").getTime();
+            const endTime = new Date("${a0.endDate}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        console.log('🔧 Content Unlock: DateAndTime trigger - calling showPopup()');
+                        showPopup();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+        });
+        `):(console.log("🔧 Content Unlock: Using default trigger (showPopup immediately)"),s0=`${s0}
             console.log('🔧 Content Unlock: Default trigger - calling showPopup()');
             showPopup()
          }
@@ -7823,11 +7873,61 @@ to {
             };        
         }
     `;return console.log("🔧 Countdown Timer: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Countdown Timer: Using TimeOnPage trigger"),s0=`${s0}
-    ${TimeOnPage(a0.timeOnPage)}
-    `):a0.triggerType==="scroll"?(console.log("🔧 Countdown Timer: Using Scroll trigger"),s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Countdown Timer: Using ExitIntent trigger"),s0=`${s0}
-        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Countdown Timer: Using DateAndTime trigger"),s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Countdown Timer: Using default trigger (showPopup immediately)"),s0=`${s0}
+        setTimeout(() => {
+            console.log('🔧 Countdown Timer: TimeOnPage trigger - calling showPopup()');
+            showPopup();
+        }, Number("${a0.timeOnPage}") * 1000);
+        });
+        `):a0.triggerType==="scroll"?(console.log("🔧 Countdown Timer: Using Scroll trigger"),s0=`${s0}
+        window.addEventListener("scroll", () => {
+            if (popUpShown) return;
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${a0.scrollPercentage}) {
+                console.log('🔧 Countdown Timer: Scroll trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Exit intent"?(console.log("🔧 Countdown Timer: Using ExitIntent trigger"),s0=`${s0}
+        document.addEventListener("mouseout", function (evt) {
+            if (popUpShown) return;
+            if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                console.log('🔧 Countdown Timer: ExitIntent trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Date And Time"?(console.log("🔧 Countdown Timer: Using DateAndTime trigger"),s0=`${s0}
+        function checkTimeForPopup() {
+            const startTime = new Date("${a0.startDate}").getTime();
+            const endTime = new Date("${a0.endDate}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        console.log('🔧 Countdown Timer: DateAndTime trigger - calling showPopup()');
+                        showPopup();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+        });
+        `):(console.log("🔧 Countdown Timer: Using default trigger (showPopup immediately)"),s0=`${s0}
             console.log('🔧 Countdown Timer: Default trigger - calling showPopup()');
             showPopup()
          }
@@ -8031,11 +8131,61 @@ to {
             document.body.appendChild(popup);
         }
     `;return console.log("🔧 Floating Bar: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Floating Bar: Using TimeOnPage trigger"),s0=`${s0}
-    ${TimeOnPage(a0.timeOnPage)}
-    `):a0.triggerType==="scroll"?(console.log("🔧 Floating Bar: Using Scroll trigger"),s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Floating Bar: Using ExitIntent trigger"),s0=`${s0}
-        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Floating Bar: Using DateAndTime trigger"),s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Floating Bar: Using default trigger (showPopup immediately)"),s0=`${s0}
+        setTimeout(() => {
+            console.log('🔧 Floating Bar: TimeOnPage trigger - calling showPopup()');
+            showPopup();
+        }, Number("${a0.timeOnPage}") * 1000);
+        });
+        `):a0.triggerType==="scroll"?(console.log("🔧 Floating Bar: Using Scroll trigger"),s0=`${s0}
+        window.addEventListener("scroll", () => {
+            if (popUpShown) return;
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${a0.scrollPercentage}) {
+                console.log('🔧 Floating Bar: Scroll trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Exit intent"?(console.log("🔧 Floating Bar: Using ExitIntent trigger"),s0=`${s0}
+        document.addEventListener("mouseout", function (evt) {
+            if (popUpShown) return;
+            if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                console.log('🔧 Floating Bar: ExitIntent trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Date And Time"?(console.log("🔧 Floating Bar: Using DateAndTime trigger"),s0=`${s0}
+        function checkTimeForPopup() {
+            const startTime = new Date("${a0.startDate}").getTime();
+            const endTime = new Date("${a0.endDate}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        console.log('🔧 Floating Bar: DateAndTime trigger - calling showPopup()');
+                        showPopup();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+        });
+        `):(console.log("🔧 Floating Bar: Using default trigger (showPopup immediately)"),s0=`${s0}
             console.log('🔧 Floating Bar: Default trigger - calling showPopup()');
             showPopup()
          }
@@ -9105,11 +9255,61 @@ to {
             document.body.appendChild(popup);
         }
     `;return console.log("🔧 Welcome Mat: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Welcome Mat: Using TimeOnPage trigger"),s0=`${s0}
-    ${TimeOnPage(a0.timeOnPage)}
-    `):a0.triggerType==="scroll"?(console.log("🔧 Welcome Mat: Using Scroll trigger"),s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Welcome Mat: Using ExitIntent trigger"),s0=`${s0}
-        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Welcome Mat: Using DateAndTime trigger"),s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Welcome Mat: Using default trigger (showPopup immediately)"),s0=`${s0}
+        setTimeout(() => {
+            console.log('🔧 Welcome Mat: TimeOnPage trigger - calling showPopup()');
+            showPopup();
+        }, Number("${a0.timeOnPage}") * 1000);
+        });
+        `):a0.triggerType==="scroll"?(console.log("🔧 Welcome Mat: Using Scroll trigger"),s0=`${s0}
+        window.addEventListener("scroll", () => {
+            if (popUpShown) return;
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
+
+            if (!popUpShown && scrollPercentage >= ${a0.scrollPercentage}) {
+                console.log('🔧 Welcome Mat: Scroll trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Exit intent"?(console.log("🔧 Welcome Mat: Using ExitIntent trigger"),s0=`${s0}
+        document.addEventListener("mouseout", function (evt) {
+            if (popUpShown) return;
+            if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                console.log('🔧 Welcome Mat: ExitIntent trigger - calling showPopup()');
+                showPopup();
+            }
+        });
+        });
+        `):a0.triggerType==="Date And Time"?(console.log("🔧 Welcome Mat: Using DateAndTime trigger"),s0=`${s0}
+        function checkTimeForPopup() {
+            const startTime = new Date("${a0.startDate}").getTime();
+            const endTime = new Date("${a0.endDate}").getTime();
+    
+            function showOrHidePopup() {
+                const currentTime = new Date().getTime();
+                
+                if (currentTime >= startTime && currentTime <= endTime) {
+                    if (!popUpShown) {
+                        console.log('🔧 Welcome Mat: DateAndTime trigger - calling showPopup()');
+                        showPopup();
+                    }
+                } else if (currentTime > endTime && popUpShown) {
+                    const popup = document.querySelector('[data-popup="true"]');
+                    if (popup) {
+                        document.body.removeChild(popup);
+                        popUpShown = false;
+                    }
+                }
+            }
+    
+            // Run check every second
+            setInterval(showOrHidePopup, 1000);
+        }
+    
+        checkTimeForPopup();
+        });
+        `):(console.log("🔧 Welcome Mat: Using default trigger (showPopup immediately)"),s0=`${s0}
             console.log('🔧 Welcome Mat: Default trigger - calling showPopup()');
             showPopup()
          }
