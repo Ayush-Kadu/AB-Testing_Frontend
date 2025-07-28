@@ -60,7 +60,7 @@ const CampaignTriggers = () => {
         console.log('User subscription data:', user?.subscription)
         console.log('Package details:', packageDetails)
         console.log('Trigger type from package:', packageDetails?.triggerType)
-        
+
         if (packageDetails && packageDetails.triggerType && Array.isArray(packageDetails.triggerType) && packageDetails.triggerType.length > 0) {
             const filteredTriggers = triggerOptions.filter((el: Trigger) => packageDetails.triggerType.includes(el.value))
             console.log('Filtered triggers:', filteredTriggers)
@@ -195,7 +195,7 @@ const CampaignTriggers = () => {
                                 onClick={(e) => e.stopPropagation()}
                             />
                         </div>
-                        
+
                         {/* Options List */}
                         {filteredOptions.length > 0 ? (
                             filteredOptions.map((option: any) => (
@@ -319,7 +319,7 @@ const CampaignTriggers = () => {
         data.filters = filters;
         console.log('🚀 Submitting campaign with filters:', filters);
         console.log('📊 Filter data being sent:', data.filters);
-        
+
         if (id) {
             const endpoint = `/campaign/update-campaign/${id}`
             const res: any = await apiCall.put(endpoint, data)
@@ -471,12 +471,11 @@ const CampaignTriggers = () => {
                                     </div>
                                 )}
 
-                                {/* Filter Row */}
-                                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-4">
-                                    {/* Field and Condition in one row */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {/* Filter Row - One Line */}
+                                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-2">
+                                    <div className="flex flex-col md:flex-row md:items-end gap-4">
                                         {/* Field */}
-                                        <div>
+                                        <div className="flex-1">
                                             <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
                                                 Field
                                             </label>
@@ -489,7 +488,7 @@ const CampaignTriggers = () => {
                                         </div>
 
                                         {/* Condition */}
-                                        <div>
+                                        <div className="flex-1">
                                             <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
                                                 Condition
                                             </label>
@@ -500,60 +499,60 @@ const CampaignTriggers = () => {
                                                 placeholder="Select condition"
                                             />
                                         </div>
-                                    </div>
 
-                                    {/* Value - full width */}
-                                    <div>
-                                        <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
-                                            Value (comma separated)
-                                        </label>
+                                        {/* Value */}
+                                        <div className="flex-1">
+                                            <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1">
+                                                Value (comma separated)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={filter.value}
+                                                onChange={(e) => handleValueInput(filter.id, e)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Backspace' && filter.value === '' && filter.values.length > 0) {
+                                                        removeValue(filter.id, filter.values.length - 1);
+                                                    }
+                                                }}
+                                                placeholder="Enter value"
+                                                className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                            />
+                                        </div>
 
-                                        {/* Chips display */}
-                                        {filter.values.length > 0 && (
-                                            <div className="flex flex-wrap gap-2 mb-2">
-                                                {filter.values.map((val, idx) => (
-                                                    <div key={idx} className="flex items-center bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-xs">
-                                                        {val}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => removeValue(filter.id, idx)}
-                                                            className="ml-1 text-blue-500 hover:text-blue-700"
-                                                        >
-                                                            <X className="h-3 w-3" />
-                                                        </button>
-                                                    </div>
-                                                ))}
+                                        {/* Remove Button */}
+                                        {filters.length > 1 && (
+                                            <div className="flex-shrink-0 self-start pt-6">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeFilter(filter.id)}
+                                                    className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                                                    title="Remove filter"
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </button>
                                             </div>
                                         )}
-
-                                        <input
-                                            type="text"
-                                            value={filter.value}
-                                            onChange={(e) => handleValueInput(filter.id, e)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Backspace' && filter.value === '' && filter.values.length > 0) {
-                                                    removeValue(filter.id, filter.values.length - 1);
-                                                }
-                                            }}
-                                            placeholder="Enter value"
-                                            className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        />
                                     </div>
 
-                                    {/* Remove Button */}
-                                    {filters.length > 1 && (
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => removeFilter(filter.id)}
-                                                className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
-                                                title="Remove filter"
-                                            >
-                                                <X className="h-4 w-4" />
-                                            </button>
+                                    {/* Chips */}
+                                    {filter.values.length > 0 && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {filter.values.map((val, idx) => (
+                                                <div key={idx} className="flex items-center bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-xs">
+                                                    {val}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeValue(filter.id, idx)}
+                                                        className="ml-1 text-blue-500 hover:text-blue-700"
+                                                    >
+                                                        <X className="h-3 w-3" />
+                                                    </button>
+                                                </div>
+                                            ))}
                                         </div>
                                     )}
                                 </div>
+
                             </div>
                         ))}
                     </div>

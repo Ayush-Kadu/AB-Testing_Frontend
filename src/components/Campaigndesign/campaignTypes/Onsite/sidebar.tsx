@@ -155,7 +155,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                         body: JSON.stringify({ 
                             email, 
                             name,
-                            clientId: userId,
+                            clientId: '${user?._id}',
                             visitorId,
                             visitId,
                             campaignId: '{{CAMPAIGN_ID}}'
