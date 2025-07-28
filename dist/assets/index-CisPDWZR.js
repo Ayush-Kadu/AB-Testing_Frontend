@@ -7346,7 +7346,7 @@ to {
                         body: JSON.stringify({ 
                             email, 
                             name,
-                            clientId: '${t0==null?void 0:t0._id}',
+                            clientId: '{{USER_ID}}',
                             visitorId,
                             visitId,
                             campaignId: '{{CAMPAIGN_ID}}'
@@ -7877,7 +7877,7 @@ to {
                         body: JSON.stringify({ 
                             email, 
                             name,
-                            clientId: '${t0==null?void 0:t0._id}',
+                            clientId: '{{USER_ID}}',
                             visitorId,
                             visitId,
                             campaignId: '{{CAMPAIGN_ID}}'
@@ -8359,7 +8359,7 @@ to {
                         body: JSON.stringify({ 
                             email, 
                             name,
-                            clientId: '${t0==null?void 0:t0._id}',
+                            clientId: '{{USER_ID}}',
                             visitorId,
                             visitId,
                             campaignId: '{{CAMPAIGN_ID}}'
@@ -9011,7 +9011,7 @@ to {
                         body: JSON.stringify({ 
                             email, 
                             name,
-                            clientId: '${t0==null?void 0:t0._id}',
+                            clientId: '{{USER_ID}}',
                             visitorId,
                             visitId,
                             campaignId: '{{CAMPAIGN_ID}}'

@@ -168,7 +168,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                         body: JSON.stringify({ 
                             email, 
                             name,
-                            clientId: '${user?._id}',
+                            clientId: '{{USER_ID}}',
                             visitorId,
                             visitId,
                             campaignId: '{{CAMPAIGN_ID}}'
