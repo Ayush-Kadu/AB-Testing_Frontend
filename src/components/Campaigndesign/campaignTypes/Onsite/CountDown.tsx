@@ -32,6 +32,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         
         async function postData(endpoint, body) {
             try {
+                console.log('📡 API Call:', endpoint, body);
                 const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
@@ -39,9 +40,12 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
                     },
                     body: JSON.stringify(body)
                 });
-                return await response.json();
+                const data = await response.json();
+                console.log('✅ API Response:', endpoint, data);
+                return data;
             } catch (error) {
-                console.error('Error:', error);
+                console.error('❌ API Error:', endpoint, error);
+                throw error;
             }
         }
         
@@ -51,12 +55,14 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             
             // Track popup appearance only once per session
             if (!sessionShown) {
+                console.log('📊 Countdown Timer: Tracking appearance');
                 postData('increase-appear', {
                     campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
                 sessionShown = true;
+                console.log('✅ Countdown Timer: Appearance tracked successfully');
             }
 
             const defaults = {
@@ -220,6 +226,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             closeBtn.textContent = '×';
             closeBtn.onclick = async () => {
                 // Track close event
+                console.log('📊 Countdown Timer: Tracking close button click');
                 const payload = {
                     campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
@@ -228,6 +235,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
                 };
                 
                 await postData('increase-counter', payload);
+                console.log('✅ Countdown Timer: Close button tracked successfully');
                 document.body.removeChild(overlay);
                 document.body.removeChild(wrapper);
             };
@@ -344,6 +352,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             }
             button.addEventListener('click', async () => {
                 // Track button click
+                console.log('📊 Countdown Timer: Tracking main button click -', button.textContent);
                 const payload = {
                     campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: button.textContent,
@@ -352,6 +361,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
                 };
                 
                 await postData('increase-counter', payload);
+                console.log('✅ Countdown Timer: Main button tracked successfully');
                 
                 if (typeof settings.buttonCallback === 'function') {
                     settings.buttonCallback();

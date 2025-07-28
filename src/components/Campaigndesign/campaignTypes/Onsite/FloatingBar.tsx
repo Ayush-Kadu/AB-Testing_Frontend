@@ -30,6 +30,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
         
         async function postData(endpoint, body) {
             try {
+                console.log('📡 API Call:', endpoint, body);
                 const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
@@ -37,9 +38,12 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                     },
                     body: JSON.stringify(body)
                 });
-                return await response.json();
+                const data = await response.json();
+                console.log('✅ API Response:', endpoint, data);
+                return data;
             } catch (error) {
-                console.error('Error:', error);
+                console.error('❌ API Error:', endpoint, error);
+                throw error;
             }
         }
         
@@ -49,12 +53,14 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             
             // Track popup appearance only once per session
             if (!sessionShown) {
+                console.log('📊 Floating Bar: Tracking appearance');
                 postData('increase-appear', {
                     campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
                 sessionShown = true;
+                console.log('✅ Floating Bar: Appearance tracked successfully');
             }
 
             const popup = document.createElement("div");
@@ -117,8 +123,13 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
 
             subscribeButton.addEventListener("click", async() => {
                 const email = emailInput.value;
-                const payload = { email }
+                
+                if (!email) {
+                    alert("Please enter your email.");
+                    return;
+                }
 
+                console.log('📊 Floating Bar: Tracking subscribe button click');
                 // Track button click
                 const trackingPayload = {
                     campaignId: '{{CAMPAIGN_ID}}',
@@ -128,8 +139,26 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                 };
                 
                 await postData('increase-counter', trackingPayload);
+                console.log('✅ Floating Bar: Subscribe button tracked successfully');
 
-                ${postVisitorData()}
+                // Store email in visitor data
+                try {
+                    console.log('📧 Floating Bar: Storing email submission -', email);
+                    await fetch("${baseURL}/api/visitors/email-submission", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ 
+                            email, 
+                            clientId: userId,
+                            visitorId,
+                            visitId,
+                            campaignId: '{{CAMPAIGN_ID}}'
+                        })
+                    });
+                    console.log("✅ Floating Bar: Content unlocked for:", email);
+                } catch (error) {
+                    console.error("❌ Floating Bar: Error storing email submission:", error);
+                }
                 document.body.removeChild(popup);
             });
 
@@ -143,6 +172,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
 
             closeButton.addEventListener("click", async () => {
                 // Track close event
+                console.log('📊 Floating Bar: Tracking close button click');
                 const payload = {
                     campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
@@ -151,6 +181,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                 };
                 
                 await postData('increase-counter', payload);
+                console.log('✅ Floating Bar: Close button tracked successfully');
                 
                 document.body.style.opacity = 1; // Restore opacity
                 document.body.removeChild(popup);

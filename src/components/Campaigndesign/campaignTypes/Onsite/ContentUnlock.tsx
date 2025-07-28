@@ -30,16 +30,20 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         
         async function postData(endpoint, body) {
             try {
-                const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
+                console.log('📡 API Call:', endpoint, body);
+                const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(body)
                 });
-                return await response.json();
+                const data = await response.json();
+                console.log('✅ API Response:', endpoint, data);
+                return data;
             } catch (error) {
-                console.error('Error:', error);
+                console.error('❌ API Error:', endpoint, error);
+                throw error;
             }
         }
         
@@ -49,12 +53,14 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             
             // Track popup appearance only once per session
             if (!sessionShown) {
+                console.log('📊 Content Unlock: Tracking appearance');
                 postData('increase-appear', {
                     campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
                 sessionShown = true;
+                console.log('✅ Content Unlock: Appearance tracked successfully');
             }
 
             const backgroundLock = document.createElement("div");
@@ -121,8 +127,13 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             subscribeButton.addEventListener("click", async() => {
                 const email = emailInput.value;
                 const name = nameInput.value;
-                const payload = { name, email, clientId: userId };
+                
+                if (!email) {
+                    alert("Please enter your email.");
+                    return;
+                }
 
+                console.log('📊 Content Unlock: Tracking subscribe button click');
                 // Track button click
                 const trackingPayload = {
                     campaignId: '{{CAMPAIGN_ID}}',
@@ -132,8 +143,27 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                 };
                 
                 await postData('increase-counter', trackingPayload);
+                console.log('✅ Content Unlock: Subscribe button tracked successfully');
 
-                ${postVisitorData()};
+                // Store email in visitor data
+                try {
+                    console.log('📧 Content Unlock: Storing email submission -', email, name ? '(' + name + ')' : '');
+                    await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ 
+                            email, 
+                            name,
+                            clientId: userId,
+                            visitorId,
+                            visitId,
+                            campaignId: '{{CAMPAIGN_ID}}'
+                        })
+                    });
+                    console.log("✅ Content Unlock: Content unlocked for:", email);
+                } catch (error) {
+                    console.error("❌ Content Unlock: Error storing email submission:", error);
+                }
                 document.body.removeChild(popup);
                 document.body.removeChild(popup);
                 document.body.removeChild(backgroundLock);

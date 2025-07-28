@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, MousePointer, Eye, TrendingUp } from 'lucide-react'; // Added TrendingUp
+import { X, MousePointer, Eye, TrendingUp, Mail } from 'lucide-react'; // Added TrendingUp
 import { useParams } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
 import BackButton from '../common/BackButton';
@@ -31,20 +31,23 @@ const CampaignInsights: React.FC = () => {
   const [campaignData, setCampaignData] = useState<any[]>([]);
   const [campaignName, setCampaignName] = useState<any>('');
   const [totalConversion, setTotalConversion] = useState(0);
+  const [totalEmailSubmissions, setTotalEmailSubmissions] = useState(0);
   const [campaignSubCategory, setCampaignSubCategory] = useState<string>("");
 
   const fetchCampaign = async () => {
     try {
       // Make all API calls in parallel
-      const [conversionResponse, campaignResponse, campaignListResponse]: [any, any, any] = await Promise.all([
+      const [conversionResponse, campaignResponse, campaignListResponse, emailSubmissionsResponse]: [any, any, any, any] = await Promise.all([
         apiCall.get(`/campaign/total/conversions/${id}`),
         apiCall.get(`/campaign/campaign-stat/${id}`),
-        apiCall.get("/campaign/get-campaign")
+        apiCall.get("/campaign/get-campaign"),
+        apiCall.get(`/campaign/total/email-submissions/${id}`)
       ]);
 
       if (campaignResponse.success) {
         setButtonStats(campaignResponse.data);
         setTotalConversion(conversionResponse.totals.conversions);
+        setTotalEmailSubmissions(emailSubmissionsResponse.total || 0);
 
         // Calculate total appearances (should be the same for all buttons)
         const appearances = campaignResponse.data.length > 0 ? campaignResponse.data[0].totalAppearances : 0;
@@ -110,6 +113,14 @@ const CampaignInsights: React.FC = () => {
             icon: <TrendingUp className="w-6 h-6" />,
             color: 'bg-purple-500',
             description: 'Total conversions of users'
+          },
+          {
+            id: 'email-submissions',
+            title: 'Email Submissions',
+            value: totalEmailSubmissions,
+            icon: <Mail className="w-6 h-6" />,
+            color: 'bg-orange-500',
+            description: 'Emails collected from campaigns'
           }
         ];
 
@@ -158,6 +169,8 @@ const CampaignInsights: React.FC = () => {
                         navigate(`/campaign/${id}/activity/closes`);
                       } else if (insight.id === 'convergence') {
                         navigate(`/campaign/${id}/activity/conversions`);
+                      } else if (insight.id === 'email-submissions') {
+                        navigate(`/campaign/${id}/activity/email-submissions`);
                       }
                       // }
                     }}

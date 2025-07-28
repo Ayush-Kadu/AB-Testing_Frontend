@@ -29,16 +29,20 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
         
         async function postData(endpoint, body) {
             try {
-                const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
+                console.log('📡 API Call:', endpoint, body);
+                const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(body)
                 });
-                return await response.json();
+                const data = await response.json();
+                console.log('✅ API Response:', endpoint, data);
+                return data;
             } catch (error) {
-                console.error('Error:', error);
+                console.error('❌ API Error:', endpoint, error);
+                throw error;
             }
         }
         
@@ -49,12 +53,14 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
             
             // Track popup appearance only once per session
             if (!sessionShown) {
+                console.log('📊 Sidebar: Tracking appearance');
                 postData('increase-appear', {
                     campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
                 sessionShown = true;
+                console.log('✅ Sidebar: Appearance tracked successfully');
             }
 
             let popup = document.createElement("div");
@@ -120,6 +126,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                     return;
                 }
 
+                console.log('📊 Sidebar: Tracking subscribe button click');
                 // Track button click
                 const trackingPayload = {
                     campaignId: '{{CAMPAIGN_ID}}',
@@ -129,11 +136,27 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                 };
                 
                 await postData('increase-counter', trackingPayload);
+                console.log('✅ Sidebar: Subscribe button tracked successfully');
 
-                const payload = { name, email, clientId: newClientId };
-
-                // Call postVisitorData and execute returned JavaScript
-                ${postVisitorData()};
+                // Store email in visitor data
+                try {
+                    console.log('📧 Sidebar: Storing email submission -', email, name ? '(' + name + ')' : '');
+                    await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ 
+                            email, 
+                            name,
+                            clientId: userId,
+                            visitorId,
+                            visitId,
+                            campaignId: '{{CAMPAIGN_ID}}'
+                        })
+                    });
+                    console.log("✅ Sidebar: Content unlocked for:", email);
+                } catch (error) {
+                    console.error("❌ Sidebar: Error storing email submission:", error);
+                }
 
                 // Close the popup
                 document.body.removeChild(popup);

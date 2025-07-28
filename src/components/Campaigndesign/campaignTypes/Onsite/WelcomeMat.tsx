@@ -30,6 +30,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
         
         async function postData(endpoint, body) {
             try {
+                console.log('📡 API Call:', endpoint, body);
                 const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
@@ -37,9 +38,12 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
                     },
                     body: JSON.stringify(body)
                 });
-                return await response.json();
+                const data = await response.json();
+                console.log('✅ API Response:', endpoint, data);
+                return data;
             } catch (error) {
-                console.error('Error:', error);
+                console.error('❌ API Error:', endpoint, error);
+                throw error;
             }
         }
         
@@ -49,12 +53,14 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             
             // Track popup appearance only once per session
             if (!sessionShown) {
+                console.log('📊 Welcome Mat: Tracking appearance');
                 postData('increase-appear', {
                     campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
                 sessionShown = true;
+                console.log('✅ Welcome Mat: Appearance tracked successfully');
             }
 
             const popup = document.createElement("div");
@@ -102,8 +108,13 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     
             subscribeButton.addEventListener("click", async() => {
                 const email = emailInput.value;
-                const payload = { email, clientId: userId };
+                
+                if (!email) {
+                    alert("Please enter your email.");
+                    return;
+                }
 
+                console.log('📊 Welcome Mat: Tracking subscribe button click');
                 // Track button click
                 const trackingPayload = {
                     campaignId: '{{CAMPAIGN_ID}}',
@@ -113,8 +124,26 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
                 };
                 
                 await postData('increase-counter', trackingPayload);
+                console.log('✅ Welcome Mat: Subscribe button tracked successfully');
 
-                ${postVisitorData()};
+                // Store email in visitor data
+                try {
+                    console.log('📧 Welcome Mat: Storing email submission -', email);
+                    await fetch("${baseURL}/api/visitors/email-submission", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ 
+                            email, 
+                            clientId: userId,
+                            visitorId,
+                            visitId,
+                            campaignId: '{{CAMPAIGN_ID}}'
+                        })
+                    });
+                    console.log("✅ Welcome Mat: Content unlocked for:", email);
+                } catch (error) {
+                    console.error("❌ Welcome Mat: Error storing email submission:", error);
+                };
                 document.body.removeChild(popup);
             });
     
@@ -127,6 +156,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     
             closeButton.addEventListener("click", async () => {
                 // Track close event
+                console.log('📊 Welcome Mat: Tracking close button click');
                 const payload = {
                     campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
@@ -135,6 +165,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
                 };
                 
                 await postData('increase-counter', payload);
+                console.log('✅ Welcome Mat: Close button tracked successfully');
                 
                 document.body.style.opacity = 1;
                 document.body.removeChild(popup);
