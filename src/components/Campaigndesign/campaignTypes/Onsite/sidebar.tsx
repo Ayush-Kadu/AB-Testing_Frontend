@@ -1,6 +1,8 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
+const baseURL = 'https://urlptapi.technians.in';
+
 export const sideBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
@@ -9,11 +11,51 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     
     let popUpData = `
         let popUpShown = false;
+        let sessionShown = false;
+        
+        function getCookie(name) {
+            const nameEQ = name + '=';
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1);
+                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+            }
+            return null;
+        }
+
+        var visitorId = getCookie('visitorId');
+        var visitId = getCookie('visitId');
+        
+        async function postData(endpoint, body) {
+            try {
+                const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
         
         function showPopup() {
             if (popUpShown) return; // Prevent multiple popups
             
             popUpShown = true; // Mark as shown
+            
+            // Track popup appearance only once per session
+            if (!sessionShown) {
+                postData('increase-appear', {
+                    campaignId: '${user?._id}',
+                    visitorId, 
+                    visitId
+                });
+                sessionShown = true;
+            }
 
             let popup = document.createElement("div");
             popup.setAttribute("data-popup", "true");
@@ -78,6 +120,16 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                     return;
                 }
 
+                // Track button click
+                const trackingPayload = {
+                    campaignId: '${user?._id}',
+                    buttonValue: subscribeButton.textContent,
+                    visitorId, 
+                    visitId
+                };
+                
+                await postData('increase-counter', trackingPayload);
+
                 const payload = { name, email, clientId: newClientId };
 
                 // Call postVisitorData and execute returned JavaScript
@@ -94,7 +146,17 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
 
-            closeButton.addEventListener("click", () => {
+            closeButton.addEventListener("click", async () => {
+                // Track close event
+                const payload = {
+                    campaignId: '${user?._id}',
+                    buttonValue: '✕',
+                    visitorId, 
+                    visitId
+                };
+                
+                await postData('increase-counter', payload);
+                
                 document.body.removeChild(popup);
             });
 

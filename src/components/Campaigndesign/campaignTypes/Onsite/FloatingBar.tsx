@@ -2,6 +2,7 @@ import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils/triggers";
 
+const baseURL = 'https://urlptapi.technians.in';
 
 export const FloatingBar = (user: any, content: any, triggerData: any, filters: any) => {
     const filtersScript = getFilterScript(filters.filters)
@@ -11,9 +12,50 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
 
     let popUpData = `
         let popUpShown = false;
+        let sessionShown = false;
+        
+        function getCookie(name) {
+            const nameEQ = name + '=';
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1);
+                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+            }
+            return null;
+        }
+
+        var visitorId = getCookie('visitorId');
+        var visitId = getCookie('visitId');
+        
+        async function postData(endpoint, body) {
+            try {
+                const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
         function showPopup() {
             if (popUpShown) return; // Prevent multiple popups
             popUpShown = true; // Mark as shown
+            
+            // Track popup appearance only once per session
+            if (!sessionShown) {
+                postData('increase-appear', {
+                    campaignId: '${user?._id}',
+                    visitorId, 
+                    visitId
+                });
+                sessionShown = true;
+            }
 
             const popup = document.createElement("div");
             popup.setAttribute('data-popup', 'true');
@@ -76,6 +118,17 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             subscribeButton.addEventListener("click", async() => {
                 const email = emailInput.value;
                 const payload = { email }
+
+                // Track button click
+                const trackingPayload = {
+                    campaignId: '${user?._id}',
+                    buttonValue: subscribeButton.textContent,
+                    visitorId, 
+                    visitId
+                };
+                
+                await postData('increase-counter', trackingPayload);
+
                 ${postVisitorData()}
                 document.body.removeChild(popup);
             });
@@ -88,9 +141,19 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
 
-            closeButton.addEventListener("click", () => {
-              document.body.style.opacity = 1; // Restore opacity
-              document.body.removeChild(popup);
+            closeButton.addEventListener("click", async () => {
+                // Track close event
+                const payload = {
+                    campaignId: '${user?._id}',
+                    buttonValue: '✕',
+                    visitorId, 
+                    visitId
+                };
+                
+                await postData('increase-counter', payload);
+                
+                document.body.style.opacity = 1; // Restore opacity
+                document.body.removeChild(popup);
             });
    
             popup.appendChild(heading);
