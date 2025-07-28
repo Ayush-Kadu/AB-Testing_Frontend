@@ -13,10 +13,6 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Welcome Mat: Script initialized');
-        console.log('🔧 Welcome Mat: visitorId =', visitorId);
-        console.log('🔧 Welcome Mat: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -30,6 +26,10 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        
+        console.log('🔧 Welcome Mat: Script initialized');
+        console.log('🔧 Welcome Mat: visitorId =', visitorId);
+        console.log('🔧 Welcome Mat: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {

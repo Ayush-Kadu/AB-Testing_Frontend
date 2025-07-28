@@ -7191,10 +7191,6 @@ to {
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Content Unlock: Script initialized');
-        console.log('🔧 Content Unlock: visitorId =', visitorId);
-        console.log('🔧 Content Unlock: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -7208,6 +7204,11 @@ to {
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        var userId = "${t0==null?void 0:t0._id}";
+        
+        console.log('🔧 Content Unlock: Script initialized');
+        console.log('🔧 Content Unlock: visitorId =', visitorId);
+        console.log('🔧 Content Unlock: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {
@@ -7351,39 +7352,22 @@ to {
                     console.error("❌ Content Unlock: Error storing email submission:", error);
                 }
                 document.body.removeChild(popup);
-                document.body.removeChild(popup);
                 document.body.removeChild(backgroundLock);
             });
     
-            // const closeButton = document.createElement("button");
-            // closeButton.innerHTML = "X";
-            // closeButton.style.position = "absolute";
-            // closeButton.style.top = "10px";
-            // closeButton.style.right = "10px";
-            // closeButton.style.cursor = "pointer";
-    
-            // closeButton.addEventListener("click", () => {
-            //     document.body.removeChild(popup);
-            //     document.body.removeChild(backgroundLock); // Remove the background lock
-            // });
-    
             popup.appendChild(heading);
             popup.appendChild(content);
-            // popup.appendChild(closeButton);
             popup.appendChild(nameInput);
             popup.appendChild(emailInput);
             popup.appendChild(document.createElement("br")); // Line break for layout
             popup.appendChild(subscribeButton);
             document.body.appendChild(popup);
-
-           
         }
     `;return console.log("🔧 Content Unlock: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Content Unlock: Using TimeOnPage trigger"),s0=`${s0}
         setTimeout(() => {
             console.log('🔧 Content Unlock: TimeOnPage trigger - calling showPopup()');
             showPopup();
         }, Number("${a0.timeOnPage}") * 1000);
-        });
         `):a0.triggerType==="scroll"?(console.log("🔧 Content Unlock: Using Scroll trigger"),s0=`${s0}
         window.addEventListener("scroll", () => {
             if (popUpShown) return;
@@ -7395,7 +7379,6 @@ to {
                 showPopup();
             }
         });
-        });
         `):a0.triggerType==="Exit intent"?(console.log("🔧 Content Unlock: Using ExitIntent trigger"),s0=`${s0}
         document.addEventListener("mouseout", function (evt) {
             if (popUpShown) return;
@@ -7403,7 +7386,6 @@ to {
                 console.log('🔧 Content Unlock: ExitIntent trigger - calling showPopup()');
                 showPopup();
             }
-        });
         });
         `):a0.triggerType==="Date And Time"?(console.log("🔧 Content Unlock: Using DateAndTime trigger"),s0=`${s0}
         function checkTimeForPopup() {
@@ -7432,12 +7414,10 @@ to {
         }
     
         checkTimeForPopup();
-        });
         `):(console.log("🔧 Content Unlock: Using default trigger (showPopup immediately)"),s0=`${s0}
             console.log('🔧 Content Unlock: Default trigger - calling showPopup()');
-            showPopup()
-         }
-        })()`),`
+            showPopup();
+        `),`
         ${i0}
         ${o0}
         ${r0}
@@ -7445,10 +7425,6 @@ to {
     `},baseURL$8="https://urlptapi.technians.in",Countdown=(t0,e0,a0,n0)=>{const o0=commonDetails(t0),r0=getFilterScript(n0.filters),i0=DOMContentLoaded;let s0=`
         let popUpShown = false;
         let sessionShown = false;
-        
-        console.log('🔧 Countdown Timer: Script initialized');
-        console.log('🔧 Countdown Timer: visitorId =', visitorId);
-        console.log('🔧 Countdown Timer: visitId =', visitId);
         
         function getCookie(name) {
             const nameEQ = name + '=';
@@ -7463,6 +7439,10 @@ to {
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        
+        console.log('🔧 Countdown Timer: Script initialized');
+        console.log('🔧 Countdown Timer: visitorId =', visitorId);
+        console.log('🔧 Countdown Timer: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {
@@ -7940,10 +7920,6 @@ to {
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Floating Bar: Script initialized');
-        console.log('🔧 Floating Bar: visitorId =', visitorId);
-        console.log('🔧 Floating Bar: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -7957,6 +7933,10 @@ to {
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        
+        console.log('🔧 Floating Bar: Script initialized');
+        console.log('🔧 Floating Bar: visitorId =', visitorId);
+        console.log('🔧 Floating Bar: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {
@@ -9077,10 +9057,6 @@ to {
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Welcome Mat: Script initialized');
-        console.log('🔧 Welcome Mat: visitorId =', visitorId);
-        console.log('🔧 Welcome Mat: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -9094,6 +9070,10 @@ to {
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        
+        console.log('🔧 Welcome Mat: Script initialized');
+        console.log('🔧 Welcome Mat: visitorId =', visitorId);
+        console.log('🔧 Welcome Mat: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {

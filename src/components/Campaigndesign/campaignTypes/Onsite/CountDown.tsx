@@ -15,10 +15,6 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Countdown Timer: Script initialized');
-        console.log('🔧 Countdown Timer: visitorId =', visitorId);
-        console.log('🔧 Countdown Timer: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -32,6 +28,10 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        
+        console.log('🔧 Countdown Timer: Script initialized');
+        console.log('🔧 Countdown Timer: visitorId =', visitorId);
+        console.log('🔧 Countdown Timer: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {

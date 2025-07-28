@@ -13,10 +13,6 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Floating Bar: Script initialized');
-        console.log('🔧 Floating Bar: visitorId =', visitorId);
-        console.log('🔧 Floating Bar: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -30,6 +26,10 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        
+        console.log('🔧 Floating Bar: Script initialized');
+        console.log('🔧 Floating Bar: visitorId =', visitorId);
+        console.log('🔧 Floating Bar: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {

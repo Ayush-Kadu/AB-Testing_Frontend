@@ -13,10 +13,6 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         let popUpShown = false;
         let sessionShown = false;
         
-        console.log('🔧 Content Unlock: Script initialized');
-        console.log('🔧 Content Unlock: visitorId =', visitorId);
-        console.log('🔧 Content Unlock: visitId =', visitId);
-        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -30,6 +26,11 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
 
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
+        var userId = "${user?._id}";
+        
+        console.log('🔧 Content Unlock: Script initialized');
+        console.log('🔧 Content Unlock: visitorId =', visitorId);
+        console.log('🔧 Content Unlock: visitId =', visitId);
         
         async function postData(endpoint, body) {
             try {
@@ -173,32 +174,16 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                     console.error("❌ Content Unlock: Error storing email submission:", error);
                 }
                 document.body.removeChild(popup);
-                document.body.removeChild(popup);
                 document.body.removeChild(backgroundLock);
             });
     
-            // const closeButton = document.createElement("button");
-            // closeButton.innerHTML = "X";
-            // closeButton.style.position = "absolute";
-            // closeButton.style.top = "10px";
-            // closeButton.style.right = "10px";
-            // closeButton.style.cursor = "pointer";
-    
-            // closeButton.addEventListener("click", () => {
-            //     document.body.removeChild(popup);
-            //     document.body.removeChild(backgroundLock); // Remove the background lock
-            // });
-    
             popup.appendChild(heading);
             popup.appendChild(content);
-            // popup.appendChild(closeButton);
             popup.appendChild(nameInput);
             popup.appendChild(emailInput);
             popup.appendChild(document.createElement("br")); // Line break for layout
             popup.appendChild(subscribeButton);
             document.body.appendChild(popup);
-
-           
         }
     `;
 
@@ -211,7 +196,6 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             console.log('🔧 Content Unlock: TimeOnPage trigger - calling showPopup()');
             showPopup();
         }, Number("${triggerData.timeOnPage}") * 1000);
-        });
         `;
     }else if (triggerData.triggerType === "scroll") {
         console.log('🔧 Content Unlock: Using Scroll trigger');
@@ -226,7 +210,6 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                 showPopup();
             }
         });
-        });
         `;
     }else if (triggerData.triggerType === "Exit intent") {
         console.log('🔧 Content Unlock: Using ExitIntent trigger');
@@ -237,7 +220,6 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                 console.log('🔧 Content Unlock: ExitIntent trigger - calling showPopup()');
                 showPopup();
             }
-        });
         });
         `;
     }else if (triggerData.triggerType === "Date And Time") {
@@ -269,17 +251,14 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         }
     
         checkTimeForPopup();
-        });
         `;
     }else {
         console.log('🔧 Content Unlock: Using default trigger (showPopup immediately)');
         popUpData = `${popUpData}
             console.log('🔧 Content Unlock: Default trigger - calling showPopup()');
-            showPopup()
-         }
-        })()`;
+            showPopup();
+        `;
     }
-
 
     return `
         ${domReady}
