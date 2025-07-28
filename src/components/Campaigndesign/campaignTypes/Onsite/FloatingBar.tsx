@@ -50,7 +50,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${user?._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -121,7 +121,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: '${user?._id}',
+                    campaignId: userId,
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -144,7 +144,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: '${user?._id}',
+                    campaignId: userId,
                     buttonValue: '✕',
                     visitorId, 
                     visitId

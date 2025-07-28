@@ -7237,7 +7237,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -7312,7 +7312,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -7402,7 +7402,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -7571,7 +7571,7 @@ to {
             closeBtn.onclick = async () => {
                 // Track close event
                 const payload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -7695,7 +7695,7 @@ to {
             button.addEventListener('click', async () => {
                 // Track button click
                 const payload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: button.textContent,
                     visitorId, 
                     visitId
@@ -7826,7 +7826,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -7897,7 +7897,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -7920,7 +7920,7 @@ to {
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -8225,7 +8225,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -8297,7 +8297,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -8324,7 +8324,7 @@ to {
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -8836,7 +8836,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -8892,7 +8892,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -8914,7 +8914,7 @@ to {
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: '${t0==null?void 0:t0._id}',
+                    campaignId: userId,
                     buttonValue: '✕',
                     visitorId, 
                     visitId

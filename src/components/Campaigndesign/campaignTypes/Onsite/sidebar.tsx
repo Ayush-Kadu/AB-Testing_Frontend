@@ -50,7 +50,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: '${user?._id}',
+                    campaignId: userId,
                     visitorId, 
                     visitId
                 });
@@ -122,7 +122,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: '${user?._id}',
+                    campaignId: userId,
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -149,7 +149,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: '${user?._id}',
+                    campaignId: userId,
                     buttonValue: '✕',
                     visitorId, 
                     visitId
