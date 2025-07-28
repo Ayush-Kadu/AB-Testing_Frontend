@@ -50,7 +50,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -125,7 +125,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId

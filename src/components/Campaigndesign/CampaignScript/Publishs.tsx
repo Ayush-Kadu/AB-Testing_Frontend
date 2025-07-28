@@ -243,7 +243,7 @@ export const PublishCode = async (
             }
           }
       `;
-    } else if (campaignAction === "CowntDown Timer") {
+    } else if (campaignAction === "CountDown Timer") {
       const countDown = Countdown(user, content, triggerData, { filters})
       contentPopup = `
         var userId = "${user?._id}";
@@ -1195,7 +1195,7 @@ export const updateCampaign = async (
             }
           }
       `;
-    } else if (campaignAction === "CowntDown Timer") {
+    } else if (campaignAction === "CountDown Timer") {
       const countDown = Countdown(user, content, triggerData, { filters})
       contentPopup = `
         var userId = "${user?._id}";

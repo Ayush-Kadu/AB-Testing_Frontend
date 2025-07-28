@@ -52,7 +52,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -221,7 +221,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             closeBtn.onclick = async () => {
                 // Track close event
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -345,7 +345,7 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             button.addEventListener('click', async () => {
                 // Track button click
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: button.textContent,
                     visitorId, 
                     visitId

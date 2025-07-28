@@ -7237,7 +7237,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -7312,7 +7312,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -7402,7 +7402,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -7571,7 +7571,7 @@ to {
             closeBtn.onclick = async () => {
                 // Track close event
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -7695,7 +7695,7 @@ to {
             button.addEventListener('click', async () => {
                 // Track button click
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: button.textContent,
                     visitorId, 
                     visitId
@@ -7826,7 +7826,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -7897,7 +7897,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -7920,7 +7920,7 @@ to {
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -8225,7 +8225,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -8297,7 +8297,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -8324,7 +8324,7 @@ to {
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -8836,7 +8836,7 @@ to {
             // Track popup appearance only once per session
             if (!sessionShown) {
                 postData('increase-appear', {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     visitorId, 
                     visitId
                 });
@@ -8892,7 +8892,7 @@ to {
 
                 // Track button click
                 const trackingPayload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: subscribeButton.textContent,
                     visitorId, 
                     visitId
@@ -8914,7 +8914,7 @@ to {
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
-                    campaignId: userId,
+                    campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
                     visitorId, 
                     visitId
@@ -9094,7 +9094,7 @@ to {
               });
             }
           }
-      `;else if(o0==="CowntDown Timer"){const H0=Countdown(t0,D0,I0,{filters:T0});b0=`
+      `;else if(o0==="CountDown Timer"){const H0=Countdown(t0,D0,I0,{filters:T0});b0=`
         var userId = "${t0==null?void 0:t0._id}";
         ${H0}`}else if(o0==="Spin and win Coupon wheel"){const H0=SpinWheel(t0,I0,{filters:T0});b0=`
         var userId = "${t0==null?void 0:t0._id}";
@@ -9911,7 +9911,7 @@ window.onload = function() {
               });
             }
           }
-      `;else if(r0==="CowntDown Timer"){const O0=Countdown(e0,b0,U0,{filters:B0});I0=`
+      `;else if(r0==="CountDown Timer"){const O0=Countdown(e0,b0,U0,{filters:B0});I0=`
         var userId = "${e0==null?void 0:e0._id}";
         ${O0}`}else if(r0==="Spin and win Coupon wheel"){const O0=SpinWheel(e0,U0,{filters:B0});I0=`
         var userId = "${e0==null?void 0:e0._id}";
