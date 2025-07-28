@@ -143,6 +143,14 @@ const CampaignDetails = () => {
     }
   }, [selectedCategory, campaignActions]);
 
+  // Handle the case where campaign data is loaded but options haven't loaded yet
+  useEffect(() => {
+    if (id && selectedCategory && campaignActions.length > 0) {
+      const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
+      setFilteredActions(filtered);
+    }
+  }, [id, selectedCategory, campaignActions]);
+
 
   const fetchTemplate = async (templateId: string) => {
     try {
@@ -161,6 +169,11 @@ const CampaignDetails = () => {
         setValue('noOfTimeToShow', temp?.noOfTimeToShow || 1)
         setSelectedCategory(temp?.category);
         setSelectedSubCategory(temp?.subCategory);
+        
+        // Clear localStorage when editing an existing campaign to prevent conflicts
+        localStorage.removeItem(CATEGORY_STORAGE_KEY);
+        localStorage.removeItem(SUBCATEGORY_STORAGE_KEY);
+        localStorage.removeItem(FORM_STORAGE_KEY);
       }
 
     } catch (error) {
@@ -217,6 +230,9 @@ const CampaignDetails = () => {
 
   // Save form data to localStorage immediately on every change, with expiry
   const saveFormToStorage = (field?: string, value?: any) => {
+    // Don't save to localStorage when editing an existing campaign
+    if (id) return;
+    
     let formData: Record<string, any> = { ...getValues() };
     if (field && value !== undefined) {
       formData[field] = value;
@@ -234,41 +250,48 @@ const CampaignDetails = () => {
 
   // Restore selectedCategory and selectedSubCategory state and their logic
   useEffect(() => {
-    const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
-    //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
-    if (campaignType.length > 0) {
-      if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
-        setSelectedCategory(savedCategory);
-        setValue('category', savedCategory);
-        //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
-      } else {
-        setSelectedCategory('');
-        setValue('category', '');
-        //   console.log('[useEffect] Reset selectedCategory to empty');
+    // Only restore from localStorage if we're not editing an existing campaign
+    if (!id) {
+      const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
+      //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
+      if (campaignType.length > 0) {
+        if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
+          setSelectedCategory(savedCategory);
+          setValue('category', savedCategory);
+          //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
+        } else {
+          setSelectedCategory('');
+          setValue('category', '');
+          //   console.log('[useEffect] Reset selectedCategory to empty');
+        }
       }
     }
-  }, [campaignType, setValue]);
+  }, [campaignType, setValue, id]);
 
   // Restore selectedSubCategory from localStorage after filteredActions loads
   useEffect(() => {
-    const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
-    //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
-    if (filteredActions.length > 0) {
-      if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
-        setSelectedSubCategory(savedSubCategory);
-        setValue('subCategory', savedSubCategory);
-        //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
-      } else {
-        setSelectedSubCategory('');
-        setValue('subCategory', '');
-        //   console.log('[useEffect] Reset selectedSubCategory to empty');
+    // Only restore from localStorage if we're not editing an existing campaign
+    if (!id) {
+      const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
+      //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
+      if (filteredActions.length > 0) {
+        if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
+          setSelectedSubCategory(savedSubCategory);
+          setValue('subCategory', savedSubCategory);
+          //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
+        } else {
+          setSelectedSubCategory('');
+          setValue('subCategory', '');
+          //   console.log('[useEffect] Reset selectedSubCategory to empty');
+        }
       }
     }
-  }, [filteredActions, setValue]);
+  }, [filteredActions, setValue, id]);
 
   // After campaignType and campaignActions are loaded, restore from localStorage and reset the form
   useEffect(() => {
-    if (campaignType.length > 0 && campaignActions.length > 0) {
+    // Only restore from localStorage if we're not editing an existing campaign
+    if (!id && campaignType.length > 0 && campaignActions.length > 0) {
       const loaded = loadFormWithExpiry();
       if (loaded) {
         reset(loaded); // This will update all fields, including campaignName
@@ -276,7 +299,7 @@ const CampaignDetails = () => {
         if (loaded.subCategory) setSelectedSubCategory(loaded.subCategory);
       }
     }
-  }, [campaignType, campaignActions, reset]);
+  }, [campaignType, campaignActions, reset, id]);
 
 
   return (
@@ -307,7 +330,7 @@ const CampaignDetails = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700">
-              Category{selectedCategory} <span className="text-red-500">*</span>
+              Category <span className="text-red-500">*</span>
             </label>
             <select
               {...register("category", { required: "Category is required" })}

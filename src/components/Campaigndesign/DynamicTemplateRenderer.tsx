@@ -243,8 +243,18 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         miniBtnContainer.remove();
                     };
                     
-                    permanentCloseBtn.onclick = (e) => {
+                    permanentCloseBtn.onclick = async (e) => {
                         e.stopPropagation();
+                        
+                        // Track permanent close event
+                        const payload = {
+                            campaignId: '${campaignId || currentTemplate._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', payload);
                         completelyClosePopup();
                         miniBtnContainer.remove();
                     };
@@ -424,7 +434,16 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     closeBtn.style.fontWeight = 'bold';
                     closeBtn.style.zIndex = '1';
 
-                    closeBtn.addEventListener('click', () => {
+                    closeBtn.addEventListener('click', async () => {
+                        // Track close event
+                        const payload = {
+                            campaignId: '${campaignId || currentTemplate._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', payload);
                         document.body.style.overflow = '';
                         overlay.remove();
                         popUpShown = false;

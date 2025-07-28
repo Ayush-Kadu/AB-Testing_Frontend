@@ -128,7 +128,7 @@ export const Campaigndesigner: React.FC = () => {
       const fetchData = async () => {
         try {
           const response = await fetch(
-            `https://urlptapi.technians.in/apiv2/campaign/${id}`
+            `https://urlptapi.technians.in/api/v2/campaign/${id}`
           );
 
           if (response.ok) {

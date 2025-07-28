@@ -389,7 +389,7 @@ export const PublishCode = async (
               const name = nameInput.value;
               if (!name || !email) return;
               try {
-                  await fetch("https://urlptapi.technians.in/apivisitors/visitor-data", {
+                  await fetch("https://urlptapi.technians.in/api/visitors/visitor-data", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ email, name })

@@ -317,7 +317,7 @@ const Websites = () => {
                                 mb: 2,
                             }}
                         >
-                            &lt;script src="https://urlptapi.technians.in/apiv2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
+                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
                         </Typography>
 
                         <Divider sx={{ mb: 2 }} />
@@ -338,7 +338,7 @@ const Websites = () => {
                                 try {
                                     await navigator.clipboard.writeText(
                                         `<script src="https://urlptapi.technians.in/scripts/scripts-htmlFormTrackingScript.js"></script>
-<script src="https://urlptapi.technians.in/apiv2/script?clientId=htmlFormTrackingScript"></script>        
+<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>        
         `
                                     );
                                     setFormCopySuccess(true);
