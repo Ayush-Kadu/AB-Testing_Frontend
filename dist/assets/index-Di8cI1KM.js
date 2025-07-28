@@ -7191,6 +7191,10 @@ to {
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Content Unlock: Script initialized');
+        console.log('🔧 Content Unlock: visitorId =', visitorId);
+        console.log('🔧 Content Unlock: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -7225,7 +7229,12 @@ to {
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Content Unlock: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Content Unlock: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Content Unlock: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -7369,15 +7378,16 @@ to {
 
            
         }
-    `;return a0.triggerType==="Time On Page"?s0=`${s0}
+    `;return console.log("🔧 Content Unlock: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Content Unlock: Using TimeOnPage trigger"),s0=`${s0}
     ${TimeOnPage(a0.timeOnPage)}
-    `:a0.triggerType==="scroll"?s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`:a0.triggerType==="Exit intent"?s0=`${s0}
-        ${ExitIntent()}`:a0.triggerType==="Date And Time"?s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`:s0=`${s0}
+    `):a0.triggerType==="scroll"?(console.log("🔧 Content Unlock: Using Scroll trigger"),s0=`${s0}
+        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Content Unlock: Using ExitIntent trigger"),s0=`${s0}
+        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Content Unlock: Using DateAndTime trigger"),s0=`${s0}
+        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Content Unlock: Using default trigger (showPopup immediately)"),s0=`${s0}
+            console.log('🔧 Content Unlock: Default trigger - calling showPopup()');
             showPopup()
          }
-        })()`,`
+        })()`),`
         ${i0}
         ${o0}
         ${r0}
@@ -7385,6 +7395,10 @@ to {
     `},baseURL$8="https://urlptapi.technians.in",Countdown=(t0,e0,a0,n0)=>{const o0=commonDetails(t0),r0=getFilterScript(n0.filters),i0=DOMContentLoaded;let s0=`
         let popUpShown = false;
         let sessionShown = false;
+        
+        console.log('🔧 Countdown Timer: Script initialized');
+        console.log('🔧 Countdown Timer: visitorId =', visitorId);
+        console.log('🔧 Countdown Timer: visitId =', visitId);
         
         function getCookie(name) {
             const nameEQ = name + '=';
@@ -7420,7 +7434,12 @@ to {
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Countdown Timer: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Countdown Timer: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Countdown Timer: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -7803,15 +7822,16 @@ to {
                 }
             };        
         }
-    `;return a0.triggerType==="Time On Page"?s0=`${s0}
+    `;return console.log("🔧 Countdown Timer: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Countdown Timer: Using TimeOnPage trigger"),s0=`${s0}
     ${TimeOnPage(a0.timeOnPage)}
-    `:a0.triggerType==="scroll"?s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`:a0.triggerType==="Exit intent"?s0=`${s0}
-        ${ExitIntent()}`:a0.triggerType==="Date And Time"?s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`:s0=`${s0}
+    `):a0.triggerType==="scroll"?(console.log("🔧 Countdown Timer: Using Scroll trigger"),s0=`${s0}
+        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Countdown Timer: Using ExitIntent trigger"),s0=`${s0}
+        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Countdown Timer: Using DateAndTime trigger"),s0=`${s0}
+        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Countdown Timer: Using default trigger (showPopup immediately)"),s0=`${s0}
+            console.log('🔧 Countdown Timer: Default trigger - calling showPopup()');
             showPopup()
          }
-        })()`,`
+        })()`),`
         ${i0}
         ${r0}
         ${o0}
@@ -7819,6 +7839,10 @@ to {
     `},baseURL$7="https://urlptapi.technians.in",FloatingBar$1=(t0,e0,a0,n0)=>{const o0=getFilterScript(n0.filters),r0=commonDetails(t0),i0=DOMContentLoaded;let s0=`
         let popUpShown = false;
         let sessionShown = false;
+        
+        console.log('🔧 Floating Bar: Script initialized');
+        console.log('🔧 Floating Bar: visitorId =', visitorId);
+        console.log('🔧 Floating Bar: visitId =', visitId);
         
         function getCookie(name) {
             const nameEQ = name + '=';
@@ -7854,7 +7878,12 @@ to {
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Floating Bar: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Floating Bar: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Floating Bar: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -8001,15 +8030,16 @@ to {
             popup.appendChild(subscribeButton);
             document.body.appendChild(popup);
         }
-    `;return a0.triggerType==="Time On Page"?s0=`${s0}
+    `;return console.log("🔧 Floating Bar: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Floating Bar: Using TimeOnPage trigger"),s0=`${s0}
     ${TimeOnPage(a0.timeOnPage)}
-    `:a0.triggerType==="scroll"?s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`:a0.triggerType==="Exit intent"?s0=`${s0}
-        ${ExitIntent()}`:a0.triggerType==="Date And Time"?s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`:s0=`${s0}
+    `):a0.triggerType==="scroll"?(console.log("🔧 Floating Bar: Using Scroll trigger"),s0=`${s0}
+        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Floating Bar: Using ExitIntent trigger"),s0=`${s0}
+        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Floating Bar: Using DateAndTime trigger"),s0=`${s0}
+        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Floating Bar: Using default trigger (showPopup immediately)"),s0=`${s0}
+            console.log('🔧 Floating Bar: Default trigger - calling showPopup()');
             showPopup()
          }
-        })()`,`
+        })()`),`
         ${i0}
         ${o0}
         ${r0}
@@ -8249,6 +8279,10 @@ to {
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Sidebar: Script initialized');
+        console.log('🔧 Sidebar: visitorId =', visitorId);
+        console.log('🔧 Sidebar: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -8283,8 +8317,12 @@ to {
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
-            
+            console.log('🚀 Sidebar: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Sidebar: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Sidebar: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -8429,31 +8467,34 @@ to {
 
             document.body.appendChild(popup);
         }
-    `;return a0.triggerType==="Time On Page"&&(s0=`${s0}
+    `;return console.log("🔧 Sidebar: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"&&(console.log("🔧 Sidebar: Using TimeOnPage trigger"),s0=`${s0}
         setTimeout(() => {
+            console.log('🔧 Sidebar: TimeOnPage trigger - calling showPopup()');
             showPopup();
         }, Number("${a0.timeOnPage}") * 1000);
         });
-        `),a0.triggerType==="scroll"&&(s0=`${s0}
+        `),a0.triggerType==="scroll"&&(console.log("🔧 Sidebar: Using Scroll trigger"),s0=`${s0}
         window.addEventListener("scroll", () => {
             if (popUpShown) return;
             const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
             const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
 
             if (!popUpShown && scrollPercentage >= ${a0.scrollPercentage}) {
+                console.log('🔧 Sidebar: Scroll trigger - calling showPopup()');
                 showPopup();
             }
         });
         });
-        `),a0.triggerType==="Exit intent"&&(s0=`${s0}
+        `),a0.triggerType==="Exit intent"&&(console.log("🔧 Sidebar: Using ExitIntent trigger"),s0=`${s0}
         document.addEventListener("mouseout", function (evt) {
                 if (popUpShown) return;
                 if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                    console.log('🔧 Sidebar: ExitIntent trigger - calling showPopup()');
                     showPopup();
                 }
             });
             })
-        `),a0.triggerType==="Date And Time"&&(s0=`${s0}
+        `),a0.triggerType==="Date And Time"&&(console.log("🔧 Sidebar: Using DateAndTime trigger"),s0=`${s0}
         function checkTimeForPopup() {
             const startTime = new Date("${a0.startDate}").getTime();
             const endTime = new Date("${a0.endDate}").getTime();
@@ -8463,6 +8504,7 @@ to {
                 
                 if (currentTime >= startTime && currentTime <= endTime) {
                     if (!popUpShown) {
+                        console.log('🔧 Sidebar: DateAndTime trigger - calling showPopup()');
                         showPopup();
                     }
                 } else if (currentTime > endTime && popUpShown) {
@@ -8480,10 +8522,11 @@ to {
     
         checkTimeForPopup();
         });
-        `),["Time On Page","scroll","Exit intent","Date And Time"].includes(a0.triggerType)||(s0=`${s0}
-                showPopup()
-             }
-            })()`),`
+        `),["Time On Page","scroll","Exit intent","Date And Time"].includes(a0.triggerType)||(console.log("🔧 Sidebar: Using default trigger (showPopup immediately)"),s0=`${s0}
+            console.log('🔧 Sidebar: Default trigger - calling showPopup()');
+            showPopup()
+         }
+        })()`),`
         ${i0}
         ${r0}
         ${o0}
@@ -8884,6 +8927,10 @@ to {
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Welcome Mat: Script initialized');
+        console.log('🔧 Welcome Mat: visitorId =', visitorId);
+        console.log('🔧 Welcome Mat: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -8918,7 +8965,12 @@ to {
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Welcome Mat: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Welcome Mat: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Welcome Mat: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -9052,15 +9104,16 @@ to {
     
             document.body.appendChild(popup);
         }
-    `;return a0.triggerType==="Time On Page"?s0=`${s0}
+    `;return console.log("🔧 Welcome Mat: Trigger type =",a0.triggerType),a0.triggerType==="Time On Page"?(console.log("🔧 Welcome Mat: Using TimeOnPage trigger"),s0=`${s0}
     ${TimeOnPage(a0.timeOnPage)}
-    `:a0.triggerType==="scroll"?s0=`${s0}
-        ${Scroll(a0.scrollPercentage)}`:a0.triggerType==="Exit intent"?s0=`${s0}
-        ${ExitIntent()}`:a0.triggerType==="Date And Time"?s0=`${s0}
-        ${DateAndTime(a0.startDate,a0.endDate)}`:s0=`${s0}
+    `):a0.triggerType==="scroll"?(console.log("🔧 Welcome Mat: Using Scroll trigger"),s0=`${s0}
+        ${Scroll(a0.scrollPercentage)}`):a0.triggerType==="Exit intent"?(console.log("🔧 Welcome Mat: Using ExitIntent trigger"),s0=`${s0}
+        ${ExitIntent()}`):a0.triggerType==="Date And Time"?(console.log("🔧 Welcome Mat: Using DateAndTime trigger"),s0=`${s0}
+        ${DateAndTime(a0.startDate,a0.endDate)}`):(console.log("🔧 Welcome Mat: Using default trigger (showPopup immediately)"),s0=`${s0}
+            console.log('🔧 Welcome Mat: Default trigger - calling showPopup()');
             showPopup()
          }
-        })()`,`
+        })()`),`
         ${i0}
         ${o0}
         ${r0}

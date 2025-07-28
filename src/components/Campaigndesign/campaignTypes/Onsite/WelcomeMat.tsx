@@ -14,6 +14,10 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Welcome Mat: Script initialized');
+        console.log('🔧 Welcome Mat: visitorId =', visitorId);
+        console.log('🔧 Welcome Mat: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -48,7 +52,12 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Welcome Mat: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Welcome Mat: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Welcome Mat: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -184,21 +193,29 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
         }
     `;
 
+    console.log('🔧 Welcome Mat: Trigger type =', triggerData.triggerType);
+    
     if (triggerData.triggerType === "Time On Page") {
+        console.log('🔧 Welcome Mat: Using TimeOnPage trigger');
         popUpData = `${popUpData}
     ${TimeOnPage(triggerData.timeOnPage)}
     `;
     }else if (triggerData.triggerType === "scroll") {
+        console.log('🔧 Welcome Mat: Using Scroll trigger');
         popUpData = `${popUpData}
         ${Scroll(triggerData.scrollPercentage)}`;
     }else if (triggerData.triggerType === "Exit intent") {
+        console.log('🔧 Welcome Mat: Using ExitIntent trigger');
         popUpData = `${popUpData}
         ${ExitIntent()}`;
     }else if (triggerData.triggerType === "Date And Time") {
+        console.log('🔧 Welcome Mat: Using DateAndTime trigger');
         popUpData = `${popUpData}
         ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
     }else {
+        console.log('🔧 Welcome Mat: Using default trigger (showPopup immediately)');
         popUpData = `${popUpData}
+            console.log('🔧 Welcome Mat: Default trigger - calling showPopup()');
             showPopup()
          }
         })()`;

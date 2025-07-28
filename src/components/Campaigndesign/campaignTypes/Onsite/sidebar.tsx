@@ -13,6 +13,10 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Sidebar: Script initialized');
+        console.log('🔧 Sidebar: visitorId =', visitorId);
+        console.log('🔧 Sidebar: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -47,8 +51,12 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
-            
+            console.log('🚀 Sidebar: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Sidebar: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Sidebar: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -195,9 +203,13 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
         }
     `;
 
+    console.log('🔧 Sidebar: Trigger type =', triggerData.triggerType);
+    
     if (triggerData.triggerType === "Time On Page") {
+        console.log('🔧 Sidebar: Using TimeOnPage trigger');
         popUpData = `${popUpData}
         setTimeout(() => {
+            console.log('🔧 Sidebar: TimeOnPage trigger - calling showPopup()');
             showPopup();
         }, Number("${triggerData.timeOnPage}") * 1000);
         });
@@ -205,6 +217,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     }
 
     if (triggerData.triggerType === "scroll") {
+        console.log('🔧 Sidebar: Using Scroll trigger');
         popUpData = `${popUpData}
         window.addEventListener("scroll", () => {
             if (popUpShown) return;
@@ -212,6 +225,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
             const scrollPercentage = (window.scrollY / scrollableHeight) * 100;
 
             if (!popUpShown && scrollPercentage >= ${triggerData.scrollPercentage}) {
+                console.log('🔧 Sidebar: Scroll trigger - calling showPopup()');
                 showPopup();
             }
         });
@@ -221,10 +235,12 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
 
 
     if (triggerData.triggerType === "Exit intent") {
+        console.log('🔧 Sidebar: Using ExitIntent trigger');
         popUpData = `${popUpData}
         document.addEventListener("mouseout", function (evt) {
                 if (popUpShown) return;
                 if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                    console.log('🔧 Sidebar: ExitIntent trigger - calling showPopup()');
                     showPopup();
                 }
             });
@@ -233,6 +249,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     }
 
     if (triggerData.triggerType === "Date And Time") {
+        console.log('🔧 Sidebar: Using DateAndTime trigger');
         popUpData = `${popUpData}
         function checkTimeForPopup() {
             const startTime = new Date("${triggerData.startDate}").getTime();
@@ -243,6 +260,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                 
                 if (currentTime >= startTime && currentTime <= endTime) {
                     if (!popUpShown) {
+                        console.log('🔧 Sidebar: DateAndTime trigger - calling showPopup()');
                         showPopup();
                     }
                 } else if (currentTime > endTime && popUpShown) {
@@ -264,10 +282,12 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     }
 
     if (!["Time On Page", "scroll", "Exit intent", "Date And Time"].includes(triggerData.triggerType)) {
-            popUpData = `${popUpData}
-                showPopup()
-             }
-            })()`;
+        console.log('🔧 Sidebar: Using default trigger (showPopup immediately)');
+        popUpData = `${popUpData}
+            console.log('🔧 Sidebar: Default trigger - calling showPopup()');
+            showPopup()
+         }
+        })()`;
     }
     
 

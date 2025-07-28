@@ -14,6 +14,10 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Content Unlock: Script initialized');
+        console.log('🔧 Content Unlock: visitorId =', visitorId);
+        console.log('🔧 Content Unlock: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -48,7 +52,12 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Content Unlock: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Content Unlock: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Content Unlock: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -194,21 +203,29 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         }
     `;
 
+    console.log('🔧 Content Unlock: Trigger type =', triggerData.triggerType);
+    
     if (triggerData.triggerType === "Time On Page") {
+        console.log('🔧 Content Unlock: Using TimeOnPage trigger');
         popUpData = `${popUpData}
     ${TimeOnPage(triggerData.timeOnPage)}
     `;
     }else if (triggerData.triggerType === "scroll") {
+        console.log('🔧 Content Unlock: Using Scroll trigger');
         popUpData = `${popUpData}
         ${Scroll(triggerData.scrollPercentage)}`;
     }else if (triggerData.triggerType === "Exit intent") {
+        console.log('🔧 Content Unlock: Using ExitIntent trigger');
         popUpData = `${popUpData}
         ${ExitIntent()}`;
     }else if (triggerData.triggerType === "Date And Time") {
+        console.log('🔧 Content Unlock: Using DateAndTime trigger');
         popUpData = `${popUpData}
         ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
     }else {
+        console.log('🔧 Content Unlock: Using default trigger (showPopup immediately)');
         popUpData = `${popUpData}
+            console.log('🔧 Content Unlock: Default trigger - calling showPopup()');
             showPopup()
          }
         })()`;

@@ -16,6 +16,10 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         let popUpShown = false;
         let sessionShown = false;
         
+        console.log('🔧 Countdown Timer: Script initialized');
+        console.log('🔧 Countdown Timer: visitorId =', visitorId);
+        console.log('🔧 Countdown Timer: visitId =', visitId);
+        
         function getCookie(name) {
             const nameEQ = name + '=';
             const ca = document.cookie.split(';');
@@ -50,7 +54,12 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         }
         
         function showPopup() {
-            if (popUpShown) return; // Prevent multiple popups
+            console.log('🚀 Countdown Timer: showPopup() called');
+            if (popUpShown) {
+                console.log('⚠️ Countdown Timer: Popup already shown, returning');
+                return; // Prevent multiple popups
+            }
+            console.log('✅ Countdown Timer: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
             // Track popup appearance only once per session
@@ -435,21 +444,29 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         }
     `;
 
+    console.log('🔧 Countdown Timer: Trigger type =', triggerData.triggerType);
+    
     if (triggerData.triggerType === "Time On Page") {
+        console.log('🔧 Countdown Timer: Using TimeOnPage trigger');
         popUpData = `${popUpData}
     ${TimeOnPage(triggerData.timeOnPage)}
     `;
     } else if (triggerData.triggerType === "scroll") {
+        console.log('🔧 Countdown Timer: Using Scroll trigger');
         popUpData = `${popUpData}
         ${Scroll(triggerData.scrollPercentage)}`;
     } else if (triggerData.triggerType === "Exit intent") {
+        console.log('🔧 Countdown Timer: Using ExitIntent trigger');
         popUpData = `${popUpData}
         ${ExitIntent()}`;
     } else if (triggerData.triggerType === "Date And Time") {
+        console.log('🔧 Countdown Timer: Using DateAndTime trigger');
         popUpData = `${popUpData}
         ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
     } else {
+        console.log('🔧 Countdown Timer: Using default trigger (showPopup immediately)');
         popUpData = `${popUpData}
+            console.log('🔧 Countdown Timer: Default trigger - calling showPopup()');
             showPopup()
          }
         })()`;
