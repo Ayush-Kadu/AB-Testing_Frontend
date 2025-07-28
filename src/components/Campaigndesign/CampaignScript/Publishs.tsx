@@ -1,6 +1,6 @@
 import apiCall from "../../../utils/apiInterceptor";
 import { ContentUnlock } from "../campaignTypes/Onsite/ContentUnlock";
-import { Countdown } from "../campaignTypes/Onsite/CountDown";
+import { CountDown } from "../campaignTypes/Onsite/CountDown";
 import { FloatingBar } from "../campaignTypes/Onsite/FloatingBar";
 import { LightBox } from "../campaignTypes/Onsite/LightBox";
 import { sideBar } from "../campaignTypes/Onsite/sidebar";
@@ -244,7 +244,7 @@ export const PublishCode = async (
           }
       `;
     } else if (campaignAction === "CountDown Timer") {
-      const countDown = Countdown(user, content, triggerData, { filters})
+      const countDown = CountDown(user, content, triggerData, { filters})
       contentPopup = `
         var userId = "${user?._id}";
         ${countDown}`
@@ -1196,7 +1196,7 @@ export const updateCampaign = async (
           }
       `;
     } else if (campaignAction === "CountDown Timer") {
-      const countDown = Countdown(user, content, triggerData, { filters})
+      const countDown = CountDown(user, content, triggerData, { filters})
       contentPopup = `
         var userId = "${user?._id}";
         ${countDown}`

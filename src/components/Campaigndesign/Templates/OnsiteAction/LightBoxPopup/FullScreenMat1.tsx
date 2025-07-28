@@ -101,7 +101,66 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
         const scriptData = `
             (function () {
                 var popUpShown = false;
+                var sessionShown = false;
+                
+                function getCookie(name) {
+                    const nameEQ = name + '=';
+                    const ca = document.cookie.split(';');
+                    for (let i = 0; i < ca.length; i++) {
+                        let c = ca[i];
+                        while (c.charAt(0) === ' ') c = c.substring(1);
+                        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                    }
+                    return null;
+                }
+
+                var visitorId = getCookie('visitorId');
+                var visitId = getCookie('visitId');
+                
+                console.log('🔧 Content Unlock (FullScreenMat1): Script initialized');
+                console.log('🔧 Content Unlock (FullScreenMat1): visitorId =', visitorId);
+                console.log('🔧 Content Unlock (FullScreenMat1): visitId =', visitId);
+                
+                async function postData(endpoint, body) {
+                    try {
+                        console.log('📡 API Call:', endpoint, body);
+                        const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        const data = await response.json();
+                        console.log('✅ API Response:', endpoint, data);
+                        return data;
+                    } catch (error) {
+                        console.error('❌ API Error:', endpoint, error);
+                        throw error;
+                    }
+                }
+                
                 function main() {
+                    console.log('🚀 Content Unlock (FullScreenMat1): main() called');
+                    if (popUpShown) {
+                        console.log('⚠️ Content Unlock (FullScreenMat1): Popup already shown, returning');
+                        return;
+                    }
+                    console.log('✅ Content Unlock (FullScreenMat1): Setting popUpShown = true');
+                    popUpShown = true;
+                    
+                    // Track popup appearance only once per session
+                    if (!sessionShown) {
+                        console.log('📊 Content Unlock (FullScreenMat1): Tracking appearance');
+                        postData('increase-appear', {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            visitorId, 
+                            visitId
+                        });
+                        sessionShown = true;
+                        console.log('✅ Content Unlock (FullScreenMat1): Appearance tracked successfully');
+                    }
+                    
                     document.body.style.overflow = 'hidden';
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-content-unlock', 'true');
@@ -180,18 +239,48 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         ctaBtn.style.boxShadow = 'none';
                     };
 
-                    ctaBtn.onclick = () => {
+                    // Add click tracking to CTA button
+                    ctaBtn.addEventListener('click', async () => {
                         const email = emailInput.value;
-                        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                            document.body.style.overflow = '';
-                            overlay.remove();
-                            // Simulate content unlock (e.g., redirect or reveal content)
-                            console.log('Content unlocked for:', email);
-                        } else {
-                            emailInput.style.borderColor = '#FF2E63';
-                            emailInput.placeholder = 'Please enter a valid email';
+                        if (!email) {
+                            alert('Please enter your email address.');
+                            return;
                         }
-                    };
+                        
+                        console.log('📊 Content Unlock (FullScreenMat1): Tracking CTA button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: ctaBtn.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Content Unlock (FullScreenMat1): CTA button tracked successfully');
+
+                        // Store email submission
+                        try {
+                            console.log('📧 Content Unlock (FullScreenMat1): Storing email submission -', email);
+                            await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ 
+                                    email, 
+                                    clientId: '{{USER_ID}}',
+                                    visitorId,
+                                    visitId,
+                                    campaignId: '{{CAMPAIGN_ID}}'
+                                })
+                            });
+                            console.log("✅ Content Unlock (FullScreenMat1): Content unlocked for:", email);
+                        } catch (error) {
+                            console.error("❌ Content Unlock (FullScreenMat1): Error storing email submission:", error);
+                        }
+                        
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                        console.log('Content unlocked for:', email);
+                    });
 
                     // Continue Link
                     const continueLink = document.createElement('div');
@@ -201,6 +290,23 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     continueLink.style.color = '${styles.linkText.color}';
                     continueLink.style.textDecoration = 'underline';
                     continueLink.style.cursor = 'pointer';
+                    
+                    // Add click tracking to continue link
+                    continueLink.addEventListener('click', async () => {
+                        console.log('📊 Content Unlock (FullScreenMat1): Tracking continue link click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: continueLink.textContent,
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Content Unlock (FullScreenMat1): Continue link tracked successfully');
+                        
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                    });
 
                     // Close Button
                     const closeBtn = document.createElement('div');
@@ -211,12 +317,23 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#00F5FF';
-
-                    closeBtn.onclick = () => {
+                    
+                    // Add click tracking to close button
+                    closeBtn.addEventListener('click', async () => {
+                        console.log('📊 Content Unlock (FullScreenMat1): Tracking close button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: '×',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Content Unlock (FullScreenMat1): Close button tracked successfully');
+                        
                         document.body.style.overflow = '';
                         overlay.remove();
-                    };
-                    continueLink.onclick = closeBtn.onclick;
+                    });
 
                     // Assemble content unlock
                     container.appendChild(closeBtn);
@@ -227,18 +344,12 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     container.appendChild(continueLink);
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
-                    popUpShown = true;
                 }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function () {
-                        ${trigger}
-                    });
-                } else {
-                    ${trigger}
-                }
+                
+                ${trigger}
             })();
         `;
+
         return scriptData;
     };
 

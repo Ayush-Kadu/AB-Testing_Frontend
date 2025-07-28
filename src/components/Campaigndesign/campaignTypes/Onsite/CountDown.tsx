@@ -1,19 +1,21 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
-import { commonDetails, DOMContentLoaded } from "../../CampaignUtils/campaignUtils";
+import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
 const baseURL = 'https://urlptapi.technians.in';
 
-
-export const Countdown = (user: any, content: any, triggerData: any, filters: any) => {
+export const CountDown = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-
-
+    
     const domReady = DOMContentLoaded
-
+    
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
+        
+        console.log('🔧 Countdown Timer: Script initialized');
+        console.log('🔧 Countdown Timer: visitorId =', visitorId);
+        console.log('🔧 Countdown Timer: visitId =', visitId);
         
         function getCookie(name) {
             const nameEQ = name + '=';
@@ -29,14 +31,10 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         var visitorId = getCookie('visitorId');
         var visitId = getCookie('visitId');
         
-        console.log('🔧 Countdown Timer: Script initialized');
-        console.log('🔧 Countdown Timer: visitorId =', visitorId);
-        console.log('🔧 Countdown Timer: visitId =', visitId);
-        
         async function postData(endpoint, body) {
             try {
                 console.log('📡 API Call:', endpoint, body);
-                const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
+                const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -73,168 +71,136 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
                 console.log('✅ Countdown Timer: Appearance tracked successfully');
             }
 
-            const defaults = {
-                targetDate: new Date("${content.timerTime}"), // Default: 2 days from now
-                headerText: "Limited Time Offer",
-                description: "This special offer expires soon. Don't miss out!",
-                buttonText: "Claim Now",
-                buttonCallback: () => { console.log("Button clicked!"); },
-                apiEndpoint: null,
+            let popup = document.createElement("div");
+            popup.setAttribute("data-popup", "true");
+            const heading = document.createElement("h2");
+            const Content = document.createElement("p");
+            const countdownContainer = document.createElement("div");
+            const claimButton = document.createElement("button");
+
+            popup.style.position = "fixed";
+            popup.style.overflow = "auto";
+            popup.style.top = "50%";
+            popup.style.left = "50%";
+            popup.style.transform = "translate(-50%, -50%)";
+            popup.style.zIndex = "9999";
+            popup.style.width = "400px";
+            popup.style.height = "auto";
+            popup.style.border = "1px solid gray";
+            popup.style.backgroundSize = "400px 645px";
+            popup.style.backgroundColor = "#fff";
+            popup.style.textAlign = "center";
+            popup.style.padding = "20px";
+            popup.style.borderRadius = "10px";
+
+            Content.style.fontSize = "18px";
+
+            heading.style.padding = "10px";
+            popup.style.backgroundImage = "url(${content.imageURL})";
+            heading.textContent = "${content.heading}";
+            Content.textContent = "${content.popupContent}";
+
+            // Create countdown timer
+            countdownContainer.style.display = "flex";
+            countdownContainer.style.justifyContent = "center";
+            countdownContainer.style.gap = "10px";
+            countdownContainer.style.margin = "20px 0";
+
+            const timeUnits = ['days', 'hours', 'minutes', 'seconds'];
+            const timeLabels = ['Days', 'Hours', 'Minutes', 'Seconds'];
+
+            // Calculate initial timeLeft based on updatedAt and timerTime
+            const updatedAt = new Date('${content.updatedAt || new Date()}').getTime();
+            const timerTimeInSeconds = ${content.timerTime || 24} * 3600; // Convert hours to seconds
+            const endTime = updatedAt + timerTimeInSeconds * 1000; // End time in milliseconds
+            let timeLeft = Math.floor((endTime - Date.now()) / 1000); // Remaining seconds
+            if (isNaN(timeLeft) || timeLeft < 0) timeLeft = 0; // Handle invalid or expired timer
+
+            const timerElements = timeUnits.map((unit, index) => {
+                const box = document.createElement('div');
+                box.style.backgroundColor = '#f0f0f0';
+                box.style.borderRadius = '5px';
+                box.style.padding = '10px';
+                box.style.minWidth = '60px';
+
+                const value = document.createElement('div');
+                value.style.fontSize = '1.5rem';
+                value.style.fontWeight = 'bold';
+                value.style.color = '#333';
+
+                const label = document.createElement('div');
+                label.style.fontSize = '0.75rem';
+                label.style.color = '#666';
+                label.textContent = timeLabels[index];
+
+                box.appendChild(value);
+                box.appendChild(label);
+                countdownContainer.appendChild(box);
+
+                return { box, value };
+            });
+
+            // Update countdown every second
+            const updateCountdown = () => {
+                timeLeft = Math.floor((endTime - Date.now()) / 1000);
+                if (timeLeft < 0) timeLeft = 0;
+
+                const days = Math.floor(timeLeft / (3600 * 24));
+                const hours = Math.floor((timeLeft % (3600 * 24)) / 3600);
+                const minutes = Math.floor((timeLeft % 3600) / 60);
+                const seconds = timeLeft % 60;
+
+                timerElements[0].value.textContent = days.toString().padStart(2, '0');
+                timerElements[1].value.textContent = hours.toString().padStart(2, '0');
+                timerElements[2].value.textContent = minutes.toString().padStart(2, '0');
+                timerElements[3].value.textContent = seconds.toString().padStart(2, '0');
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                }
             };
 
-            const settings = { ...defaults};
+            updateCountdown();
+            const countdownInterval = setInterval(updateCountdown, 1000);
 
-            const fontLink = document.createElement('link');
-            fontLink.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap';
-            fontLink.rel = 'stylesheet';
-            document.head.appendChild(fontLink);
+            claimButton.textContent = "Claim Now!";
+            claimButton.style.padding = "12px 24px";
+            claimButton.style.cursor = "pointer";
+            claimButton.style.backgroundColor = "#007bff";
+            claimButton.style.color = "#fff";
+            claimButton.style.border = "none";
+            claimButton.style.borderRadius = "5px";
+            claimButton.style.fontSize = "16px";
+            claimButton.style.width = "80%";
+            claimButton.style.marginTop = "20px";
 
-            // Create CSS style
-            const style = document.createElement('style');
-            style.textContent = \`
-            .countdown-wrapper * {
-            padding: 0;
-            margin: 0;
-            box-sizing: border-box;
-            font-family: "Poppins", sans-serif;
-            }
-            .countdown-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 9998;
-            }
-            .countdown-wrapper {
-            width: 90%;
-            max-width: 500px;
-            background-color: #42032C;
-            position: fixed;
-            transform: translate(-50%, -50%);
-            top: 50%;
-            left: 50%;
-            padding: 2.5em;
-            border-radius: 1em;
-            box-shadow: 0 2em 3em rgba(27, 8, 53, 0.2);
-            z-index: 9999;
-            text-align: center;
-            }
-            .countdown-close {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            color: "";
-            font-size: 24px;
-            cursor: pointer;
-            }
-            .countdown-header {
-            font-size: 1.8em;
-            font-weight: 600;
-            color: #F1EFDC;
-            margin-bottom: 0.5em;
-            }
-            .countdown-description {
-            font-size: 1em;
-            color: #E6D2AA;
-            margin-bottom: 1.5em;
-            line-height: 1.5;
-            }
-            .countdown-timer {
-            display: flex;
-            justify-content: center;
-            gap: 1em;
-            margin-bottom: 2em;
-            flex-wrap: wrap;
-            }
-            .countdown-block {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            }
-            .countdown-digit {
-            font-size: 2.5em;
-            font-weight: 600;
-            color: #F1EFDC;
-            background-color: rgba(0, 0, 0, 0.2);
-            border-radius: 0.2em;
-            padding: 0.2em 0.5em;
-            min-width: 1.8em;
-            text-align: center;
-            }
-            .countdown-label {
-            font-size: 0.8em;
-            color: #E6D2AA;
-            margin-top: 0.5em;
-            }
-            .countdown-button {
-            padding: 0.8em 2em;
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #F1EFDC;
-            background-color: #C81912;
-            border: none;
-            border-radius: 0.5em;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            }
-            .countdown-button:hover {
-            background-color: #A00F0A;
-            }
-            .countdown-button:disabled {
-            background-color: #6e6e6e;
-            cursor: not-allowed;
-            }
-            .countdown-message {
-            margin-top: 1em;
-            color: #E6D2AA;
-            font-size: 0.9em;
-            }
-            @media screen and (max-width: 768px) {
-            .countdown-wrapper {
-                padding: 2em;
-            }
-            .countdown-header {
-                font-size: 1.5em;
-            }
-            .countdown-digit {
-                font-size: 2em;
-            }
-            .countdown-timer {
-                gap: 0.8em;
-            }
-            }
-            @media screen and (max-width: 480px) {
-            .countdown-timer {
-                gap: 0.6em;
-            }
-            .countdown-digit {
-                font-size: 1.5em;
-                padding: 0.2em 0.4em;
-                min-width: 1.6em;
-            }
-            .countdown-label {
-                font-size: 0.7em;
-            }
-            }
-            \`;
-            document.head.appendChild(style);
+            claimButton.addEventListener("click", async () => {
+                console.log('📊 Countdown Timer: Tracking claim button click');
+                // Track button click
+                const trackingPayload = {
+                    campaignId: '{{CAMPAIGN_ID}}',
+                    buttonValue: claimButton.textContent,
+                    visitorId, 
+                    visitId
+                };
+                
+                await postData('increase-counter', trackingPayload);
+                console.log('✅ Countdown Timer: Claim button tracked successfully');
 
-            // Create HTML structure
-            const overlay = document.createElement('div');
-            overlay.className = 'countdown-overlay';
-            document.body.appendChild(overlay);
+                // Close the popup
+                clearInterval(countdownInterval);
+                document.body.removeChild(popup);
+            });
 
-            const wrapper = document.createElement('div');
-            wrapper.className = 'countdown-wrapper';
+            const closeButton = document.createElement("button");
+            closeButton.innerHTML = "X";
+            closeButton.style.position = "absolute";
+            closeButton.style.top = "10px";
+            closeButton.style.right = "10px";
+            closeButton.style.cursor = "pointer";
 
-            const closeBtn = document.createElement('div');
-            closeBtn.className = 'countdown-close';
-            closeBtn.textContent = '×';
-            closeBtn.onclick = async () => {
+            closeButton.addEventListener("click", async () => {
                 // Track close event
-                console.log('📊 Countdown Timer: Tracking close button click');
                 const payload = {
                     campaignId: '{{CAMPAIGN_ID}}',
                     buttonValue: '✕',
@@ -243,203 +209,18 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
                 };
                 
                 await postData('increase-counter', payload);
-                console.log('✅ Countdown Timer: Close button tracked successfully');
-                document.body.removeChild(overlay);
-                document.body.removeChild(wrapper);
-            };
-
-
-            const header = document.createElement('div');
-            header.className = 'countdown-header';
-            header.textContent = "${content.heading}";
-
-            const description = document.createElement('div');
-            description.className = 'countdown-description';
-            description.textContent = "${content.heading}";
-
-            const timerContainer = document.createElement('div');
-            timerContainer.className = 'countdown-timer';
-
-            // Create timer blocks (days, hours, minutes, seconds)
-            const daysBlock = createTimerBlock('days');
-            const hoursBlock = createTimerBlock('hours');
-            const minutesBlock = createTimerBlock('minutes');
-            const secondsBlock = createTimerBlock('seconds');
-
-            timerContainer.appendChild(daysBlock);
-            timerContainer.appendChild(hoursBlock);
-            timerContainer.appendChild(minutesBlock);
-            timerContainer.appendChild(secondsBlock);
-
-            const button = document.createElement('button');
-            button.className = 'countdown-button';
-            button.textContent = settings.buttonText;
-
-
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'countdown-message';
-
-            wrapper.appendChild(closeBtn);
-            wrapper.appendChild(header);
-            wrapper.appendChild(description);
-            wrapper.appendChild(timerContainer);
-            wrapper.appendChild(button);
-            wrapper.appendChild(messageDiv);
-            document.body.appendChild(wrapper);
-
-
-            let countdownInterval;
-
-            function createTimerBlock(type) {
-                const block = document.createElement('div');
-                block.className = 'countdown-block';
-
-                const digit = document.createElement('div');
-                digit.className = 'countdown-digit';
-                digit.id = "countdown-" + type;
-
-                const label = document.createElement('div');
-                label.className = 'countdown-label';
-                label.textContent = type.charAt(0).toUpperCase() + type.slice(1);
-
-                block.appendChild(digit);
-                block.appendChild(label);
-
-                return block;
-            }
-
-
-            function getTimeRemaining() {
-                const now = new Date();
-                const totalSeconds = Math.max(0, Math.floor((settings.targetDate - now) / 1000));
                 
-                const days = Math.floor(totalSeconds / (24 * 3600));
-                const hours = Math.floor((totalSeconds % (24 * 3600)) / 3600);
-                const minutes = Math.floor((totalSeconds % 3600) / 60);
-                const seconds = totalSeconds % 60;
-                
-                return {
-                    total: totalSeconds,
-                    days,
-                    hours,
-                    minutes,
-                    seconds
-                };
-            }
-
-            function updateTimerDisplay() {
-                const timeLeft = getTimeRemaining();
-                
-                document.getElementById('countdown-days').textContent = timeLeft.days.toString().padStart(2, '0');
-                document.getElementById('countdown-hours').textContent = timeLeft.hours.toString().padStart(2, '0');
-                document.getElementById('countdown-minutes').textContent = timeLeft.minutes.toString().padStart(2, '0');
-                document.getElementById('countdown-seconds').textContent = timeLeft.seconds.toString().padStart(2, '0');
-                
-                return timeLeft.total;
-            }
-
-            function startCountdown() {
-            // Initial update
-            let timeRemaining = updateTimerDisplay();
-            
-            if (timeRemaining <= 0) {
-                messageDiv.textContent = "Offer expired!";
-                button.disabled = true;
-                return;
-            }
-
-            countdownInterval = setInterval(() => {
-                    timeRemaining = updateTimerDisplay();
-
-                    if (timeRemaining <= 0) {
-                        clearInterval(countdownInterval);
-                        messageDiv.textContent = "Offer expired!";
-                        button.disabled = true;
-                    }
-                }, 1000);
-            }
-            button.addEventListener('click', async () => {
-                // Track button click
-                console.log('📊 Countdown Timer: Tracking main button click -', button.textContent);
-                const payload = {
-                    campaignId: '{{CAMPAIGN_ID}}',
-                    buttonValue: button.textContent,
-                    visitorId, 
-                    visitId
-                };
-                
-                await postData('increase-counter', payload);
-                console.log('✅ Countdown Timer: Main button tracked successfully');
-                
-                if (typeof settings.buttonCallback === 'function') {
-                    settings.buttonCallback();
-                }
-
-                if (settings.apiEndpoint) {
-                    // Disable button during API call
-                    button.disabled = true;
-                    button.textContent = 'Processing...';
-                    messageDiv.textContent = 'Please wait...';
-
-                    // Make API call
-                    fetch(settings.apiEndpoint, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            timeRemaining: getTimeRemaining().total,
-                            timestamp: new Date().toISOString()
-                        })
-                    })
-                        .then(response => {
-                            if (!response.ok) {
-                                throw new Error('Network response was not ok');
-                            }
-                            return response.json();
-                        })
-                        .then(data => {
-                            messageDiv.textContent = 'Success!';
-                            button.textContent = 'Claimed';
-                        })
-                        .catch(error => {
-                            messageDiv.textContent = 'Error. Please try again.';
-                            button.disabled = false;
-                            button.textContent = settings.buttonText;
-                        });
-                }
+                clearInterval(countdownInterval);
+                document.body.removeChild(popup);
             });
-            startCountdown();
 
-            return {
-                reset: (newTargetDate) => {
-                    clearInterval(countdownInterval);
-                    if (newTargetDate) {
-                        settings.targetDate = newTargetDate;
-                    }
-                    button.disabled = false;
-                    button.textContent = settings.buttonText;
-                    messageDiv.textContent = '';
-                    startCountdown();
-                },
-                pause: () => {
-                    clearInterval(countdownInterval);
-                },
-                resume: () => {
-                    clearInterval(countdownInterval);
-                    startCountdown();
-                },
-                getTimeRemaining: getTimeRemaining,
-                close: () => {
-                    clearInterval(countdownInterval);
-                    document.body.removeChild(overlay);
-                    document.body.removeChild(wrapper);
-                },
-                updateTargetDate: (newTargetDate) => {
-                    settings.targetDate = newTargetDate;
-                    updateTimerDisplay();
-                }
-            };        
+            popup.appendChild(heading);
+            popup.appendChild(Content);
+            popup.appendChild(closeButton);
+            popup.appendChild(countdownContainer);
+            popup.appendChild(claimButton);
+
+            document.body.appendChild(popup);
         }
     `;
 
@@ -452,9 +233,10 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
             console.log('🔧 Countdown Timer: TimeOnPage trigger - calling showPopup()');
             showPopup();
         }, Number("${triggerData.timeOnPage}") * 1000);
-        });
-        `;
-    } else if (triggerData.triggerType === "scroll") {
+        });`;
+    }
+
+    if (triggerData.triggerType === "scroll") {
         console.log('🔧 Countdown Timer: Using Scroll trigger');
         popUpData = `${popUpData}
         window.addEventListener("scroll", () => {
@@ -467,21 +249,23 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
                 showPopup();
             }
         });
-        });
-        `;
-    } else if (triggerData.triggerType === "Exit intent") {
+        });`;
+    }
+
+    if (triggerData.triggerType === "Exit intent") {
         console.log('🔧 Countdown Timer: Using ExitIntent trigger');
         popUpData = `${popUpData}
         document.addEventListener("mouseout", function (evt) {
-            if (popUpShown) return;
-            if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
-                console.log('🔧 Countdown Timer: ExitIntent trigger - calling showPopup()');
-                showPopup();
-            }
-        });
-        });
-        `;
-    } else if (triggerData.triggerType === "Date And Time") {
+                if (popUpShown) return;
+                if (!popUpShown && evt.toElement == null && evt.relatedTarget == null) {
+                    console.log('🔧 Countdown Timer: ExitIntent trigger - calling showPopup()');
+                    showPopup();
+                }
+            });
+            })`;
+    }
+
+    if (triggerData.triggerType === "Date And Time") {
         console.log('🔧 Countdown Timer: Using DateAndTime trigger');
         popUpData = `${popUpData}
         function checkTimeForPopup() {
@@ -510,17 +294,17 @@ export const Countdown = (user: any, content: any, triggerData: any, filters: an
         }
     
         checkTimeForPopup();
-        });
-        `;
-    } else {
+        });`;
+    }
+
+    if (!["Time On Page", "scroll", "Exit intent", "Date And Time"].includes(triggerData.triggerType)) {
         console.log('🔧 Countdown Timer: Using default trigger (showPopup immediately)');
         popUpData = `${popUpData}
             console.log('🔧 Countdown Timer: Default trigger - calling showPopup()');
-            showPopup()
-         }
-        })()`;
+            showPopup();
+         }`;
     }
-
+    
 
     return `
         ${domReady}

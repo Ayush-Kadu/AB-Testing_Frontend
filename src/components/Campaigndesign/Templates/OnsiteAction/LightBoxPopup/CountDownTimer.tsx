@@ -139,7 +139,66 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
         const scriptData = `
         (function () {
             var popUpShown = false;
+            var sessionShown = false;
+            
+            function getCookie(name) {
+                const nameEQ = name + '=';
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1);
+                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                }
+                return null;
+            }
+
+            var visitorId = getCookie('visitorId');
+            var visitId = getCookie('visitId');
+            
+            console.log('🔧 Countdown Timer (Template Builder): Script initialized');
+            console.log('🔧 Countdown Timer (Template Builder): visitorId =', visitorId);
+            console.log('🔧 Countdown Timer (Template Builder): visitId =', visitId);
+            
+            async function postData(endpoint, body) {
+                try {
+                    console.log('📡 API Call:', endpoint, body);
+                    const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(body)
+                    });
+                    const data = await response.json();
+                    console.log('✅ API Response:', endpoint, data);
+                    return data;
+                } catch (error) {
+                    console.error('❌ API Error:', endpoint, error);
+                    throw error;
+                }
+            }
+            
             function main() {
+                console.log('🚀 Countdown Timer (Template Builder): main() called');
+                if (popUpShown) {
+                    console.log('⚠️ Countdown Timer (Template Builder): Popup already shown, returning');
+                    return;
+                }
+                console.log('✅ Countdown Timer (Template Builder): Setting popUpShown = true');
+                popUpShown = true;
+                
+                // Track popup appearance only once per session
+                if (!sessionShown) {
+                    console.log('📊 Countdown Timer (Template Builder): Tracking appearance');
+                    postData('increase-appear', {
+                        campaignId: '{{CAMPAIGN_ID}}',
+                        visitorId, 
+                        visitId
+                    });
+                    sessionShown = true;
+                    console.log('✅ Countdown Timer (Template Builder): Appearance tracked successfully');
+                }
+                
                 document.body.style.overflow = 'hidden';
                 const overlay = document.createElement('div');
                 overlay.setAttribute('data-countdown-timer', 'true');
@@ -173,11 +232,23 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 closeBtn.style.fontSize = '1.5rem';
                 closeBtn.style.cursor = 'pointer';
                 closeBtn.style.color = '#FFFFFF';
-
-                closeBtn.onclick = () => {
+                
+                // Add click tracking to close button
+                closeBtn.addEventListener('click', async () => {
+                    console.log('📊 Countdown Timer (Template Builder): Tracking close button click');
+                    const trackingPayload = {
+                        campaignId: '{{CAMPAIGN_ID}}',
+                        buttonValue: '×',
+                        visitorId, 
+                        visitId
+                    };
+                    
+                    await postData('increase-counter', trackingPayload);
+                    console.log('✅ Countdown Timer (Template Builder): Close button tracked successfully');
+                    
                     document.body.style.overflow = '';
                     overlay.remove();
-                };
+                });
 
                 // Headline text
                 const headline = document.createElement('div');
@@ -284,10 +355,22 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 ctaBtn.onmouseout = () => { 
                     ctaBtn.style.backgroundColor = '#FF5733';
                 };
-                ctaBtn.onclick = () => {
+                // Add click tracking to CTA button
+                ctaBtn.addEventListener('click', async () => {
+                    console.log('📊 Countdown Timer (Template Builder): Tracking CTA button click');
+                    const trackingPayload = {
+                        campaignId: '{{CAMPAIGN_ID}}',
+                        buttonValue: ctaBtn.textContent,
+                        visitorId, 
+                        visitId
+                    };
+                    
+                    await postData('increase-counter', trackingPayload);
+                    console.log('✅ Countdown Timer (Template Builder): CTA button tracked successfully');
+                    
                     console.log('CTA clicked');
                     // Add action, e.g., redirect to offer page
-                };
+                });
 
                 // Assemble countdown timer
                 container.appendChild(closeBtn);
@@ -297,7 +380,6 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 container.appendChild(ctaBtn);
                 overlay.appendChild(container);
                 document.body.appendChild(overlay);
-                popUpShown = true;
             }
 
             if (document.readyState === 'loading') {
