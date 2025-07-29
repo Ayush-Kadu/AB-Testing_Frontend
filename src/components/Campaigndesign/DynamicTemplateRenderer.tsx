@@ -97,6 +97,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontSize: element.style?.fontSize || 'text-sm',
                         fontFamily: element.style?.fontFamily || 'font-normal'
                     };
+                } else if (element.type === 'email') {
+                    newContent.emailPlaceholder = element.placeholder || 'Enter your email';
+                    newContent.emailButtonText = element.buttonText || 'Subscribe';
+                    newStyles.email = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-normal'
+                    };
                 } else if (element.type === 'image') {
                     newContent.image = element.src || '';
                     newContent.imageAlt = element.alt || 'Image';
@@ -121,7 +129,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 heading: 'Welcome to Our Offer!',
                 subheading: 'Get amazing deals today',
                 buttonText: 'Get Started',
-                linkText: 'No thanks'
+                linkText: 'No thanks',
+                emailPlaceholder: 'Enter your email',
+                emailButtonText: 'Subscribe'
             });
             setStyles({
                 heading: {
@@ -142,6 +152,11 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 linkText: {
                     color: '#FFFFFF',
                     fontSize: 'text-sm',
+                    fontFamily: 'font-normal'
+                },
+                email: {
+                    color: '#FFFFFF',
+                    fontSize: 'text-base',
                     fontFamily: 'font-normal'
                 }
             });
@@ -194,6 +209,37 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 var popUpShown = false;
                 var completelyClosed = false;
                 var sessionShown = false;
+                
+                function createMiniButton() {
+                    const miniBtn = document.createElement('div');
+                    miniBtn.style.position = 'fixed';
+                    miniBtn.style.bottom = '20px';
+                    miniBtn.style.right = '20px';
+                    miniBtn.style.backgroundColor = '${currentTemplate?.templateId?.mainColor || '#6B21A8'}';
+                    miniBtn.style.color = 'white';
+                    miniBtn.style.padding = '12px 20px';
+                    miniBtn.style.borderRadius = '25px';
+                    miniBtn.style.cursor = 'pointer';
+                    miniBtn.style.zIndex = '99999998';
+                    miniBtn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+                    miniBtn.style.fontSize = '14px';
+                    miniBtn.style.fontWeight = 'bold';
+                    miniBtn.textContent = '${teaserText || 'Show Offer'}';
+                    
+                    miniBtn.onclick = () => {
+                        main();
+                    };
+                    
+                    document.body.appendChild(miniBtn);
+                }
+                
+                function completelyClosePopup() {
+                    localStorage.setItem('${campaignId || currentTemplate._id}', 'true');
+                    const overlay = document.querySelector('[data-popup="true"]');
+                    if (overlay) overlay.remove();
+                    document.body.style.overflow = '';
+                    popUpShown = false;
+                }
                 
                 async function postData(endpoint, body) {
                     try {
@@ -276,6 +322,12 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 }
 
                 function main() {
+                    // Check if popup was permanently closed
+                    if (localStorage.getItem('${campaignId || currentTemplate._id}') === 'true') {
+                        console.log('⚠️ Dynamic Template: Popup permanently closed, returning');
+                        return;
+                    }
+                    
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
                     
@@ -416,6 +468,39 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             noThanks.style.textDecoration = 'underline';
                             noThanks.style.marginTop = '0.5rem';
                             `;
+                        } else if (key === 'emailPlaceholder') {
+                            return `
+                            const emailContainer = document.createElement('div');
+                            emailContainer.style.marginBottom = '1rem';
+                            
+                            const emailInput = document.createElement('input');
+                            emailInput.type = 'email';
+                            emailInput.placeholder = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            emailInput.style.width = '100%';
+                            emailInput.style.padding = '0.75rem';
+                            emailInput.style.borderRadius = '0.5rem';
+                            emailInput.style.border = '1px solid #e5e7eb';
+                            emailInput.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            emailInput.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
+                            emailInput.style.marginBottom = '0.5rem';
+                            emailInput.style.boxSizing = 'border-box';
+                            
+                            const emailButton = document.createElement('button');
+                            emailButton.textContent = '${content.emailButtonText || 'Subscribe'}';
+                            emailButton.style.width = '100%';
+                            emailButton.style.padding = '0.75rem 1.5rem';
+                            emailButton.style.backgroundColor = '#FBBF24';
+                            emailButton.style.color = '#4C1D95';
+                            emailButton.style.border = 'none';
+                            emailButton.style.borderRadius = '9999px';
+                            emailButton.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            emailButton.style.fontWeight = '600';
+                            emailButton.style.cursor = 'pointer';
+                            emailButton.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
+                            
+                            emailContainer.appendChild(emailInput);
+                            emailContainer.appendChild(emailButton);
+                            `;
                         }
                         return '';
                     }).join('\n')}
@@ -444,10 +529,18 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         };
                         
                         await postData('increase-counter', payload);
-                        document.body.style.overflow = '';
-                        overlay.remove();
-                        popUpShown = false;
-                        ${showTeaser ? 'createMiniButton();' : ''}
+                        
+                        // Check if teaser is enabled
+                        if (${showTeaser}) {
+                            // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
+                            createMiniButton();
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                        } else {
+                            // Completely close the popup
+                            completelyClosePopup();
+                        }
                     });
 
                     // Add event listeners for buttons
@@ -463,9 +556,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 };
                                 
                                 await postData('increase-counter', payload);
-                                document.body.style.overflow = '';
-                                overlay.remove();
-                                popUpShown = false;
+                                // Completely close the campaign (no teaser)
+                                completelyClosePopup();
                             });
                             `;
                         } else if (key === 'linkText') {
@@ -479,10 +571,76 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 };
                                 
                                 await postData('increase-counter', payload);
-                                document.body.style.overflow = '';
-                                overlay.remove();
-                                popUpShown = false;
+                                // Completely close the campaign (no teaser)
+                                completelyClosePopup();
                             };
+                            `;
+                        } else if (key === 'emailPlaceholder') {
+                            return `
+                            emailButton.addEventListener('click', async () => {
+                                const email = emailInput.value.trim();
+                                if (email) {
+                                    // Track email submission
+                                    const emailPayload = {
+                                        campaignId: '${campaignId || currentTemplate._id}',
+                                        clientId: '{{USER_ID}}',
+                                        email: email,
+                                        visitorId, 
+                                        visitId,
+                                        campaignType: 'dynamic_template',
+                                        campaignAction: 'email_submission'
+                                    };
+                                    
+                                    await postData('email-submission', emailPayload);
+                                    
+                                    // Track button click
+                                    const buttonPayload = {
+                                        campaignId: '${campaignId || currentTemplate._id}',
+                                        buttonValue: emailButton.textContent,
+                                        visitorId, 
+                                        visitId
+                                    };
+                                    
+                                    await postData('increase-counter', buttonPayload);
+                                    
+                                    // Completely close the campaign (no teaser)
+                                    completelyClosePopup();
+                                }
+                            });
+                            
+                            // Allow Enter key to submit email
+                            emailInput.addEventListener('keypress', async (e) => {
+                                if (e.key === 'Enter') {
+                                    const email = emailInput.value.trim();
+                                    if (email) {
+                                        // Track email submission
+                                        const emailPayload = {
+                                            campaignId: '${campaignId || currentTemplate._id}',
+                                            clientId: '{{USER_ID}}',
+                                            email: email,
+                                            visitorId, 
+                                            visitId,
+                                            campaignType: 'dynamic_template',
+                                            campaignAction: 'email_submission'
+                                        };
+                                        
+                                        await postData('email-submission', emailPayload);
+                                        
+                                        // Track button click
+                                        const buttonPayload = {
+                                            campaignId: '${campaignId || currentTemplate._id}',
+                                            buttonValue: emailButton.textContent,
+                                            visitorId, 
+                                            visitId
+                                        };
+                                        
+                                        await postData('increase-counter', buttonPayload);
+                                        
+                                        // Completely close the campaign (no teaser)
+                                        completelyClosePopup();
+                                    }
+                                }
+                            });
                             `;
                         }
                         return '';
@@ -499,6 +657,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         if (key === 'image') return 'container.appendChild(imageElement);';
                         if (key === 'buttonText') return 'container.appendChild(ctaBtn);';
                         if (key === 'linkText') return 'container.appendChild(noThanks);';
+                        if (key === 'emailPlaceholder') return 'container.appendChild(emailContainer);';
                         return '';
                     }).join('\n')}
                     overlay.appendChild(container);
@@ -595,6 +754,25 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 onClick={() => handleSelect(key)}
                             >
                                 {elementContent}
+                            </div>
+                        );
+                    } else if (key === 'emailPlaceholder') {
+                        return (
+                            <div key={key} className={`w-full ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}>
+                                <input
+                                    type="email"
+                                    placeholder={elementContent}
+                                    className="w-full p-3 rounded-lg border border-gray-300 mb-2 text-gray-800"
+                                    style={{ fontSize: elementStyles.fontSize || '1rem' }}
+                                    onClick={() => handleSelect(key)}
+                                />
+                                <button
+                                    className="w-full bg-yellow-400 text-purple-900 py-3 px-6 rounded-full font-semibold hover:bg-yellow-500 transition"
+                                    style={{ fontSize: elementStyles.fontSize || '1rem' }}
+                                    onClick={() => handleSelect(key)}
+                                >
+                                    {content.emailButtonText || 'Subscribe'}
+                                </button>
                             </div>
                         );
                     } else if (key === 'image') {

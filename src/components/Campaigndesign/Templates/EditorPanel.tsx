@@ -40,6 +40,29 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                 Enter a valid image URL (e.g., https://example.com/image.jpg)
               </p>
             </div>
+          ) : selectedElement === 'emailPlaceholder' ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-gray-700 mb-2 font-medium">Email Placeholder</label>
+                <input
+                  type="text"
+                  className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                  value={content[selectedElement] || ''}
+                  onChange={(e) => onContentChange(selectedElement, e.target.value)}
+                  placeholder="Enter email placeholder text"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-700 mb-2 font-medium">Button Text</label>
+                <input
+                  type="text"
+                  className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                  value={content.emailButtonText || ''}
+                  onChange={(e) => onContentChange('emailButtonText', e.target.value)}
+                  placeholder="Enter button text"
+                />
+              </div>
+            </div>
           ) : (
             <div>
               <label className="block text-gray-700 mb-2 font-medium">Content</label>
@@ -52,7 +75,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
             </div>
           )}
 
-          {selectedElement !== 'image' && (
+          {selectedElement !== 'image' && selectedElement !== 'emailPlaceholder' && (
             <>
               <div>
                 <label className="block text-gray-700 mb-2 font-medium">Font Color</label>
