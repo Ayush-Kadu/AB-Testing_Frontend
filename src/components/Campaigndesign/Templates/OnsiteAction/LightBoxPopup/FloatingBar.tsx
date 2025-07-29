@@ -267,30 +267,58 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         console.log('Subscribed with:', email);
                     });
 
-                    // Close button
-                    const closeBtn = document.createElement('button');
-                    closeBtn.textContent = '${content.linkText}';
-                    closeBtn.style.backgroundColor = 'transparent';
-                    closeBtn.style.color = '${styles.linkText.color}';
-                    closeBtn.style.fontSize = '0.875rem';
-                    closeBtn.style.fontWeight = '400';
-                    closeBtn.style.padding = '0.5rem 1rem';
-                    closeBtn.style.border = 'none';
-                    closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.textDecoration = 'underline';
+                    // "No thanks" button
+                    const noThanksBtn = document.createElement('button');
+                    noThanksBtn.textContent = '${content.linkText}';
+                    noThanksBtn.style.backgroundColor = 'transparent';
+                    noThanksBtn.style.color = '${styles.linkText.color}';
+                    noThanksBtn.style.fontSize = '0.875rem';
+                    noThanksBtn.style.fontWeight = '400';
+                    noThanksBtn.style.padding = '0.5rem 1rem';
+                    noThanksBtn.style.border = 'none';
+                    noThanksBtn.style.cursor = 'pointer';
+                    noThanksBtn.style.textDecoration = 'underline';
                     
-                    // Add click tracking to close button
-                    closeBtn.addEventListener('click', async () => {
-                        console.log('📊 Floating Bar (Template Builder): Tracking close button click');
+                    // Add click tracking to "No thanks" button
+                    noThanksBtn.addEventListener('click', async () => {
+                        console.log('📊 Floating Bar (Template Builder): Tracking "No thanks" button click');
                         const trackingPayload = {
                             campaignId: '{{CAMPAIGN_ID}}',
-                            buttonValue: closeBtn.textContent,
+                            buttonValue: noThanksBtn.textContent,
                             visitorId, 
                             visitId
                         };
                         
                         await postData('increase-counter', trackingPayload);
-                        console.log('✅ Floating Bar (Template Builder): Close button tracked successfully');
+                        console.log('✅ Floating Bar (Template Builder): "No thanks" button tracked successfully');
+                        
+                        bar.remove();
+                    });
+
+                    // X Close button
+                    const closeBtn = document.createElement('button');
+                    closeBtn.innerHTML = '×';
+                    closeBtn.style.backgroundColor = 'transparent';
+                    closeBtn.style.color = '#6B7280';
+                    closeBtn.style.fontSize = '1.25rem';
+                    closeBtn.style.fontWeight = 'bold';
+                    closeBtn.style.padding = '0.5rem';
+                    closeBtn.style.border = 'none';
+                    closeBtn.style.cursor = 'pointer';
+                    closeBtn.style.marginLeft = '0.5rem';
+                    
+                    // Add click tracking to X close button
+                    closeBtn.addEventListener('click', async () => {
+                        console.log('📊 Floating Bar (Template Builder): Tracking X close button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Floating Bar (Template Builder): X close button tracked successfully');
                         
                         bar.remove();
                     });
@@ -299,6 +327,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     container.appendChild(headline);
                     container.appendChild(emailInput);
                     container.appendChild(ctaBtn);
+                    container.appendChild(noThanksBtn);
                     container.appendChild(closeBtn);
                     bar.appendChild(container);
                     document.body.appendChild(bar);

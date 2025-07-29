@@ -323,7 +323,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         console.log('📊 Content Unlock (FullScreenMat1): Tracking close button click');
                         const trackingPayload = {
                             campaignId: '{{CAMPAIGN_ID}}',
-                            buttonValue: '×',
+                            buttonValue: '✕',
                             visitorId, 
                             visitId
                         };

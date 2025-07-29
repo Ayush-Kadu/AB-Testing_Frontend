@@ -7893,11 +7893,18 @@ to {
             });
 
             const closeButton = document.createElement("button");
-            closeButton.innerHTML = "X";
+            closeButton.innerHTML = "×";
             closeButton.style.position = "absolute";
             closeButton.style.top = "10px";
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
+            closeButton.style.backgroundColor = "transparent";
+            closeButton.style.border = "none";
+            closeButton.style.color = "#666";
+            closeButton.style.fontSize = "1.5rem";
+            closeButton.style.fontWeight = "bold";
+            closeButton.style.padding = "5px";
+            closeButton.style.zIndex = "1000";
 
             closeButton.addEventListener("click", async () => {
                 // Track close event
@@ -10751,7 +10758,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         console.log('📊 Content Unlock (FullScreenMat1): Tracking close button click');
                         const trackingPayload = {
                             campaignId: '{{CAMPAIGN_ID}}',
-                            buttonValue: '×',
+                            buttonValue: '✕',
                             visitorId, 
                             visitId
                         };
@@ -10943,30 +10950,58 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         console.log('Subscribed with:', email);
                     });
 
-                    // Close button
-                    const closeBtn = document.createElement('button');
-                    closeBtn.textContent = '${o0.linkText}';
-                    closeBtn.style.backgroundColor = 'transparent';
-                    closeBtn.style.color = '${i0.linkText.color}';
-                    closeBtn.style.fontSize = '0.875rem';
-                    closeBtn.style.fontWeight = '400';
-                    closeBtn.style.padding = '0.5rem 1rem';
-                    closeBtn.style.border = 'none';
-                    closeBtn.style.cursor = 'pointer';
-                    closeBtn.style.textDecoration = 'underline';
+                    // "No thanks" button
+                    const noThanksBtn = document.createElement('button');
+                    noThanksBtn.textContent = '${o0.linkText}';
+                    noThanksBtn.style.backgroundColor = 'transparent';
+                    noThanksBtn.style.color = '${i0.linkText.color}';
+                    noThanksBtn.style.fontSize = '0.875rem';
+                    noThanksBtn.style.fontWeight = '400';
+                    noThanksBtn.style.padding = '0.5rem 1rem';
+                    noThanksBtn.style.border = 'none';
+                    noThanksBtn.style.cursor = 'pointer';
+                    noThanksBtn.style.textDecoration = 'underline';
                     
-                    // Add click tracking to close button
-                    closeBtn.addEventListener('click', async () => {
-                        console.log('📊 Floating Bar (Template Builder): Tracking close button click');
+                    // Add click tracking to "No thanks" button
+                    noThanksBtn.addEventListener('click', async () => {
+                        console.log('📊 Floating Bar (Template Builder): Tracking "No thanks" button click');
                         const trackingPayload = {
                             campaignId: '{{CAMPAIGN_ID}}',
-                            buttonValue: closeBtn.textContent,
+                            buttonValue: noThanksBtn.textContent,
                             visitorId, 
                             visitId
                         };
                         
                         await postData('increase-counter', trackingPayload);
-                        console.log('✅ Floating Bar (Template Builder): Close button tracked successfully');
+                        console.log('✅ Floating Bar (Template Builder): "No thanks" button tracked successfully');
+                        
+                        bar.remove();
+                    });
+
+                    // X Close button
+                    const closeBtn = document.createElement('button');
+                    closeBtn.innerHTML = '×';
+                    closeBtn.style.backgroundColor = 'transparent';
+                    closeBtn.style.color = '#6B7280';
+                    closeBtn.style.fontSize = '1.25rem';
+                    closeBtn.style.fontWeight = 'bold';
+                    closeBtn.style.padding = '0.5rem';
+                    closeBtn.style.border = 'none';
+                    closeBtn.style.cursor = 'pointer';
+                    closeBtn.style.marginLeft = '0.5rem';
+                    
+                    // Add click tracking to X close button
+                    closeBtn.addEventListener('click', async () => {
+                        console.log('📊 Floating Bar (Template Builder): Tracking X close button click');
+                        const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', trackingPayload);
+                        console.log('✅ Floating Bar (Template Builder): X close button tracked successfully');
                         
                         bar.remove();
                     });
@@ -10975,6 +11010,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     container.appendChild(headline);
                     container.appendChild(emailInput);
                     container.appendChild(ctaBtn);
+                    container.appendChild(noThanksBtn);
                     container.appendChild(closeBtn);
                     bar.appendChild(container);
                     document.body.appendChild(bar);
@@ -11082,12 +11118,12 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                 // Add click tracking to close button
                 closeBtn.addEventListener('click', async () => {
                     console.log('📊 Countdown Timer (Template Builder): Tracking close button click');
-                    const trackingPayload = {
-                        campaignId: '{{CAMPAIGN_ID}}',
-                        buttonValue: '×',
-                        visitorId, 
-                        visitId
-                    };
+                                            const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
                     
                     await postData('increase-counter', trackingPayload);
                     console.log('✅ Countdown Timer (Template Builder): Close button tracked successfully');

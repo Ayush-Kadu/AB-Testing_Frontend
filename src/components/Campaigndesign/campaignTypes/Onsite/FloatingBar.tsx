@@ -176,11 +176,18 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             });
 
             const closeButton = document.createElement("button");
-            closeButton.innerHTML = "X";
+            closeButton.innerHTML = "×";
             closeButton.style.position = "absolute";
             closeButton.style.top = "10px";
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
+            closeButton.style.backgroundColor = "transparent";
+            closeButton.style.border = "none";
+            closeButton.style.color = "#666";
+            closeButton.style.fontSize = "1.5rem";
+            closeButton.style.fontWeight = "bold";
+            closeButton.style.padding = "5px";
+            closeButton.style.zIndex = "1000";
 
             closeButton.addEventListener("click", async () => {
                 // Track close event

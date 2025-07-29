@@ -236,12 +236,12 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 // Add click tracking to close button
                 closeBtn.addEventListener('click', async () => {
                     console.log('📊 Countdown Timer (Template Builder): Tracking close button click');
-                    const trackingPayload = {
-                        campaignId: '{{CAMPAIGN_ID}}',
-                        buttonValue: '×',
-                        visitorId, 
-                        visitId
-                    };
+                                            const trackingPayload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
                     
                     await postData('increase-counter', trackingPayload);
                     console.log('✅ Countdown Timer (Template Builder): Close button tracked successfully');
