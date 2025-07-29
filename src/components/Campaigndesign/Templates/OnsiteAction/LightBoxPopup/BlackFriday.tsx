@@ -336,10 +336,10 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
                             // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
                             document.body.style.overflow = '';
                             overlay.remove();
-                            popUpShown = false;
                         } else {
                             // Completely close the popup
                             completelyClosePopup();
@@ -382,7 +382,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
 
                 function completelyClosePopup() {
                     localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                    const overlay = document.querySelector('.black-friday-overlay');
+                    const overlay = document.querySelector('[data-popup="true"]');
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
                     popUpShown = false;

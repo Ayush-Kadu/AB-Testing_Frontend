@@ -256,6 +256,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                     // Check if teaser is enabled
                     if ({{SHOW_TEASER}}) {
                         // Create teaser instead of completely closing
+                        popUpShown = false; // Reset so teaser can reopen
                         createMiniButton();
                         document.body.style.overflow = '';
                         overlay.remove();
@@ -456,9 +457,10 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
 
             function completelyClosePopup() {
                 localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                const overlay = document.querySelector('.countdown-overlay');
+                const overlay = document.querySelector('[data-countdown-timer="true"]');
                 if (overlay) overlay.remove();
                 document.body.style.overflow = '';
+                popUpShown = false;
             }
 
             if (document.readyState === 'loading') {

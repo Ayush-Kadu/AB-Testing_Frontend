@@ -197,6 +197,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                 // Check if teaser is enabled
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                 } else {

@@ -7388,6 +7388,7 @@ to {
                 // Check if teaser is enabled
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                     document.body.removeChild(backgroundLock);
@@ -7744,6 +7745,7 @@ to {
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
                     clearInterval(countdownInterval);
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                 } else {
@@ -8085,6 +8087,7 @@ to {
                 // Check if teaser is enabled
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                 } else {
@@ -8645,6 +8648,7 @@ to {
                 // Check if teaser is enabled
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                 } else {
@@ -9375,6 +9379,7 @@ to {
                 // Check if teaser is enabled
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                 } else {
@@ -11170,6 +11175,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
                             // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
                             document.body.style.overflow = '';
                             overlay.remove();
@@ -11249,9 +11255,10 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
 
                 function completelyClosePopup() {
                     localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                    const overlay = document.querySelector('.content-unlock-overlay');
+                    const overlay = document.querySelector('[data-content-unlock="true"]');
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
+                    popUpShown = false;
                 }
                 
                 ${g0}
@@ -11488,6 +11495,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
                             // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
                             bar.remove();
                         } else {
@@ -11565,8 +11573,9 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
 
                 function completelyClosePopup() {
                     localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                    const bar = document.querySelector('.newsletter-bar');
+                    const bar = document.querySelector('[data-newsletter-bar="true"]');
                     if (bar) bar.remove();
+                    popUpShown = false;
                 }
                 
                 ${g0}
@@ -11691,6 +11700,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     // Check if teaser is enabled
                     if ({{SHOW_TEASER}}) {
                         // Create teaser instead of completely closing
+                        popUpShown = false; // Reset so teaser can reopen
                         createMiniButton();
                         document.body.style.overflow = '';
                         overlay.remove();
@@ -11891,9 +11901,10 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
 
             function completelyClosePopup() {
                 localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                const overlay = document.querySelector('.countdown-overlay');
+                const overlay = document.querySelector('[data-countdown-timer="true"]');
                 if (overlay) overlay.remove();
                 document.body.style.overflow = '';
+                popUpShown = false;
             }
 
             if (document.readyState === 'loading') {
@@ -12138,10 +12149,10 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
                             // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
                             document.body.style.overflow = '';
                             overlay.remove();
-                            popUpShown = false;
                         } else {
                             // Completely close the popup
                             completelyClosePopup();
@@ -12184,7 +12195,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
 
                 function completelyClosePopup() {
                     localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                    const overlay = document.querySelector('.black-friday-overlay');
+                    const overlay = document.querySelector('[data-popup="true"]');
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
                     popUpShown = false;

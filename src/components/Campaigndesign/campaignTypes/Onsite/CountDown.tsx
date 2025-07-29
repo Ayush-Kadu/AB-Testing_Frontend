@@ -220,6 +220,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 if ({{SHOW_TEASER}}) {
                     // Create teaser instead of completely closing
                     clearInterval(countdownInterval);
+                    popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
                     document.body.removeChild(popup);
                 } else {

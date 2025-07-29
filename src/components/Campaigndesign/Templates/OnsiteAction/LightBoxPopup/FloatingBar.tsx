@@ -332,6 +332,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
                             // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
                             bar.remove();
                         } else {
@@ -409,8 +410,9 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
 
                 function completelyClosePopup() {
                     localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                    const bar = document.querySelector('.newsletter-bar');
+                    const bar = document.querySelector('[data-newsletter-bar="true"]');
                     if (bar) bar.remove();
+                    popUpShown = false;
                 }
                 
                 ${trigger}

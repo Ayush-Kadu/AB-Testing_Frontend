@@ -341,6 +341,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
                             // Create teaser instead of completely closing
+                            popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
                             document.body.style.overflow = '';
                             overlay.remove();
@@ -420,9 +421,10 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
                 function completelyClosePopup() {
                     localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
-                    const overlay = document.querySelector('.content-unlock-overlay');
+                    const overlay = document.querySelector('[data-content-unlock="true"]');
                     if (overlay) overlay.remove();
                     document.body.style.overflow = '';
+                    popUpShown = false;
                 }
                 
                 ${trigger}
