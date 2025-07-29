@@ -658,7 +658,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                             campaignAction: 'email_submission'
                                         };
                                         
-                                        await postData('email-submission', emailPayload);
+                                        await fetch('${baseURL}/api/visitors/email-submission', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json'
+                                            },
+                                            body: JSON.stringify(emailPayload)
+                                        });
                                         
                                         // Track button click
                                         const buttonPayload = {
@@ -736,7 +742,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                                 campaignAction: 'email_submission'
                                             };
                                             
-                                            await postData('email-submission', emailPayload);
+                                            await fetch('${baseURL}/api/visitors/email-submission', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json'
+                                                },
+                                                body: JSON.stringify(emailPayload)
+                                            });
                                             
                                             // Track button click
                                             const buttonPayload = {

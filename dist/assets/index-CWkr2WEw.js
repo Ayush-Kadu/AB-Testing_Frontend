@@ -13583,7 +13583,13 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                                             campaignAction: 'email_submission'
                                         };
                                         
-                                        await postData('email-submission', emailPayload);
+                                        await fetch('${baseURL$1}/api/visitors/email-submission', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json'
+                                            },
+                                            body: JSON.stringify(emailPayload)
+                                        });
                                         
                                         // Track button click
                                         const buttonPayload = {
@@ -13661,7 +13667,13 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                                                 campaignAction: 'email_submission'
                                             };
                                             
-                                            await postData('email-submission', emailPayload);
+                                            await fetch('${baseURL$1}/api/visitors/email-submission', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json'
+                                                },
+                                                body: JSON.stringify(emailPayload)
+                                            });
                                             
                                             // Track button click
                                             const buttonPayload = {
