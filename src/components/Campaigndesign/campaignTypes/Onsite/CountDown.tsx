@@ -216,10 +216,18 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 
                 await postData('increase-counter', payload);
                 
-                // Create teaser instead of completely closing
-                clearInterval(countdownInterval);
-                createMiniButton();
-                document.body.removeChild(popup);
+                // Check if teaser is enabled
+                if ({{SHOW_TEASER}}) {
+                    // Create teaser instead of completely closing
+                    clearInterval(countdownInterval);
+                    createMiniButton();
+                    document.body.removeChild(popup);
+                } else {
+                    // Completely close the popup
+                    clearInterval(countdownInterval);
+                    completelyClosePopup();
+                    document.body.removeChild(popup);
+                }
             });
 
             popup.appendChild(heading);

@@ -51,7 +51,8 @@ const CampaignDetails = () => {
     campaignName: '',
     category: '',
     subCategory: '',
-    noOfTimeToShow: 1
+    noOfTimeToShow: 1,
+    showTeaser: true
   };
   const loaded = loadFormWithExpiry();
   if (loaded) {
@@ -373,6 +374,31 @@ const CampaignDetails = () => {
               ))}
             </select>
             {errors.subCategory && <p className="text-red-500 text-sm mt-1">{errors.subCategory.message as string}</p>}
+          </div>
+
+          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-3">Campaign Settings</h3>
+            
+            <div className="flex items-center justify-between">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Show teaser when popup is closed
+                </label>
+                <p className="text-sm text-gray-600">
+                  When enabled, a small teaser button will appear after the popup is closed, allowing users to reopen it.
+                </p>
+              </div>
+              <div className="flex items-center">
+                <input
+                  type="checkbox"
+                  {...register("showTeaser")}
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  onChange={e => {
+                    saveFormToStorage('showTeaser', e.target.checked);
+                  }}
+                />
+              </div>
+            </div>
           </div>
           <div className="flex justify-between gap-4">
             <button

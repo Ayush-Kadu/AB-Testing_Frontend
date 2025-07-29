@@ -206,9 +206,15 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                 
                 await postData('increase-counter', payload);
                 
-                // Create teaser instead of completely closing
-                createMiniButton();
-                document.body.removeChild(popup);
+                // Check if teaser is enabled
+                if ({{SHOW_TEASER}}) {
+                    // Create teaser instead of completely closing
+                    createMiniButton();
+                    document.body.removeChild(popup);
+                } else {
+                    // Completely close the popup
+                    completelyClosePopup();
+                }
             });
 
             popup.appendChild(heading);
