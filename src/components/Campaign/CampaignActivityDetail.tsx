@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
-import { X, Eye, MousePointer, TrendingUp } from 'lucide-react';
+import { X, Eye, MousePointer, TrendingUp, Mail } from 'lucide-react';
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import { Tooltip, TablePagination } from "@mui/material";
 
@@ -16,6 +16,8 @@ interface Activity {
   conversion_date: string;
   createdAt: string;
   buttonValue?: string;
+  email?: string;
+  name?: string;
 }
 
 const CampaignActivityDetail: React.FC = () => {
@@ -51,6 +53,12 @@ const CampaignActivityDetail: React.FC = () => {
       icon: <TrendingUp className="w-5 h-5" />,
       color: 'text-purple-500',
       endpoint: 'conversions'
+    },
+    'email-submissions': {
+      title: 'Email Submissions',
+      icon: <Mail className="w-5 h-5" />,
+      color: 'text-orange-500',
+      endpoint: 'email-submissions'
     }
   };
 
@@ -175,6 +183,16 @@ const CampaignActivityDetail: React.FC = () => {
                           Button Value
                         </th>
                       )}
+                      {(type === 'email-submissions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Email
+                        </th>
+                      )}
+                      {(type === 'email-submissions') && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Name
+                        </th>
+                      )}
                       <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
                         Created At
                       </th>
@@ -223,6 +241,16 @@ const CampaignActivityDetail: React.FC = () => {
                               {activity.buttonValue || 'N/A'}
                             </td>
                           )}
+                          {(type === 'email-submissions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.email || 'N/A'}
+                            </td>
+                          )}
+                          {(type === 'email-submissions') && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.name || 'N/A'}
+                            </td>
+                          )}
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {activity.createdAt ? (
                               <Tooltip
@@ -242,7 +270,11 @@ const CampaignActivityDetail: React.FC = () => {
                     ) : (
                       <tr>
                         <td
-                          colSpan={(type === 'clicks' || type === 'closes') ? 5 : 4}
+                          colSpan={
+                            type === 'conversions' ? 8 : 
+                            type === 'email-submissions' ? 5 : 
+                            (type === 'clicks' || type === 'closes') ? 5 : 4
+                          }
                           className="px-6 py-4 text-center text-sm text-gray-500"
                         >
                           {loading ? 'Loading data...' : 'No records found'}

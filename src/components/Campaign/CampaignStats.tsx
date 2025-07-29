@@ -47,7 +47,10 @@ const CampaignInsights: React.FC = () => {
       if (campaignResponse.success) {
         setButtonStats(campaignResponse.data);
         setTotalConversion(conversionResponse.totals.conversions);
+        console.log('📧 Email Submissions Response:', emailSubmissionsResponse);
+        console.log('📧 Email Submissions total value:', emailSubmissionsResponse.total);
         setTotalEmailSubmissions(emailSubmissionsResponse.total || 0);
+        console.log('📧 Setting totalEmailSubmissions to:', emailSubmissionsResponse.total || 0);
 
         // Calculate total appearances (should be the same for all buttons)
         const appearances = campaignResponse.data.length > 0 ? campaignResponse.data[0].totalAppearances : 0;
@@ -77,6 +80,8 @@ const CampaignInsights: React.FC = () => {
         //   ? ((conversionResponse.totals.conversions / appearances) * 100).toFixed(1)
         //   : '0.0';
 
+        const emailSubmissionsCount = emailSubmissionsResponse.total || 0;
+        console.log('📧 Using emailSubmissionsCount directly:', emailSubmissionsCount);
         // Generate dynamic campaign data
         const dynamicData: CampaignInsight[] = [
           {
@@ -117,7 +122,7 @@ const CampaignInsights: React.FC = () => {
           {
             id: 'email-submissions',
             title: 'Email Submissions',
-            value: totalEmailSubmissions,
+            value: emailSubmissionsCount,
             icon: <Mail className="w-6 h-6" />,
             color: 'bg-orange-500',
             description: 'Emails collected from campaigns'
@@ -136,6 +141,10 @@ const CampaignInsights: React.FC = () => {
       fetchCampaign();
     }
   }, [id]);
+
+  useEffect(() => {
+    console.log('📧 totalEmailSubmissions state changed to:', totalEmailSubmissions);
+  }, [totalEmailSubmissions]);
 
   const totalInteractions = campaignData.reduce((sum, item) => {
     return item.id === 'closes' || item.id === 'other-clicks' ? sum + (typeof item.value === 'number' ? item.value : 0) : sum;
