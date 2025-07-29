@@ -12,6 +12,12 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
+        let completelyClosed = false;
+        
+        // Check if popup was permanently closed
+        if (localStorage.getItem('{{CAMPAIGN_ID}}') === 'true') {
+            completelyClosed = true;
+        }
         
         console.log('🔧 Countdown Timer: Script initialized');
         console.log('🔧 Countdown Timer: visitorId =', visitorId);
@@ -52,8 +58,8 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
         
         function showPopup() {
             console.log('🚀 Countdown Timer: showPopup() called');
-            if (popUpShown) {
-                console.log('⚠️ Countdown Timer: Popup already shown, returning');
+            if (popUpShown || completelyClosed) {
+                console.log('⚠️ Countdown Timer: Popup already shown or completely closed, returning');
                 return; // Prevent multiple popups
             }
             console.log('✅ Countdown Timer: Setting popUpShown = true');
@@ -187,9 +193,9 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 await postData('increase-counter', trackingPayload);
                 console.log('✅ Countdown Timer: Claim button tracked successfully');
 
-                // Close the popup
+                // Completely close the campaign (no teaser)
                 clearInterval(countdownInterval);
-                document.body.removeChild(popup);
+                completelyClosePopup();
             });
 
             const closeButton = document.createElement("button");
@@ -210,7 +216,9 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 
                 await postData('increase-counter', payload);
                 
+                // Create teaser instead of completely closing
                 clearInterval(countdownInterval);
+                createMiniButton();
                 document.body.removeChild(popup);
             });
 
@@ -221,6 +229,70 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
             popup.appendChild(claimButton);
 
             document.body.appendChild(popup);
+        }
+
+        function createMiniButton() {
+            if (document.querySelector('.countdown-mini-btn')) return;
+            
+            const isMobile = window.innerWidth < 600;
+            const miniBtnContainer = document.createElement('div');
+            miniBtnContainer.className = 'countdown-mini-btn';
+            miniBtnContainer.style.cssText = isMobile ? 
+                'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
+                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+
+            const miniBtn = document.createElement('button');
+            miniBtn.textContent = 'Still Interested?';
+            miniBtn.style.cssText = isMobile ? 
+                'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
+                'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+            
+            const divider = document.createElement('span');
+            divider.style.cssText = isMobile ? 
+                'display: none;' : 
+                'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+
+            const permanentCloseBtn = document.createElement('button');
+            permanentCloseBtn.innerHTML = '×';
+            permanentCloseBtn.style.cssText = isMobile ? 
+                'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
+                'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+            permanentCloseBtn.title = 'Permanently close';
+            
+            miniBtn.onclick = () => {
+                showPopup();
+                miniBtnContainer.remove();
+            };
+            
+            permanentCloseBtn.onclick = async (e) => {
+                e.stopPropagation();
+                
+                // Track permanent close event
+                const payload = {
+                    campaignId: '{{CAMPAIGN_ID}}',
+                    buttonValue: '✕',
+                    visitorId, 
+                    visitId
+                };
+                
+                await postData('increase-counter', payload);
+                completelyClosePopup();
+                miniBtnContainer.remove();
+            };
+            
+            miniBtnContainer.appendChild(miniBtn);
+            if (!isMobile) {
+                miniBtnContainer.appendChild(divider);
+            }
+            miniBtnContainer.appendChild(permanentCloseBtn);
+            document.body.appendChild(miniBtnContainer);
+        }
+
+        function completelyClosePopup() {
+            completelyClosed = true;
+            localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
+            const popup = document.querySelector('[data-popup="true"]');
+            if (popup) popup.remove();
         }
     `;
 

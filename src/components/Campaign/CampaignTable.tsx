@@ -18,7 +18,7 @@ import Me from "../../services/authServices";
 import { useTheme } from "../../context/ThemeContext";
 
 interface Column {
-    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "status" | "view";
+    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "status" | "view";
     label: string;
     minWidth?: number;
     align?: "right" | "center";
@@ -29,6 +29,7 @@ const columns: readonly Column[] = [
     { id: "category", label: "Category", minWidth: 200 },
     { id: "subCategory", label: "Sub Category", minWidth: 200 },
     { id: "clicks", label: "Clicks" },
+    { id: "closeClicks", label: "Close Clicks" },
     { id: "status", label: "Status", minWidth: 100 },
     { id: "time", label: "Created Time", minWidth: 100, align: "right" },
     { id: "view", label: "View Campaign", minWidth: 120, align: "center" },
@@ -44,6 +45,7 @@ interface Campaign {
     category: string;
     subCategory: string;
     clicks?: number;
+    closeClicks?: number;
 }
 
 const CampaignTable = () => {
@@ -181,9 +183,15 @@ const CampaignTable = () => {
                                     .filter((btn: any) => btn._id !== '✕')
                                     .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
 
+                                // Calculate close clicks (only the ✕ button)
+                                const closeClicks = clickResponse.data
+                                    .filter((btn: any) => btn._id === '✕')
+                                    .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
+
                                 return {
                                     ...campaign,
-                                    clicks: totalClicks
+                                    clicks: totalClicks,
+                                    closeClicks: closeClicks
                                 };
                             }
                         } catch (error) {
@@ -191,7 +199,8 @@ const CampaignTable = () => {
                         }
                         return {
                             ...campaign,
-                            clicks: campaign.clicks || 0
+                            clicks: campaign.clicks || 0,
+                            closeClicks: campaign.closeClicks || 0
                         };
                     })
                 );
@@ -328,9 +337,15 @@ const CampaignTable = () => {
                                 .filter((btn: any) => btn._id !== '✕')
                                 .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
 
+                            // Calculate close clicks (only the ✕ button)
+                            const closeClicks = clickResponse.data
+                                .filter((btn: any) => btn._id === '✕')
+                                .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
+
                             return {
                                 ...campaign,
-                                clicks: totalClicks
+                                clicks: totalClicks,
+                                closeClicks: closeClicks
                             };
                         }
                     } catch (error) {
@@ -1423,6 +1438,12 @@ const CampaignTable = () => {
                                                 <span className={`font-medium ${row.clicks > 0 ? 'text-green-600' : 'text-gray-500'
                                                     }`}>
                                                     {row.clicks || 0}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className={`font-medium ${row.closeClicks > 0 ? 'text-red-600' : 'text-gray-500'
+                                                    }`}>
+                                                    {row.closeClicks || 0}
                                                 </span>
                                             </TableCell>
                                             <TableCell>

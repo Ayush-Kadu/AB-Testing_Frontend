@@ -104,12 +104,12 @@ const CampaignInsights: React.FC = () => {
           },
           {
             id: 'closes',
-            title: 'Campaign Closes',
+            title: 'Close Clicks',
             value: closeCount,
             percentage: totalInteractions > 0 ? Math.round((closeCount / totalInteractions) * 100) : 0,
             icon: <X className="w-6 h-6" />,
             color: 'bg-red-500',
-            description: 'Users who closed the campaign'
+            description: 'Users who clicked X to close the campaign'
           },
           {
             id: 'convergence',
