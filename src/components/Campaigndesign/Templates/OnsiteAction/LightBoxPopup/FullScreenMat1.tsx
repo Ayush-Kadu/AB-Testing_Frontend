@@ -390,7 +390,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
-                        showContentUnlock();
+                        main();
                         miniBtnContainer.remove();
                     };
                     

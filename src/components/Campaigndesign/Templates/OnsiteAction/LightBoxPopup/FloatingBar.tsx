@@ -144,6 +144,13 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                 
                 function main() {
                     console.log('🚀 Floating Bar (Template Builder): main() called');
+                    
+                    // Check if popup was permanently closed
+                    if (localStorage.getItem('{{CAMPAIGN_ID}}') === 'true') {
+                        console.log('⚠️ Floating Bar (Template Builder): Popup permanently closed, returning');
+                        return;
+                    }
+                    
                     if (popUpShown) {
                         console.log('⚠️ Floating Bar (Template Builder): Popup already shown, returning');
                         return;
@@ -263,7 +270,8 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                             console.error("❌ Floating Bar (Template Builder): Error storing email submission:", error);
                         }
                         
-                        bar.remove();
+                        // Completely close the campaign (no teaser)
+                        completelyClosePopup();
                         console.log('Subscribed with:', email);
                     });
 
@@ -292,7 +300,8 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         await postData('increase-counter', trackingPayload);
                         console.log('✅ Floating Bar (Template Builder): "No thanks" button tracked successfully');
                         
-                        bar.remove();
+                        // Completely close the campaign (no teaser)
+                        completelyClosePopup();
                     });
 
                     // X Close button
@@ -320,7 +329,15 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         await postData('increase-counter', trackingPayload);
                         console.log('✅ Floating Bar (Template Builder): X close button tracked successfully');
                         
-                        bar.remove();
+                        // Check if teaser is enabled
+                        if ({{SHOW_TEASER}}) {
+                            // Create teaser instead of completely closing
+                            createMiniButton();
+                            bar.remove();
+                        } else {
+                            // Completely close the popup
+                            completelyClosePopup();
+                        }
                     });
 
                     // Assemble newsletter bar
@@ -331,6 +348,69 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     container.appendChild(closeBtn);
                     bar.appendChild(container);
                     document.body.appendChild(bar);
+                }
+
+                function createMiniButton() {
+                    if (document.querySelector('.floating-bar-mini-btn')) return;
+                    
+                    const isMobile = window.innerWidth < 600;
+                    const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.className = 'floating-bar-mini-btn';
+                    miniBtnContainer.style.cssText = isMobile ? 
+                        'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
+                        'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+
+                    const miniBtn = document.createElement('button');
+                    miniBtn.textContent = 'Still Interested?';
+                    miniBtn.style.cssText = isMobile ? 
+                        'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
+                        'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+                    
+                    const divider = document.createElement('span');
+                    divider.style.cssText = isMobile ? 
+                        'display: none;' : 
+                        'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+
+                    const permanentCloseBtn = document.createElement('button');
+                    permanentCloseBtn.innerHTML = '×';
+                    permanentCloseBtn.style.cssText = isMobile ? 
+                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
+                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+                    permanentCloseBtn.title = 'Permanently close';
+                    
+                    miniBtn.onclick = () => {
+                        main();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    permanentCloseBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        
+                        // Track permanent close event
+                        const payload = {
+                            campaignId: '{{CAMPAIGN_ID}}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', payload);
+                        completelyClosePopup();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    miniBtnContainer.appendChild(miniBtn);
+                    if (!isMobile) {
+                        miniBtnContainer.appendChild(divider);
+                    }
+                    miniBtnContainer.appendChild(permanentCloseBtn);
+                    document.body.appendChild(miniBtnContainer);
+                }
+
+                function completelyClosePopup() {
+                    localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
+                    const bar = document.querySelector('.newsletter-bar');
+                    if (bar) bar.remove();
                 }
                 
                 ${trigger}

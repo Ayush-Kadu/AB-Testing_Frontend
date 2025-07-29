@@ -180,6 +180,13 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
             
             function main() {
                 console.log('🚀 Countdown Timer (Template Builder): main() called');
+                
+                // Check if popup was permanently closed
+                if (localStorage.getItem('{{CAMPAIGN_ID}}') === 'true') {
+                    console.log('⚠️ Countdown Timer (Template Builder): Popup permanently closed, returning');
+                    return;
+                }
+                
                 if (popUpShown) {
                     console.log('⚠️ Countdown Timer (Template Builder): Popup already shown, returning');
                     return;
@@ -236,18 +243,26 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 // Add click tracking to close button
                 closeBtn.addEventListener('click', async () => {
                     console.log('📊 Countdown Timer (Template Builder): Tracking close button click');
-                                            const trackingPayload = {
-                            campaignId: '{{CAMPAIGN_ID}}',
-                            buttonValue: '✕',
-                            visitorId, 
-                            visitId
-                        };
+                    const trackingPayload = {
+                        campaignId: '{{CAMPAIGN_ID}}',
+                        buttonValue: '✕',
+                        visitorId, 
+                        visitId
+                    };
                     
                     await postData('increase-counter', trackingPayload);
                     console.log('✅ Countdown Timer (Template Builder): Close button tracked successfully');
                     
-                    document.body.style.overflow = '';
-                    overlay.remove();
+                    // Check if teaser is enabled
+                    if ({{SHOW_TEASER}}) {
+                        // Create teaser instead of completely closing
+                        createMiniButton();
+                        document.body.style.overflow = '';
+                        overlay.remove();
+                    } else {
+                        // Completely close the popup
+                        completelyClosePopup();
+                    }
                 });
 
                 // Headline text
@@ -368,8 +383,8 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                     await postData('increase-counter', trackingPayload);
                     console.log('✅ Countdown Timer (Template Builder): CTA button tracked successfully');
                     
-                    console.log('CTA clicked');
-                    // Add action, e.g., redirect to offer page
+                    // Completely close the campaign (no teaser)
+                    completelyClosePopup();
                 });
 
                 // Assemble countdown timer
@@ -380,6 +395,70 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 container.appendChild(ctaBtn);
                 overlay.appendChild(container);
                 document.body.appendChild(overlay);
+            }
+
+            function createMiniButton() {
+                if (document.querySelector('.countdown-mini-btn')) return;
+                
+                const isMobile = window.innerWidth < 600;
+                const miniBtnContainer = document.createElement('div');
+                miniBtnContainer.className = 'countdown-mini-btn';
+                miniBtnContainer.style.cssText = isMobile ? 
+                    'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
+                    'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+
+                const miniBtn = document.createElement('button');
+                miniBtn.textContent = 'Still Interested?';
+                miniBtn.style.cssText = isMobile ? 
+                    'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
+                    'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+                
+                const divider = document.createElement('span');
+                divider.style.cssText = isMobile ? 
+                    'display: none;' : 
+                    'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+
+                const permanentCloseBtn = document.createElement('button');
+                permanentCloseBtn.innerHTML = '×';
+                permanentCloseBtn.style.cssText = isMobile ? 
+                    'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
+                    'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+                permanentCloseBtn.title = 'Permanently close';
+                
+                miniBtn.onclick = () => {
+                    main();
+                    miniBtnContainer.remove();
+                };
+                
+                permanentCloseBtn.onclick = async (e) => {
+                    e.stopPropagation();
+                    
+                    // Track permanent close event
+                    const payload = {
+                        campaignId: '{{CAMPAIGN_ID}}',
+                        buttonValue: '✕',
+                        visitorId, 
+                        visitId
+                    };
+                    
+                    await postData('increase-counter', payload);
+                    completelyClosePopup();
+                    miniBtnContainer.remove();
+                };
+                
+                miniBtnContainer.appendChild(miniBtn);
+                if (!isMobile) {
+                    miniBtnContainer.appendChild(divider);
+                }
+                miniBtnContainer.appendChild(permanentCloseBtn);
+                document.body.appendChild(miniBtnContainer);
+            }
+
+            function completelyClosePopup() {
+                localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
+                const overlay = document.querySelector('.countdown-overlay');
+                if (overlay) overlay.remove();
+                document.body.style.overflow = '';
             }
 
             if (document.readyState === 'loading') {

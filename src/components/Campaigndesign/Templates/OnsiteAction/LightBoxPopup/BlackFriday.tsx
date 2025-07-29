@@ -216,13 +216,18 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                 }
     
                 function main() {
+                    // Check if popup was permanently closed
+                    if (localStorage.getItem('{{CAMPAIGN_ID}}') === 'true') {
+                        return;
+                    }
+                    
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
                     
                     // Track popup appearance only once per session
                     if (!sessionShown) {
                         postData('increase-appear', {
-                            campaignId: '${currentTemplate._id}',
+                            campaignId: '{{CAMPAIGN_ID}}',
                             visitorId, 
                             visitId
                         });
@@ -322,41 +327,47 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     closeBtn.onclick = async (e) => {
                         e.stopPropagation();
                         await postData('increase-counter', {
-                            campaignId: '${currentTemplate._id}',
+                            campaignId: '{{CAMPAIGN_ID}}',
                             buttonValue: '✕',
                             visitorId, 
                             visitId
                         });
-                        document.body.style.overflow = '';
-                        overlay.remove();
-                        popUpShown = false;
-                        createMiniButton();
+                        
+                        // Check if teaser is enabled
+                        if ({{SHOW_TEASER}}) {
+                            // Create teaser instead of completely closing
+                            createMiniButton();
+                            document.body.style.overflow = '';
+                            overlay.remove();
+                            popUpShown = false;
+                        } else {
+                            // Completely close the popup
+                            completelyClosePopup();
+                        }
                     };
     
                     secondaryButton.onclick = async (e) => {
                         e.stopPropagation();
                         await postData('increase-counter', {
-                            campaignId: '${currentTemplate._id}',
+                            campaignId: '{{CAMPAIGN_ID}}',
                             buttonValue: secondaryButton.textContent,
                             visitorId, 
                             visitId
                         });
-                        document.body.style.overflow = '';
-                        overlay.remove();
-                        popUpShown = false;
+                        // Completely close the campaign (no teaser)
+                        completelyClosePopup();
                     };
     
                     ctaBtn.onclick = async (e) => {
                         e.stopPropagation();
                         await postData('increase-counter', {
-                            campaignId: '${currentTemplate._id}',
+                            campaignId: '{{CAMPAIGN_ID}}',
                             buttonValue: ctaBtn.textContent,
                             visitorId, 
                             visitId
                         });
-                        document.body.style.overflow = '';
-                        overlay.remove();
-                        popUpShown = false;
+                        // Completely close the campaign (no teaser)
+                        completelyClosePopup();
                     };
     
                     container.appendChild(paintHeading);
@@ -368,9 +379,17 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
                 }
+
+                function completelyClosePopup() {
+                    localStorage.setItem('{{CAMPAIGN_ID}}', 'true');
+                    const overlay = document.querySelector('.black-friday-overlay');
+                    if (overlay) overlay.remove();
+                    document.body.style.overflow = '';
+                    popUpShown = false;
+                }
     
                 // Check if popup was permanently closed
-                if (localStorage.getItem('${currentTemplate._id}') === 'true') {
+                if (localStorage.getItem('{{CAMPAIGN_ID}}') === 'true') {
                     completelyClosed = true;
                 } else {
                     if (document.readyState === 'loading') {
