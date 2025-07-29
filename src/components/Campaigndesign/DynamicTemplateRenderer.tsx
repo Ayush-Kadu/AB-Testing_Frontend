@@ -65,9 +65,25 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             // Convert elements to content and styles format
             const newContent: any = {};
             const newStyles: any = {};
+            let hasInputField = false;
+            let inputButtonContent = '';
             
+            // First pass: check if we have an input field
+            currentTemplate.templateId.elements.forEach((element: any) => {
+                if (element.type === 'input') {
+                    hasInputField = true;
+                    console.log('Found input field in template');
+                }
+            });
+            console.log('Has input field:', hasInputField);
+            
+            // Second pass: process elements
             currentTemplate.templateId.elements.forEach((element: any, index: number) => {
                 console.log('Processing element:', element);
+                console.log('Element type:', element.type);
+                console.log('Element content:', element.content);
+                console.log('Element placeholder:', element.placeholder);
+                console.log('Element buttonText:', element.buttonText);
                 
                 if (element.type === 'heading') {
                     newContent.heading = element.content || 'Your Heading';
@@ -84,12 +100,28 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontFamily: element.style?.fontFamily || 'font-normal'
                     };
                 } else if (element.type === 'button') {
-                    newContent.buttonText = element.content || 'Get Started';
-                    newStyles.buttonText = {
-                        color: element.style?.color || '#FFFFFF',
-                        fontSize: element.style?.fontSize || 'text-base',
-                        fontFamily: element.style?.fontFamily || 'font-semibold'
-                    };
+                    console.log('Processing button element, hasInputField:', hasInputField, 'existing buttonText:', newContent.buttonText);
+                    // Check if this button should be associated with an email input
+                    if (hasInputField && !newContent.buttonText) {
+                        // If we have an input field and no regular button yet, this becomes the email submit button
+                        newContent.emailButtonText = element.content || 'Click Me';
+                        newStyles.emailButton = {
+                            color: element.style?.color || '#4C1D95',
+                            fontSize: element.style?.fontSize || 'text-base',
+                            fontFamily: element.style?.fontFamily || 'font-semibold',
+                            backgroundColor: element.style?.backgroundColor || '#FACC15'
+                        };
+                        console.log('Email button content set:', newContent.emailButtonText);
+                    } else {
+                        // Regular button
+                        newContent.buttonText = element.content || 'Get Started';
+                        newStyles.buttonText = {
+                            color: element.style?.color || '#FFFFFF',
+                            fontSize: element.style?.fontSize || 'text-base',
+                            fontFamily: element.style?.fontFamily || 'font-semibold'
+                        };
+                        console.log('Regular button content set:', newContent.buttonText);
+                    }
                 } else if (element.type === 'link') {
                     newContent.linkText = element.content || 'No thanks';
                     newStyles.linkText = {
@@ -97,7 +129,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontSize: element.style?.fontSize || 'text-sm',
                         fontFamily: element.style?.fontFamily || 'font-normal'
                     };
+                } else if (element.type === 'input') {
+                    console.log('Found input element, processing...');
+                    newContent.emailPlaceholder = element.placeholder || 'Enter your email';
+                    newStyles.email = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-normal'
+                    };
+                    console.log('Input content set:', newContent.emailPlaceholder);
                 } else if (element.type === 'email') {
+                    console.log('Found email element, processing...');
                     newContent.emailPlaceholder = element.placeholder || 'Enter your email';
                     newContent.emailButtonText = element.buttonText || 'Subscribe';
                     newStyles.email = {
@@ -105,6 +147,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontSize: element.style?.fontSize || 'text-base',
                         fontFamily: element.style?.fontFamily || 'font-normal'
                     };
+                    console.log('Email content set:', newContent.emailPlaceholder, newContent.emailButtonText);
                 } else if (element.type === 'image') {
                     newContent.image = element.src || '';
                     newContent.imageAlt = element.alt || 'Image';
@@ -497,6 +540,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             emailButton.style.fontWeight = '600';
                             emailButton.style.cursor = 'pointer';
                             emailButton.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
+                            emailButton.style.marginTop = '0.5rem';
+                            emailButton.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
                             
                             emailContainer.appendChild(emailInput);
                             emailContainer.appendChild(emailButton);
@@ -579,40 +624,29 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             return `
                             emailButton.addEventListener('click', async () => {
                                 const email = emailInput.value.trim();
-                                if (email) {
-                                    // Track email submission
-                                    const emailPayload = {
-                                        campaignId: '${campaignId || currentTemplate._id}',
-                                        clientId: '{{USER_ID}}',
-                                        email: email,
-                                        visitorId, 
-                                        visitId,
-                                        campaignType: 'dynamic_template',
-                                        campaignAction: 'email_submission'
-                                    };
+                                
+                                // Basic email validation
+                                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                                if (!email || !emailRegex.test(email)) {
+                                    // Show validation error
+                                    emailInput.style.borderColor = '#EF4444';
+                                    emailInput.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
                                     
-                                    await postData('email-submission', emailPayload);
-                                    
-                                    // Track button click
-                                    const buttonPayload = {
-                                        campaignId: '${campaignId || currentTemplate._id}',
-                                        buttonValue: emailButton.textContent,
-                                        visitorId, 
-                                        visitId
-                                    };
-                                    
-                                    await postData('increase-counter', buttonPayload);
-                                    
-                                    // Completely close the campaign (no teaser)
-                                    completelyClosePopup();
+                                    setTimeout(() => {
+                                        emailInput.style.borderColor = '#e5e7eb';
+                                        emailInput.style.boxShadow = 'none';
+                                    }, 2000);
+                                    return;
                                 }
-                            });
-                            
-                            // Allow Enter key to submit email
-                            emailInput.addEventListener('keypress', async (e) => {
-                                if (e.key === 'Enter') {
-                                    const email = emailInput.value.trim();
-                                    if (email) {
+                                
+                                if (email) {
+                                    // Show loading state
+                                    const originalText = emailButton.textContent;
+                                    emailButton.textContent = 'Submitting...';
+                                    emailButton.disabled = true;
+                                    emailButton.style.opacity = '0.7';
+                                    
+                                    try {
                                         // Track email submission
                                         const emailPayload = {
                                             campaignId: '${campaignId || currentTemplate._id}',
@@ -629,15 +663,116 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                         // Track button click
                                         const buttonPayload = {
                                             campaignId: '${campaignId || currentTemplate._id}',
-                                            buttonValue: emailButton.textContent,
+                                            buttonValue: originalText,
                                             visitorId, 
                                             visitId
                                         };
                                         
                                         await postData('increase-counter', buttonPayload);
                                         
-                                        // Completely close the campaign (no teaser)
-                                        completelyClosePopup();
+                                        // Show success message briefly
+                                        emailButton.textContent = 'Thank you!';
+                                        emailButton.style.backgroundColor = '#10B981';
+                                        emailButton.style.color = 'white';
+                                        
+                                        setTimeout(() => {
+                                            // Completely close the campaign (no teaser)
+                                            completelyClosePopup();
+                                        }, 1000);
+                                    } catch (error) {
+                                        // Show error state
+                                        emailButton.textContent = 'Error - Try Again';
+                                        emailButton.style.backgroundColor = '#EF4444';
+                                        emailButton.style.color = 'white';
+                                        emailButton.disabled = false;
+                                        emailButton.style.opacity = '1';
+                                        
+                                        setTimeout(() => {
+                                            emailButton.textContent = originalText;
+                                            emailButton.style.backgroundColor = '#FBBF24';
+                                            emailButton.style.color = '#4C1D95';
+                                            emailButton.disabled = false;
+                                            emailButton.style.opacity = '1';
+                                        }, 2000);
+                                    }
+                                }
+                            });
+                            
+                            // Allow Enter key to submit email
+                            emailInput.addEventListener('keypress', async (e) => {
+                                if (e.key === 'Enter') {
+                                    const email = emailInput.value.trim();
+                                    
+                                    // Basic email validation
+                                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                                    if (!email || !emailRegex.test(email)) {
+                                        // Show validation error
+                                        emailInput.style.borderColor = '#EF4444';
+                                        emailInput.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
+                                        
+                                        setTimeout(() => {
+                                            emailInput.style.borderColor = '#e5e7eb';
+                                            emailInput.style.boxShadow = 'none';
+                                        }, 2000);
+                                        return;
+                                    }
+                                    
+                                    if (email) {
+                                        // Show loading state
+                                        const originalText = emailButton.textContent;
+                                        emailButton.textContent = 'Submitting...';
+                                        emailButton.disabled = true;
+                                        emailButton.style.opacity = '0.7';
+                                        
+                                        try {
+                                            // Track email submission
+                                            const emailPayload = {
+                                                campaignId: '${campaignId || currentTemplate._id}',
+                                                clientId: '{{USER_ID}}',
+                                                email: email,
+                                                visitorId, 
+                                                visitId,
+                                                campaignType: 'dynamic_template',
+                                                campaignAction: 'email_submission'
+                                            };
+                                            
+                                            await postData('email-submission', emailPayload);
+                                            
+                                            // Track button click
+                                            const buttonPayload = {
+                                                campaignId: '${campaignId || currentTemplate._id}',
+                                                buttonValue: originalText,
+                                                visitorId, 
+                                                visitId
+                                            };
+                                            
+                                            await postData('increase-counter', buttonPayload);
+                                            
+                                            // Show success message briefly
+                                            emailButton.textContent = 'Thank you!';
+                                            emailButton.style.backgroundColor = '#10B981';
+                                            emailButton.style.color = 'white';
+                                            
+                                            setTimeout(() => {
+                                                // Completely close the campaign (no teaser)
+                                                completelyClosePopup();
+                                            }, 1000);
+                                        } catch (error) {
+                                            // Show error state
+                                            emailButton.textContent = 'Error - Try Again';
+                                            emailButton.style.backgroundColor = '#EF4444';
+                                            emailButton.style.color = 'white';
+                                            emailButton.disabled = false;
+                                            emailButton.style.opacity = '1';
+                                            
+                                            setTimeout(() => {
+                                                emailButton.textContent = originalText;
+                                                emailButton.style.backgroundColor = '#FBBF24';
+                                                emailButton.style.color = '#4C1D95';
+                                                emailButton.disabled = false;
+                                                emailButton.style.opacity = '1';
+                                            }, 2000);
+                                        }
                                     }
                                 }
                             });
@@ -686,6 +821,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('Rendering template preview with content:', content);
         console.log('Rendering template preview with styles:', styles);
         console.log('Template mainColor:', currentTemplate?.templateId?.mainColor);
+        console.log('Email placeholder in content:', content.emailPlaceholder);
+        console.log('Email button text in content:', content.emailButtonText);
         
         return (
             <div 
