@@ -301,14 +301,66 @@ export const getFilterScript = (filters: any = [])=>{
                             
                             console.log('🔍 Checking condition:', { value: val, filterValue: filterVal, condition: condition });
                             
-                            if (condition === 'exclude') {
-                                const result = !val.includes(filterVal);
-                                console.log('❌ Exclude condition result:', result);
-                                return result;
-                            } else {
-                                const result = val.includes(filterVal);
-                                console.log('✅ Contains condition result:', result);
-                                return result;
+                            switch (condition) {
+                                case 'equal':
+                                    const equalResult = val === filterVal;
+                                    console.log('✅ Equal condition result:', equalResult);
+                                    return equalResult;
+                                    
+                                case 'not_equal':
+                                    const notEqualResult = val !== filterVal;
+                                    console.log('❌ Not Equal condition result:', notEqualResult);
+                                    return notEqualResult;
+                                    
+                                case 'contains':
+                                    const containsResult = val.includes(filterVal);
+                                    console.log('✅ Contains condition result:', containsResult);
+                                    return containsResult;
+                                    
+                                case 'not_contains':
+                                    const notContainsResult = !val.includes(filterVal);
+                                    console.log('❌ Not Contains condition result:', notContainsResult);
+                                    return notContainsResult;
+                                    
+                                case 'include':
+                                    // Handle comma-separated values (multiple options)
+                                    const includeValues = filterVal.split(',').map(v => v.trim());
+                                    const includeResult = includeValues.some(value => val.includes(value));
+                                    console.log('✅ Include condition result:', includeResult, 'for values:', includeValues);
+                                    return includeResult;
+                                    
+                                case 'exclude':
+                                    // Handle comma-separated values (multiple options)
+                                    const excludeValues = filterVal.split(',').map(v => v.trim());
+                                    const excludeResult = !excludeValues.some(value => val.includes(value));
+                                    console.log('❌ Exclude condition result:', excludeResult, 'for values:', excludeValues);
+                                    return excludeResult;
+                                    
+                                case 'starts_with':
+                                    const startsWithResult = val.startsWith(filterVal);
+                                    console.log('✅ Starts With condition result:', startsWithResult);
+                                    return startsWithResult;
+                                    
+                                case 'ends_with':
+                                    const endsWithResult = val.endsWith(filterVal);
+                                    console.log('✅ Ends With condition result:', endsWithResult);
+                                    return endsWithResult;
+                                    
+                                case 'greater_than':
+                                    const greaterThanResult = Number(val) > Number(filterVal);
+                                    console.log('✅ Greater Than condition result:', greaterThanResult);
+                                    return greaterThanResult;
+                                    
+                                case 'less_than':
+                                    const lessThanResult = Number(val) < Number(filterVal);
+                                    console.log('✅ Less Than condition result:', lessThanResult);
+                                    return lessThanResult;
+                                    
+                                default:
+                                    // Fallback to contains for backward compatibility
+                                    const defaultResult = val.includes(filterVal);
+                                    console.log('✅ Default (contains) condition result:', defaultResult);
+                                    return defaultResult;
                             }
                         }
                     `

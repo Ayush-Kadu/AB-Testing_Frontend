@@ -441,18 +441,10 @@ const CampaignTriggers = () => {
 
                     {/* Visitor Filter Section */}
                     <div className="space-y-4">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center">
                             <label className="block text-sm font-medium text-gray-700">
                                 Visitor Filter
                             </label>
-                            <button
-                                type="button"
-                                onClick={addFilter}
-                                className="inline-flex items-center px-3 py-1 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:border-blue-300 transition-colors"
-                            >
-                                <Plus className="h-4 w-4 mr-1" />
-                                Add Filter
-                            </button>
                         </div>
 
                         {filters.map((filter, index) => (
@@ -555,6 +547,17 @@ const CampaignTriggers = () => {
 
                             </div>
                         ))}
+                        {/* Add Filter Button - Moved to right side */}
+                        <div className="flex justify-end">
+                            <button
+                                type="button"
+                                onClick={addFilter}
+                                className="inline-flex items-center px-3 py-1 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:border-blue-300 transition-colors"
+                            >
+                                <Plus className="h-4 w-4 mr-1" />
+                                Add Filter
+                            </button>
+                        </div>
                     </div>
 
                     <div className="flex justify-between gap-4">
