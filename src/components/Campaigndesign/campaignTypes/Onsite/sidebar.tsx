@@ -199,7 +199,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                     // Create teaser instead of completely closing
                     popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
-                    document.body.removeChild(popup);
+                document.body.removeChild(popup);
                 } else {
                     // Completely close the popup
                     completelyClosePopup();
@@ -283,7 +283,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
     `;
 
     console.log('🔧 Sidebar: Trigger type =', triggerData.triggerType);
-    
+
     if (triggerData.triggerType === "Time On Page") {
         console.log('🔧 Sidebar: Using TimeOnPage trigger');
         popUpData = `${popUpData}
@@ -362,11 +362,11 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
 
     if (!["Time On Page", "scroll", "Exit intent", "Date And Time"].includes(triggerData.triggerType)) {
         console.log('🔧 Sidebar: Using default trigger (showPopup immediately)');
-        popUpData = `${popUpData}
+            popUpData = `${popUpData}
             console.log('🔧 Sidebar: Default trigger - calling showPopup()');
-            showPopup()
-         }
-        })()`;
+                showPopup()
+             }
+            })()`;
     }
     
 

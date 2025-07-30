@@ -269,7 +269,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         } catch (error) {
                             console.error("❌ Floating Bar (Template Builder): Error storing email submission:", error);
                         }
-                        
+
                         // Completely close the campaign (no teaser)
                         completelyClosePopup();
                         console.log('Subscribed with:', email);
@@ -315,7 +315,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     closeBtn.style.border = 'none';
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.marginLeft = '0.5rem';
-                    
+
                     // Add click tracking to X close button
                     closeBtn.addEventListener('click', async () => {
                         console.log('📊 Floating Bar (Template Builder): Tracking X close button click');

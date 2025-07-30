@@ -324,7 +324,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     closeBtn.style.fontSize = '1.5rem';
                     closeBtn.style.cursor = 'pointer';
                     closeBtn.style.color = '#00F5FF';
-                    
+
                     // Add click tracking to close button
                     closeBtn.addEventListener('click', async () => {
                         console.log('📊 Content Unlock (FullScreenMat1): Tracking close button click');
@@ -343,8 +343,8 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                             // Create teaser instead of completely closing
                             popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
-                            document.body.style.overflow = '';
-                            overlay.remove();
+                        document.body.style.overflow = '';
+                        overlay.remove();
                         } else {
                             // Completely close the popup
                             completelyClosePopup();

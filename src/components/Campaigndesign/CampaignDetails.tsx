@@ -253,19 +253,19 @@ const CampaignDetails = () => {
   useEffect(() => {
     // Only restore from localStorage if we're not editing an existing campaign
     if (!id) {
-      const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
-      //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
-      if (campaignType.length > 0) {
-        if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
-          setSelectedCategory(savedCategory);
-          setValue('category', savedCategory);
-          //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
-        } else {
-          setSelectedCategory('');
-          setValue('category', '');
-          //   console.log('[useEffect] Reset selectedCategory to empty');
-        }
+    const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
+    //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
+    if (campaignType.length > 0) {
+      if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
+        setSelectedCategory(savedCategory);
+        setValue('category', savedCategory);
+        //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
+      } else {
+        setSelectedCategory('');
+        setValue('category', '');
+        //   console.log('[useEffect] Reset selectedCategory to empty');
       }
+    }
     }
   }, [campaignType, setValue, id]);
 
@@ -273,19 +273,19 @@ const CampaignDetails = () => {
   useEffect(() => {
     // Only restore from localStorage if we're not editing an existing campaign
     if (!id) {
-      const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
-      //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
-      if (filteredActions.length > 0) {
-        if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
-          setSelectedSubCategory(savedSubCategory);
-          setValue('subCategory', savedSubCategory);
-          //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
-        } else {
-          setSelectedSubCategory('');
-          setValue('subCategory', '');
-          //   console.log('[useEffect] Reset selectedSubCategory to empty');
-        }
+    const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
+    //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
+    if (filteredActions.length > 0) {
+      if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
+        setSelectedSubCategory(savedSubCategory);
+        setValue('subCategory', savedSubCategory);
+        //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
+      } else {
+        setSelectedSubCategory('');
+        setValue('subCategory', '');
+        //   console.log('[useEffect] Reset selectedSubCategory to empty');
       }
+    }
     }
   }, [filteredActions, setValue, id]);
 

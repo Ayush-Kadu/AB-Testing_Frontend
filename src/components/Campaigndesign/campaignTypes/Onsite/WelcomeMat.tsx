@@ -6,9 +6,9 @@ const baseURL = 'https://urlptapi.technians.in';
 export const WelcomeMat = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-    
+
     const domReady = DOMContentLoaded
-    
+
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
@@ -64,7 +64,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             }
             console.log('✅ Welcome Mat: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
-            
+
             // Track popup appearance only once per session
             if (!sessionShown) {
                 console.log('📊 Welcome Mat: Tracking appearance');
@@ -84,7 +84,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             const nameInput = document.createElement("input");
             const emailInput = document.createElement("input");
             const subscribeButton = document.createElement("button");
-
+            
             popup.style.position = "fixed";
             popup.style.overflow = "auto";
             popup.style.top = "7%";
@@ -134,7 +134,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             subscribeButton.style.borderRadius = "5px";
             subscribeButton.style.fontSize = "16px";
             subscribeButton.style.width = "80%";
-
+    
             subscribeButton.addEventListener("click", async () => {
                 const name = nameInput.value;
                 const email = emailInput.value;
@@ -179,14 +179,14 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
                 // Completely close the campaign (no teaser)
                 completelyClosePopup();
             });
-
+    
             const closeButton = document.createElement("button");
             closeButton.innerHTML = "X";
             closeButton.style.position = "absolute";
             closeButton.style.top = "10px";
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
-
+    
             closeButton.addEventListener("click", async () => {
                 // Track close event
                 const payload = {
@@ -207,10 +207,10 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
                 } else {
                     // Completely close the popup
                     completelyClosePopup();
-                    document.body.removeChild(popup);
+                document.body.removeChild(popup);
                 }
             });
-
+    
             popup.appendChild(heading);
             popup.appendChild(Content);
             popup.appendChild(closeButton);
@@ -218,7 +218,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             popup.appendChild(emailInput);
             popup.appendChild(document.createElement("br"));
             popup.appendChild(subscribeButton);
-
+    
             document.body.appendChild(popup);
         }
 
@@ -288,7 +288,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
     `;
 
     console.log('🔧 Welcome Mat: Trigger type =', triggerData.triggerType);
-    
+
     if (triggerData.triggerType === "Time On Page") {
         console.log('🔧 Welcome Mat: Using TimeOnPage trigger');
         popUpData = `${popUpData}
@@ -367,7 +367,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             showPopup();
          }`;
     }
-    
+
 
     return `
         ${domReady}

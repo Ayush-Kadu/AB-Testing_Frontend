@@ -338,8 +338,8 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                             // Create teaser instead of completely closing
                             popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
-                            document.body.style.overflow = '';
-                            overlay.remove();
+                        document.body.style.overflow = '';
+                        overlay.remove();
                         } else {
                             // Completely close the popup
                             completelyClosePopup();

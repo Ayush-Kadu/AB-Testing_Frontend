@@ -123,6 +123,7 @@ const CampaignInsights: React.FC = () => {
             id: 'email-submissions',
             title: 'Email Submissions',
             value: emailSubmissionsCount,
+            percentage: appearances > 0 ? Math.round((emailSubmissionsCount / appearances) * 100) : 0,
             icon: <Mail className="w-6 h-6" />,
             color: 'bg-orange-500',
             description: 'Emails collected from campaigns'

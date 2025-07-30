@@ -239,7 +239,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 closeBtn.style.fontSize = '1.5rem';
                 closeBtn.style.cursor = 'pointer';
                 closeBtn.style.color = '#FFFFFF';
-                
+
                 // Add click tracking to close button
                 closeBtn.addEventListener('click', async () => {
                     console.log('📊 Countdown Timer (Template Builder): Tracking close button click');
@@ -258,8 +258,8 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                         // Create teaser instead of completely closing
                         popUpShown = false; // Reset so teaser can reopen
                         createMiniButton();
-                        document.body.style.overflow = '';
-                        overlay.remove();
+                    document.body.style.overflow = '';
+                    overlay.remove();
                     } else {
                         // Completely close the popup
                         completelyClosePopup();

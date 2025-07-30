@@ -6,9 +6,9 @@ const baseURL = 'https://urlptapi.technians.in';
 export const ContentUnlock = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-    
+
     const domReady = DOMContentLoaded
-    
+
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
@@ -64,7 +64,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             }
             console.log('✅ Content Unlock: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
-            
+
             // Track popup appearance only once per session
             if (!sessionShown) {
                 console.log('📊 Content Unlock: Tracking appearance');
@@ -94,7 +94,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             const nameInput = document.createElement("input");
             const emailInput = document.createElement("input");
             const subscribeButton = document.createElement("button");
-
+    
             popup.style.position = "fixed";
             popup.style.overflow = "auto";
             popup.style.top = "50%";
@@ -116,7 +116,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             popup.style.backgroundImage = "url(${content.imageURL})";
             heading.textContent = "${content.heading}";
             Content.textContent = "${content.popupContent}";
-
+    
             nameInput.type = "text";
             nameInput.placeholder = "Enter your name here...";
             nameInput.style.width = "70%";
@@ -133,7 +133,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             emailInput.style.outline = "none";
             emailInput.style.border = "none";
             emailInput.style.borderRadius = "5px";
-
+    
             subscribeButton.textContent = "Unlock Now!";
             subscribeButton.style.padding = "8px 0px";
             subscribeButton.style.cursor = "pointer";
@@ -143,7 +143,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             subscribeButton.style.borderRadius = "5px";
             subscribeButton.style.fontSize = "16px";
             subscribeButton.style.width = "80%";
-
+    
             subscribeButton.addEventListener("click", async () => {
                 const name = nameInput.value;
                 const email = emailInput.value;
@@ -212,14 +212,14 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                     // Create teaser instead of completely closing
                     popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
-                    document.body.removeChild(popup);
-                    document.body.removeChild(backgroundLock);
+                document.body.removeChild(popup);
+                document.body.removeChild(backgroundLock);
                 } else {
                     // Completely close the popup
                     completelyClosePopup();
                 }
             });
-
+    
             popup.appendChild(heading);
             popup.appendChild(Content);
             popup.appendChild(closeButton);
@@ -300,7 +300,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
     `;
 
     console.log('🔧 Content Unlock: Trigger type =', triggerData.triggerType);
-    
+
     if (triggerData.triggerType === "Time On Page") {
         console.log('🔧 Content Unlock: Using TimeOnPage trigger');
         popUpData = `${popUpData}
@@ -379,7 +379,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
             showPopup();
          }`;
     }
-    
+
 
     return `
         ${domReady}

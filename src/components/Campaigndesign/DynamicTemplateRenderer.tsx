@@ -114,12 +114,12 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         console.log('Email button content set:', newContent.emailButtonText);
                     } else {
                         // Regular button
-                        newContent.buttonText = element.content || 'Get Started';
-                        newStyles.buttonText = {
-                            color: element.style?.color || '#FFFFFF',
-                            fontSize: element.style?.fontSize || 'text-base',
-                            fontFamily: element.style?.fontFamily || 'font-semibold'
-                        };
+                    newContent.buttonText = element.content || 'Get Started';
+                    newStyles.buttonText = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-semibold'
+                    };
                         console.log('Regular button content set:', newContent.buttonText);
                     }
                 } else if (element.type === 'link') {
@@ -618,8 +618,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             // Create teaser instead of completely closing
                             popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
-                            document.body.style.overflow = '';
-                            overlay.remove();
+                        document.body.style.overflow = '';
+                        overlay.remove();
                         } else {
                             // Completely close the popup
                             completelyClosePopup();

@@ -116,6 +116,7 @@ const ContactDetails = () => {
     const [tabIndex, setTabIndex] = useState<number>(0);
     const [showAllConversions] = useState(false);
     const [showAllVisitors] = useState(false);
+    const [dashboardVisitorCount, setDashboardVisitorCount] = useState<number>(0);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -130,7 +131,19 @@ const ContactDetails = () => {
             }
         };
 
+        const fetchDashboardData = async () => {
+            try {
+                const response: any = await apiCall.get('/dashboard/getvisitor');
+                if (response.success) {
+                    setDashboardVisitorCount(response.totalVisitors);
+                }
+            } catch (error) {
+                console.error("Error fetching dashboard data:", error);
+            }
+        };
+
         fetchContact();
+        fetchDashboardData();
     }, [id]);
 
     const handleAddPackage = () => {
@@ -278,7 +291,20 @@ const ContactDetails = () => {
                                             Visit:
                                         </Box>
                                         <Box component="span" sx={{ color: "#5F6368" }}>
-                                            {contact?.userVisitors?.length}
+                                            {(() => {
+                                                // Use the same count as dashboard for consistency
+                                                const dashboardCount = dashboardVisitorCount;
+                                                
+                                                console.log('🔍 Contact Details - Visit Count:', {
+                                                    dashboardCount,
+                                                    contactSpecificCount: contact?.userVisitors?.length || 0,
+                                                    explanation: 'Using dashboard visitor count for consistency',
+                                                    visitorIds: contact?.visitorId,
+                                                    allVisitorDates: contact?.userVisitors?.map(v => new Date(v.createdAt).toISOString())
+                                                });
+                                                
+                                                return dashboardCount;
+                                            })()}
                                         </Box>
                                     </Box>
 
@@ -372,7 +398,7 @@ const ContactDetails = () => {
                                 sx={{ justifyContent: "flex-start" }}
                             >
                                 <Tab label={`Conversions (${contact?.conversions?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
-                                <Tab label={`Visit (${contact?.userVisitors?.length || 0})`} sx={{ fontWeight: "bold", color: "black" }} />
+                                <Tab label={`Visit (${dashboardVisitorCount})`} sx={{ fontWeight: "bold", color: "black" }} />
                             </Tabs>
                         </Box>
 

@@ -8,7 +8,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
     const filtersScript = getFilterScript(filters.filters)
     
     const domReady = DOMContentLoaded
-    
+
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
@@ -64,7 +64,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             }
             console.log('✅ Floating Bar: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
-            
+
             // Track popup appearance only once per session
             if (!sessionShown) {
                 console.log('📊 Floating Bar: Tracking appearance');
@@ -84,7 +84,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             const nameInput = document.createElement("input");
             const emailInput = document.createElement("input");
             const subscribeButton = document.createElement("button");
-
+            
             popup.style.position = "fixed";
             popup.style.overflow = "auto";
             popup.style.bottom = "20px";
@@ -101,7 +101,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             popup.style.padding = "20px";
             popup.style.borderRadius = "10px";
             popup.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
-
+  
             Content.style.fontSize = "18px";
 
             heading.style.padding = "10px";
@@ -180,7 +180,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                 // Completely close the campaign (no teaser)
                 completelyClosePopup();
             });
-
+ 
             const closeButton = document.createElement("button");
             closeButton.innerHTML = "×";
             closeButton.style.position = "absolute";
@@ -211,13 +211,13 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                     // Create teaser instead of completely closing
                     popUpShown = false; // Reset so teaser can reopen
                     createMiniButton();
-                    document.body.removeChild(popup);
+              document.body.removeChild(popup);
                 } else {
                     // Completely close the popup
                     completelyClosePopup();
                 }
             });
-
+   
             popup.appendChild(heading);
             popup.appendChild(Content);
             popup.appendChild(closeButton);
@@ -295,7 +295,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
     `;
 
     console.log('🔧 Floating Bar: Trigger type =', triggerData.triggerType);
-    
+
     if (triggerData.triggerType === "Time On Page") {
         console.log('🔧 Floating Bar: Using TimeOnPage trigger');
         popUpData = `${popUpData}
@@ -374,7 +374,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
             showPopup();
          }`;
     }
-    
+
 
     return `
         ${domReady}
