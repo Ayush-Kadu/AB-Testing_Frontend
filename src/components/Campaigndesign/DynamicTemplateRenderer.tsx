@@ -667,8 +667,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 console.log('📧 Dynamic Template: Email value:', email);
                                 
                                 // Basic email validation
-                                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                                if (!email || !emailRegex.test(email)) {
+                                const isValidEmail = email && email.includes('@') && email.includes('.') && email.indexOf('@') > 0 && email.indexOf('.') > email.indexOf('@') + 1;
+                                console.log('📧 Dynamic Template: Email validation result:', isValidEmail);
+                                console.log('📧 Dynamic Template: Email length:', email.length);
+                                console.log('📧 Dynamic Template: Email contains @:', email.includes('@'));
+                                console.log('📧 Dynamic Template: Email contains .:', email.includes('.'));
+                                console.log('📧 Dynamic Template: @ position:', email.indexOf('@'));
+                                console.log('📧 Dynamic Template: . position:', email.indexOf('.'));
+                                if (!isValidEmail) {
                                     console.log('❌ Dynamic Template: Invalid email format');
                                     // Show validation error
                                     emailInput.style.borderColor = '#EF4444';
@@ -765,8 +771,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                     console.log('📧 Dynamic Template: Email value (Enter):', email);
                                     
                                     // Basic email validation
-                                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                                    if (!email || !emailRegex.test(email)) {
+                                    const isValidEmail = email && email.includes('@') && email.includes('.') && email.indexOf('@') > 0 && email.indexOf('.') > email.indexOf('@') + 1;
+                                    console.log('📧 Dynamic Template: Email validation result (Enter):', isValidEmail);
+                                    console.log('📧 Dynamic Template: Email length (Enter):', email.length);
+                                    console.log('📧 Dynamic Template: Email contains @ (Enter):', email.includes('@'));
+                                    console.log('📧 Dynamic Template: Email contains . (Enter):', email.includes('.'));
+                                    console.log('📧 Dynamic Template: @ position (Enter):', email.indexOf('@'));
+                                    console.log('📧 Dynamic Template: . position (Enter):', email.indexOf('.'));
+                                    if (!isValidEmail) {
                                         console.log('❌ Dynamic Template: Invalid email format (Enter)');
                                         // Show validation error
                                         emailInput.style.borderColor = '#EF4444';
