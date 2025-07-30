@@ -39,7 +39,10 @@ interface Contact {
     lastName: string;
     email: string;
     phone: string;
-    visitorInfo: VisitorInfo;
+    city?: string;
+    state?: string;
+    country?: string;
+    visitorInfo?: VisitorInfo;
     createdAt?: string;
     updatedAt?: string;
 }
@@ -191,13 +194,13 @@ const ContactTable = () => {
                                                     {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
-                                                    {row.visitorInfo?.city || "N/A"}
+                                                    {row.city || row.visitorInfo?.city || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
-                                                    {row.visitorInfo?.state || "N/A"}
+                                                    {row.state || row.visitorInfo?.state || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
-                                                    {row.visitorInfo?.country || "N/A"}
+                                                    {row.country || row.visitorInfo?.country || "N/A"}
                                                 </TableCell>
                                                 <TableCell>
                                                     {row.createdAt ? (
