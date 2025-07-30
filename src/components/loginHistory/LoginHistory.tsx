@@ -30,6 +30,7 @@ interface LoginHistory {
     city?: string;
     state?: string;
     country?: string;
+    postal?: string;
 }
 
 const LoginHistoryTable = () => {
@@ -402,6 +403,7 @@ const LoginHistoryTable = () => {
                                                     const city = row.city || "N/A";
                                                     const state = row.state || "N/A";
                                                     const country = row.country || "N/A";
+                                                    const postal = row.postal || "N/A";
                                                     
                                                     // Filter out timezone-like data (Asia/Kolkata)
                                                     const isTimezone = (str: string) => {
@@ -411,19 +413,21 @@ const LoginHistoryTable = () => {
                                                     const cleanCity = isTimezone(city) ? "N/A" : city;
                                                     const cleanState = isTimezone(state) ? "N/A" : state;
                                                     const cleanCountry = isTimezone(country) ? "N/A" : country;
+                                                    const cleanPostal = isTimezone(postal) ? "N/A" : postal;
                                                     
                                                     // Create location string
-                                                    const locationParts = [cleanCity, cleanState, cleanCountry].filter(part => part !== "N/A");
+                                                    const locationParts = [cleanCity, cleanState, cleanPostal, cleanCountry].filter(part => part !== "N/A");
                                                     const locationString = locationParts.length > 0 ? locationParts.join(", ") : "Location unavailable";
                                                     
                                                     console.log('🔍 Login History Location Debug:', {
-                                                        original: { city, state, country },
-                                                        cleaned: { cleanCity, cleanState, cleanCountry },
+                                                        original: { city, state, country, postal },
+                                                        cleaned: { cleanCity, cleanState, cleanCountry, cleanPostal },
                                                         final: locationString,
                                                         isTimezoneData: {
                                                             city: isTimezone(city),
                                                             state: isTimezone(state),
-                                                            country: isTimezone(country)
+                                                            country: isTimezone(country),
+                                                            postal: isTimezone(postal)
                                                         }
                                                     });
                                                     
