@@ -254,26 +254,60 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 var sessionShown = false;
                 
                 function createMiniButton() {
-                    const miniBtn = document.createElement('div');
-                    miniBtn.style.position = 'fixed';
-                    miniBtn.style.bottom = '20px';
-                    miniBtn.style.right = '20px';
-                    miniBtn.style.backgroundColor = '${currentTemplate?.templateId?.mainColor || '#6B21A8'}';
-                    miniBtn.style.color = 'white';
-                    miniBtn.style.padding = '12px 20px';
-                    miniBtn.style.borderRadius = '25px';
-                    miniBtn.style.cursor = 'pointer';
-                    miniBtn.style.zIndex = '99999998';
-                    miniBtn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
-                    miniBtn.style.fontSize = '14px';
-                    miniBtn.style.fontWeight = 'bold';
-                    miniBtn.textContent = '${teaserText || 'Show Offer'}';
+                    if (document.querySelector('.dynamic-template-mini-btn')) return;
+                    
+                    const isMobile = window.innerWidth < 600;
+                    const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.className = 'dynamic-template-mini-btn';
+                    miniBtnContainer.style.cssText = isMobile ? 
+                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
+                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;\`;
+
+                    const miniBtn = document.createElement('button');
+                    miniBtn.textContent = '${teaserText}';
+                    miniBtn.style.cssText = isMobile ? 
+                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;\` : 
+                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;\`;
+                    
+                    const divider = document.createElement('span');
+                    divider.style.cssText = isMobile ? 
+                        \`display: none;\` : 
+                        \`width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);\`;
+
+                    const permanentCloseBtn = document.createElement('button');
+                    permanentCloseBtn.innerHTML = '×';
+                    permanentCloseBtn.style.cssText = isMobile ? 
+                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\` : 
+                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\`;
+                    permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
                         main();
+                        miniBtnContainer.remove();
                     };
                     
-                    document.body.appendChild(miniBtn);
+                    permanentCloseBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        
+                        // Track permanent close event
+                        const payload = {
+                            campaignId: '${campaignId || currentTemplate._id}',
+                            buttonValue: '✕',
+                            visitorId, 
+                            visitId
+                        };
+                        
+                        await postData('increase-counter', payload);
+                        completelyClosePopup();
+                        miniBtnContainer.remove();
+                    };
+                    
+                    miniBtnContainer.appendChild(miniBtn);
+                    if (!isMobile) {
+                        miniBtnContainer.appendChild(divider);
+                    }
+                    miniBtnContainer.appendChild(permanentCloseBtn);
+                    document.body.appendChild(miniBtnContainer);
                 }
                 
                 function completelyClosePopup() {
@@ -365,13 +399,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 }
 
                 function main() {
+                    console.log('🚀 Dynamic Template: main() called');
                     // Check if popup was permanently closed
                     if (localStorage.getItem('${campaignId || currentTemplate._id}') === 'true') {
                         console.log('⚠️ Dynamic Template: Popup permanently closed, returning');
                         return;
                     }
                     
-                    if (popUpShown || completelyClosed) return;
+                    if (popUpShown || completelyClosed) {
+                        console.log('⚠️ Dynamic Template: Popup already shown or completely closed, returning');
+                        return;
+                    }
                     popUpShown = true;
                     
                     // Track popup appearance only once per session
@@ -622,12 +660,16 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             `;
                         } else if (key === 'emailPlaceholder') {
                             return `
+                            console.log('🔧 Dynamic Template: Setting up email button event listener');
                             emailButton.addEventListener('click', async () => {
+                                console.log('📧 Dynamic Template: Email button clicked');
                                 const email = emailInput.value.trim();
+                                console.log('📧 Dynamic Template: Email value:', email);
                                 
                                 // Basic email validation
                                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                                 if (!email || !emailRegex.test(email)) {
+                                    console.log('❌ Dynamic Template: Invalid email format');
                                     // Show validation error
                                     emailInput.style.borderColor = '#EF4444';
                                     emailInput.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
@@ -640,6 +682,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 }
                                 
                                 if (email) {
+                                    console.log('📧 Dynamic Template: Valid email, proceeding with submission');
                                     // Show loading state
                                     const originalText = emailButton.textContent;
                                     emailButton.textContent = 'Submitting...';
@@ -658,13 +701,20 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                             campaignAction: 'email_submission'
                                         };
                                         
-                                        await fetch('${baseURL}/api/visitors/email-submission', {
+                                        console.log('📧 Dynamic Template: Email payload:', emailPayload);
+                                        console.log('📧 Dynamic Template: Making API call to:', 'https://urlptapi.technians.in/api/visitors/email-submission');
+                                        
+                                        const emailResponse = await fetch('https://urlptapi.technians.in/api/visitors/email-submission', {
                                             method: 'POST',
                                             headers: {
                                                 'Content-Type': 'application/json'
                                             },
                                             body: JSON.stringify(emailPayload)
                                         });
+                                        
+                                        console.log('📧 Dynamic Template: Email API response status:', emailResponse.status);
+                                        const emailResult = await emailResponse.json();
+                                        console.log('📧 Dynamic Template: Email API response:', emailResult);
                                         
                                         // Track button click
                                         const buttonPayload = {
@@ -674,6 +724,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                             visitId
                                         };
                                         
+                                        console.log('📧 Dynamic Template: Button payload:', buttonPayload);
                                         await postData('increase-counter', buttonPayload);
                                         
                                         // Show success message briefly
@@ -686,6 +737,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                             completelyClosePopup();
                                         }, 1000);
                                     } catch (error) {
+                                        console.error('❌ Dynamic Template: Email submission error:', error);
                                         // Show error state
                                         emailButton.textContent = 'Error - Try Again';
                                         emailButton.style.backgroundColor = '#EF4444';
@@ -705,13 +757,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             });
                             
                             // Allow Enter key to submit email
+                            console.log('🔧 Dynamic Template: Setting up email input Enter key listener');
                             emailInput.addEventListener('keypress', async (e) => {
                                 if (e.key === 'Enter') {
+                                    console.log('📧 Dynamic Template: Enter key pressed');
                                     const email = emailInput.value.trim();
+                                    console.log('📧 Dynamic Template: Email value (Enter):', email);
                                     
                                     // Basic email validation
                                     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                                     if (!email || !emailRegex.test(email)) {
+                                        console.log('❌ Dynamic Template: Invalid email format (Enter)');
                                         // Show validation error
                                         emailInput.style.borderColor = '#EF4444';
                                         emailInput.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
@@ -724,6 +780,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                     }
                                     
                                     if (email) {
+                                        console.log('📧 Dynamic Template: Valid email, proceeding with submission (Enter)');
                                         // Show loading state
                                         const originalText = emailButton.textContent;
                                         emailButton.textContent = 'Submitting...';
@@ -742,13 +799,20 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                                 campaignAction: 'email_submission'
                                             };
                                             
-                                            await fetch('${baseURL}/api/visitors/email-submission', {
+                                            console.log('📧 Dynamic Template: Email payload (Enter):', emailPayload);
+                                            console.log('📧 Dynamic Template: Making API call to (Enter):', 'https://urlptapi.technians.in/api/visitors/email-submission');
+                                            
+                                            const emailResponse = await fetch('https://urlptapi.technians.in/api/visitors/email-submission', {
                                                 method: 'POST',
                                                 headers: {
                                                     'Content-Type': 'application/json'
                                                 },
                                                 body: JSON.stringify(emailPayload)
                                             });
+                                            
+                                            console.log('📧 Dynamic Template: Email API response status (Enter):', emailResponse.status);
+                                            const emailResult = await emailResponse.json();
+                                            console.log('📧 Dynamic Template: Email API response (Enter):', emailResult);
                                             
                                             // Track button click
                                             const buttonPayload = {
@@ -758,6 +822,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                                 visitId
                                             };
                                             
+                                            console.log('📧 Dynamic Template: Button payload (Enter):', buttonPayload);
                                             await postData('increase-counter', buttonPayload);
                                             
                                             // Show success message briefly
@@ -770,6 +835,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                                 completelyClosePopup();
                                             }, 1000);
                                         } catch (error) {
+                                            console.error('❌ Dynamic Template: Email submission error (Enter):', error);
                                             // Show error state
                                             emailButton.textContent = 'Error - Try Again';
                                             emailButton.style.backgroundColor = '#EF4444';
