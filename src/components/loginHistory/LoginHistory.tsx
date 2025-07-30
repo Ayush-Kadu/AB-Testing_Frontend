@@ -396,7 +396,40 @@ const LoginHistoryTable = () => {
                                             <TableCell>{row.authType || "N/A"}</TableCell>
                                             <TableCell>{row.method || "N/A"}</TableCell>
                                             <TableCell>{row.ip}</TableCell>
-                                            <TableCell>{`${row.city ?? "N/A"}, ${row.state ?? "N/A"}, ${row.country ?? "N/A"}`}</TableCell>
+                                            <TableCell>
+                                                {(() => {
+                                                    // Create a more meaningful location display
+                                                    const city = row.city || "N/A";
+                                                    const state = row.state || "N/A";
+                                                    const country = row.country || "N/A";
+                                                    
+                                                    // Filter out timezone-like data (Asia/Kolkata)
+                                                    const isTimezone = (str: string) => {
+                                                        return str.includes('/') || str.includes('Asia/') || str.includes('UTC');
+                                                    };
+                                                    
+                                                    const cleanCity = isTimezone(city) ? "N/A" : city;
+                                                    const cleanState = isTimezone(state) ? "N/A" : state;
+                                                    const cleanCountry = isTimezone(country) ? "N/A" : country;
+                                                    
+                                                    // Create location string
+                                                    const locationParts = [cleanCity, cleanState, cleanCountry].filter(part => part !== "N/A");
+                                                    const locationString = locationParts.length > 0 ? locationParts.join(", ") : "Location unavailable";
+                                                    
+                                                    console.log('🔍 Login History Location Debug:', {
+                                                        original: { city, state, country },
+                                                        cleaned: { cleanCity, cleanState, cleanCountry },
+                                                        final: locationString,
+                                                        isTimezoneData: {
+                                                            city: isTimezone(city),
+                                                            state: isTimezone(state),
+                                                            country: isTimezone(country)
+                                                        }
+                                                    });
+                                                    
+                                                    return locationString;
+                                                })()}
+                                            </TableCell>
                                             <TableCell>
                                                 {row.loginTime ? (
                                                     <Tooltip title={format(parseISO(row.loginTime), 'dd-MM-yyyy, hh:mm a')} arrow>
