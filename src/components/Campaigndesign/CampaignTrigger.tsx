@@ -29,16 +29,7 @@ const CampaignTriggers = () => {
     const [triggerType, setTriggerType] = useState<any>('')
     const [triggers, setTriggers] = useState<Trigger[]>([])
     const [filterFields, setFilterField] = useState<any>([])
-    const [filters, setFilters] = useState([
-        {
-            id: 1,
-            condition: 'include',
-            field: 'name',
-            value: '',
-            values: [] as string[],
-            logicalOperator: null
-        }
-    ]);
+    const [filters, setFilters] = useState<any[]>([]);
 
     const conditions = [
         { value: 'include', display: 'Include' },
@@ -115,6 +106,10 @@ const CampaignTriggers = () => {
     const removeFilter = (id: any) => {
         const newFilters = filters.filter(filter => filter.id !== id);
         setFilters(newFilters);
+    };
+
+    const clearAllFilters = () => {
+        setFilters([]);
     };
 
     const updateFilter = (id: any, field: any, value: any) => {
@@ -318,10 +313,16 @@ const CampaignTriggers = () => {
     }
 
     const onSubmit = async (data: any) => {
-        // Add filter data to the payload
-        data.filters = filters;
-        console.log('🚀 Submitting campaign with filters:', filters);
+        // Only include filters that have actual values
+        const validFilters = filters.filter(filter => 
+            filter.value && filter.value.trim() !== '' || 
+            (filter.values && filter.values.length > 0)
+        );
+        
+        data.filters = validFilters;
+        console.log('🚀 Submitting campaign with filters:', validFilters);
         console.log('📊 Filter data being sent:', data.filters);
+        console.log('📊 Total valid filters:', validFilters.length);
 
         if (id) {
             const endpoint = `/campaign/update-campaign/${id}`
@@ -450,6 +451,14 @@ const CampaignTriggers = () => {
                             </label>
                         </div>
 
+                        {filters.length === 0 && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <p className="text-blue-800 text-sm">
+                                    <strong>No filters applied:</strong> This campaign will be visible to all visitors.
+                                </p>
+                            </div>
+                        )}
+
                         {filters.map((filter, index) => (
                             <div key={filter.id} className="space-y-3">
                                 {/* Logical Operator (for filters after the first one) */}
@@ -515,7 +524,7 @@ const CampaignTriggers = () => {
                                         </div>
 
                                         {/* Remove Button */}
-                                        {filters.length > 1 && (
+                                        {filters.length > 0 && (
                                             <div className="flex-shrink-0 self-start pt-6">
                                                 <button
                                                     type="button"
@@ -532,7 +541,7 @@ const CampaignTriggers = () => {
                                     {/* Chips */}
                                     {filter.values.length > 0 && (
                                         <div className="flex flex-wrap gap-2">
-                                            {filter.values.map((val, idx) => (
+                                            {filter.values.map((val: string, idx: number) => (
                                                 <div key={idx} className="flex items-center bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-xs">
                                                     {val}
                                                     <button
@@ -550,8 +559,17 @@ const CampaignTriggers = () => {
 
                             </div>
                         ))}
-                        {/* Add Filter Button - Moved to right side */}
-                        <div className="flex justify-end">
+                        {/* Filter Action Buttons */}
+                        <div className="flex justify-between items-center">
+                            {filters.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={clearAllFilters}
+                                    className="inline-flex items-center px-3 py-1 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 hover:border-red-300 transition-colors"
+                                >
+                                    Clear All Filters
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={addFilter}
