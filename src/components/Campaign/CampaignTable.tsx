@@ -243,7 +243,7 @@ const CampaignTable = () => {
     };
 
     const handleEdit = (id: string) => {
-        navigate(`/campaign-details/${id}`);
+        navigate(`/campaign/triggers/${id}`);
     };
 
     const handleStatus = async (campaign: any) => {
@@ -296,9 +296,9 @@ const CampaignTable = () => {
                 };
             }
 
-            console.log('Campaign data received:', campaignData);
-            console.log('Campaign elements:', campaignData.elements);
-            console.log('Template elements:', campaignData.templateId?.elements);
+            // console.log('Campaign data received:', campaignData);
+            // console.log('Campaign elements:', campaignData.elements);
+            // console.log('Template elements:', campaignData.templateId?.elements);
             setSelectedCampaign(campaignData);
         } catch (error) {
             console.error('Error fetching campaign details:', error);
@@ -816,7 +816,7 @@ const CampaignTable = () => {
                         </div>
 
                         <div className="space-y-6">
-                            
+
                             {/* Campaign Details Section */}
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h4 className="font-semibold text-gray-900 mb-3">Campaign Details</h4>
@@ -1129,8 +1129,6 @@ const CampaignTable = () => {
             </div>
         );
     };
-
-
 
     return (
         <>
