@@ -183,9 +183,9 @@ const CampaignTriggers = () => {
                 </button>
 
                 {isOpen && (
-                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
-                        {/* Search Input */}
-                        <div className="sticky top-0 bg-white border-b border-gray-200 p-2">
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-hidden">
+                        {/* Search Input - Always visible at top when dropdown is open */}
+                        <div className="bg-white border-b border-gray-200 p-2">
                             <input
                                 type="text"
                                 placeholder="Search..."
@@ -193,30 +193,33 @@ const CampaignTriggers = () => {
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                 onClick={(e) => e.stopPropagation()}
+                                autoFocus
                             />
                         </div>
 
                         {/* Options List */}
-                        {filteredOptions.length > 0 ? (
-                            filteredOptions.map((option: any) => (
-                                <button
-                                    key={option.value}
-                                    type="button"
-                                    onClick={() => {
-                                        onChange(option.value);
-                                        setIsOpen(false);
-                                        setSearchTerm(""); // Clear search when option is selected
-                                    }}
-                                    className="w-full px-3 py-2 text-left text-sm hover:bg-gray-50 focus:bg-gray-50 focus:outline-none first:rounded-t-lg last:rounded-b-lg"
-                                >
-                                    {option.display}
-                                </button>
-                            ))
-                        ) : (
-                            <div className="px-3 py-2 text-sm text-gray-500 text-center">
-                                No options found
-                            </div>
-                        )}
+                        <div className="max-h-48 overflow-auto">
+                            {filteredOptions.length > 0 ? (
+                                filteredOptions.map((option: any) => (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() => {
+                                            onChange(option.value);
+                                            setIsOpen(false);
+                                            setSearchTerm(""); // Clear search when option is selected
+                                        }}
+                                        className="w-full px-3 py-2 text-left text-sm hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
+                                    >
+                                        {option.display}
+                                    </button>
+                                ))
+                            ) : (
+                                <div className="px-3 py-2 text-sm text-gray-500 text-center">
+                                    No options found
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
             </div>

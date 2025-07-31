@@ -46,7 +46,11 @@ const CampaignInsights: React.FC = () => {
 
       if (campaignResponse.success) {
         setButtonStats(campaignResponse.data);
-        setTotalConversion(conversionResponse.totals.conversions);
+        
+        // Safe access to conversion data with fallback
+        const conversionCount = conversionResponse?.totals?.conversions || conversionResponse?.total || 0;
+        setTotalConversion(conversionCount);
+        
         console.log('📧 Email Submissions Response:', emailSubmissionsResponse);
         console.log('📧 Email Submissions total value:', emailSubmissionsResponse.total);
         setTotalEmailSubmissions(emailSubmissionsResponse.total || 0);
@@ -75,13 +79,9 @@ const CampaignInsights: React.FC = () => {
         const totalInteractions = closeCount + otherClicks;
         console.log('totalInteractions: ', totalInteractions);
 
-        // Calculate conversion rate using the conversionResponse we got first
-        // const conversionRate = totalInteractions > 0
-        //   ? ((conversionResponse.totals.conversions / appearances) * 100).toFixed(1)
-        //   : '0.0';
-
         const emailSubmissionsCount = emailSubmissionsResponse.total || 0;
         console.log('📧 Using emailSubmissionsCount directly:', emailSubmissionsCount);
+        
         // Generate dynamic campaign data
         const dynamicData: CampaignInsight[] = [
           {
@@ -114,7 +114,7 @@ const CampaignInsights: React.FC = () => {
           {
             id: 'convergence',
             title: 'Total Conversions',
-            value: `${conversionResponse.totals.conversions}`, // Display as percentage string
+            value: conversionCount, // Use the safe conversion count
             icon: <TrendingUp className="w-6 h-6" />,
             color: 'bg-purple-500',
             description: 'Total conversions of users'
