@@ -146,9 +146,13 @@ const CampaignTriggers = () => {
         if (filter) {
             const newValues = [...filter.values];
             newValues.splice(index, 1);
+            
+            // Update both values array and value field
+            const newValue = newValues.join(', ');
+            
             setFilters(filters.map(f =>
                 f.id === id
-                    ? { ...f, values: newValues }
+                    ? { ...f, values: newValues, value: newValue }
                     : f
             ));
         }
