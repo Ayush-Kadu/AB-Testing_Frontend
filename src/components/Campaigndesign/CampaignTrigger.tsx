@@ -189,6 +189,8 @@ const CampaignTriggers = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             onClick={(e) => e.stopPropagation()}
+                            autoFocus
+                            onFocus={(e) => e.target.select()}
                         />
                     </div>
                 )}
@@ -316,16 +318,33 @@ const CampaignTriggers = () => {
     }
 
     const onSubmit = async (data: any) => {
+        // Process filters to combine values array into value field
+        const processedFilters = filters.map(filter => {
+            let finalValue = filter.value || '';
+            
+            // If there are values in the values array, combine them with the value field
+            if (filter.values && filter.values.length > 0) {
+                const valuesString = filter.values.join(', ');
+                finalValue = finalValue ? `${finalValue}, ${valuesString}` : valuesString;
+            }
+            
+            return {
+                ...filter,
+                value: finalValue
+            };
+        });
+        
         // Only include filters that have actual values
-        const validFilters = filters.filter(filter => 
-            filter.value && filter.value.trim() !== '' || 
-            (filter.values && filter.values.length > 0)
+        const validFilters = processedFilters.filter(filter => 
+            filter.value && filter.value.trim() !== ''
         );
         
         data.filters = validFilters;
         console.log('🚀 Submitting campaign with filters:', validFilters);
         console.log('📊 Filter data being sent:', data.filters);
         console.log('📊 Total valid filters:', validFilters.length);
+        console.log('🔍 Original filters before processing:', filters);
+        console.log('🔍 Processed filters after combining values:', processedFilters);
 
         if (id) {
             const endpoint = `/campaign/update-campaign/${id}`
