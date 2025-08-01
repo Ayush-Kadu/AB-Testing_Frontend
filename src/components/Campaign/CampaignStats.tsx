@@ -37,15 +37,20 @@ const CampaignInsights: React.FC = () => {
   const fetchCampaign = async () => {
     try {
       // Make all API calls in parallel
-      const [conversionResponse, campaignResponse, campaignListResponse, emailSubmissionsResponse]: [any, any, any, any] = await Promise.all([
+      const [conversionResponse, campaignResponse, campaignListResponse, emailSubmissionsResponse, closeResponse]: [any, any, any, any, any] = await Promise.all([
         apiCall.get(`/campaign/total/conversions/${id}`),
         apiCall.get(`/campaign/campaign-stat/${id}`),
         apiCall.get("/campaign/get-campaign"),
-        apiCall.get(`/campaign/total/email-submissions/${id}`)
+        apiCall.get(`/campaign/total/email-submissions/${id}`),
+        apiCall.get(`/campaign/closes/${id}`)
       ]);
 
       if (campaignResponse.success) {
         setButtonStats(campaignResponse.data);
+        
+        // Debug logging to understand the data
+        console.log('🔍 Campaign Response Data:', campaignResponse.data);
+        console.log('🔍 Close Response:', closeResponse);
         
         // Safe access to conversion data with fallback
         const conversionCount = conversionResponse?.totals?.conversions || conversionResponse?.total || 0;
@@ -66,14 +71,15 @@ const CampaignInsights: React.FC = () => {
         const campaign = (campaignListResponse.data || []).find((c: any) => c._id === id);
         setCampaignSubCategory(campaign?.subCategory || "");
 
-        // Calculate total closes (✕ button)
-        const closeStat = campaignResponse.data.find((btn: ButtonStat) => btn._id === '✕');
-        const closeCount = closeStat ? closeStat.clickCount : 0;
+        // Get close count from separate API call
+        const closeCount = closeResponse?.total || 0;
+        console.log('🔍 Close Count from separate API:', closeCount);
 
-        // Calculate other button clicks
+        // Calculate other button clicks (all buttons from campaign-stat endpoint)
         const otherClicks = campaignResponse.data
-          .filter((btn: ButtonStat) => btn._id !== '✕')
           .reduce((sum: number, btn: ButtonStat) => sum + btn.clickCount, 0);
+        console.log('🔍 Other Clicks calculation:', otherClicks);
+        console.log('🔍 Individual button data:', campaignResponse.data.map(btn => ({ buttonValue: btn.buttonValue, clickCount: btn.clickCount })));
 
         // Calculate total interactions
         const totalInteractions = closeCount + otherClicks;
