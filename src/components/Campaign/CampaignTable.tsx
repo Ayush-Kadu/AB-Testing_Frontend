@@ -242,8 +242,13 @@ const CampaignTable = () => {
         setAnchorEl({ ...anchorEl, [id]: null });
     };
 
-    const handleEdit = (id: string) => {
-        navigate(`/campaign/triggers/${id}`);
+    const handleEdit = (campaign: any) => {
+        // send action campaigns don't need to add filters so it will be navigated to builder page
+        if (campaign?.category !== 'Send Action') {
+            navigate(`/campaign/triggers/${campaign._id}`);
+        } else {
+            navigate(`/campaign/${campaign._id}/builder`);
+        }
     };
 
     const handleStatus = async (campaign: any) => {
@@ -1508,7 +1513,7 @@ const CampaignTable = () => {
                                                         },
                                                     }}
                                                 >
-                                                    <MenuItem onClick={() => handleEdit(row._id)} sx={{
+                                                    <MenuItem onClick={() => handleEdit(row)} sx={{
                                                         color: themeStyles.color,
                                                         backgroundColor: themeStyles.bg,
                                                         '&:hover': {
