@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const baseURL = 'http://localhost:5008'        // Local development URL
+const baseURL = 'https://urlptapi.technians.in'        // Local development URL
 
 // Create an Axios instance
 const apiCall = axios.create({

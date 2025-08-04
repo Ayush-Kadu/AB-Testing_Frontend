@@ -66,7 +66,7 @@ const SignUp: React.FC = () => {
   const [serverOtp, setServerOtp] = useState("");
   const [emailVerified, setEmailVerified] = useState<boolean>(false);
 
-  const baseURL = 'http://localhost:5008'
+  const baseURL = 'https://urlptapi.technians.in'
 
   const secretKey = 'OTPHashingBySanjeevTechnians$'; // Use a secure key in production
 
