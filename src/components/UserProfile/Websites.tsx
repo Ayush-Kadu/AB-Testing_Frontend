@@ -8,7 +8,7 @@ import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
 import { toast } from "react-toastify";
 
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'http://localhost:5008'
 
 
 const Websites = () => {
@@ -116,10 +116,10 @@ const Websites = () => {
             setNewWebsiteError("");
         } catch (error) {
             console.error("Error adding website:", error);
-            setNewWebsiteError(error?.response?.data?.message || "Failed to add website");
+            setNewWebsiteError("Failed to add website");
         }
     };
-
+    ;
 
     return (
         <div>

@@ -3,7 +3,7 @@ import EditorPanel from './Templates/EditorPanel';
 import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
 
-const baseURL = 'https://urlptapi.technians.in';
+const baseURL = 'http://localhost:5008';
 
 interface DynamicTemplateRendererProps {
     currentTemplate: any;

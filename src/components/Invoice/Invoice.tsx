@@ -24,7 +24,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
 
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'http://localhost:5008'
 
 // Extend Transacton interface
 declare interface Transacton {
