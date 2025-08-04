@@ -74,28 +74,57 @@ const AppHeader: React.FC = () => {
     setApplicationMenuOpen(!isApplicationMenuOpen);
   };
 
-  // Function to clear cookies from user's active website
+  // Function to clear all browser cookies and storage
   const handleDeleteCookies = () => {
-    const website = user?.websites || [];
-    const activeWebsite = website.filter((el: any) => el.isPrimary);
-    
-    if (activeWebsite?.length) {
-      const userWebsite = (activeWebsite[0] as any).website;
+    try {
+      // Clear all cookies for current domain
+      const cookies = document.cookie.split(";");
       
-      // Add a special parameter to trigger cookie deletion in the tracking script
-      const deleteCookiesUrl = userWebsite + (userWebsite.includes('?') ? '&' : '?') + 'delete_cookies=true&timestamp=' + Date.now();
-      
-      // Open user's website with the delete parameter
-      const newWindow = window.open(deleteCookiesUrl, "_blank");
-      
-      if (newWindow) {
-        // Show success message
-        alert("Cookie deletion initiated! Your website will automatically clear all cookies.");
-      } else {
-        alert("Please allow popups to delete cookies from your website.");
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i];
+        const eqPos = cookie.indexOf("=");
+        const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+        
+        // Delete cookie by setting expiration date to past
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`;
+        
+        // Also try to delete with subdomain
+        if (window.location.hostname.includes('.')) {
+          const domainParts = window.location.hostname.split('.');
+          if (domainParts.length > 1) {
+            const domain = '.' + domainParts.slice(-2).join('.') as string;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain};`;
+          }
+        }
       }
-    } else {
-      alert("No primary website found. Please set a primary website first.");
+      
+      // Clear localStorage
+      localStorage.clear();
+      
+      // Clear sessionStorage
+      sessionStorage.clear();
+      
+      // Clear IndexedDB (if available)
+      if ('indexedDB' in window) {
+        indexedDB.databases().then(databases => {
+          databases.forEach(db => {
+            if (db.name) {
+              indexedDB.deleteDatabase(db.name);
+            }
+          });
+        });
+      }
+      
+      // Show success message
+      alert("All browser cookies, localStorage, and sessionStorage have been cleared! The page will refresh now.");
+      
+      // Refresh the page to ensure clean state
+      window.location.reload();
+      
+    } catch (error) {
+      console.error("Error clearing cookies:", error);
+      alert("Error clearing cookies. Please try again or clear cookies manually from browser settings.");
     }
   };
 
