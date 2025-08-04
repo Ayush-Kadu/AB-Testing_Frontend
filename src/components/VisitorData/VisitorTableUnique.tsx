@@ -249,6 +249,23 @@ const VisitorsTable = () => {
         return new Date(dateString).toLocaleString('en-IN', options);
     }
 
+    function formatDuration(seconds: number): string {
+        if (!seconds || seconds < 0) return "N/A";
+
+        const days = Math.floor(seconds / (3600 * 24));
+        const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+
+        const parts = [];
+        if (days) parts.push(`${days}d`);
+        if (hours) parts.push(`${hours}h`);
+        if (minutes) parts.push(`${minutes}m`);
+        if (secs || parts.length === 0) parts.push(`${secs}s`);
+
+        return parts.join(" ");
+    }
+
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
         const value = event.target.value;
         setTempSearch(prev => ({ ...prev, [field]: value }));
@@ -389,8 +406,11 @@ const VisitorsTable = () => {
                                                                                 : "N/A"
                                                                             : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(column.id)
                                                                                 ? formatISTDate(row[column.id as keyof VisitorData] as string)
-                                                                                : row[column.id as keyof VisitorData] || "N/A"
+                                                                                : column.id === "sessionDuration"
+                                                                                    ? formatDuration(row?.sessionDuration as number)
+                                                                                    : row[column.id as keyof VisitorData] || "N/A"
                                                                     }
+
                                                                 </>
                                                             </TableCell>
                                                         );
@@ -505,7 +525,9 @@ const VisitorsTable = () => {
                                                                 : "N/A"
                                                             : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(col.id)
                                                                 ? formatISTDate(visit[col.id as keyof VisitorData] as string)
-                                                                : visit[col.id as keyof VisitorData] || "N/A"
+                                                                : col.id === "sessionDuration"
+                                                                    ? formatDuration(visit?.sessionDuration as number)
+                                                                    : visit[col.id as keyof VisitorData] || "N/A"
                                                     }
                                                 </>
                                             }
