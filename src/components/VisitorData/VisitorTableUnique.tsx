@@ -30,31 +30,31 @@ interface Column {
 
 interface VisitorData {
     visitorId: string;
-    visitId: string;
+    visitId: string | number;
     urlpt_ip: string;
-    name: string;
-    email: string;
-    mobile: string;
-    traffic_source: string;
-    first_traffic_source: string;
-    organic_source: string;
-    organic_source_str: string;
-    utm_source: string;
-    utm_medium: string;
-    utm_campaign: string;
-    utm_content: string;
-    utm_term: string;
-    first_utm_source: string;
-    first_utm_medium: string;
-    first_utm_campaign: string;
-    first_utm_content: string;
-    first_utm_term: string;
-    gaclientid?: string;
-    fbclid?: string;
-    msclkid?: string;
-    gclid?: string;
-    _fbc?: string;
-    _fbp?: string;
+    //   name?: string;
+    //   email?: string;
+    //   mobile?: string;
+    traffic_source?: string;
+    first_traffic_source?: string;
+    organic_source?: string;
+    organic_source_str?: string;
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_content?: string;
+    utm_term?: string;
+    first_utm_source?: string;
+    first_utm_medium?: string;
+    first_utm_campaign?: string;
+    first_utm_content?: string;
+    first_utm_term?: string;
+    gaclientid?: string | null;
+    fbclid?: string | null;
+    msclkid?: string | null;
+    gclid?: string | null;
+    _fbc?: string | null;
+    _fbp?: string | null;
     urlpt_ref?: string;
     urlpt_ref_domain?: string;
     urlpt_original_ref?: string;
@@ -65,20 +65,48 @@ interface VisitorData {
     country?: string;
     state?: string;
     city?: string;
-    utm_device?: string;
-    utm_devicemodel?: string;
+    // utm_device?: string;
+    // utm_devicemodel?: string;
     user_agent?: string;
     createdAt?: string;
+
+    // New fields
+    domain?: string;
+    latitude?: string;
+    longitude?: string;
+    firstSeen?: string;
+    lastSeen?: string;
+    sessionDuration?: number;
+    sessionCount?: number;
+    // new?: boolean;
+    clientId?: string;
+    updatedAt?: string;
+
+    // Device info grouped
+    deviceInfo?: {
+        screenWidth?: number;
+        screenHeight?: number;
+        deviceType?: string;
+        deviceModel?: string;
+        os?: string;
+        browser?: string;
+        language?: string;
+        colorDepth?: number;
+        pixelRatio?: number;
+        touchScreen?: boolean;
+        userAgent?: string;
+    };
 }
+
 
 const columns: readonly Column[] = [
     { id: "srNo", label: "Sr No.", minWidth: 50 },
     { id: "visitorId", label: "Visitor ID", minWidth: 150, searchable: true },
     { id: "visitId", label: "Visit ID", minWidth: 150, searchable: true },
     { id: "urlpt_ip", label: "User IP", minWidth: 150, searchable: true },
-    // { id: "name", label: "User Name", minWidth: 150, searchable: true },
-    // { id: "email", label: "User Email", minWidth: 150, searchable: true },
-    // { id: "mobile", label: "User Mob.", minWidth: 150, searchable: true },
+    //   { id: "name", label: "User Name", minWidth: 150, searchable: true },
+    //   { id: "email", label: "User Email", minWidth: 150, searchable: true },
+    //   { id: "mobile", label: "User Mob.", minWidth: 150, searchable: true },
     { id: "traffic_source", label: "Traffic Source", minWidth: 150, searchable: true },
     { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150, searchable: true },
     { id: "organic_source", label: "Organic Source", minWidth: 150, searchable: true },
@@ -109,10 +137,24 @@ const columns: readonly Column[] = [
     { id: "country", label: "Country", minWidth: 150, searchable: true },
     { id: "state", label: "State", minWidth: 150, searchable: true },
     { id: "city", label: "City", minWidth: 150, searchable: true },
-    { id: "utm_device", label: "Device Type", minWidth: 150, searchable: true },
-    { id: "utm_devicemodel", label: "Device Model", minWidth: 150, searchable: true },
-    { id: "user_agent", label: "User Agent", minWidth: 250, searchable: true }
+    // { id: "utm_device", label: "Device Type", minWidth: 150, searchable: true },
+    // { id: "utm_devicemodel", label: "Device Model", minWidth: 150, searchable: true },
+    { id: "user_agent", label: "User Agent", minWidth: 250, searchable: true },
+
+    // New fields
+    { id: "domain", label: "Domain", minWidth: 150, searchable: true },
+    { id: "latitude", label: "Latitude", minWidth: 150, searchable: false },
+    { id: "longitude", label: "Longitude", minWidth: 150, searchable: false },
+    { id: "sessionCount", label: "Session Count", minWidth: 150, searchable: false },
+    { id: "sessionDuration", label: "Session Duration", minWidth: 150, searchable: false },
+    { id: "firstSeen", label: "First Seen", minWidth: 180, searchable: false },
+    { id: "lastSeen", label: "Last Seen", minWidth: 180, searchable: false },
+    // { id: "new", label: "New Visitor", minWidth: 100 },
+    { id: "deviceInfo", label: "Device Info", minWidth: 300 },
+    { id: "createdAt", label: "Created At", minWidth: 180 },
+    { id: "updatedAt", label: "Updated At", minWidth: 180 }
 ];
+
 
 const VisitorsTable = () => {
     const location = useLocation();
@@ -192,6 +234,20 @@ const VisitorsTable = () => {
             setLoading(false);
         }
     };
+    function formatISTDate(dateString: string): string {
+        if (!dateString) return "N/A";
+        const options: Intl.DateTimeFormatOptions = {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+        };
+        return new Date(dateString).toLocaleString('en-IN', options);
+    }
 
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
         const value = event.target.value;
@@ -325,7 +381,17 @@ const VisitorsTable = () => {
                                                                 backgroundColor: theme === "dark" ? "#101828" : "#fff",
                                                                 minWidth: column.minWidth
                                                             }}>
-                                                                {row[column.id as keyof VisitorData] || "N/A"}
+                                                                <>
+                                                                    {
+                                                                        column.id === "deviceInfo"
+                                                                            ? row.deviceInfo
+                                                                                ? `${row.deviceInfo.deviceType || "N/A"}, ${row.deviceInfo.os || "N/A"}, ${row.deviceInfo.browser || "N/A"} (${row.deviceInfo.screenWidth || "?"}x${row.deviceInfo.screenHeight || "?"})`
+                                                                                : "N/A"
+                                                                            : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(column.id)
+                                                                                ? formatISTDate(row[column.id as keyof VisitorData] as string)
+                                                                                : row[column.id as keyof VisitorData] || "N/A"
+                                                                    }
+                                                                </>
                                                             </TableCell>
                                                         );
                                                     }
@@ -431,7 +497,18 @@ const VisitorsTable = () => {
                                         <TableCell key={col.id}>
                                             {col.id === "srNo"
                                                 ? idx + 1
-                                                : visit[col.id as keyof VisitorData] || "N/A"}
+                                                : <>
+                                                    {
+                                                        col.id === "deviceInfo"
+                                                            ? visit.deviceInfo
+                                                                ? `${visit.deviceInfo.deviceType || "N/A"}, ${visit.deviceInfo.os || "N/A"}, ${visit.deviceInfo.browser || "N/A"} (${visit.deviceInfo.screenWidth || "?"}x${visit.deviceInfo.screenHeight || "?"})`
+                                                                : "N/A"
+                                                            : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(col.id)
+                                                                ? formatISTDate(visit[col.id as keyof VisitorData] as string)
+                                                                : visit[col.id as keyof VisitorData] || "N/A"
+                                                    }
+                                                </>
+                                            }
                                         </TableCell>
                                     ))}
                                 </TableRow>
