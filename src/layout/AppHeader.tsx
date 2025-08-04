@@ -74,57 +74,164 @@ const AppHeader: React.FC = () => {
     setApplicationMenuOpen(!isApplicationMenuOpen);
   };
 
-  // Function to clear all browser cookies and storage
+  // Function to clear cookies from user's active website
   const handleDeleteCookies = () => {
-    try {
-      // Clear all cookies for current domain
-      const cookies = document.cookie.split(";");
+    const website = user?.websites || [];
+    const activeWebsite = website.filter((el: any) => el.isPrimary);
+    
+    if (activeWebsite?.length) {
+      const userWebsite = (activeWebsite[0] as any).website;
       
-      for (let i = 0; i < cookies.length; i++) {
-        const cookie = cookies[i];
-        const eqPos = cookie.indexOf("=");
-        const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
-        
-        // Delete cookie by setting expiration date to past
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`;
-        
-        // Also try to delete with subdomain
-        if (window.location.hostname.includes('.')) {
-          const domainParts = window.location.hostname.split('.');
-          if (domainParts.length > 1) {
-            const domain = '.' + domainParts.slice(-2).join('.') as string;
-            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain};`;
+      // Create a script that shows confirmation and deletes cookies
+      const deleteCookiesScript = `
+        (function() {
+          // Show confirmation dialog
+          const confirmed = confirm('🧹 Delete All Cookies?\\n\\nThis will delete:\\n• All cookies\\n• localStorage data\\n• sessionStorage data\\n• IndexedDB data\\n\\nThe page will refresh after deletion.\\n\\nClick OK to proceed or Cancel to abort.');
+          
+          if (!confirmed) {
+            console.log('❌ Cookie deletion cancelled by user');
+            return;
           }
-        }
-      }
-      
-      // Clear localStorage
-      localStorage.clear();
-      
-      // Clear sessionStorage
-      sessionStorage.clear();
-      
-      // Clear IndexedDB (if available)
-      if ('indexedDB' in window) {
-        indexedDB.databases().then(databases => {
-          databases.forEach(db => {
-            if (db.name) {
-              indexedDB.deleteDatabase(db.name);
+          
+          console.log('🔍 Starting cookie deletion process...');
+          
+          // Function to clear all cookies
+          function clearAllCookies() {
+            const cookies = document.cookie.split(';');
+            let deletedCount = 0;
+            
+            for (let i = 0; i < cookies.length; i++) {
+              const cookie = cookies[i];
+              const eqPos = cookie.indexOf('=');
+              const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+              
+              if (name) {
+                // Delete cookie from current domain
+                document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                
+                // Delete cookie from root domain
+                const domainParts = window.location.hostname.split('.');
+                if (domainParts.length > 1) {
+                  const rootDomain = '.' + domainParts.slice(-2).join('.');
+                  document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + rootDomain + ';';
+                }
+                
+                deletedCount++;
+              }
             }
-          });
-        });
+            
+            return deletedCount;
+          }
+          
+          // Function to clear all storage
+          function clearAllStorage() {
+            let clearedItems = 0;
+            
+            // Clear localStorage
+            try {
+              const localStorageCount = localStorage.length;
+              localStorage.clear();
+              clearedItems += localStorageCount;
+            } catch (e) {
+              console.warn('Could not clear localStorage:', e);
+            }
+            
+            // Clear sessionStorage
+            try {
+              const sessionStorageCount = sessionStorage.length;
+              sessionStorage.clear();
+              clearedItems += sessionStorageCount;
+            } catch (e) {
+              console.warn('Could not clear sessionStorage:', e);
+            }
+            
+            // Clear IndexedDB
+            if ('indexedDB' in window) {
+              try {
+                indexedDB.databases().then(databases => {
+                  databases.forEach(db => {
+                    if (db.name) {
+                      indexedDB.deleteDatabase(db.name);
+                      clearedItems++;
+                    }
+                  });
+                });
+              } catch (e) {
+                console.warn('Could not clear IndexedDB:', e);
+              }
+            }
+            
+            return clearedItems;
+          }
+          
+          // Execute the cleanup
+          const deletedCookies = clearAllCookies();
+          const clearedStorage = clearAllStorage();
+          
+          // Show success message
+          const message = \`✅ Cookie deletion completed!\\n\\nDeleted \${deletedCookies} cookies\\nCleared \${clearedStorage} storage items\\n\\nPage will refresh in 3 seconds...\`;
+          
+          // Create a nice notification
+          const notification = document.createElement('div');
+          notification.style.cssText = \`
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 999999;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+            max-width: 300px;
+            white-space: pre-line;
+          \`;
+          notification.textContent = message;
+          document.body.appendChild(notification);
+          
+          // Remove notification after 3 seconds and refresh
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.parentNode.removeChild(notification);
+            }
+            // Refresh the page
+            window.location.reload();
+          }, 3000);
+          
+          console.log(\`🎉 Cookie deletion completed: \${deletedCookies} cookies, \${clearedStorage} storage items\`);
+        })();
+      `;
+      
+      // Open user's website in a new tab
+      const newWindow = window.open(userWebsite, '_blank');
+      
+      if (newWindow) {
+        // Wait for the page to load, then inject the script
+        setTimeout(() => {
+          try {
+            // Create a script element and inject it
+            const script = newWindow.document.createElement('script');
+            script.textContent = deleteCookiesScript;
+            newWindow.document.head.appendChild(script);
+            
+            // Show success message in the dashboard
+            alert(`✅ Cookie deletion script injected!\n\nYour website (${userWebsite}) has been opened in a new tab.\n\nA confirmation dialog will appear asking if you want to delete all cookies.\n\nClick "OK" to proceed with deletion or "Cancel" to abort.`);
+            
+          } catch (error) {
+            console.error('Error injecting script:', error);
+            alert(`❌ Could not inject script automatically.\n\nPlease manually run this in the browser console:\n\n${deleteCookiesScript}`);
+          }
+        }, 2000); // Wait 2 seconds for page to load
+        
+      } else {
+        alert(`❌ Popup blocked!\n\nPlease allow popups for this site and try again.\n\nOr manually visit: ${userWebsite}\n\nThen run this in browser console:\n\n${deleteCookiesScript}`);
       }
       
-      // Show success message
-      alert("All browser cookies, localStorage, and sessionStorage have been cleared! The page will refresh now.");
-      
-      // Refresh the page to ensure clean state
-      window.location.reload();
-      
-    } catch (error) {
-      console.error("Error clearing cookies:", error);
-      alert("Error clearing cookies. Please try again or clear cookies manually from browser settings.");
+    } else {
+      alert('❌ No primary website found!\n\nPlease set a primary website in your account settings first.');
     }
   };
 
