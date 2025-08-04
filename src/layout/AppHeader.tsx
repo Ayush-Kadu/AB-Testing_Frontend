@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../store/store";
 
 import { useSidebar } from "../context/SidebarContext";
 import { ThemeToggleButton } from "../components/common/ThemeToggleButton";
@@ -7,6 +9,7 @@ import { ScriptActions } from "../components/common/CopyScript";
 import apiCall from "../utils/apiInterceptor";
 
 const AppHeader: React.FC = () => {
+  const user = useSelector((state: RootState) => state.user.user);
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const [visitorWarning, setVisitorWarning] = useState<{
     show: boolean;
@@ -71,29 +74,26 @@ const AppHeader: React.FC = () => {
     setApplicationMenuOpen(!isApplicationMenuOpen);
   };
 
-  // Function to clear all cookies and refresh the page
+  // Function to clear cookies from user's active website
   const handleDeleteCookies = () => {
-    // Clear all cookies
-    const cookies = document.cookie.split(";");
+    const website = user?.websites || [];
+    const activeWebsite = website.filter((el: any) => el.isPrimary);
     
-    for (let i = 0; i < cookies.length; i++) {
-      const cookie = cookies[i];
-      const eqPos = cookie.indexOf("=");
-      const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+    if (activeWebsite?.length) {
+      const userWebsite = (activeWebsite[0] as any).website;
       
-      // Delete cookie by setting expiration date to past
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+      // Open user's website in a new tab
+      const newWindow = window.open(userWebsite, "_blank");
+      
+      if (newWindow) {
+        // Show instructions to the user
+        alert("Your website has been opened in a new tab. Please manually clear cookies from your browser's developer tools or use the browser's cookie settings to delete all cookies for this domain.");
+      } else {
+        alert("Please allow popups to open your website for cookie deletion.");
+      }
+    } else {
+      alert("No primary website found. Please set a primary website first.");
     }
-    
-    // Clear localStorage and sessionStorage
-    localStorage.clear();
-    sessionStorage.clear();
-    
-    // Show confirmation message
-    alert("All cookies have been cleared. The page will refresh now.");
-    
-    // Refresh the page
-    window.location.reload();
   };
 
   const inputRef = useRef<HTMLInputElement>(null);
