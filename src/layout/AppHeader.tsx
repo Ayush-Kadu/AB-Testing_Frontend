@@ -82,14 +82,17 @@ const AppHeader: React.FC = () => {
     if (activeWebsite?.length) {
       const userWebsite = (activeWebsite[0] as any).website;
       
-      // Open user's website in a new tab
-      const newWindow = window.open(userWebsite, "_blank");
+      // Add a special parameter to trigger cookie deletion in the tracking script
+      const deleteCookiesUrl = userWebsite + (userWebsite.includes('?') ? '&' : '?') + 'delete_cookies=true&timestamp=' + Date.now();
+      
+      // Open user's website with the delete parameter
+      const newWindow = window.open(deleteCookiesUrl, "_blank");
       
       if (newWindow) {
-        // Show instructions to the user
-        alert("Your website has been opened in a new tab. Please manually clear cookies from your browser's developer tools or use the browser's cookie settings to delete all cookies for this domain.");
+        // Show success message
+        alert("Cookie deletion initiated! Your website will automatically clear all cookies.");
       } else {
-        alert("Please allow popups to open your website for cookie deletion.");
+        alert("Please allow popups to delete cookies from your website.");
       }
     } else {
       alert("No primary website found. Please set a primary website first.");
