@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSidebar } from "../context/SidebarContext";
 import { ThemeToggleButton } from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
+import { ScriptActions } from "../components/common/CopyScript";
 import apiCall from "../utils/apiInterceptor";
 
 const AppHeader: React.FC = () => {
@@ -252,7 +253,7 @@ const AppHeader: React.FC = () => {
         >
           <div className="flex items-center gap-2 2xsm:gap-3">
             {/* <!-- Dark Mode Toggler --> */}
-            {/* <ScriptActions/> */}
+            <ScriptActions/>
             <ThemeToggleButton />
             
             {/* <!-- Delete Cookies Button --> */}

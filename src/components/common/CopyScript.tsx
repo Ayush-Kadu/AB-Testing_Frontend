@@ -38,7 +38,55 @@ export const ScriptActions: React.FC = () => {
     const activeWebsite = website.filter((el: any) => el.isPrimary)
     if (activeWebsite?.length) {
       let url = (activeWebsite[0] as any).website;
-      url = url + "?gclid=123abc&fbclid=35iRcsMpnf4JyrBv5pTE_aem_zcE4647YmX2Uz3pak3jPuA&msclkid=124msclkid&utm_source=google&utm_medium=cpc&utm_campaign=spring_sale&utm_term=shoes&utm_content=ad_version_1";
+      
+      // Enhanced test parameters to simulate various tracking scenarios
+      const testParams = new URLSearchParams({
+        // Google Ads parameters
+        gclid: '123abc456def789ghi',
+        gclsrc: 'aw.ds',
+        
+        // Facebook Ads parameters
+        fbclid: '35iRcsMpnf4JyrBv5pTE_aem_zcE4647YmX2Uz3pak3jPuA',
+        
+        // Microsoft Ads parameters
+        msclkid: '124msclkid567msclkid890',
+        
+        // UTM parameters
+        utm_source: 'google',
+        utm_medium: 'cpc',
+        utm_campaign: 'spring_sale_2024',
+        utm_term: 'running+shoes',
+        utm_content: 'ad_version_1',
+        utm_id: 'campaign_12345',
+        
+        // Additional tracking parameters
+        ref: 'facebook.com',
+        source: 'social_media',
+        medium: 'social',
+        campaign: 'brand_awareness',
+        
+        // Custom parameters
+        custom_param1: 'test_value_1',
+        custom_param2: 'test_value_2',
+        user_type: 'new_visitor',
+        page_type: 'landing_page',
+        
+        // Device and browser simulation
+        device: 'desktop',
+        browser: 'chrome',
+        os: 'windows',
+        
+        // Geographic parameters
+        country: 'US',
+        region: 'CA',
+        city: 'San Francisco',
+        
+        // Time-based parameters
+        timestamp: Date.now().toString(),
+        session_id: 'session_' + Math.random().toString(36).substr(2, 9)
+      });
+      
+      url = url + '?' + testParams.toString();
       window.open(url, "_blank");
     } else {
       toast.warn('No primary website found.')
