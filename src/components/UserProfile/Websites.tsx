@@ -39,11 +39,8 @@ const Websites = () => {
 
 
     const scriptData = async () => {
-        const clientId = user?._id;
-        const campaignScriptUrl = `${baseURL}/api/script?clientId=${clientId}`
-        setMainScript(campaignScriptUrl)
-
-
+        const formTrackingScriptUrl = `${baseURL}/api/v2/script?clientId=htmlFormTrackingScript`
+        setMainScript(formTrackingScriptUrl)
     };
 
     useEffect(() => {
@@ -212,70 +209,7 @@ const Websites = () => {
                     <Box display="flex" alignItems="center" mb={2}>
                         {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
                         <Typography variant="h6" fontWeight="bold" color="#000000">
-                            Main Script
-                        </Typography>
-                    </Box>
-
-                    {/* Description box */}
-                    <Paper
-                        elevation={2}
-                        sx={{
-                            p: 3,
-                            backgroundColor: "#f5faff",
-                            border: "1px solid #d0e3ff",
-                            borderRadius: "16px",
-                        }}
-                    >
-                        <Typography
-                            sx={{
-                                fontSize: "15px",
-                                color: "#1a237e",
-                                lineHeight: 1.6,
-                                mb: 2,
-                            }}
-                        >
-                            &lt;script src="{mainScript}"&gt;&lt;/script&gt;
-                        </Typography>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        <Button
-                            variant="contained"
-                            size="medium"
-                            sx={{
-                                backgroundColor: "#1976d2",
-                                color: "#fff",
-                                textTransform: "none",
-                                px: 3,
-                                "&:hover": {
-                                    backgroundColor: "#115293",
-                                },
-                            }}
-                            onClick={async () => {
-                                try {
-                                    await navigator.clipboard.writeText(
-                                        `<script src='${mainScript}'></script>        
-        `
-                                    );
-                                    setCopySuccess(true);
-                                    setTimeout(() => setCopySuccess(false), 2000);
-                                } catch (error) {
-                                    console.error('Failed to copy script:', error);
-                                }
-                            }}
-                        >
-                            {copySuccess ? '✅ Copied!' : '📋 Copy Script'}
-                        </Button>
-                    </Paper>
-                </div>
-
-                {/* Form Tracking Script Card */}
-                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
-                    {/* Header with icon */}
-                    <Box display="flex" alignItems="center" mb={2}>
-                        {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
-                        <Typography variant="h6" fontWeight="bold" color="#000000">
-                            Track Conversions through HTML Forms
+                            Form Tracking Script
                         </Typography>
                     </Box>
 
@@ -288,7 +222,7 @@ const Websites = () => {
                             fontStyle: "italic"
                         }}
                     >
-                        Simple one-click process: Copy these scripts and paste it after your form in the footer to track conversions through HTML forms.
+                        Copy this script and paste it in your website footer to track form submissions and conversions.
                     </Typography>
 
                     {/* Description box */}
@@ -309,7 +243,7 @@ const Websites = () => {
                                 mb: 2,
                             }}
                         >
-                            &lt;script src="https://urlptapi.technians.in/scripts/{user?._id}-main.js"&gt;&lt;/script&gt;
+                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
                         </Typography>
 
                         <Divider sx={{ mb: 2 }} />
@@ -328,19 +262,21 @@ const Websites = () => {
                             }}
                             onClick={async () => {
                                 try {
-                                    const scriptText = `<script src="https://urlptapi.technians.in/scripts/${user?._id}-main.js"></script>`;
+                                    const scriptText = `<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>`;
                                     await navigator.clipboard.writeText(scriptText);
-                                    setFormCopySuccess(true);
-                                    setTimeout(() => setFormCopySuccess(false), 2000);
+                                    setCopySuccess(true);
+                                    setTimeout(() => setCopySuccess(false), 2000);
                                 } catch (error) {
-                                    console.error('Failed to copy form tracking script:', error);
+                                    console.error('Failed to copy script:', error);
                                 }
                             }}
                         >
-                            {formCopySuccess ? '✅ Copied!' : '📋 Copy Script'}
+                            {copySuccess ? '✅ Copied!' : '📋 Copy Script'}
                         </Button>
                     </Paper>
                 </div>
+
+
 
                 <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
                     {/* Header with icon */}
