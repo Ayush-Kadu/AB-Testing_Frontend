@@ -205,7 +205,78 @@ const Websites = () => {
                 <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
                     {/* Header with icon */}
                     <Box display="flex" alignItems="center" mb={2}>
-                        {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
+                        <Typography variant="h6" fontWeight="bold" color="#000000">
+                            Main Script
+                        </Typography>
+                    </Box>
+
+                    <Typography
+                        sx={{
+                            fontSize: "14px",
+                            color: "#374151",
+                            lineHeight: 1.5,
+                            mb: 3,
+                            fontStyle: "italic"
+                        }}
+                    >
+                        Copy this script for full functionality including campaigns, popups, and form tracking.
+                    </Typography>
+
+                    {/* Description box */}
+                    <Paper
+                        elevation={2}
+                        sx={{
+                            p: 3,
+                            backgroundColor: "#f5faff",
+                            border: "1px solid #d0e3ff",
+                            borderRadius: "16px",
+                        }}
+                    >
+                        <Typography
+                            sx={{
+                                fontSize: "15px",
+                                color: "#1a237e",
+                                lineHeight: 1.6,
+                                mb: 2,
+                            }}
+                        >
+                            &lt;script src="https://urlptapi.technians.in/api/script?clientId={user?._id}"&gt;&lt;/script&gt;
+                        </Typography>
+
+                        <Divider sx={{ mb: 2 }} />
+
+                        <Button
+                            variant="contained"
+                            size="medium"
+                            sx={{
+                                backgroundColor: "#1976d2",
+                                color: "#fff",
+                                textTransform: "none",
+                                px: 3,
+                                "&:hover": {
+                                    backgroundColor: "#115293",
+                                },
+                            }}
+                            onClick={async () => {
+                                try {
+                                    const scriptText = `<script src="https://urlptapi.technians.in/api/script?clientId=${user?._id}"></script>`;
+                                    await navigator.clipboard.writeText(scriptText);
+                                    setCopySuccess(true);
+                                    setTimeout(() => setCopySuccess(false), 2000);
+                                } catch (error) {
+                                    console.error('Failed to copy script:', error);
+                                }
+                            }}
+                        >
+                            {copySuccess ? '✅ Copied!' : '📋 Copy Main Script'}
+                        </Button>
+                    </Paper>
+                </div>
+
+                {/* Form Tracking Script Card */}
+                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
+                    {/* Header with icon */}
+                    <Box display="flex" alignItems="center" mb={2}>
                         <Typography variant="h6" fontWeight="bold" color="#000000">
                             Form Tracking Script
                         </Typography>
@@ -220,7 +291,7 @@ const Websites = () => {
                             fontStyle: "italic"
                         }}
                     >
-                        Copy this script and paste it in your website footer to track form submissions and conversions.
+                        Copy this script for simple form tracking only. Add ?userId=YOUR_USER_ID to your website URL.
                     </Typography>
 
                     {/* Description box */}
@@ -262,14 +333,14 @@ const Websites = () => {
                                 try {
                                     const scriptText = `<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>`;
                                     await navigator.clipboard.writeText(scriptText);
-                                    setCopySuccess(true);
-                                    setTimeout(() => setCopySuccess(false), 2000);
+                                    setFormCopySuccess(true);
+                                    setTimeout(() => setFormCopySuccess(false), 2000);
                                 } catch (error) {
-                                    console.error('Failed to copy script:', error);
+                                    console.error('Failed to copy form tracking script:', error);
                                 }
                             }}
                         >
-                            {copySuccess ? '✅ Copied!' : '📋 Copy Script'}
+                            {formCopySuccess ? '✅ Copied!' : '📋 Copy Form Script'}
                         </Button>
                     </Paper>
                 </div>
