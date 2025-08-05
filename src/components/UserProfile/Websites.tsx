@@ -317,7 +317,7 @@ const Websites = () => {
                                 mb: 2,
                             }}
                         >
-                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
+                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId={user?._id}"&gt;&lt;/script&gt;
                         </Typography>
 
                         <Divider sx={{ mb: 2 }} />
@@ -336,11 +336,10 @@ const Websites = () => {
                             }}
                             onClick={async () => {
                                 try {
-                                    await navigator.clipboard.writeText(
-                                        `<script src="https://urlptapi.technians.in/scripts/scripts-htmlFormTrackingScript.js"></script>
-<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>        
-        `
-                                    );
+                                    const scriptText = `<script src="https://urlptapi.technians.in/scripts/scripts-htmlFormTrackingScript.js"></script>
+<script src="https://urlptapi.technians.in/api/v2/script?clientId=${user?._id}"></script>        
+        `;
+                                    await navigator.clipboard.writeText(scriptText);
                                     setFormCopySuccess(true);
                                     setTimeout(() => setFormCopySuccess(false), 2000);
                                 } catch (error) {
