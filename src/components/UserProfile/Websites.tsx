@@ -6,6 +6,7 @@ import { setUser } from "../../slices/userSlice";
 import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
+import { toast } from "react-toastify";
 
 const baseURL = 'https://urlptapi.technians.in'
 
@@ -107,6 +108,7 @@ const Websites = () => {
                 isPrimary,
                 isActive
             });
+
             fetchUserData();
             setNewWebsite("");
             setIsPrimary(false);

@@ -8,6 +8,7 @@ import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
 import CryptoJS from 'crypto-js';
+import { FiCheckCircle } from "react-icons/fi";
 
 interface FormData {
   firstName: string;
@@ -28,6 +29,7 @@ const SignUp: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { register, handleSubmit, getValues, formState: { errors } } = useForm<FormData>();
   const dispatch = useDispatch();
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
 
   const onSubmit = async (data: FormData) => {
@@ -70,10 +72,17 @@ const SignUp: React.FC = () => {
 
   const handleEmailOtpSubmit = async (e?: React.MouseEvent<HTMLButtonElement>) => {
     if (e) e.preventDefault();
+    setIsSendingOtp(true);
 
     const email = getValues("email");
+    const website = getValues("website");
+
     if (!email) {
       toast.error("Please enter your email first.");
+      return;
+    }
+   if (!website) {
+      toast.error("Please enter your website first.");
       return;
     }
 
@@ -87,12 +96,13 @@ const SignUp: React.FC = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email,
+          email, website,
           otp: encryptedOtp, // Use encrypted OTP
         }),
       });
 
       const responseData = await response.json();
+      setIsSendingOtp(false);
 
       if (!response.ok) {
         throw new Error(responseData.message || "Failed to send OTP");
@@ -183,7 +193,7 @@ const SignUp: React.FC = () => {
                             <input
                               id="mobileNumber"
                               {...register("mobileNumber", { required: "Mobile no. is required" })}
-                              type="tel"
+                              type="number"
                               placeholder="Enter your mobile number"
                               className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
                             />
@@ -235,14 +245,16 @@ const SignUp: React.FC = () => {
                                   onClick={handleEmailOtpSubmit}
                                   className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]"
                                 >
-                                  Send OTP
+                                  {isSendingOtp ? "Please wait..." : "Send OTP"}
+
                                 </button>
                               )}
 
                               {/* Verified Badge */}
                               {emailVerified && (
-                                <div className="flex items-center text-green-600 text-sm font-medium">
-                                  ✅ Verified
+                                <div className="flex items-center text-green-600 text-sm font-medium space-x-1">
+                                  <FiCheckCircle className="text-lg" />
+                                  <span>Verified</span>
                                 </div>
                               )}
                             </div>
