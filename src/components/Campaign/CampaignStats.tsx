@@ -75,11 +75,12 @@ const CampaignInsights: React.FC = () => {
         const closeCount = closeResponse?.total || 0;
         console.log('🔍 Close Count from separate API:', closeCount);
 
-        // Calculate other button clicks (all buttons from campaign-stat endpoint)
+        // Calculate other button clicks (excluding close button ✕ from campaign-stat endpoint)
         const otherClicks = campaignResponse.data
+          .filter((btn: ButtonStat) => btn._id !== '✕')
           .reduce((sum: number, btn: ButtonStat) => sum + btn.clickCount, 0);
         console.log('🔍 Other Clicks calculation:', otherClicks);
-        console.log('🔍 Individual button data:', campaignResponse.data.map(btn => ({ buttonValue: btn.buttonValue, clickCount: btn.clickCount })));
+        console.log('🔍 Individual button data:', campaignResponse.data.map((btn: ButtonStat) => ({ buttonValue: btn.buttonValue, clickCount: btn.clickCount })));
 
         // Calculate total interactions
         const totalInteractions = closeCount + otherClicks;
