@@ -1,21 +1,58 @@
-MIT License
+PROPRIETARY LICENSE
 
-Copyright (c) 2025 URLPT
+Copyright (c) 2025 URLPT. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software and associated documentation files (the "Software") are the proprietary  
+and confidential information of URLPT. The Software is protected by copyright laws  
+and international copyright treaties, as well as other intellectual property laws  
+and treaties.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+RESTRICTIONS ON USE:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1.  Personal/Educational Use: Limited personal and educational use is permitted  
+    without payment, provided that:
+    
+       The Software is not used for commercial purposes
+       No modifications are made to the Software
+       All copyright notices and proprietary markings are preserved
+       The Software is not redistributed or shared
+2.  Commercial Use: Commercial use of this Software requires:
+    
+       Written permission from URLPT
+       Payment of applicable licensing fees
+       Execution of a commercial license agreement
+       Compliance with all terms and conditions specified in the agreement
+3.  Prohibited Activities: The following activities are strictly prohibited:
+    
+       Reverse engineering, decompiling, or disassembling the Software
+       Removing or modifying copyright notices, proprietary markings, or license terms
+       Distributing, sublicensing, or transferring the Software to third parties
+       Using the Software to create derivative works without explicit permission
+       Incorporating the Software into other commercial products without licensing
+4.  Enforcement: URLPT reserves the right to:
+    
+       Take legal action against unauthorized use
+       Require immediate cessation of unauthorized activities
+       Seek damages for copyright infringement
+       Pursue injunctive relief to prevent further violations
+5.  No Warranty: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,  
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,  
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    
+6.  Limitation of Liability: IN NO EVENT SHALL URLPT BE LIABLE FOR ANY CLAIM,  
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,  
+    ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER  
+    DEALINGS IN THE SOFTWARE.
+    
+
+LICENSING INQUIRIES:
+
+For commercial licensing, partnership opportunities, or questions about permitted use,  
+please contact:
+
+URLPT  
+Email: [gaurav@technians.com](mailto:gaurav@technians.com)  
+Website: [https://urlpt.technians.com/](https://urlpt.technians.com/)
+
+Unauthorized commercial use of this Software may result in legal action and  
+significant financial penalties.
