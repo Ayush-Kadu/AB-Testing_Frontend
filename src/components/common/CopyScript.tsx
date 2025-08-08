@@ -47,17 +47,19 @@ export const ScriptActions: React.FC = () => {
   };
 
   return (
-    <div className="flex space-x-4">
+    <div className="w-full max-w-full sm:max-w-none flex flex-col sm:flex-row sm:space-x-4 space-y-3 sm:space-y-0">
       <ToastContainer />
+
       <button
         onClick={copyScript}
-        className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 h-11 "
+        className="w-full sm:w-auto px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 h-11 flex justify-center items-center"
       >
         Copy Script
       </button>
+
       <button
         onClick={testScript}
-        className="px-4 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 h-11 "
+        className="w-full sm:w-auto px-4 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 h-11 flex justify-center items-center"
       >
         Test Script
       </button>

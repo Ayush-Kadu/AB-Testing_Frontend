@@ -850,56 +850,53 @@ export default ${templateName.replace(/\s+/g, '')}Template;`;
                                         </div>
 
                                         {/* Theme Section */}
-                                        <div>
+                                        <>
                                             <h2 className="text-lg font-semibold mb-4">Theme</h2>
                                             <div className="space-y-4">
                                                 {/* Main Color */}
-                                                <div>
-                                                    <label className="block text-sm font-medium mb-1">Main Color</label>
-                                                    <div className="flex items-center">
-                                                        <input
-                                                            type="color"
-                                                            value={mainColor}
-                                                            onChange={(e) => setMainColor(e.target.value)}
-                                                            className="w-12 h-12 p-0 border rounded cursor-pointer"
-                                                            style={{ backgroundColor: mainColor }}
-                                                        />
-                                                        <span className="ml-4 text-sm">{mainColor}</span>
-                                                    </div>
+                                                <label className="block text-sm font-medium mb-1">Main Color</label>
+                                                <div className="flex items-center">
+                                                    <input
+                                                        type="color"
+                                                        value={mainColor}
+                                                        onChange={(e) => setMainColor(e.target.value)}
+                                                        className="w-12 h-12 p-0 border rounded cursor-pointer"
+                                                        style={{ backgroundColor: mainColor }}
+                                                    />
+                                                    <span className="ml-4 text-sm">{mainColor}</span>
                                                 </div>
 
                                                 {/* Fonts */}
-                                                <div>
-                                                    <label className="block text-sm font-medium mb-1">Main Font</label>
-                                                    <select
-                                                        className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
-                                                        value={mainFont}
-                                                        onChange={(e) => setMainFont(e.target.value)}
-                                                    >
-                                                        {fontFamilyOptions.map(option => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
 
-                                                <div>
-                                                    <label className="block text-sm font-medium mb-1">Secondary Font</label>
-                                                    <select
-                                                        className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
-                                                        value={secondaryFont}
-                                                        onChange={(e) => setSecondaryFont(e.target.value)}
-                                                    >
-                                                        {fontFamilyOptions.map(option => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
+                                                <label className="block text-sm font-medium mb-1">Main Font</label>
+                                                <select
+                                                    className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                                                    value={mainFont}
+                                                    onChange={(e) => setMainFont(e.target.value)}
+                                                >
+                                                    {fontFamilyOptions.map(option => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+
+
+
+                                                <label className="block text-sm font-medium mb-1">Secondary Font</label>
+                                                <select
+                                                    className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                                                    value={secondaryFont}
+                                                    onChange={(e) => setSecondaryFont(e.target.value)}
+                                                >
+                                                    {fontFamilyOptions.map(option => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
                                             </div>
-                                        </div>
+                                        </>
 
                                         {/* Add Elements */}
                                         <div>

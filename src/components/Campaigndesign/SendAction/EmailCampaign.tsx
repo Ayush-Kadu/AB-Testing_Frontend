@@ -27,13 +27,13 @@ type Email = {
 
 
 const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
-    
+
     const { template } = props;
     const user = useSelector((state: RootState) => state.user.user);
 
     const [subject, setSubject] = useState(template?.templateId?.subject || '');
     const [appName, setAppName] = useState(template?.appName || 'Your App');
-    
+
     const [body, setBody] = useState([
         {
             type: 'paragraph',
@@ -60,7 +60,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             }
             return newSelected;
         });
-        
+
     };
 
 
@@ -171,9 +171,9 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             </div>
 
             {template?.subCategory !== 'SMS' && (
-
-                <div className="w-1/2 space-y-4">
-                    <div>
+                <div className="flex gap-4">
+                    {/* Name Input */}
+                    <div className="w-1/2 space-y-1">
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                             Name <span className="text-red-500">*</span>
                         </label>
@@ -186,7 +186,9 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                         />
                         {errors.appName && <p className="text-red-500 text-sm mt-1">{errors.appName}</p>}
                     </div>
-                    <div>
+
+                    {/* Subject Input */}
+                    <div className="w-1/2 space-y-1">
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                             Subject <span className="text-red-500">*</span>
                         </label>
@@ -200,6 +202,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                         {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
                     </div>
                 </div>
+
             )}
 
             <div className="flex gap-4">
@@ -306,7 +309,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             </div>
                         </div>
 
-                     ) : ( 
+                    ) : (
                         //email desktop view
                         <div className="h-[600px] flex flex-col bg-white border border-gray-300 rounded-lg overflow-scroll">
                             <div className="flex flex-wrap items-center px-4 py-2 border-b border-gray-200 bg-white">
