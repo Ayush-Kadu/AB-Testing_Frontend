@@ -216,9 +216,7 @@ Make sure to set the following environment variables in production:
 
 ## 📝 License
 
-This project is proprietary software owned by URLPT. Commercial use requires licensing and payment. See the [LICENSE](LICENSE) file for detailed terms and restrictions.
-
-**For licensing inquiries:** licensing@urlpt.com
+This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
 
 ## 🆘 Support
 
@@ -236,3 +234,5 @@ For support and questions:
 ---
 
 **Built with ❤️ using React, TypeScript, and Vite**
+
+Prepared by: Prince Sachdeva
