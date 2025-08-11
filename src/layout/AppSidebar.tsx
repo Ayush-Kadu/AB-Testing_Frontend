@@ -16,7 +16,7 @@ import { IoFilterSharp } from "react-icons/io5";
 import { FaFileInvoice } from "react-icons/fa6";
 import { BiDollar } from "react-icons/bi";
 import { IoChevronDown, IoChevronForward } from "react-icons/io5";
-import { Plus, List, FileText } from "lucide-react";
+import { Plus, List, FileText, FormInput } from "lucide-react";
 
 
 // Assume these icons are imported from an icon library
@@ -297,6 +297,14 @@ const isActive = useCallback(
         icon: <CgUserList className="w-5 h-5" />,
         label: "Visitors",
         route: "/visitors",
+      },
+    ] : []),
+    // Only show Form Tracking for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <FormInput className="w-5 h-5" />,
+        label: "Form Tracking",
+        route: "/form-tracking",
       },
     ] : []),
   ];

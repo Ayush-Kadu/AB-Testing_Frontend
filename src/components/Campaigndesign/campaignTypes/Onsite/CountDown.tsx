@@ -62,6 +62,14 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 console.log('⚠️ Countdown Timer: Popup already shown or completely closed, returning');
                 return; // Prevent multiple popups
             }
+            
+            // Check if campaign is in teaser state
+            if (localStorage.getItem('{{CAMPAIGN_ID}}_teaser') === 'true') {
+                console.log('⚠️ Countdown Timer: Campaign in teaser state, showing teaser');
+                createMiniButton();
+                return;
+            }
+            
             console.log('✅ Countdown Timer: Setting popUpShown = true');
             popUpShown = true; // Mark as shown
             
@@ -218,6 +226,8 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 
                 // Check if teaser is enabled
                 if ({{SHOW_TEASER}}) {
+                    // Store teaser state in localStorage
+                    localStorage.setItem('{{CAMPAIGN_ID}}_teaser', 'true');
                     // Create teaser instead of completely closing
                     clearInterval(countdownInterval);
                     popUpShown = false; // Reset so teaser can reopen
@@ -269,6 +279,8 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
             permanentCloseBtn.title = 'Permanently close';
             
             miniBtn.onclick = () => {
+                // Clear teaser state when user clicks "Still Interested?"
+                localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                 showPopup();
                 miniBtnContainer.remove();
             };
@@ -285,6 +297,8 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 };
                 
                 await postData('increase-counter', payload);
+                // Clear teaser state when permanently closing
+                localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                 completelyClosePopup();
                 miniBtnContainer.remove();
             };

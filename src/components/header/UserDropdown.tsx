@@ -134,7 +134,7 @@ export default function UserDropdown() {
                   fill=""
                 />
               </svg>
-              Account Settings
+                            Account Settings
             </DropdownItem>
           </li>
           <li>
@@ -188,6 +188,7 @@ export default function UserDropdown() {
           Sign Out
         </Link>
       </Dropdown>
+   
     </div>
   );
 }

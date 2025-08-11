@@ -149,6 +149,13 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         return;
                     }
                     
+                    // Check if campaign is in teaser state
+                    if (localStorage.getItem('{{CAMPAIGN_ID}}_teaser') === 'true') {
+                        console.log('⚠️ Content Unlock (FullScreenMat1): Campaign in teaser state, showing teaser');
+                        createMiniButton();
+                        return;
+                    }
+                    
                     if (popUpShown) {
                         console.log('⚠️ Content Unlock (FullScreenMat1): Popup already shown, returning');
                         return;
@@ -340,6 +347,8 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
+                            // Store teaser state in localStorage
+                            localStorage.setItem('{{CAMPAIGN_ID}}_teaser', 'true');
                             // Create teaser instead of completely closing
                             popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
@@ -391,6 +400,8 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
+                        // Clear teaser state when user clicks "Show Offer"
+                        localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                         main();
                         miniBtnContainer.remove();
                     };
@@ -407,6 +418,8 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         };
                         
                         await postData('increase-counter', payload);
+                        // Clear teaser state when permanently closing
+                        localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                         completelyClosePopup();
                         miniBtnContainer.remove();
                     };
