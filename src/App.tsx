@@ -62,6 +62,8 @@ import TemplatesTablesUsers from "./pages/Templates/TemplateTableUsers";
 import CampaignActivityDetail from "./pages/TempalateStat/CampaignActivityDetail";
 import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
 import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
+import FormTracking from "./pages/FormTracking/FormTracking";
+import { ToastContainer } from "react-toastify";
 
 
 export default function App() {
@@ -108,6 +110,18 @@ export default function App() {
 
   return (
     <>
+      <ToastContainer 
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
       {authToken && <AutoLogoutWrapper />}
       <ScrollToTop />
       <Routes>
@@ -160,6 +174,7 @@ export default function App() {
           <Route path="/u-profile/:id" element={<UserProfileDetails />} />
           <Route index path="/add-conversion" element={<Auth><AddConversion /></Auth>} />
           <Route index path="/invoice" element={<Auth><InvoiceTable /></Auth>} />
+          <Route index path="/form-tracking" element={<Auth><FormTracking /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

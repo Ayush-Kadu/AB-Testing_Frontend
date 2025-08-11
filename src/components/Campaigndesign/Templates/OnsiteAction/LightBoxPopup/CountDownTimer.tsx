@@ -187,6 +187,13 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                     return;
                 }
                 
+                // Check if campaign is in teaser state
+                if (localStorage.getItem('{{CAMPAIGN_ID}}_teaser') === 'true') {
+                    console.log('⚠️ Countdown Timer (Template Builder): Campaign in teaser state, showing teaser');
+                    createMiniButton();
+                    return;
+                }
+                
                 if (popUpShown) {
                     console.log('⚠️ Countdown Timer (Template Builder): Popup already shown, returning');
                     return;
@@ -255,6 +262,8 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                     
                     // Check if teaser is enabled
                     if ({{SHOW_TEASER}}) {
+                        // Store teaser state in localStorage
+                        localStorage.setItem('{{CAMPAIGN_ID}}_teaser', 'true');
                         // Create teaser instead of completely closing
                         popUpShown = false; // Reset so teaser can reopen
                         createMiniButton();
@@ -427,6 +436,8 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 permanentCloseBtn.title = 'Permanently close';
                 
                 miniBtn.onclick = () => {
+                    // Clear teaser state when user clicks "Still Interested?"
+                    localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                     main();
                     miniBtnContainer.remove();
                 };
@@ -443,6 +454,8 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                     };
                     
                     await postData('increase-counter', payload);
+                    // Clear teaser state when permanently closing
+                    localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                     completelyClosePopup();
                     miniBtnContainer.remove();
                 };

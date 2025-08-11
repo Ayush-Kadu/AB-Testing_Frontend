@@ -77,10 +77,18 @@ const AppHeader: React.FC = () => {
   // Function to clear cookies from user's active website
   const handleDeleteCookies = () => {
     const website = user?.websites || [];
-    const activeWebsite = website.filter((el: any) => el.isPrimary);
+    const primaryWebsite = website.filter((el: any) => el.isPrimary);
     
-    if (activeWebsite?.length) {
-      const userWebsite = (activeWebsite[0] as any).website;
+    if (primaryWebsite?.length) {
+      const websiteData = primaryWebsite[0] as any;
+      
+      // Check if the primary website is also active
+      if (!websiteData.isActive) {
+        alert('❌ Please activate your primary website to delete cookies.\n\nYour primary website is currently inactive. Please activate it in your account settings first.');
+        return;
+      }
+      
+      const userWebsite = websiteData.website;
       
       // Add a special parameter to the URL to trigger cookie deletion
       const separator = userWebsite.includes('?') ? '&' : '?';

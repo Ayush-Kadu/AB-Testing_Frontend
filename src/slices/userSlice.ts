@@ -5,7 +5,7 @@ interface User {
   firstName: string;
   middleName?: string;
   lastName: string;
-  websites?: string[];
+  websites?: any[];
   email: string;
   mobileNumber: string;
   address1?: string;
@@ -16,6 +16,7 @@ interface User {
   pinCode?: number;
   role: string;
   logoutTime: number;
+  onboardingCompleted?: boolean;
   createdAt: string;
   updatedAt: string;
   subscription: any;
@@ -48,11 +49,14 @@ const userSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
+    updateUser: (state, action: PayloadAction<User>) => {
+      state.user = action.payload;
+    },
   }
 
 });
 
-export const { setUser, clearUser } = userSlice.actions;
+export const { setUser, clearUser, updateUser } = userSlice.actions;
 export default userSlice.reducer;
 
 

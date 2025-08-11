@@ -362,6 +362,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
+                        // Clear teaser state when user clicks "Still Interested?"
+                        localStorage.removeItem('${campaignId || currentTemplate._id}_teaser');
                         main();
                         miniBtnContainer.remove();
                     };
@@ -378,6 +380,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         };
                         
                         await postData('increase-counter', payload);
+                        // Clear teaser state when permanently closing
+                        localStorage.removeItem('${campaignId || currentTemplate._id}_teaser');
                         completelyClosePopup();
                         miniBtnContainer.remove();
                     };
@@ -403,6 +407,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     // Check if popup was permanently closed
                     if (localStorage.getItem('${campaignId || currentTemplate._id}') === 'true') {
                         console.log('⚠️ Dynamic Template: Popup permanently closed, returning');
+                        return;
+                    }
+                    
+                    // Check if campaign is in teaser state
+                    if (localStorage.getItem('${campaignId || currentTemplate._id}_teaser') === 'true') {
+                        console.log('⚠️ Dynamic Template: Campaign in teaser state, showing teaser');
+                        createMiniButton();
                         return;
                     }
                     
@@ -615,6 +626,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         
                         // Check if teaser is enabled
                         if (${showTeaser}) {
+                            // Store teaser state in localStorage
+                            localStorage.setItem('${campaignId || currentTemplate._id}_teaser', 'true');
                             // Create teaser instead of completely closing
                             popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();

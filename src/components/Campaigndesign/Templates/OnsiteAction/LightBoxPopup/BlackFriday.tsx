@@ -191,12 +191,16 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
+                        // Clear teaser state when user clicks "Show Black Friday Deals"
+                        localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                         main();
                         miniBtnContainer.remove();
                     };
                     
                     permanentCloseBtn.onclick = (e) => {
                         e.stopPropagation();
+                        // Clear teaser state when permanently closing
+                        localStorage.removeItem('{{CAMPAIGN_ID}}_teaser');
                         completelyClosePopup();
                         miniBtnContainer.remove();
                     };
@@ -218,6 +222,12 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                 function main() {
                     // Check if popup was permanently closed
                     if (localStorage.getItem('{{CAMPAIGN_ID}}') === 'true') {
+                        return;
+                    }
+                    
+                    // Check if campaign is in teaser state
+                    if (localStorage.getItem('{{CAMPAIGN_ID}}_teaser') === 'true') {
+                        createMiniButton();
                         return;
                     }
                     
@@ -335,6 +345,8 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                         
                         // Check if teaser is enabled
                         if ({{SHOW_TEASER}}) {
+                            // Store teaser state in localStorage
+                            localStorage.setItem('{{CAMPAIGN_ID}}_teaser', 'true');
                             // Create teaser instead of completely closing
                             popUpShown = false; // Reset so teaser can reopen
                             createMiniButton();
