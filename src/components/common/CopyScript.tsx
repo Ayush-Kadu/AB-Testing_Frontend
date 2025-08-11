@@ -1,12 +1,28 @@
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 
 const baseURL = 'https://urlptapi.technians.in'
 export const ScriptActions: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
 
+  const copyScript = async () => {
+    const clientId = user?._id;
+    const scriptUrl = `${baseURL}/api/script?clientId=${clientId}`;
+    
+    try {
+      await navigator.clipboard.writeText(`<script src='${scriptUrl}'></script>`);
+      console.log("URL copied to clipboard:", scriptUrl);
+    } catch (error) {
+      console.error("Failed to copy URL to clipboard:", error);
+    }
+  };
+
+  const copyScriptWithToast = async () => {
+    await copyScript();
+    toast.success("Script copy Successfully");
+  };
 
   const testScript = () => {
 
@@ -32,10 +48,19 @@ export const ScriptActions: React.FC = () => {
   };
 
   return (
-    <div className="flex space-x-4">
+    <div className="w-full max-w-full sm:max-w-none flex flex-col sm:flex-row sm:space-x-4 space-y-3 sm:space-y-0">
+      <ToastContainer />
+      
+      <button
+        onClick={copyScriptWithToast}
+        className="w-full sm:w-auto px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 h-11 flex justify-center items-center"
+      >
+        Copy Script
+      </button>
+
       <button
         onClick={testScript}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors duration-200 shadow-sm hover:shadow-md"
+        className="w-full sm:w-auto px-4 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 h-11 flex justify-center items-center"
         title="Test your campaign script on your website"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
