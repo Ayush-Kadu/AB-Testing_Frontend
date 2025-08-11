@@ -12,6 +12,7 @@ import Input from "../form/input/InputField";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Websites from "./Websites";
+import CookieConsent from "./ConsentScript";
 
 const UserInfoCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
@@ -62,7 +63,7 @@ const UserInfoCard: React.FC = () => {
   const handleCancelSubscription = async () => {
     try {
       const response: any = await apiCall.get(`/subscription/user-subscription`);
-      console.log("Cancel Response:", response);
+      //  console.log("Cancel Response:", response);
 
       if (Array.isArray(response) && response.length > 0) {
         const newPlan = response[0];
@@ -231,7 +232,7 @@ const UserInfoCard: React.FC = () => {
 
                       <div>
                         <Label>Email<span className="text-red-500 ml-0.5">*</span></Label>
-                        <Field type="text" name="email" as={Input} />
+                        <Field type="text" name="email" as={Input} disabled />
                         <ErrorMessage name="email" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
 
@@ -266,6 +267,7 @@ const UserInfoCard: React.FC = () => {
           </div>
         </Modal>
       </div>
+      <CookieConsent />
       <Websites />
     </>
   );
