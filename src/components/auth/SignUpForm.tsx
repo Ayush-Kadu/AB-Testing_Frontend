@@ -76,6 +76,7 @@ const SignUp: React.FC = () => {
     const email = getValues("email");
     if (!email) {
       toast.error("Please enter your email first.");
+      setIsOtpSend(false);
       return;
     }
 
@@ -97,8 +98,8 @@ const SignUp: React.FC = () => {
       const responseData = await response.json();
 
       if (!response.ok) {
-        throw new Error(responseData.message || "Failed to send OTP");
         setIsOtpSend(false);
+        throw new Error(responseData.message || "Failed to send OTP");
       }
 
       setServerOtp(generatedOtp);
@@ -178,40 +179,6 @@ const SignUp: React.FC = () => {
                               )}
                             </div>
                           </div>
-
-                          <div className="pb-5 flex-col relative">
-                            <label htmlFor="mobileNumber" className="block text-sm font-medium text-black mb-1">
-                              Mobile Number <span className="text-red-600">*</span>
-                            </label>
-                            <input
-                              id="mobileNumber"
-                              {...register("mobileNumber", { required: "Mobile no. is required" })}
-                              type="tel"
-                              placeholder="Enter your mobile number"
-                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                            {errors.mobileNumber && (
-                              <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.mobileNumber.message}</p>
-                            )}
-                          </div>
-
-                          <div className="flex-col pb-5 relative">
-                            <label htmlFor="website" className="block text-sm font-medium text-black mb-1">
-                              Website <span className="text-red-600">*</span>
-                            </label>
-                            <input
-                              id="website"
-                              {...register("website", { required: "Website is required" })}
-                              type="text"
-                              placeholder="Enter your website"
-                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                            <p className="text-sm text-black-600">You can add more websites later</p>
-                            {errors.website && (
-                              <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.website.message}</p>
-                            )}
-                          </div>
-
                           {/* Code By Sanjeev for EMail verification Via Mail */}
 
 
@@ -231,16 +198,6 @@ const SignUp: React.FC = () => {
                                 disabled={emailVerified}
                               />
 
-                              {/* Send OTP button */}
-                              {!otpSent && !emailVerified && (
-                                <button
-                                  type="button"
-                                  onClick={handleEmailOtpSubmit}
-                                  className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]"
-                                >
-                                 {isOtpSend ? 'Please Wait...' : 'Send OTP'}
-                                </button>
-                              )}
 
                               {/* Verified Badge */}
                               {emailVerified && (
@@ -255,6 +212,21 @@ const SignUp: React.FC = () => {
                             {errors.email && (
                               <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
                             )}
+
+
+                            {/* Send OTP button */}
+                            <div className="mt-3 flex flex-col md:flex-left gap-3">
+                              {!otpSent && !emailVerified && (
+                                <button
+                                  type="button"
+                                  onClick={handleEmailOtpSubmit}
+                                  className="bg-cyan-500 text-white py-3 px-10 rounded-[5px] hover:bg-cyan-500 focus:outline-none md:w-auto text-center font-semibold text-[14px]"
+                                  disabled={isOtpSend}
+                                >
+                                  {isOtpSend ? 'Please Wait...' : 'Verify Your Email'}
+                                </button>
+                              )}
+                            </div>
 
                             {/* OTP Input & Verify Button (only after sending OTP & before verification) */}
                             {otpSent && !emailVerified && (
@@ -276,34 +248,72 @@ const SignUp: React.FC = () => {
                               </div>
                             )}
                           </div>
-                          <div className="relative pb-5">
-                            <label htmlFor="password" className="block text-sm font-medium text-black mb-1">
-                              Password <span className="text-red-600">*</span>
-                            </label>
-                            <input
-                              id="password"
-                              {...register("password", { required: "Password is required" })}
-                              type={show ? "text" : "password"}
-                              placeholder="Enter your password"
-                              className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
-                            />
-                            <span
-                              onClick={() => setShow(!show)}
-                              className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500"
-                            >
-                              <CiRead />
-                            </span>
-                          </div>
 
-                          <div className="mt-2 py-1">
-                            <button
-                              type="submit"
-                              disabled={loading || !emailVerified}
-                              className={`bg-cyan-500 text-white text-sm font-medium w-full md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"} transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
-                            >
-                              {loading ? "Sign up..." : "Sign Up"}
-                            </button>
-                          </div>
+                          {emailVerified ? <>
+
+                            {/* <div className="pb-5 flex-col relative">
+                              <label htmlFor="mobileNumber" className="block text-sm font-medium text-black mb-1">
+                                Mobile Number <span className="text-red-600">*</span>
+                              </label>
+                              <input
+                                id="mobileNumber"
+                                {...register("mobileNumber", { required: "Mobile no. is required" })}
+                                type="tel"
+                                placeholder="Enter your mobile number"
+                                className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              {errors.mobileNumber && (
+                                <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.mobileNumber.message}</p>
+                              )}
+                            </div> */}
+
+                            <div className="flex-col pb-5 relative">
+                              <label htmlFor="website" className="block text-sm font-medium text-black mb-1">
+                                Website <span className="text-red-600">*</span>
+                              </label>
+                              <input
+                                id="website"
+                                {...register("website")}
+                                type="text"
+                                placeholder="Enter your website"
+                                className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              <p className="text-sm text-black-600">You can add more websites later</p>
+                              {errors.website && (
+                                <p className="error-message text-sm text-red-600 absolute bottom-[0px]">{errors.website.message}</p>
+                              )}
+                            </div>
+
+                            <div className="relative pb-5">
+                              <label htmlFor="password" className="block text-sm font-medium text-black mb-1">
+                                Password <span className="text-red-600">*</span>
+                              </label>
+                              <input
+                                id="password"
+                                {...register("password", { required: "Password is required" })}
+                                type={show ? "text" : "password"}
+                                placeholder="Enter your password"
+                                className="border-[#bebebe] border bg-[#F4F4F4] text-[15px] p-3 md:py-4 md:px-2 w-full rounded-sm focus:outline-none focus:border focus:border-[#bfbfbf] text-black"
+                              />
+                              <span
+                                onClick={() => setShow(!show)}
+                                className="absolute flex items-center m-auto right-3 top-0 bottom-5 text-2xl cursor-pointer text-[#bebebe] hover:text-cyan-500"
+                              >
+                                <CiRead />
+                              </span>
+                            </div>
+
+                            <div className="mt-2 py-1">
+                              <button
+                                type="submit"
+                                disabled={loading || !emailVerified}
+                                className={`bg-cyan-500 text-white text-sm font-medium w-full md:p-4 rounded-sm ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-cyan-600"} transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500`}
+                              >
+                                {loading ? "Sign up..." : "Sign Up"}
+                              </button>
+                            </div>
+                          </>
+                            : <></>}
                         </form>
 
                       </div>

@@ -171,37 +171,37 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             </div>
 
             {template?.subCategory !== 'SMS' && (
-                <div className="flex gap-4">
-                    {/* Name Input */}
-                    <div className="w-1/2 space-y-1">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            value={appName}
-                            onChange={(e) => setAppName(e.target.value)}
-                            placeholder="Enter name"
-                        />
-                        {errors.appName && <p className="text-red-500 text-sm mt-1">{errors.appName}</p>}
-                    </div>
+               <div className="flex gap-4">
+  {/* Name Input */}
+  <div className="w-1/2 space-y-1">
+    <label className="block text-sm font-medium text-gray-700 mb-1">
+      Name <span className="text-red-500">*</span>
+    </label>
+    <input
+      type="text"
+      className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      value={appName}
+      onChange={(e) => setAppName(e.target.value)}
+      placeholder="Enter name"
+    />
+    {errors.appName && <p className="text-red-500 text-sm mt-1">{errors.appName}</p>}
+  </div>
 
-                    {/* Subject Input */}
-                    <div className="w-1/2 space-y-1">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Subject <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            value={subject}
-                            onChange={(e) => setSubject(e.target.value)}
-                            placeholder="Enter email subject"
-                        />
-                        {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
-                    </div>
-                </div>
+  {/* Subject Input */}
+  <div className="w-1/2 space-y-1">
+    <label className="block text-sm font-medium text-gray-700 mb-1">
+      Subject <span className="text-red-500">*</span>
+    </label>
+    <input
+      type="text"
+      className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      value={subject}
+      onChange={(e) => setSubject(e.target.value)}
+      placeholder="Enter email subject"
+    />
+    {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
+  </div>
+</div>
 
             )}
 
