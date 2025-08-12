@@ -12,6 +12,7 @@ const EmailAction = () => {
   const [successMessage, setSuccessMessage] = useState<any>("");
   const [loading, setLoading] = useState<any>(false);
   const [errorMessage, setErrorMessage] = useState<any>("");
+  const [testMode, setTestMode] = useState<boolean>(false);
 
   const handleInputChange = (e: any) => {
     const { id, value } = e.target;
@@ -37,36 +38,81 @@ const EmailAction = () => {
     return true;
   };
 
-  const handleSubmit = (e: any) => {
+  const loadTestData = () => {
+    setFormData({
+      from: "test@example.com",
+      to: "recipient@example.com",
+      subject: "Test Email - " + new Date().toISOString(),
+      emailbody: "This is a test email sent at " + new Date().toLocaleString() + "\n\nThis email was sent in test mode and will not actually be delivered.",
+    });
+    toast.success("Test data loaded!");
+  };
+
+  const sendTestEmail = async () => {
+    if (!validateForm()) return;
+
+    setLoading(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    try {
+      // Simulate email sending delay
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      console.log("🧪 TEST MODE: Email would be sent with data:", formData);
+      console.log("📧 From:", formData.from);
+      console.log("📧 To:", formData.to);
+      console.log("📧 Subject:", formData.subject);
+      console.log("📧 Body:", formData.emailbody);
+      
+      setLoading(false);
+      setSuccessMessage("Test email simulation completed! Check console for details.");
+      toast.success("Test email simulation completed!");
+      
+    } catch (error) {
+      setLoading(false);
+      setErrorMessage("Test simulation failed");
+      console.error("Test error:", error);
+      toast.error("Test simulation failed");
+    }
+  };
+
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     if (!validateForm()) return;
 
     setLoading(true);
+    setErrorMessage("");
+    setSuccessMessage("");
 
-    (window as any).Email.send({
-      Host: "smtp.elasticemail.com",
-      Username: "dagar11011101@gmail.com",
-      Password: "BD975C9FD1C0A7B42390E13B227497650713",
-      To: formData.to,
-      From: formData.from,
-      Subject: formData.subject,
-      Body: formData.emailbody,
-    })
-      .then((message: any) => {
-        setLoading(false);
-        setFormData({ from: "", to: "", subject: "", emailbody: "" });
+    try {
+      if (testMode) {
+        await sendTestEmail();
+        return;
+      }
 
-        setSuccessMessage("Your message has been sent!");
-        toast.success("Your email has been sent!");
-
-        console.log(message);
-      })
-      .catch((error: any) => {
-        setLoading(false);
-        setErrorMessage("An error has occurred");
-        console.error(error);
-        toast.error("Error");
+      const response = await (window as any).Email.send({
+        Host: "smtp.elasticemail.com",
+        Username: "dagar11011101@gmail.com",
+        Password: "BD975C9FD1C0A7B42390E13B227497650713",
+        To: formData.to,
+        From: formData.from,
+        Subject: formData.subject,
+        Body: formData.emailbody,
       });
+
+      setLoading(false);
+      setFormData({ from: "sk259454@gmail.com", to: "", subject: "", emailbody: "" });
+      setSuccessMessage("Your message has been sent!");
+      toast.success("Your email has been sent!");
+      console.log("Email sent successfully:", response);
+      
+    } catch (error) {
+      setLoading(false);
+      setErrorMessage("An error has occurred while sending email");
+      console.error("Email error:", error);
+      toast.error("Failed to send email");
+    }
   };
 
   const handleSaveEmail = (e: any) => {
@@ -78,15 +124,17 @@ const EmailAction = () => {
     // Create email object for the current user and push it to the array
     const EmailStatus = {
       formData,
+      timestamp: new Date().toISOString(),
+      testMode: testMode
     };
 
     existingEmailData.push(EmailStatus);
 
     // Store updated email data in localStorage
     localStorage.setItem("EmailData", JSON.stringify(existingEmailData));
-    setFormData({ from: "", to: "", subject: "", emailbody: "" });
+    setFormData({ from: "sk259454@gmail.com", to: "", subject: "", emailbody: "" });
 
-    toast.success("EmailData Save Successfully!");
+    toast.success("Email data saved successfully!");
   };
 
   return (
@@ -94,6 +142,58 @@ const EmailAction = () => {
       <main className="email-main-content layout-content">
         <div className="email-form-container content-container">
           <h1 style={{ margin: "10px" }}>Email Generate</h1>
+          
+          {/* Test Mode Controls */}
+          <div style={{ margin: "10px 0", padding: "10px", backgroundColor: "#f5f5f5", borderRadius: "5px" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
+              <input
+                type="checkbox"
+                checked={testMode}
+                onChange={(e) => setTestMode(e.target.checked)}
+                style={{ width: "16px", height: "16px" }}
+              />
+              <strong>Test Mode</strong>
+              <span style={{ fontSize: "12px", color: "#666" }}>
+                (Prevents actual emails from being sent)
+              </span>
+            </label>
+            
+            {testMode && (
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={loadTestData}
+                  style={{
+                    backgroundColor: "#28a745",
+                    color: "white",
+                    border: "none",
+                    padding: "8px 16px",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontSize: "12px"
+                  }}
+                >
+                  Load Test Data
+                </button>
+                <button
+                  type="button"
+                  onClick={sendTestEmail}
+                  style={{
+                    backgroundColor: "#ffc107",
+                    color: "black",
+                    border: "none",
+                    padding: "8px 16px",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontSize: "12px"
+                  }}
+                >
+                  Send Test Email
+                </button>
+              </div>
+            )}
+          </div>
+
           <form className="send-email-form" autoComplete="off">
             <div className="email-input-field">
               <input
@@ -140,13 +240,13 @@ const EmailAction = () => {
             </div>
             <div>
               <button
-                style={{ backgroundColor: "#3baddc" }}
+                style={{ backgroundColor: testMode ? "#6c757d" : "#3baddc" }}
                 type="submit"
                 className="email-button"
                 onClick={handleSubmit}
                 disabled={loading}
               >
-                Send
+                {testMode ? "Simulate Send" : "Send"}
               </button>
               <button
                 style={{ backgroundColor: "#3baddc" }}
