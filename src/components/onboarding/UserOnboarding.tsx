@@ -144,13 +144,20 @@ const UserOnboarding: React.FC = () => {
       setShowConfirmation(false);
       
       // Call API to update onboarding status
-      const response = await apiCall.post('/auth/complete-onboarding');
+      const response: any = await apiCall.post('/auth/complete-onboarding');
+      
+      console.log('API Response:', response);
+      console.log('Response data:', response?.data);
       
       // Handle different possible response structures
-      const isSuccess = response?.data?.success || response?.status === 200;
-      const userData = response?.data?.user;
+      const isSuccess = response?.success === true || response?.status === 200;
+      const userData = response?.user;
+      
+      console.log('isSuccess:', isSuccess);
+      console.log('userData:', userData);
       
       if (isSuccess && userData) {
+        console.log('Success path - updating user with:', userData);
         // Update user state in Redux
         dispatch(updateUser(userData));
         
@@ -166,6 +173,7 @@ const UserOnboarding: React.FC = () => {
         console.warn('Unexpected response structure:', response);
         // Even if response structure is unexpected, if we got a 200 status, assume success
         if (response?.status === 200) {
+          console.log('Fallback success path - marking onboarding as completed');
           // Update user state to mark onboarding as completed
           if (user) {
             const updatedUser = { ...user, onboardingCompleted: true };
@@ -185,10 +193,12 @@ const UserOnboarding: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error completing onboarding:', error);
+      console.log('Error response:', error?.response);
       
       // If the API call failed but we want to mark as completed anyway
       // (since you mentioned the database was updated successfully)
       if (error?.response?.status === 200 || error?.status === 200) {
+        console.log('Error recovery path - marking onboarding as completed');
         if (user) {
           const updatedUser = { ...user, onboardingCompleted: true };
           dispatch(updateUser(updatedUser));
