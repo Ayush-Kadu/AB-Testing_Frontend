@@ -146,9 +146,13 @@ const UserOnboarding: React.FC = () => {
       // Call API to update onboarding status
       const response = await apiCall.post('/auth/complete-onboarding');
       
-      if (response.data.success) {
+      // Handle different possible response structures
+      const isSuccess = response?.data?.success || response?.status === 200;
+      const userData = response?.data?.user;
+      
+      if (isSuccess && userData) {
         // Update user state in Redux
-        dispatch(updateUser(response.data.user));
+        dispatch(updateUser(userData));
         
         setShowCelebration(true);
         // Clear localStorage and hide celebration after 3 seconds
@@ -156,12 +160,50 @@ const UserOnboarding: React.FC = () => {
         setTimeout(() => {
           setShowCelebration(false);
         }, 3000);
+        
+        toast.success('Onboarding completed successfully!');
+      } else {
+        console.warn('Unexpected response structure:', response);
+        // Even if response structure is unexpected, if we got a 200 status, assume success
+        if (response?.status === 200) {
+          // Update user state to mark onboarding as completed
+          if (user) {
+            const updatedUser = { ...user, onboardingCompleted: true };
+            dispatch(updateUser(updatedUser));
+            
+            setShowCelebration(true);
+            localStorage.removeItem('urlpt_scripts_copied');
+            setTimeout(() => {
+              setShowCelebration(false);
+            }, 3000);
+            
+            toast.success('Onboarding completed successfully!');
+          }
+        } else {
+          toast.error('Failed to complete onboarding. Please try again.');
+        }
+      }
+    } catch (error: any) {
+      console.error('Error completing onboarding:', error);
+      
+      // If the API call failed but we want to mark as completed anyway
+      // (since you mentioned the database was updated successfully)
+      if (error?.response?.status === 200 || error?.status === 200) {
+        if (user) {
+          const updatedUser = { ...user, onboardingCompleted: true };
+          dispatch(updateUser(updatedUser));
+          
+          setShowCelebration(true);
+          localStorage.removeItem('urlpt_scripts_copied');
+          setTimeout(() => {
+            setShowCelebration(false);
+          }, 3000);
+          
+          toast.success('Onboarding completed successfully!');
+        }
       } else {
         toast.error('Failed to complete onboarding. Please try again.');
       }
-    } catch (error) {
-      console.error('Error completing onboarding:', error);
-      toast.error('Failed to complete onboarding. Please try again.');
     } finally {
       setIsUpdatingOnboarding(false);
     }
