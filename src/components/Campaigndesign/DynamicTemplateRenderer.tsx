@@ -265,32 +265,59 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     // Check for other teasers and add count badge
                     const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    console.log('🔍 DynamicTemplate: Found', allTeasers.length, 'existing teasers');
+                    
                     if (allTeasers.length > 0) {
+                        console.log('🔍 DynamicTemplate: Adding count badge and hover effects');
                         const countBadge = document.createElement('div');
                         countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
                         countBadge.textContent = allTeasers.length + 1;
                         miniBtnContainer.appendChild(countBadge);
+                        console.log('🔍 DynamicTemplate: Added count badge with number:', allTeasers.length + 1);
                         
                         // Add hover effect to spread teasers
-                        miniBtnContainer.addEventListener('mouseenter', () => {
+                        const addHoverEffects = () => {
+                            console.log('🔍 DynamicTemplate: Hover ENTER - spreading teasers');
                             const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                            console.log('🔍 DynamicTemplate: Found', teasers.length, 'teasers to spread');
                             teasers.forEach((teaser, index) => {
                                 if (isMobile) {
-                                    teaser.style.transform = \`translateY(\${-index * 60}px)\`;
+                                    const transform = 'translateY(' + (-index * 60) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 DynamicTemplate: Mobile teaser', index, 'transform:', transform);
                                 } else {
-                                    teaser.style.transform = \`translateX(\${index * 20}px) translateY(\${-index * 10}px)\`;
+                                    const transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 DynamicTemplate: Desktop teaser', index, 'transform:', transform);
                                 }
                                 teaser.style.zIndex = 99999999 - index;
+                                console.log('🔍 DynamicTemplate: Teaser', index, 'z-index:', 99999999 - index);
                             });
-                        });
+                        };
                         
-                        miniBtnContainer.addEventListener('mouseleave', () => {
+                        const removeHoverEffects = () => {
+                            console.log('🔍 DynamicTemplate: Hover LEAVE - resetting teasers');
                             const teasers = document.querySelectorAll('[class*="-mini-btn"]');
-                            teasers.forEach((teaser) => {
+                            teasers.forEach((teaser, index) => {
                                 teaser.style.transform = '';
                                 teaser.style.zIndex = '99999998';
+                                console.log('🔍 DynamicTemplate: Reset teaser', index, 'transform and z-index');
                             });
+                        };
+                        
+                        // Add hover effects to this teaser
+                        miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
+                        miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
+                        console.log('🔍 DynamicTemplate: Added hover effects to new teaser');
+                        
+                        // Add hover effects to all existing teasers
+                        allTeasers.forEach((teaser, index) => {
+                            teaser.addEventListener('mouseenter', addHoverEffects);
+                            teaser.addEventListener('mouseleave', removeHoverEffects);
+                            console.log('🔍 DynamicTemplate: Added hover effects to existing teaser', index);
                         });
+                    } else {
+                        console.log('🔍 DynamicTemplate: No existing teasers found, skipping count badge and hover effects');
                     }
 
                     const miniBtn = document.createElement('button');
@@ -371,7 +398,64 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
                     miniBtnContainer.style.cssText = isMobile ? 
                         \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
-                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;\`;
+                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
+
+                    // Check for other teasers and add count badge
+                    const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    console.log('🔍 DynamicTemplate2: Found', allTeasers.length, 'existing teasers');
+                    
+                    if (allTeasers.length > 0) {
+                        console.log('🔍 DynamicTemplate2: Adding count badge and hover effects');
+                        const countBadge = document.createElement('div');
+                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                        countBadge.textContent = allTeasers.length + 1;
+                        miniBtnContainer.appendChild(countBadge);
+                        console.log('🔍 DynamicTemplate2: Added count badge with number:', allTeasers.length + 1);
+                        
+                        // Add hover effect to spread teasers
+                        const addHoverEffects = () => {
+                            console.log('🔍 DynamicTemplate2: Hover ENTER - spreading teasers');
+                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                            console.log('🔍 DynamicTemplate2: Found', teasers.length, 'teasers to spread');
+                            teasers.forEach((teaser, index) => {
+                                if (isMobile) {
+                                    const transform = 'translateY(' + (-index * 60) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 DynamicTemplate2: Mobile teaser', index, 'transform:', transform);
+                                } else {
+                                    const transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 DynamicTemplate2: Desktop teaser', index, 'transform:', transform);
+                                }
+                                teaser.style.zIndex = 99999999 - index;
+                                console.log('🔍 DynamicTemplate2: Teaser', index, 'z-index:', 99999999 - index);
+                            });
+                        };
+                        
+                        const removeHoverEffects = () => {
+                            console.log('🔍 DynamicTemplate2: Hover LEAVE - resetting teasers');
+                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                            teasers.forEach((teaser, index) => {
+                                teaser.style.transform = '';
+                                teaser.style.zIndex = '99999998';
+                                console.log('🔍 DynamicTemplate2: Reset teaser', index, 'transform and z-index');
+                            });
+                        };
+                        
+                        // Add hover effects to this teaser
+                        miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
+                        miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
+                        console.log('🔍 DynamicTemplate2: Added hover effects to new teaser');
+                        
+                        // Add hover effects to all existing teasers
+                        allTeasers.forEach((teaser, index) => {
+                            teaser.addEventListener('mouseenter', addHoverEffects);
+                            teaser.addEventListener('mouseleave', removeHoverEffects);
+                            console.log('🔍 DynamicTemplate2: Added hover effects to existing teaser', index);
+                        });
+                    } else {
+                        console.log('🔍 DynamicTemplate2: No existing teasers found, skipping count badge and hover effects');
+                    }
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = '${teaserText}';
