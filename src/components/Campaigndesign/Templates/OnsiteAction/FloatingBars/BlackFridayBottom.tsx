@@ -216,31 +216,38 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         
                         // Add a small delay to ensure DOM is updated
                         setTimeout(() => {
-                            console.log('🔍 BlackFridayBottom: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                            console.log('🔍 BlackFridayBottom: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                            console.log('🔍 BlackFridayBottom: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                            
-                            // Try multiple selectors to find existing teasers
-                            const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                            console.log('🔍 BlackFridayBottom: Found', allTeasers.length, 'existing teasers with expanded selector');
+                            // Use a more specific selector to find only teaser containers
+                            const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                            console.log('🔍 BlackFridayBottom: Found', allTeasers.length, 'existing teaser containers');
                             
                             // Log details of found elements
                             allTeasers.forEach((teaser, index) => {
-                                console.log('🔍 BlackFridayBottom: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                                console.log('🔍 BlackFridayBottom: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                             });
                             
                             if (allTeasers.length > 0) {
                                 console.log('🔍 BlackFridayBottom: Adding count badge and hover effects');
-                                const countBadge = document.createElement('div');
-                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                                countBadge.textContent = allTeasers.length + 1;
-                                miniBtnContainer.appendChild(countBadge);
-                                console.log('🔍 BlackFridayBottom: Added count badge with number:', allTeasers.length + 1);
+                                
+                                // Check if a count badge already exists
+                                let existingCountBadge = document.querySelector('.teaser-count-badge');
+                                if (!existingCountBadge) {
+                                    // Create count badge only if one doesn't exist
+                                    const countBadge = document.createElement('div');
+                                    countBadge.className = 'teaser-count-badge';
+                                    countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                    countBadge.textContent = allTeasers.length + 1;
+                                    miniBtnContainer.appendChild(countBadge);
+                                    console.log('🔍 BlackFridayBottom: Created new count badge with number:', allTeasers.length + 1);
+                                } else {
+                                    // Update existing count badge
+                                    existingCountBadge.textContent = allTeasers.length + 1;
+                                    console.log('🔍 BlackFridayBottom: Updated existing count badge to:', allTeasers.length + 1);
+                                }
                                 
                                 // Add hover effect to spread teasers
                                 const addHoverEffects = () => {
                                     console.log('🔍 BlackFridayBottom: Hover ENTER - spreading teasers');
-                                    const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                    const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                     console.log('🔍 BlackFridayBottom: Found', teasers.length, 'teasers to spread');
                                     teasers.forEach((teaser, index) => {
                                         if (isMobile) {
@@ -260,7 +267,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                                 
                                 const removeHoverEffects = () => {
                                     console.log('🔍 BlackFridayBottom: Hover LEAVE - resetting teasers');
-                                    const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                    const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                     teasers.forEach((teaser, index) => {
                                         teaser.style.transform = '';
                                         teaser.style.zIndex = '99999998';

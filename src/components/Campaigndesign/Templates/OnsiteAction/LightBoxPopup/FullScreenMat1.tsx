@@ -386,31 +386,38 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 FullScreenMat1: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 FullScreenMat1: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 FullScreenMat1: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 FullScreenMat1: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 FullScreenMat1: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 FullScreenMat1: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 FullScreenMat1: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
                             console.log('🔍 FullScreenMat1: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 FullScreenMat1: Added count badge with number:', allTeasers.length + 1);
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 FullScreenMat1: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 FullScreenMat1: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 FullScreenMat1: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 console.log('🔍 FullScreenMat1: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -430,7 +437,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 FullScreenMat1: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';

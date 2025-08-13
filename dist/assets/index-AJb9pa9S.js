@@ -11734,31 +11734,38 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 FullScreenMat1: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 FullScreenMat1: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 FullScreenMat1: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 FullScreenMat1: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 FullScreenMat1: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 FullScreenMat1: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 FullScreenMat1: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
                             console.log('🔍 FullScreenMat1: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 FullScreenMat1: Added count badge with number:', allTeasers.length + 1);
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 FullScreenMat1: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 FullScreenMat1: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 FullScreenMat1: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 console.log('🔍 FullScreenMat1: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -11778,7 +11785,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 FullScreenMat1: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
@@ -12134,75 +12141,82 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
                     // Check for other teasers and add count badge - with better debugging and timing
-                    console.log('🔍 FloatingBarTemplate: Checking for existing teasers...');
+                    console.log('🔍 FloatingBar: Checking for existing teasers...');
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 FloatingBarTemplate: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 FloatingBarTemplate: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 FloatingBarTemplate: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 FloatingBarTemplate: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 FloatingBar: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 FloatingBarTemplate: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 FloatingBar: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
-                            console.log('🔍 FloatingBarTemplate: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 FloatingBarTemplate: Added count badge with number:', allTeasers.length + 1);
+                            console.log('🔍 FloatingBar: Adding count badge and hover effects');
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 FloatingBar: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 FloatingBar: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
-                                console.log('🔍 FloatingBarTemplate: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                                console.log('🔍 FloatingBarTemplate: Found', teasers.length, 'teasers to spread');
+                                console.log('🔍 FloatingBar: Hover ENTER - spreading teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                console.log('🔍 FloatingBar: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
                                         const transform = 'translateY(' + (-index * 60) + 'px)';
                                         teaser.style.transform = transform;
-                                        console.log('🔍 FloatingBarTemplate: Mobile teaser', index, 'transform:', transform);
+                                        console.log('🔍 FloatingBar: Mobile teaser', index, 'transform:', transform);
                                     } else {
                                         const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
                                         teaser.style.transform = transform;
-                                        console.log('🔍 FloatingBarTemplate: Desktop teaser', index, 'transform:', transform);
+                                        console.log('🔍 FloatingBar: Desktop teaser', index, 'transform:', transform);
                                     }
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
-                                    console.log('🔍 FloatingBarTemplate: Teaser', index, 'z-index:', 99999999 + index);
+                                    console.log('🔍 FloatingBar: Teaser', index, 'z-index:', 99999999 + index);
                                 });
                             };
                             
                             const removeHoverEffects = () => {
-                                console.log('🔍 FloatingBarTemplate: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                console.log('🔍 FloatingBar: Hover LEAVE - resetting teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
-                                    console.log('🔍 FloatingBarTemplate: Reset teaser', index, 'transform and z-index');
+                                    console.log('🔍 FloatingBar: Reset teaser', index, 'transform and z-index');
                                 });
                             };
                             
                             // Add hover effects to this teaser
                             miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
                             miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
-                            console.log('🔍 FloatingBarTemplate: Added hover effects to new teaser');
+                            console.log('🔍 FloatingBar: Added hover effects to new teaser');
                             
                             // Add hover effects to all existing teasers
                             allTeasers.forEach((teaser, index) => {
                                 teaser.addEventListener('mouseenter', addHoverEffects);
                                 teaser.addEventListener('mouseleave', removeHoverEffects);
-                                console.log('🔍 FloatingBarTemplate: Added hover effects to existing teaser', index);
+                                console.log('🔍 FloatingBar: Added hover effects to existing teaser', index);
                             });
                         } else {
-                            console.log('🔍 FloatingBarTemplate: No existing teasers found, skipping count badge and hover effects');
+                            console.log('🔍 FloatingBar: No existing teasers found, skipping count badge and hover effects');
                         }
                     }, 100); // 100ms delay
 
@@ -12552,31 +12566,38 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                 
                 // Add a small delay to ensure DOM is updated
                 setTimeout(() => {
-                    console.log('🔍 CountDownTimer: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                    console.log('🔍 CountDownTimer: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                    console.log('🔍 CountDownTimer: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                    
-                    // Try multiple selectors to find existing teasers
-                    const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                    console.log('🔍 CountDownTimer: Found', allTeasers.length, 'existing teasers with expanded selector');
+                    // Use a more specific selector to find only teaser containers
+                    const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                    console.log('🔍 CountDownTimer: Found', allTeasers.length, 'existing teaser containers');
                     
                     // Log details of found elements
                     allTeasers.forEach((teaser, index) => {
-                        console.log('🔍 CountDownTimer: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                        console.log('🔍 CountDownTimer: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                     });
                     
                     if (allTeasers.length > 0) {
                         console.log('🔍 CountDownTimer: Adding count badge and hover effects');
-                        const countBadge = document.createElement('div');
-                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                        countBadge.textContent = allTeasers.length + 1;
-                        miniBtnContainer.appendChild(countBadge);
-                        console.log('🔍 CountDownTimer: Added count badge with number:', allTeasers.length + 1);
+                        
+                        // Check if a count badge already exists
+                        let existingCountBadge = document.querySelector('.teaser-count-badge');
+                        if (!existingCountBadge) {
+                            // Create count badge only if one doesn't exist
+                            const countBadge = document.createElement('div');
+                            countBadge.className = 'teaser-count-badge';
+                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                            countBadge.textContent = allTeasers.length + 1;
+                            miniBtnContainer.appendChild(countBadge);
+                            console.log('🔍 CountDownTimer: Created new count badge with number:', allTeasers.length + 1);
+                        } else {
+                            // Update existing count badge
+                            existingCountBadge.textContent = allTeasers.length + 1;
+                            console.log('🔍 CountDownTimer: Updated existing count badge to:', allTeasers.length + 1);
+                        }
                         
                         // Add hover effect to spread teasers
                         const addHoverEffects = () => {
                             console.log('🔍 CountDownTimer: Hover ENTER - spreading teasers');
-                            const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                            const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                             console.log('🔍 CountDownTimer: Found', teasers.length, 'teasers to spread');
                             teasers.forEach((teaser, index) => {
                                 if (isMobile) {
@@ -12596,7 +12617,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         
                         const removeHoverEffects = () => {
                             console.log('🔍 CountDownTimer: Hover LEAVE - resetting teasers');
-                            const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                            const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                             teasers.forEach((teaser, index) => {
                                 teaser.style.transform = '';
                                 teaser.style.zIndex = '99999998';
@@ -12746,31 +12767,38 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 BlackFriday: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 BlackFriday: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 BlackFriday: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 BlackFriday: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 BlackFriday: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 BlackFriday: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 BlackFriday: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
                             console.log('🔍 BlackFriday: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 BlackFriday: Added count badge with number:', allTeasers.length + 1);
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 BlackFriday: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 BlackFriday: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 BlackFriday: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 console.log('🔍 BlackFriday: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     const isMobile = window.innerWidth < 600;
@@ -12791,7 +12819,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 BlackFriday: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
@@ -13122,76 +13150,83 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     \`;
 
                     // Check for other teasers and add count badge - with better debugging and timing
-                    console.log('🔍 NewProducts: Checking for existing teasers...');
+                    console.log('🔍 NewProdcuts: Checking for existing teasers...');
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 NewProducts: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 NewProducts: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 NewProducts: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 NewProducts: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 NewProdcuts: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 NewProducts: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 NewProdcuts: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
-                            console.log('🔍 NewProducts: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 NewProducts: Added count badge with number:', allTeasers.length + 1);
+                            console.log('🔍 NewProdcuts: Adding count badge and hover effects');
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 NewProdcuts: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 NewProdcuts: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
-                                console.log('🔍 NewProducts: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                                console.log('🔍 NewProducts: Found', teasers.length, 'teasers to spread');
+                                console.log('🔍 NewProdcuts: Hover ENTER - spreading teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                console.log('🔍 NewProdcuts: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     const isMobile = window.innerWidth < 600;
                                     if (isMobile) {
                                         const transform = 'translateY(' + (-index * 60) + 'px)';
                                         teaser.style.transform = transform;
-                                        console.log('🔍 NewProducts: Mobile teaser', index, 'transform:', transform);
+                                        console.log('🔍 NewProdcuts: Mobile teaser', index, 'transform:', transform);
                                     } else {
                                         const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
                                         teaser.style.transform = transform;
-                                        console.log('🔍 NewProducts: Desktop teaser', index, 'transform:', transform);
+                                        console.log('🔍 NewProdcuts: Desktop teaser', index, 'transform:', transform);
                                     }
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
-                                    console.log('🔍 NewProducts: Teaser', index, 'z-index:', 99999999 + index);
+                                    console.log('🔍 NewProdcuts: Teaser', index, 'z-index:', 99999999 + index);
                                 });
                             };
                             
                             const removeHoverEffects = () => {
-                                console.log('🔍 NewProducts: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                console.log('🔍 NewProdcuts: Hover LEAVE - resetting teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
-                                    console.log('🔍 NewProducts: Reset teaser', index, 'transform and z-index');
+                                    console.log('🔍 NewProdcuts: Reset teaser', index, 'transform and z-index');
                                 });
                             };
                             
                             // Add hover effects to this teaser
                             miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
                             miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
-                            console.log('🔍 NewProducts: Added hover effects to new teaser');
+                            console.log('🔍 NewProdcuts: Added hover effects to new teaser');
                             
                             // Add hover effects to all existing teasers
                             allTeasers.forEach((teaser, index) => {
                                 teaser.addEventListener('mouseenter', addHoverEffects);
                                 teaser.addEventListener('mouseleave', removeHoverEffects);
-                                console.log('🔍 NewProducts: Added hover effects to existing teaser', index);
+                                console.log('🔍 NewProdcuts: Added hover effects to existing teaser', index);
                             });
                         } else {
-                            console.log('🔍 NewProducts: No existing teasers found, skipping count badge and hover effects');
+                            console.log('🔍 NewProdcuts: No existing teasers found, skipping count badge and hover effects');
                         }
                     }, 100); // 100ms delay
                     
@@ -13461,31 +13496,38 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 LeftSidebar: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 LeftSidebar: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 LeftSidebar: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 LeftSidebar: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 LeftSidebar: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 LeftSidebar: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 LeftSidebar: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
                             console.log('🔍 LeftSidebar: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 LeftSidebar: Added count badge with number:', allTeasers.length + 1);
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 LeftSidebar: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 LeftSidebar: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 LeftSidebar: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 console.log('🔍 LeftSidebar: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -13505,7 +13547,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 LeftSidebar: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
@@ -13799,31 +13841,38 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         
                         // Add a small delay to ensure DOM is updated
                         setTimeout(() => {
-                            console.log('🔍 BlackFridayBottom: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                            console.log('🔍 BlackFridayBottom: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                            console.log('🔍 BlackFridayBottom: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                            
-                            // Try multiple selectors to find existing teasers
-                            const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                            console.log('🔍 BlackFridayBottom: Found', allTeasers.length, 'existing teasers with expanded selector');
+                            // Use a more specific selector to find only teaser containers
+                            const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                            console.log('🔍 BlackFridayBottom: Found', allTeasers.length, 'existing teaser containers');
                             
                             // Log details of found elements
                             allTeasers.forEach((teaser, index) => {
-                                console.log('🔍 BlackFridayBottom: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                                console.log('🔍 BlackFridayBottom: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                             });
                             
                             if (allTeasers.length > 0) {
                                 console.log('🔍 BlackFridayBottom: Adding count badge and hover effects');
-                                const countBadge = document.createElement('div');
-                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                                countBadge.textContent = allTeasers.length + 1;
-                                miniBtnContainer.appendChild(countBadge);
-                                console.log('🔍 BlackFridayBottom: Added count badge with number:', allTeasers.length + 1);
+                                
+                                // Check if a count badge already exists
+                                let existingCountBadge = document.querySelector('.teaser-count-badge');
+                                if (!existingCountBadge) {
+                                    // Create count badge only if one doesn't exist
+                                    const countBadge = document.createElement('div');
+                                    countBadge.className = 'teaser-count-badge';
+                                    countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                    countBadge.textContent = allTeasers.length + 1;
+                                    miniBtnContainer.appendChild(countBadge);
+                                    console.log('🔍 BlackFridayBottom: Created new count badge with number:', allTeasers.length + 1);
+                                } else {
+                                    // Update existing count badge
+                                    existingCountBadge.textContent = allTeasers.length + 1;
+                                    console.log('🔍 BlackFridayBottom: Updated existing count badge to:', allTeasers.length + 1);
+                                }
                                 
                                 // Add hover effect to spread teasers
                                 const addHoverEffects = () => {
                                     console.log('🔍 BlackFridayBottom: Hover ENTER - spreading teasers');
-                                    const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                    const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                     console.log('🔍 BlackFridayBottom: Found', teasers.length, 'teasers to spread');
                                     teasers.forEach((teaser, index) => {
                                         if (isMobile) {
@@ -13843,7 +13892,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                                 
                                 const removeHoverEffects = () => {
                                     console.log('🔍 BlackFridayBottom: Hover LEAVE - resetting teasers');
-                                    const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                    const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                     teasers.forEach((teaser, index) => {
                                         teaser.style.transform = '';
                                         teaser.style.zIndex = '99999998';
@@ -14299,63 +14348,85 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                         \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${((B0=t0==null?void 0:t0.templateId)==null?void 0:B0.mainColor)||"#6B21A8"}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
                         \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${((f0=t0==null?void 0:t0.templateId)==null?void 0:f0.mainColor)||"#6B21A8"}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
 
-                    // Check for other teasers and add count badge
-                    const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
-                    console.log('🔍 DynamicTemplate: Found', allTeasers.length, 'existing teasers');
+                    // Check for other teasers and add count badge - with better debugging and timing
+                    console.log('🔍 DynamicTemplate: Checking for existing teasers...');
                     
-                    if (allTeasers.length > 0) {
-                        console.log('🔍 DynamicTemplate: Adding count badge and hover effects');
-                        const countBadge = document.createElement('div');
-                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                        countBadge.textContent = allTeasers.length + 1;
-                        miniBtnContainer.appendChild(countBadge);
-                        console.log('🔍 DynamicTemplate: Added count badge with number:', allTeasers.length + 1);
+                    // Add a small delay to ensure DOM is updated
+                    setTimeout(() => {
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 DynamicTemplate: Found', allTeasers.length, 'existing teaser containers');
                         
-                        // Add hover effect to spread teasers
-                        const addHoverEffects = () => {
-                            console.log('🔍 DynamicTemplate: Hover ENTER - spreading teasers');
-                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
-                            console.log('🔍 DynamicTemplate: Found', teasers.length, 'teasers to spread');
-                            teasers.forEach((teaser, index) => {
-                                if (isMobile) {
-                                    const transform = 'translateY(' + (-index * 60) + 'px)';
-                                    teaser.style.transform = transform;
-                                    console.log('🔍 DynamicTemplate: Mobile teaser', index, 'transform:', transform);
-                                } else {
-                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                    teaser.style.transform = transform;
-                                    console.log('🔍 DynamicTemplate: Desktop teaser', index, 'transform:', transform);
-                                }
-                                // Ensure all teasers are visible by giving them high z-index values
-                                teaser.style.zIndex = 99999999 + index;
-                                console.log('🔍 DynamicTemplate: Teaser', index, 'z-index:', 99999999 + index);
-                            });
-                        };
-                        
-                        const removeHoverEffects = () => {
-                            console.log('🔍 DynamicTemplate: Hover LEAVE - resetting teasers');
-                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
-                            teasers.forEach((teaser, index) => {
-                                teaser.style.transform = '';
-                                teaser.style.zIndex = '99999998';
-                                console.log('🔍 DynamicTemplate: Reset teaser', index, 'transform and z-index');
-                            });
-                        };
-                        
-                        // Add hover effects to this teaser
-                        miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
-                        miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
-                        console.log('🔍 DynamicTemplate: Added hover effects to new teaser');
-                        
-                        // Add hover effects to all existing teasers
+                        // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            teaser.addEventListener('mouseenter', addHoverEffects);
-                            teaser.addEventListener('mouseleave', removeHoverEffects);
-                            console.log('🔍 DynamicTemplate: Added hover effects to existing teaser', index);
+                            console.log('🔍 DynamicTemplate: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
-                    } else {
-                        console.log('🔍 DynamicTemplate: No existing teasers found, skipping count badge and hover effects');
-                    }
+                        
+                        if (allTeasers.length > 0) {
+                            console.log('🔍 DynamicTemplate: Adding count badge and hover effects');
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 DynamicTemplate: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 DynamicTemplate: Updated existing count badge to:', allTeasers.length + 1);
+                            }
+                            
+                            // Add hover effect to spread teasers
+                            const addHoverEffects = () => {
+                                console.log('🔍 DynamicTemplate: Hover ENTER - spreading teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                console.log('🔍 DynamicTemplate: Found', teasers.length, 'teasers to spread');
+                                teasers.forEach((teaser, index) => {
+                                    if (isMobile) {
+                                        const transform = 'translateY(' + (-index * 60) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 DynamicTemplate: Mobile teaser', index, 'transform:', transform);
+                                    } else {
+                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 DynamicTemplate: Desktop teaser', index, 'transform:', transform);
+                                    }
+                                    // Ensure all teasers are visible by giving them high z-index values
+                                    teaser.style.zIndex = 99999999 + index;
+                                    console.log('🔍 DynamicTemplate: Teaser', index, 'z-index:', 99999999 + index);
+                                });
+                            };
+                            
+                            const removeHoverEffects = () => {
+                                console.log('🔍 DynamicTemplate: Hover LEAVE - resetting teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                teasers.forEach((teaser, index) => {
+                                    teaser.style.transform = '';
+                                    teaser.style.zIndex = '99999998';
+                                    console.log('🔍 DynamicTemplate: Reset teaser', index, 'transform and z-index');
+                                });
+                            };
+                            
+                            // Add hover effects to this teaser
+                            miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
+                            miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
+                            console.log('🔍 DynamicTemplate: Added hover effects to new teaser');
+                            
+                            // Add hover effects to all existing teasers
+                            allTeasers.forEach((teaser, index) => {
+                                teaser.addEventListener('mouseenter', addHoverEffects);
+                                teaser.addEventListener('mouseleave', removeHoverEffects);
+                                console.log('🔍 DynamicTemplate: Added hover effects to existing teaser', index);
+                            });
+                        } else {
+                            console.log('🔍 DynamicTemplate: No existing teasers found, skipping count badge and hover effects');
+                        }
+                    }, 100); // 100ms delay
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = '${c0}';
@@ -14442,31 +14513,38 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        console.log('🔍 DynamicTemplate2: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
-                        console.log('🔍 DynamicTemplate2: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
-                        console.log('🔍 DynamicTemplate2: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
-                        
-                        // Try multiple selectors to find existing teasers
-                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
-                        console.log('🔍 DynamicTemplate2: Found', allTeasers.length, 'existing teasers with expanded selector');
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 DynamicTemplate2: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 DynamicTemplate2: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
+                            console.log('🔍 DynamicTemplate2: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
                         });
                         
                         if (allTeasers.length > 0) {
                             console.log('🔍 DynamicTemplate2: Adding count badge and hover effects');
-                            const countBadge = document.createElement('div');
-                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                            countBadge.textContent = allTeasers.length + 1;
-                            miniBtnContainer.appendChild(countBadge);
-                            console.log('🔍 DynamicTemplate2: Added count badge with number:', allTeasers.length + 1);
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 DynamicTemplate2: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 DynamicTemplate2: Updated existing count badge to:', allTeasers.length + 1);
+                            }
                             
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 DynamicTemplate2: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 console.log('🔍 DynamicTemplate2: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -14486,7 +14564,7 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 DynamicTemplate2: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
