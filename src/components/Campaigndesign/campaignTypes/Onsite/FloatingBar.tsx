@@ -251,32 +251,59 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
 
             // Check for other teasers and add count badge
             const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+            console.log('🔍 FloatingBar: Found', allTeasers.length, 'existing teasers');
+            
             if (allTeasers.length > 0) {
+                console.log('🔍 FloatingBar: Adding count badge and hover effects');
                 const countBadge = document.createElement('div');
                 countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
                 countBadge.textContent = allTeasers.length + 1;
                 miniBtnContainer.appendChild(countBadge);
+                console.log('🔍 FloatingBar: Added count badge with number:', allTeasers.length + 1);
                 
                 // Add hover effect to spread teasers
-                miniBtnContainer.addEventListener('mouseenter', () => {
+                const addHoverEffects = () => {
+                    console.log('🔍 FloatingBar: Hover ENTER - spreading teasers');
                     const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    console.log('🔍 FloatingBar: Found', teasers.length, 'teasers to spread');
                     teasers.forEach((teaser, index) => {
                         if (isMobile) {
-                            teaser.style.transform = 'translateY(' + (-index * 60) + 'px)';
+                            const transform = 'translateY(' + (-index * 60) + 'px)';
+                            teaser.style.transform = transform;
+                            console.log('🔍 FloatingBar: Mobile teaser', index, 'transform:', transform);
                         } else {
-                            teaser.style.transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                            const transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                            teaser.style.transform = transform;
+                            console.log('🔍 FloatingBar: Desktop teaser', index, 'transform:', transform);
                         }
                         teaser.style.zIndex = 99999999 - index;
+                        console.log('🔍 FloatingBar: Teaser', index, 'z-index:', 99999999 - index);
                     });
-                });
+                };
                 
-                miniBtnContainer.addEventListener('mouseleave', () => {
+                const removeHoverEffects = () => {
+                    console.log('🔍 FloatingBar: Hover LEAVE - resetting teasers');
                     const teasers = document.querySelectorAll('[class*="-mini-btn"]');
-                    teasers.forEach((teaser) => {
+                    teasers.forEach((teaser, index) => {
                         teaser.style.transform = '';
                         teaser.style.zIndex = '99999998';
+                        console.log('🔍 FloatingBar: Reset teaser', index, 'transform and z-index');
                     });
+                };
+                
+                // Add hover effects to this teaser
+                miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
+                miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
+                console.log('🔍 FloatingBar: Added hover effects to new teaser');
+                
+                // Add hover effects to all existing teasers
+                allTeasers.forEach((teaser, index) => {
+                    teaser.addEventListener('mouseenter', addHoverEffects);
+                    teaser.addEventListener('mouseleave', removeHoverEffects);
+                    console.log('🔍 FloatingBar: Added hover effects to existing teaser', index);
                 });
+            } else {
+                console.log('🔍 FloatingBar: No existing teasers found, skipping count badge and hover effects');
             }
 
             const miniBtn = document.createElement('button');
