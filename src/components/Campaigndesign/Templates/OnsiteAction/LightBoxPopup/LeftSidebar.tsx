@@ -226,63 +226,78 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                         'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
                         'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
-                    // Check for other teasers and add count badge
-                    const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
-                    console.log('🔍 LeftSidebar: Found', allTeasers.length, 'existing teasers');
+                    // Check for other teasers and add count badge - with better debugging and timing
+                    console.log('🔍 LeftSidebar: Checking for existing teasers...');
                     
-                    if (allTeasers.length > 0) {
-                        console.log('🔍 LeftSidebar: Adding count badge and hover effects');
-                        const countBadge = document.createElement('div');
-                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                        countBadge.textContent = allTeasers.length + 1;
-                        miniBtnContainer.appendChild(countBadge);
-                        console.log('🔍 LeftSidebar: Added count badge with number:', allTeasers.length + 1);
+                    // Add a small delay to ensure DOM is updated
+                    setTimeout(() => {
+                        console.log('🔍 LeftSidebar: All elements with class containing "mini-btn":', document.querySelectorAll('[class*="mini-btn"]').length);
+                        console.log('🔍 LeftSidebar: All elements with class containing "-mini-btn":', document.querySelectorAll('[class*="-mini-btn"]').length);
+                        console.log('🔍 LeftSidebar: All elements with position fixed:', document.querySelectorAll('[style*="position: fixed"]').length);
                         
-                        // Add hover effect to spread teasers
-                        const addHoverEffects = () => {
-                            console.log('🔍 LeftSidebar: Hover ENTER - spreading teasers');
-                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
-                            console.log('🔍 LeftSidebar: Found', teasers.length, 'teasers to spread');
-                            teasers.forEach((teaser, index) => {
-                                if (isMobile) {
-                                    const transform = 'translateY(' + (-index * 60) + 'px)';
-                                    teaser.style.transform = transform;
-                                    console.log('🔍 LeftSidebar: Mobile teaser', index, 'transform:', transform);
-                                } else {
-                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                    teaser.style.transform = transform;
-                                    console.log('🔍 LeftSidebar: Desktop teaser', index, 'transform:', transform);
-                                }
-                                // Ensure all teasers are visible by giving them high z-index values
-                                teaser.style.zIndex = 99999999 + index;
-                                console.log('🔍 LeftSidebar: Teaser', index, 'z-index:', 99999999 + index);
-                            });
-                        };
+                        // Try multiple selectors to find existing teasers
+                        const allTeasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                        console.log('🔍 LeftSidebar: Found', allTeasers.length, 'existing teasers with expanded selector');
                         
-                        const removeHoverEffects = () => {
-                            console.log('🔍 LeftSidebar: Hover LEAVE - resetting teasers');
-                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
-                            teasers.forEach((teaser, index) => {
-                                teaser.style.transform = '';
-                                teaser.style.zIndex = '99999998';
-                                console.log('🔍 LeftSidebar: Reset teaser', index, 'transform and z-index');
-                            });
-                        };
-                        
-                        // Add hover effects to this teaser
-                        miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
-                        miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
-                        console.log('🔍 LeftSidebar: Added hover effects to new teaser');
-                        
-                        // Add hover effects to all existing teasers
+                        // Log details of found elements
                         allTeasers.forEach((teaser, index) => {
-                            teaser.addEventListener('mouseenter', addHoverEffects);
-                            teaser.addEventListener('mouseleave', removeHoverEffects);
-                            console.log('🔍 LeftSidebar: Added hover effects to existing teaser', index);
+                            console.log('🔍 LeftSidebar: Teaser', index, 'class:', teaser.className, 'style:', teaser.style.cssText.substring(0, 100));
                         });
-                    } else {
-                        console.log('🔍 LeftSidebar: No existing teasers found, skipping count badge and hover effects');
-                    }
+                        
+                        if (allTeasers.length > 0) {
+                            console.log('🔍 LeftSidebar: Adding count badge and hover effects');
+                            const countBadge = document.createElement('div');
+                            countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                            countBadge.textContent = allTeasers.length + 1;
+                            miniBtnContainer.appendChild(countBadge);
+                            console.log('🔍 LeftSidebar: Added count badge with number:', allTeasers.length + 1);
+                            
+                            // Add hover effect to spread teasers
+                            const addHoverEffects = () => {
+                                console.log('🔍 LeftSidebar: Hover ENTER - spreading teasers');
+                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                console.log('🔍 LeftSidebar: Found', teasers.length, 'teasers to spread');
+                                teasers.forEach((teaser, index) => {
+                                    if (isMobile) {
+                                        const transform = 'translateY(' + (-index * 60) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 LeftSidebar: Mobile teaser', index, 'transform:', transform);
+                                    } else {
+                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 LeftSidebar: Desktop teaser', index, 'transform:', transform);
+                                    }
+                                    // Ensure all teasers are visible by giving them high z-index values
+                                    teaser.style.zIndex = 99999999 + index;
+                                    console.log('🔍 LeftSidebar: Teaser', index, 'z-index:', 99999999 + index);
+                                });
+                            };
+                            
+                            const removeHoverEffects = () => {
+                                console.log('🔍 LeftSidebar: Hover LEAVE - resetting teasers');
+                                const teasers = document.querySelectorAll('[class*="-mini-btn"], [class*="mini-btn"], [style*="position: fixed"][style*="bottom"]');
+                                teasers.forEach((teaser, index) => {
+                                    teaser.style.transform = '';
+                                    teaser.style.zIndex = '99999998';
+                                    console.log('🔍 LeftSidebar: Reset teaser', index, 'transform and z-index');
+                                });
+                            };
+                            
+                            // Add hover effects to this teaser
+                            miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
+                            miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
+                            console.log('🔍 LeftSidebar: Added hover effects to new teaser');
+                            
+                            // Add hover effects to all existing teasers
+                            allTeasers.forEach((teaser, index) => {
+                                teaser.addEventListener('mouseenter', addHoverEffects);
+                                teaser.addEventListener('mouseleave', removeHoverEffects);
+                                console.log('🔍 LeftSidebar: Added hover effects to existing teaser', index);
+                            });
+                        } else {
+                            console.log('🔍 LeftSidebar: No existing teasers found, skipping count badge and hover effects');
+                        }
+                    }, 100); // 100ms delay
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = '${escapeString(teaserText || '')}';
