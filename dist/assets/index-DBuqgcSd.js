@@ -7650,7 +7650,37 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             miniBtnContainer.className = 'content-unlock-mini-btn';
             miniBtnContainer.style.cssText = isMobile ? 
                 'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+
+            // Check for other teasers and add count badge
+            const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+            if (allTeasers.length > 0) {
+                const countBadge = document.createElement('div');
+                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                countBadge.textContent = allTeasers.length + 1;
+                miniBtnContainer.appendChild(countBadge);
+                
+                // Add hover effect to spread teasers
+                miniBtnContainer.addEventListener('mouseenter', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser, index) => {
+                        if (isMobile) {
+                            teaser.style.transform = 'translateY(' + (-index * 60) + 'px)';
+                        } else {
+                            teaser.style.transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                        }
+                        teaser.style.zIndex = 99999999 - index;
+                    });
+                });
+                
+                miniBtnContainer.addEventListener('mouseleave', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser) => {
+                        teaser.style.transform = '';
+                        teaser.style.zIndex = '99999998';
+                    });
+                });
+            }
 
             const miniBtn = document.createElement('button');
             miniBtn.textContent = 'Show Offer';
@@ -8019,7 +8049,37 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             miniBtnContainer.className = 'countdown-mini-btn';
             miniBtnContainer.style.cssText = isMobile ? 
                 'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+
+            // Check for other teasers and add count badge
+            const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+            if (allTeasers.length > 0) {
+                const countBadge = document.createElement('div');
+                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                countBadge.textContent = allTeasers.length + 1;
+                miniBtnContainer.appendChild(countBadge);
+                
+                // Add hover effect to spread teasers
+                miniBtnContainer.addEventListener('mouseenter', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser, index) => {
+                        if (isMobile) {
+                            teaser.style.transform = 'translateY(' + (-index * 60) + 'px)';
+                        } else {
+                            teaser.style.transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                        }
+                        teaser.style.zIndex = 99999999 - index;
+                    });
+                });
+                
+                miniBtnContainer.addEventListener('mouseleave', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser) => {
+                        teaser.style.transform = '';
+                        teaser.style.zIndex = '99999998';
+                    });
+                });
+            }
 
             const miniBtn = document.createElement('button');
             miniBtn.textContent = 'Still Interested?';
@@ -8375,7 +8435,37 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             miniBtnContainer.className = 'floating-bar-mini-btn';
             miniBtnContainer.style.cssText = isMobile ? 
                 'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+
+            // Check for other teasers and add count badge
+            const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+            if (allTeasers.length > 0) {
+                const countBadge = document.createElement('div');
+                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                countBadge.textContent = allTeasers.length + 1;
+                miniBtnContainer.appendChild(countBadge);
+                
+                // Add hover effect to spread teasers
+                miniBtnContainer.addEventListener('mouseenter', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser, index) => {
+                        if (isMobile) {
+                            teaser.style.transform = 'translateY(' + (-index * 60) + 'px)';
+                        } else {
+                            teaser.style.transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                        }
+                        teaser.style.zIndex = 99999999 - index;
+                    });
+                });
+                
+                miniBtnContainer.addEventListener('mouseleave', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser) => {
+                        teaser.style.transform = '';
+                        teaser.style.zIndex = '99999998';
+                    });
+                });
+            }
 
             const miniBtn = document.createElement('button');
             miniBtn.textContent = 'Still Interested?';
@@ -8950,7 +9040,37 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             miniBtnContainer.className = 'sidebar-mini-btn';
             miniBtnContainer.style.cssText = isMobile ? 
                 'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+
+            // Check for other teasers and add count badge
+            const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+            if (allTeasers.length > 0) {
+                const countBadge = document.createElement('div');
+                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                countBadge.textContent = allTeasers.length + 1;
+                miniBtnContainer.appendChild(countBadge);
+                
+                // Add hover effect to spread teasers
+                miniBtnContainer.addEventListener('mouseenter', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser, index) => {
+                        if (isMobile) {
+                            teaser.style.transform = 'translateY(' + (-index * 60) + 'px)';
+                        } else {
+                            teaser.style.transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                        }
+                        teaser.style.zIndex = 99999999 - index;
+                    });
+                });
+                
+                miniBtnContainer.addEventListener('mouseleave', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser) => {
+                        teaser.style.transform = '';
+                        teaser.style.zIndex = '99999998';
+                    });
+                });
+            }
 
             const miniBtn = document.createElement('button');
             miniBtn.textContent = 'Still Interested?';
@@ -9696,7 +9816,37 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             miniBtnContainer.className = 'welcome-mat-mini-btn';
             miniBtnContainer.style.cssText = isMobile ? 
                 'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;';
+                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+
+            // Check for other teasers and add count badge
+            const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+            if (allTeasers.length > 0) {
+                const countBadge = document.createElement('div');
+                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                countBadge.textContent = allTeasers.length + 1;
+                miniBtnContainer.appendChild(countBadge);
+                
+                // Add hover effect to spread teasers
+                miniBtnContainer.addEventListener('mouseenter', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser, index) => {
+                        if (isMobile) {
+                            teaser.style.transform = 'translateY(' + (-index * 60) + 'px)';
+                        } else {
+                            teaser.style.transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                        }
+                        teaser.style.zIndex = 99999999 - index;
+                    });
+                });
+                
+                miniBtnContainer.addEventListener('mouseleave', () => {
+                    const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    teasers.forEach((teaser) => {
+                        teaser.style.transform = '';
+                        teaser.style.zIndex = '99999998';
+                    });
+                });
+            }
 
             const miniBtn = document.createElement('button');
             miniBtn.textContent = 'Still Interested?';
@@ -13496,7 +13646,37 @@ Program`,subheading:"Be the first to try our new AI-powered features",buttonText
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
                     miniBtnContainer.style.cssText = isMobile ? 
                         \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${((P0=t0==null?void 0:t0.templateId)==null?void 0:P0.mainColor)||"#6B21A8"}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
-                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${((f0=t0==null?void 0:t0.templateId)==null?void 0:f0.mainColor)||"#6B21A8"}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998;\`;
+                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${((f0=t0==null?void 0:t0.templateId)==null?void 0:f0.mainColor)||"#6B21A8"}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
+
+                    // Check for other teasers and add count badge
+                    const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
+                    if (allTeasers.length > 0) {
+                        const countBadge = document.createElement('div');
+                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                        countBadge.textContent = allTeasers.length + 1;
+                        miniBtnContainer.appendChild(countBadge);
+                        
+                        // Add hover effect to spread teasers
+                        miniBtnContainer.addEventListener('mouseenter', () => {
+                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                            teasers.forEach((teaser, index) => {
+                                if (isMobile) {
+                                    teaser.style.transform = \`translateY(\${-index * 60}px)\`;
+                                } else {
+                                    teaser.style.transform = \`translateX(\${index * 20}px) translateY(\${-index * 10}px)\`;
+                                }
+                                teaser.style.zIndex = 99999999 - index;
+                            });
+                        });
+                        
+                        miniBtnContainer.addEventListener('mouseleave', () => {
+                            const teasers = document.querySelectorAll('[class*="-mini-btn"]');
+                            teasers.forEach((teaser) => {
+                                teaser.style.transform = '';
+                                teaser.style.zIndex = '99999998';
+                            });
+                        });
+                    }
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = '${c0}';
