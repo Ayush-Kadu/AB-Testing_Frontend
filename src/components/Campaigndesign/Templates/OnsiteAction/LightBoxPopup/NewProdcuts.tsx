@@ -147,7 +147,89 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                         overflow: hidden;
                         box-shadow: 0 2px 5px rgba(0,0,0,0.2);
                         z-index: 99999998;
+                        transition: all 0.3s ease;
                     \`;
+
+                    // Check for other teasers and add count badge - with better debugging and timing
+                    console.log('🔍 NewProdcuts: Checking for existing teasers...');
+                    
+                    // Add a small delay to ensure DOM is updated
+                    setTimeout(() => {
+                        // Use a more specific selector to find only teaser containers
+                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        console.log('🔍 NewProdcuts: Found', allTeasers.length, 'existing teaser containers');
+                        
+                        // Log details of found elements
+                        allTeasers.forEach((teaser, index) => {
+                            console.log('🔍 NewProdcuts: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
+                        });
+                        
+                        if (allTeasers.length > 0) {
+                            console.log('🔍 NewProdcuts: Adding count badge and hover effects');
+                            
+                            // Check if a count badge already exists
+                            let existingCountBadge = document.querySelector('.teaser-count-badge');
+                            if (!existingCountBadge) {
+                                // Create count badge only if one doesn't exist
+                                const countBadge = document.createElement('div');
+                                countBadge.className = 'teaser-count-badge';
+                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
+                                countBadge.textContent = allTeasers.length + 1;
+                                miniBtnContainer.appendChild(countBadge);
+                                console.log('🔍 NewProdcuts: Created new count badge with number:', allTeasers.length + 1);
+                            } else {
+                                // Update existing count badge
+                                existingCountBadge.textContent = allTeasers.length + 1;
+                                console.log('🔍 NewProdcuts: Updated existing count badge to:', allTeasers.length + 1);
+                            }
+                            
+                            // Add hover effect to spread teasers
+                            const addHoverEffects = () => {
+                                console.log('🔍 NewProdcuts: Hover ENTER - spreading teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                console.log('🔍 NewProdcuts: Found', teasers.length, 'teasers to spread');
+                                teasers.forEach((teaser, index) => {
+                                    const isMobile = window.innerWidth < 600;
+                                    if (isMobile) {
+                                        const transform = 'translateY(' + (-index * 60) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 NewProdcuts: Mobile teaser', index, 'transform:', transform);
+                                    } else {
+                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 NewProdcuts: Desktop teaser', index, 'transform:', transform);
+                                    }
+                                    // Ensure all teasers are visible by giving them high z-index values
+                                    teaser.style.zIndex = 99999999 + index;
+                                    console.log('🔍 NewProdcuts: Teaser', index, 'z-index:', 99999999 + index);
+                                });
+                            };
+                            
+                            const removeHoverEffects = () => {
+                                console.log('🔍 NewProdcuts: Hover LEAVE - resetting teasers');
+                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                teasers.forEach((teaser, index) => {
+                                    teaser.style.transform = '';
+                                    teaser.style.zIndex = '99999998';
+                                    console.log('🔍 NewProdcuts: Reset teaser', index, 'transform and z-index');
+                                });
+                            };
+                            
+                            // Add hover effects to this teaser
+                            miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
+                            miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
+                            console.log('🔍 NewProdcuts: Added hover effects to new teaser');
+                            
+                            // Add hover effects to all existing teasers
+                            allTeasers.forEach((teaser, index) => {
+                                teaser.addEventListener('mouseenter', addHoverEffects);
+                                teaser.addEventListener('mouseleave', removeHoverEffects);
+                                console.log('🔍 NewProdcuts: Added hover effects to existing teaser', index);
+                            });
+                        } else {
+                            console.log('🔍 NewProdcuts: No existing teasers found, skipping count badge and hover effects');
+                        }
+                    }, 100); // 100ms delay
                     
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = 'Show new products';
