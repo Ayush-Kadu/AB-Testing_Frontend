@@ -388,7 +388,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     if (allTeasers.length > 0) {
                         console.log('🔍 FullScreenMat1: Adding count badge and hover effects');
                         const countBadge = document.createElement('div');
-                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1;';
+                        countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
                         countBadge.textContent = allTeasers.length + 1;
                         miniBtnContainer.appendChild(countBadge);
                         console.log('🔍 FullScreenMat1: Added count badge with number:', allTeasers.length + 1);
@@ -404,12 +404,13 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                                     teaser.style.transform = transform;
                                     console.log('🔍 FullScreenMat1: Mobile teaser', index, 'transform:', transform);
                                 } else {
-                                    const transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
                                     teaser.style.transform = transform;
                                     console.log('🔍 FullScreenMat1: Desktop teaser', index, 'transform:', transform);
                                 }
-                                teaser.style.zIndex = 99999999 - index;
-                                console.log('🔍 FullScreenMat1: Teaser', index, 'z-index:', 99999999 - index);
+                                // Ensure all teasers are visible by giving them high z-index values
+                                teaser.style.zIndex = 99999999 + index;
+                                console.log('🔍 FullScreenMat1: Teaser', index, 'z-index:', 99999999 + index);
                             });
                         };
                         
