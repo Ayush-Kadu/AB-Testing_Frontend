@@ -20,6 +20,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   onContentChange,
   onStyleChange,
 }) => {
+  console.log(selectedElement)
   return (
     <div className="bg-white p-4 rounded shadow-md">
       <h2 className="text-xl font-bold mb-4">Edit Component</h2>
@@ -103,7 +104,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               </div>
 
               <div>
-                <label className="block text-gray-700 mb-2 font-medium">Font Weight</label>
+                <label className="block text-gray-700 mb-2 font-medium">Font Family</label>
                 <select
                   className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
                   value={styles[selectedElement]?.fontFamily || 'font-normal'}

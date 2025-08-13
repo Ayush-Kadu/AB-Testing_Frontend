@@ -4,6 +4,7 @@ import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import TemplatePreviewLayout from './Preview/PreviewLayOut';
 import { toast, ToastContainer } from 'react-toastify';
+import BackButton from '../common/BackButton';
 
 
 
@@ -20,17 +21,9 @@ const TemplateTableUser: React.FC = () => {
     const category = encodedCategory ? decodeURIComponent(encodedCategory) : '';
     const subCategory = encodedSubCategory ? decodeURIComponent(encodedSubCategory) : '';
 
-
-
-
-
-
     const fetchTemplates = async () => {
                     try {
                 setLoading(true);
-
-
-
             const queryParams: string[] = [];
 
             if (category) queryParams.push(`category=${category}`);
@@ -80,7 +73,7 @@ const TemplateTableUser: React.FC = () => {
 
 
     return (
-        <>
+        <><BackButton />
             <ToastContainer style={{ zIndex: 9999 }} />
             <div className="min-h-screen bg-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -94,6 +87,7 @@ const TemplateTableUser: React.FC = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      
                         {templates.map((template: any) => (
                             <div
                                 key={template._id}

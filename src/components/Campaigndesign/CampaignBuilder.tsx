@@ -97,9 +97,6 @@ const CampaignBuilder: React.FC = () => {
         }
     }
 
-   
-
-
     return (
         <>
             <div className="sticky top-16 z-50 h-1rem bg-white border-b border-gray-200 flex items-center justify-between px-4 border-t-1 border-[#ddd]">
