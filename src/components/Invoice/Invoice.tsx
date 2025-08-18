@@ -23,6 +23,9 @@ import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
+import { GiBank } from 'react-icons/gi';
+import { FaCreditCard } from 'react-icons/fa';
+import { MdAccountBalanceWallet } from 'react-icons/md';
 
 const baseURL = 'https://urlptapi.technians.in'
 
@@ -74,14 +77,22 @@ const getPackageColor = (packageName: string) => {
 };
 
 // Helper to get payment method icon
+
 const getPaymentMethodIcon = (method: string | undefined) => {
     if (!method) return undefined;
-    if (method.toLowerCase() === 'netbanking') return 'https://cdn-icons-png.flaticon.com/512/5949/5949991.png';
-    if (method.toLowerCase() === 'card') return 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/989px-Mastercard-logo.svg.png';
-    if (method.toLowerCase() === 'upi') return 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/2560px-UPI-Logo-vector.svg.png';
-    return undefined;
-};
 
+    switch (method.toLowerCase()) {
+        case 'netbanking':
+            return <GiBank size={24} color="#0070f3" />;
+        case 'card':
+            return <FaCreditCard size={24} color="#f79e1b" />;
+        case 'upi':
+        case 'wallet':
+            return <MdAccountBalanceWallet size={24} color="#34b233" />;
+        default:
+            return undefined;
+    }
+};
 const InvoiceTable = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -474,14 +485,17 @@ const InvoiceTable = () => {
                                                 </Tooltip>
                                             </TableCell>
                                             <TableCell>
-                                                {(() => {
-                                                    const iconUrl = getPaymentMethodIcon(row.method);
-                                                    if (typeof iconUrl === 'string') {
-                                                        return <img src={iconUrl} alt={row.method || 'method'} style={{ width: 24, height: 24, verticalAlign: 'middle', marginRight: 8 }} />;
-                                                    }
-                                                    return null;
-                                                })()}
-                                                {row.method || 'N/A'}
+                                                <div style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: 8, // spacing between icon and text
+                                                    flexWrap: 'wrap', // ensures responsiveness on smaller screens
+                                                }}>
+                                                    {getPaymentMethodIcon(row.method)}
+                                                    <span style={{ fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap' }}>
+                                                        {row.method || 'N/A'}
+                                                    </span>
+                                                </div>
                                             </TableCell>
                                             <TableCell>{(row as any).customer_state || "N/A"}</TableCell>
                                             <TableCell>

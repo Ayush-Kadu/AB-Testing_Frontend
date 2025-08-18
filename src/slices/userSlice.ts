@@ -18,6 +18,7 @@ interface User {
   logoutTime: number;
   onboardingCompleted?: boolean;
   showCookiePopup?: boolean;
+  cookieContent?: string;
   createdAt: string;
   updatedAt: string;
   subscription: any;
