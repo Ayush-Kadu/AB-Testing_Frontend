@@ -223,9 +223,20 @@ export const generateSMSScript = (template: any, user: any) => {
     const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
+        console.log('📱 SMS Campaign Script Loaded - Campaign ID: ${template._id}');
+        console.log('👤 User ID: ${user?._id}');
+        console.log('🔍 Campaign Details:', {
+            name: '${template.name}',
+            category: '${template.category}',
+            subCategory: '${template.subCategory}',
+            isActive: ${template.isActive}
+        });
+        
         ${hasFilterScript ? filterScript : ''}
     
         const main = () => {
+            console.log('🚀 SMS Campaign Script Executing...');
+            
             function getCookie(name) {
                 const nameEQ = name + '=';
                 const ca = document.cookie.split(';');
@@ -237,29 +248,72 @@ export const generateSMSScript = (template: any, user: any) => {
                 return null;
             }
             
-            const mobileNum = getCookie('mobileNum')
+            // Check for phone number in cookies
+            const mobileNum = getCookie('phone');
+            console.log('📞 Phone Number Check:', {
+                found: !!mobileNum,
+                value: mobileNum ? mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4) : null,
+                cookieName: 'phone'
+            });
+            
+            // Check all cookies for debugging
+            console.log('🍪 All Cookies:', document.cookie);
+            
             if (mobileNum) {
+                console.log('✅ Phone number found! Preparing to send SMS...');
+                console.log('📤 Sending SMS Request:', {
+                    to: mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4),
+                    templateId: '${template._id}',
+                    userId: '${user?._id}',
+                    campaignName: '${template.name}'
+                });
+                
                 fetch('https://urlptapi.technians.in/api/script/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ contact: mobileNum, templateId: "${template._id}", userId: "${user?._id}" }),
+                    body: JSON.stringify({ 
+                        contact: mobileNum, 
+                        templateId: "${template._id}", 
+                        userId: "${user?._id}" 
+                    }),
                 })
-                .then(response => response.json())
+                .then(response => {
+                    console.log('📡 SMS API Response Status:', response.status);
+                    return response.json();
+                })
                 .then(data => {
-                    console.log('Success:', data);
+                    console.log('✅ SMS Sent Successfully:', {
+                        success: data.success,
+                        message: data.message,
+                        campaignId: '${template._id}',
+                        timestamp: new Date().toISOString()
+                    });
                 })
                 .catch((error) => {
-                    console.error('Error:', error);
+                    console.error('❌ SMS Send Failed:', {
+                        error: error.message,
+                        campaignId: '${template._id}',
+                        timestamp: new Date().toISOString()
+                    });
                 });
+            } else {
+                console.log('❌ No phone number found in cookies');
+                console.log('💡 To test SMS campaign:');
+                console.log('   1. Fill a form with phone number');
+                console.log('   2. Submit the form');
+                console.log('   3. Refresh this page');
+                console.log('   4. Phone number should be stored in "phone" cookie');
             }
 
         };
     
         if (document.readyState === 'loading') {
+            console.log('⏳ DOM Loading - Waiting for DOMContentLoaded...');
             document.addEventListener('DOMContentLoaded', main);
         } else {
+            console.log('⚡ DOM Ready - Executing immediately...');
             main();
         }
     })();`;

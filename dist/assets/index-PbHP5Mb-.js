@@ -7369,10 +7369,21 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
         } else {
             sendMail();
         }
-    })();`},generateSMSScript=(t0,e0)=>{const a0=getFilterScript(t0.filters);return`(function () {
-        ${a0&&a0.trim()!==""?a0:""}
+    })();`},generateSMSScript=(t0,e0)=>{const a0=getFilterScript(t0.filters),n0=a0&&a0.trim()!=="";return`(function () {
+        console.log('📱 SMS Campaign Script Loaded - Campaign ID: ${t0._id}');
+        console.log('👤 User ID: ${e0==null?void 0:e0._id}');
+        console.log('🔍 Campaign Details:', {
+            name: '${t0.name}',
+            category: '${t0.category}',
+            subCategory: '${t0.subCategory}',
+            isActive: ${t0.isActive}
+        });
+        
+        ${n0?a0:""}
     
         const main = () => {
+            console.log('🚀 SMS Campaign Script Executing...');
+            
             function getCookie(name) {
                 const nameEQ = name + '=';
                 const ca = document.cookie.split(';');
@@ -7384,29 +7395,72 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
                 return null;
             }
             
-            const mobileNum = getCookie('mobileNum')
+            // Check for phone number in cookies
+            const mobileNum = getCookie('phone');
+            console.log('📞 Phone Number Check:', {
+                found: !!mobileNum,
+                value: mobileNum ? mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4) : null,
+                cookieName: 'phone'
+            });
+            
+            // Check all cookies for debugging
+            console.log('🍪 All Cookies:', document.cookie);
+            
             if (mobileNum) {
+                console.log('✅ Phone number found! Preparing to send SMS...');
+                console.log('📤 Sending SMS Request:', {
+                    to: mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4),
+                    templateId: '${t0._id}',
+                    userId: '${e0==null?void 0:e0._id}',
+                    campaignName: '${t0.name}'
+                });
+                
                 fetch('https://urlptapi.technians.in/api/script/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ contact: mobileNum, templateId: "${t0._id}", userId: "${e0==null?void 0:e0._id}" }),
+                    body: JSON.stringify({ 
+                        contact: mobileNum, 
+                        templateId: "${t0._id}", 
+                        userId: "${e0==null?void 0:e0._id}" 
+                    }),
                 })
-                .then(response => response.json())
+                .then(response => {
+                    console.log('📡 SMS API Response Status:', response.status);
+                    return response.json();
+                })
                 .then(data => {
-                    console.log('Success:', data);
+                    console.log('✅ SMS Sent Successfully:', {
+                        success: data.success,
+                        message: data.message,
+                        campaignId: '${t0._id}',
+                        timestamp: new Date().toISOString()
+                    });
                 })
                 .catch((error) => {
-                    console.error('Error:', error);
+                    console.error('❌ SMS Send Failed:', {
+                        error: error.message,
+                        campaignId: '${t0._id}',
+                        timestamp: new Date().toISOString()
+                    });
                 });
+            } else {
+                console.log('❌ No phone number found in cookies');
+                console.log('💡 To test SMS campaign:');
+                console.log('   1. Fill a form with phone number');
+                console.log('   2. Submit the form');
+                console.log('   3. Refresh this page');
+                console.log('   4. Phone number should be stored in "phone" cookie');
             }
 
         };
     
         if (document.readyState === 'loading') {
+            console.log('⏳ DOM Loading - Waiting for DOMContentLoaded...');
             document.addEventListener('DOMContentLoaded', main);
         } else {
+            console.log('⚡ DOM Ready - Executing immediately...');
             main();
         }
     })();`},ContentUnlock$2=(t0,e0,a0,n0)=>{const o0=commonDetails(t0),r0=getFilterScript(n0.filters),i0=DOMContentLoaded;let s0=`
