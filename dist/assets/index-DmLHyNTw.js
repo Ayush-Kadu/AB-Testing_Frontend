@@ -7382,6 +7382,7 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
         ${n0?a0:""}
     
         const main = () => {
+            console.log('🚀 SMS Campaign Script Executing - Main function called!');
             console.log('🚀 SMS Campaign Script Executing...');
             
             function getCookie(name) {

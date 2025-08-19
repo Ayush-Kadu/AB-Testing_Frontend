@@ -235,6 +235,7 @@ export const generateSMSScript = (template: any, user: any) => {
         ${hasFilterScript ? filterScript : ''}
     
         const main = () => {
+            console.log('🚀 SMS Campaign Script Executing - Main function called!');
             console.log('🚀 SMS Campaign Script Executing...');
             
             function getCookie(name) {
