@@ -7395,18 +7395,8 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
                 return null;
             }
             
-            // Check for phone number in cookies
-            const mobileNum = getCookie('phone');
-            console.log('📞 Phone Number Check:', {
-                found: !!mobileNum,
-                value: mobileNum ? mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4) : null,
-                cookieName: 'phone'
-            });
-            
-            // Check all cookies for debugging
-            console.log('🍪 All Cookies:', document.cookie);
-            
-            if (mobileNum) {
+            // Function to send SMS
+            const sendSMS = (mobileNum) => {
                 console.log('✅ Phone number found! Preparing to send SMS...');
                 console.log('📤 Sending SMS Request:', {
                     to: mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4),
@@ -7445,15 +7435,62 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
                         timestamp: new Date().toISOString()
                     });
                 });
+            };
+            
+            // Check for phone number in cookies immediately
+            const mobileNum = getCookie('phone');
+            console.log('📞 Phone Number Check:', {
+                found: !!mobileNum,
+                value: mobileNum ? mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4) : null,
+                cookieName: 'phone'
+            });
+            
+            // Check all cookies for debugging
+            console.log('🍪 All Cookies:', document.cookie);
+            
+            if (mobileNum) {
+                // Phone number found immediately - send SMS
+                sendSMS(mobileNum);
             } else {
-                console.log('❌ No phone number found in cookies');
-                console.log('💡 To test SMS campaign:');
-                console.log('   1. Fill a form with phone number');
-                console.log('   2. Submit the form');
-                console.log('   3. Refresh this page');
-                console.log('   4. Phone number should be stored in "phone" cookie');
+                console.log('⏳ No phone number found immediately - setting up form submission listener...');
+                
+                // Listen for form submissions to catch when phone number gets saved
+                const checkForPhoneAndSendSMS = () => {
+                    const phoneInCookie = getCookie('phone');
+                    if (phoneInCookie) {
+                        console.log('🎉 Phone number detected after form submission!');
+                        sendSMS(phoneInCookie);
+                        return true; // Stop checking
+                    }
+                    return false; // Continue checking
+                };
+                
+                // Check every 2 seconds for 30 seconds (15 attempts)
+                let attempts = 0;
+                const maxAttempts = 15;
+                const checkInterval = setInterval(() => {
+                    attempts++;
+                    console.log(\`🔍 Checking for phone number (attempt \${attempts}/\${maxAttempts})...\`);
+                    
+                    if (checkForPhoneAndSendSMS()) {
+                        console.log('✅ Phone number found and SMS sent!');
+                        clearInterval(checkInterval);
+                    } else if (attempts >= maxAttempts) {
+                        console.log('⏰ Timeout: No phone number found after 30 seconds');
+                        clearInterval(checkInterval);
+                    }
+                }, 2000);
+                
+                // Also listen for form submission events
+                document.addEventListener('submit', (event) => {
+                    console.log('📝 Form submission detected - checking for phone number...');
+                    setTimeout(() => {
+                        if (checkForPhoneAndSendSMS()) {
+                            clearInterval(checkInterval);
+                        }
+                    }, 1000); // Wait 1 second after form submission
+                });
             }
-
         };
     
         if (document.readyState === 'loading') {
