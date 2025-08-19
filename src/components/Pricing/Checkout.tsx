@@ -208,7 +208,7 @@ const CheckoutForm: React.FC = () => {
             });
 
             var transactionId = response?.transactionId;
-//console.log(transactionId)
+            //console.log(transactionId)
             const options = {
                 key: "rzp_test_V7qxkq5ILMLdAu",
                 amount: response.data.amount,
@@ -234,7 +234,9 @@ const CheckoutForm: React.FC = () => {
 
 
                     if (res) {
-                    //console.log(transactionId)
+                        setLoading(true);
+
+                        //console.log(transactionId)
 
                         const usermail = await apiCall.post("/payment/success-email", {
                             orderId: transactionId
@@ -246,7 +248,9 @@ const CheckoutForm: React.FC = () => {
 
                     }
 
-                     window.location.assign("/settings");
+                    window.location.assign("/settings");
+                    setLoading(false);
+
                 },
                 prefill: {
                     name: data.name,

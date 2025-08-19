@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 import { useTheme } from "../../context/ThemeContext";
+import { filter } from "lodash";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "status" | "view";
@@ -160,7 +161,6 @@ const CampaignTable = () => {
             filtered = filtered.filter(campaign => campaign.subCategory === categoryFilter);
         }
 
-
         setFilteredData(filtered);
     }, [campaignData, searchTerm, statusFilter, categoryFilter]);
 
@@ -170,7 +170,6 @@ const CampaignTable = () => {
             const response: any = await apiCall.get("campaign/get-campaign", {
                 params: { page: pageNumber, limit: limit, subscriptionStartDate: subscriptionStartDate }
             });
-
             if (response.success) {
                 // Fetch click counts for each campaign using the same method as CampaignStats
                 const campaignsWithClicks = await Promise.all(
@@ -178,33 +177,34 @@ const CampaignTable = () => {
                         try {
                             const clickResponse: any = await apiCall.get(`/campaign/campaign-stat/${campaign._id}`);
                             if (clickResponse.success && clickResponse.data.length > 0) {
-                                // Calculate total clicks excluding the close button (✕)
+                                // Total clicks excluding the close button (✕)
                                 const totalClicks = clickResponse.data
                                     .filter((btn: any) => btn._id !== '✕')
                                     .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
 
-                                // Calculate close clicks (only the ✕ button)
+                                // Close button clicks only
                                 const closeClicks = clickResponse.data
                                     .filter((btn: any) => btn._id === '✕')
                                     .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
-
                                 return {
                                     ...campaign,
                                     clicks: totalClicks,
-                                    closeClicks: closeClicks
+                                    closeClicks,
                                 };
                             }
                         } catch (error) {
                             console.error(`Error fetching clicks for campaign ${campaign._id}:`, error);
                         }
+
                         return {
                             ...campaign,
                             clicks: campaign.clicks || 0,
-                            closeClicks: campaign.closeClicks || 0
+                            closeClicks: campaign.closeClicks || 0,
                         };
                     })
                 );
 
+                console.log(campaignsWithClicks)
                 setCampaignData(campaignsWithClicks);
                 setTotalRecords(response.totalCampaigns);
                 setTotalCampaignRecords(response.campaignSinceSubscription);
@@ -1454,7 +1454,9 @@ const CampaignTable = () => {
                                                     ? 'bg-green-100 text-green-800'
                                                     : 'bg-red-100 text-red-800'
                                                     }`}>
-                                                    {row.isActive ? 'Active' : 'Inactive'}
+
+                                                    {row.status === 'draft' || !row.status ? 'Draft' : row.isActive ? 'Active' : 'Inactive'}
+
                                                 </span>
                                             </TableCell>
                                             <TableCell align="right">

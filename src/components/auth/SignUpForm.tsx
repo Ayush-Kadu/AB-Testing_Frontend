@@ -111,6 +111,9 @@ const SignUp: React.FC = () => {
     }
   };
 
+ const handleGoogleLogin = async () => {
+    window.location.href = `${baseURL}/api/auth/auth/google`;
+  };
 
 
   const handleVerifyEmailOtp = () => {
@@ -322,6 +325,22 @@ const SignUp: React.FC = () => {
                       <hr className="flex-grow border-gray-400" />
                       <span className="px-3 text-gray-500">Or</span>
                       <hr className="flex-grow border-gray-400" />
+                    </div>
+                    <div className="flex flex-col md:flex-row items-center justify-center md:px-6 px-4">
+                      <button
+                        onClick={handleGoogleLogin}
+                        className="items-center w-full p-3 border flex gap-2 border-[#C1D5F6] text-center text-black bg-[#F2F2F2] rounded-md hover:border-slate-400 hover:shadow transition duration-150"
+                      >
+                        <img
+                          className="w-7 h-7"
+                          src="https://www.svgrepo.com/show/475656/google-color.svg"
+                          loading="lazy"
+                          alt="Google logo"
+                        />
+                        <span className="text-center w-full font-semibold text-[15px]">
+                          Continue With Google
+                        </span>
+                      </button>
                     </div>
                     <div className="mt-4 text-center">
                       <p className="text-sm text-black font-normal text-[13px]">Already have a URLPT account?

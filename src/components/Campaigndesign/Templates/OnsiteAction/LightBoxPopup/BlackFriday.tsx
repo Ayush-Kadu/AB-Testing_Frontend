@@ -20,12 +20,12 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
         paintHeading: {
             color: "#FFFFFF",
             fontSize: "text-5xl",
-            fontFamily: "custom-bernard"
+            fontFamily: "font-extrabold"
         },
         heading: {
             color: "#FFFFFF",
             fontSize: "text-5xl",
-            fontFamily: "custom-bernard"
+            fontFamily: "font-extrabold"
         },
         subheading: {
             color: "#FFFFFF",
@@ -52,7 +52,8 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
         { label: "Extra Large", value: "text-xl" },
         { label: "2XL", value: "text-2xl" },
         { label: "3XL", value: "text-3xl" },
-        { label: "4XL", value: "text-4xl" }
+        { label: "4XL", value: "text-4xl" },
+        { label: "5XL", value: "text-5xl" }
     ];
 
     const fontFamilyOptions: any = [
