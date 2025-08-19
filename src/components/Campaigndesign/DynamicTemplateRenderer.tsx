@@ -268,8 +268,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        // Use class-based selector to find all teaser containers
+                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                         console.log('🔍 DynamicTemplate: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -299,7 +299,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 DynamicTemplate: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                                 console.log('🔍 DynamicTemplate: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -319,7 +319,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 DynamicTemplate: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';
@@ -428,8 +428,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        // Use class-based selector to find all teaser containers
+                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                         console.log('🔍 DynamicTemplate2: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -459,7 +459,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 DynamicTemplate2: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                                 console.log('🔍 DynamicTemplate2: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -479,7 +479,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 DynamicTemplate2: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';

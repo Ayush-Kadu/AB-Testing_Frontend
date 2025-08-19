@@ -4,6 +4,7 @@ import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import EmailTemplateBuilder from './EmailTemplates';
+import SMSTemplateBuilder from './SMSTemplateBuilder';
 type ElementStyle = {
     color?: string;
     fontSize?: string;
@@ -745,7 +746,7 @@ const UIBuilder: React.FC = () => {
             )}
 
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
-                <EmailTemplateBuilder template={currentTemplate} />
+                <SMSTemplateBuilder template={currentTemplate} />
             )}
         </>
     );

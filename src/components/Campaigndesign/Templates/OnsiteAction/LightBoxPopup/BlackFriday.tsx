@@ -162,7 +162,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
                         // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                         console.log('🔍 BlackFriday: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -192,7 +192,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 BlackFriday: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                 console.log('🔍 BlackFriday: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     const isMobile = window.innerWidth < 600;
@@ -213,7 +213,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 BlackFriday: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';

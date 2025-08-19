@@ -222,6 +222,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     ${showTeaser ? `
                     const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
+                    miniBtnContainer.className = 'urlpt-teaser-container';
                     miniBtnContainer.style.cssText = isMobile ? 
                         'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
                         'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
@@ -231,8 +232,8 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
-                        // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                        // Use class-based selector to find all teaser containers
+                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container');
                         console.log('🔍 LeftSidebar: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -262,7 +263,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                             // Add hover effect to spread teasers
                             const addHoverEffects = () => {
                                 console.log('🔍 LeftSidebar: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container');
                                 console.log('🔍 LeftSidebar: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
                                     if (isMobile) {
@@ -282,7 +283,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                             
                             const removeHoverEffects = () => {
                                 console.log('🔍 LeftSidebar: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('div[style*="position: fixed"][style*="bottom"][style*="z-index: 99999998"]');
+                                const teasers = document.querySelectorAll('.urlpt-teaser-container');
                                 teasers.forEach((teaser, index) => {
                                     teaser.style.transform = '';
                                     teaser.style.zIndex = '99999998';

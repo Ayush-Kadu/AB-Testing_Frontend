@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, JSX } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import apiCall from "../../utils/apiInterceptor";
@@ -43,6 +43,43 @@ type InvoiceSeriesFormValues = {
 
 const AdminSettingUI: React.FC = () => {
     const [showApiKey, setShowApiKey] = useState(false);
+    
+    // SMS Testing States
+    const [recipientPhone, setRecipientPhone] = useState('');
+    const [smsMessage, setSmsMessage] = useState('');
+    const [isSendingSMS, setIsSendingSMS] = useState(false);
+    const [smsStatus, setSmsStatus] = useState<{ success: boolean; message: string } | null>(null);
+    const [selectedSmsTemplate, setSelectedSmsTemplate] = useState<any>(null);
+    
+    // SMS Templates
+    const smsTemplates = [
+        {
+            id: 'welcome',
+            name: 'Welcome Message',
+            message: 'Welcome to our platform! Thank you for joining us. We\'re excited to have you on board.'
+        },
+        {
+            id: 'promo',
+            name: 'Promotional Offer',
+            message: '🎉 Special offer just for you! Get 20% off on your next purchase. Use code: SAVE20. Limited time only!'
+        },
+        {
+            id: 'reminder',
+            name: 'Appointment Reminder',
+            message: 'Hi! This is a friendly reminder about your appointment tomorrow at 2:00 PM. Please confirm your attendance.'
+        },
+        {
+            id: 'support',
+            name: 'Customer Support',
+            message: 'Thank you for contacting our support team. We\'ve received your request and will get back to you within 24 hours.'
+        },
+        {
+            id: 'custom',
+            name: 'Custom Message',
+            message: ''
+        }
+    ];
+    
     // General Settings Form
     const generalForm = useForm<GeneralSettingsFormValues>();
 
@@ -265,6 +302,58 @@ const AdminSettingUI: React.FC = () => {
             const message =
                 error?.response?.data?.message || error?.message || "Failed to restart invoice series.";
             toast.error(message);
+        }
+    };
+
+    // SMS Testing Function
+    const handleSendTestSMS = async () => {
+        if (!recipientPhone || !smsMessage) {
+            setSmsStatus({
+                success: false,
+                message: "Please enter both phone number and message."
+            });
+            return;
+        }
+
+        setIsSendingSMS(true);
+        setSmsStatus(null);
+
+        try {
+            const response = await fetch("https://urlptapi.technians.in/send-message", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ 
+                    body: smsMessage, 
+                    to: recipientPhone 
+                }),
+            });
+
+            if (response.ok) {
+                setSmsStatus({
+                    success: true,
+                    message: "SMS sent successfully! Check the recipient's phone."
+                });
+                // Clear form after successful send
+                setRecipientPhone("");
+                setSmsMessage("");
+                setSelectedSmsTemplate(null);
+            } else {
+                const errorData = await response.text();
+                setSmsStatus({
+                    success: false,
+                    message: `Failed to send SMS: ${errorData}`
+                });
+            }
+        } catch (error) {
+            console.error("Error sending SMS:", error);
+            setSmsStatus({
+                success: false,
+                message: "Network error. Please check your connection and try again."
+            });
+        } finally {
+            setIsSendingSMS(false);
         }
     };
 
@@ -589,6 +678,93 @@ const AdminSettingUI: React.FC = () => {
                             Save SendGrid Settings
                         </button>
                     </form>
+                </div>
+
+                {/* SMS Testing Section */}
+                <div className="mb-8 border-b pb-6">
+                    <h3 className="text-xl font-semibold mb-4 text-gray-700">SMS Testing</h3>
+                    <div className="space-y-4">
+                        {/* SMS Template Selection */}
+                        <div>
+                            <label className="block text-sm font-medium">Select SMS Template</label>
+                            <select
+                                onChange={(e) => {
+                                    const selectedTemplate = smsTemplates.find(t => t.id === e.target.value);
+                                    if (selectedTemplate) {
+                                        setSelectedSmsTemplate(selectedTemplate);
+                                        setSmsMessage(selectedTemplate.message);
+                                    }
+                                }}
+                                className="w-full p-2 border rounded"
+                            >
+                                <option value="">Choose a template...</option>
+                                {smsTemplates.map((template) => (
+                                    <option key={template.id} value={template.id}>
+                                        {template.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Phone Number Input */}
+                        <div>
+                            <label className="block text-sm font-medium">Recipient Phone Number</label>
+                            <input
+                                type="text"
+                                placeholder="+1234567890"
+                                value={recipientPhone}
+                                onChange={(e) => setRecipientPhone(e.target.value)}
+                                className="w-full p-2 border rounded"
+                            />
+                        </div>
+
+                        {/* Message Input */}
+                        <div>
+                            <label className="block text-sm font-medium">Message</label>
+                            <textarea
+                                rows={4}
+                                placeholder="Type your message here..."
+                                value={smsMessage}
+                                onChange={(e) => setSmsMessage(e.target.value)}
+                                className="w-full p-2 border rounded"
+                            />
+                            <div className="flex justify-between items-center mt-1">
+                                <span className="text-xs text-gray-500">
+                                    {smsMessage.length}/160 characters
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (selectedSmsTemplate) {
+                                            setSmsMessage(selectedSmsTemplate.message);
+                                            toast.success("Template applied!");
+                                        }
+                                    }}
+                                    disabled={!selectedSmsTemplate}
+                                    className="text-xs bg-blue-500 text-white px-2 py-1 rounded disabled:bg-gray-300 disabled:cursor-not-allowed"
+                                >
+                                    Apply Template
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Send SMS Button */}
+                        <button
+                            type="button"
+                            onClick={handleSendTestSMS}
+                            disabled={isSendingSMS || !recipientPhone || !smsMessage}
+                            className="w-full bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                        >
+                            {isSendingSMS ? 'Sending...' : 'Send Test SMS'}
+                        </button>
+
+                        {/* SMS Status */}
+                        {smsStatus && (
+                            <div className={`p-3 rounded ${smsStatus.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                {smsStatus.message}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Invoice Series Setup Section */}
