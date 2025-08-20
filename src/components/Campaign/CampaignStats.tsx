@@ -98,24 +98,108 @@ const CampaignInsights: React.FC = () => {
   const fetchSMSStats = async () => {
     try {
       const smsResponse = await apiCall.get(`/campaign/sms-activity-stats/${id}`);
-      if (smsResponse.data.success) {
-        setSmsStats(smsResponse.data.data);
-        console.log('📱 SMS Stats:', smsResponse.data.data);
+      console.log('📱 Raw SMS Response:', smsResponse);
+      console.log('📱 SMS Response Data:', smsResponse.data);
+      console.log('📱 Value of smsResponse.data.success:', smsResponse.data.success);
+      console.log('📱 Type of smsResponse.data.success:', typeof smsResponse.data.success);
+      console.log('📱 Full response structure:', JSON.stringify(smsResponse.data, null, 2));
+      
+      // Check if the response has the expected structure
+      if (smsResponse.data && smsResponse.data.success === true) {
+        // Extract just the stats and activities from the response
+        const responseData = smsResponse.data.data;
+        setSmsStats({
+          stats: responseData.stats,
+          recentActivities: responseData.recentActivities
+        });
+        console.log('📱 SMS Stats Set:', {
+          stats: responseData.stats,
+          recentActivities: responseData.recentActivities
+        });
+        console.log('📱 SMS Stats Structure:', {
+          hasStats: !!responseData.stats,
+          statsKeys: responseData.stats ? Object.keys(responseData.stats) : [],
+          totalSent: responseData.stats?.totalSent,
+          successfulSent: responseData.stats?.successfulSent
+        });
+      } else {
+        console.log('❌ SMS Response not successful or missing data:', smsResponse.data);
+        // Set fallback data even if response is not successful
+        setSmsStats({
+          stats: {
+            totalSent: 0,
+            successfulSent: 0,
+            failedSent: 0,
+            uniqueRecipients: 0,
+            successRate: 0
+          },
+          recentActivities: []
+        });
       }
     } catch (error) {
       console.error('Error fetching SMS stats:', error);
+      // Set fallback data on error
+      setSmsStats({
+        stats: {
+          totalSent: 0,
+          successfulSent: 0,
+          failedSent: 0,
+          uniqueRecipients: 0,
+          successRate: 0
+        },
+        recentActivities: []
+      });
     }
   };
 
   const fetchEmailStats = async () => {
     try {
       const emailResponse = await apiCall.get(`/campaign/email-activity-stats/${id}`);
-      if (emailResponse.data.success) {
-        setEmailStats(emailResponse.data.data);
-        console.log('📧 Email Stats:', emailResponse.data.data);
+      console.log('📧 Raw Email Response:', emailResponse);
+      console.log('📧 Email Response Data:', emailResponse.data);
+      console.log('📧 Value of emailResponse.data.success:', emailResponse.data.success);
+      console.log('📧 Type of emailResponse.data.success:', typeof emailResponse.data.success);
+      console.log('📧 Full email response structure:', JSON.stringify(emailResponse.data, null, 2));
+      
+      // Check if the response has the expected structure
+      if (emailResponse.data && emailResponse.data.success === true) {
+        // Extract just the stats and activities from the response
+        const responseData = emailResponse.data.data;
+        setEmailStats({
+          stats: responseData.stats,
+          recentActivities: responseData.recentActivities
+        });
+        console.log('📧 Email Stats Set:', {
+          stats: responseData.stats,
+          recentActivities: responseData.recentActivities
+        });
+      } else {
+        console.log('❌ Email Response not successful or missing data:', emailResponse.data);
+        // Set fallback data even if response is not successful
+        setEmailStats({
+          stats: {
+            totalSent: 0,
+            successfulSent: 0,
+            failedSent: 0,
+            uniqueRecipients: 0,
+            successRate: 0
+          },
+          recentActivities: []
+        });
       }
     } catch (error) {
       console.error('Error fetching Email stats:', error);
+      // Set fallback data on error
+      setEmailStats({
+        stats: {
+          totalSent: 0,
+          successfulSent: 0,
+          failedSent: 0,
+          uniqueRecipients: 0,
+          successRate: 0
+        },
+        recentActivities: []
+      });
     }
   };
 
@@ -232,12 +316,18 @@ const CampaignInsights: React.FC = () => {
     console.log('📧 totalEmailSubmissions state changed to:', totalEmailSubmissions);
   }, [totalEmailSubmissions]);
 
+  useEffect(() => {
+    console.log('📱 smsStats state changed:', smsStats);
+  }, [smsStats]);
+
   const totalInteractions = campaignData.reduce((sum, item) => {
     return item.id === 'closes' || item.id === 'other-clicks' ? sum + (typeof item.value === 'number' ? item.value : 0) : sum;
   }, 0);
 
   // Render SMS Stats for Send Action SMS campaigns
   const renderSMSStats = () => {
+    console.log('📱 renderSMSStats called, smsStats:', smsStats);
+    
     // Use fallback data if no stats are available
     const stats = smsStats?.stats || {
       totalSent: 0,
@@ -247,6 +337,9 @@ const CampaignInsights: React.FC = () => {
       successRate: 0
     };
     const activities = smsStats?.recentActivities || [];
+    
+    console.log('📱 Stats being used:', stats);
+    console.log('📱 Activities being used:', activities);
 
     const smsInsights: CampaignInsight[] = [
       {
