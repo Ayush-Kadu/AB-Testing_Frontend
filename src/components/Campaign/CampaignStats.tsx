@@ -124,7 +124,8 @@ const CampaignInsights: React.FC = () => {
         // The data is already extracted by apiCall
         setSmsStats({
           stats: smsResponse.data.stats,
-          recentActivities: smsResponse.data.recentActivities
+          recentActivities: smsResponse.data.recentActivities,
+          twilioNumber: smsResponse.data.twilioNumber
         });
         console.log('📱 SMS Stats Set:', {
           stats: smsResponse.data.stats,
@@ -147,7 +148,8 @@ const CampaignInsights: React.FC = () => {
             uniqueRecipients: 0,
             successRate: 0
           },
-          recentActivities: []
+          recentActivities: [],
+          twilioNumber: '+19203755303'
         });
       }
     } catch (error) {
@@ -161,7 +163,8 @@ const CampaignInsights: React.FC = () => {
           uniqueRecipients: 0,
           successRate: 0
         },
-        recentActivities: []
+        recentActivities: [],
+        twilioNumber: '+19203755303'
       });
     }
   };
@@ -885,6 +888,16 @@ const CampaignInsights: React.FC = () => {
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                   {campaignCategory} - {campaignSubCategory}
                 </span>
+              </div>
+            )}
+            {/* Twilio Number Display for SMS Campaigns */}
+            {campaignCategory === 'Send Action' && campaignSubCategory === 'SMS' && smsStats?.twilioNumber && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center">
+                  <Phone className="w-5 h-5 text-blue-600 mr-2" />
+                  <span className="text-sm font-medium text-blue-800">Sending Number:</span>
+                  <span className="text-sm text-blue-600 ml-2 font-mono">{smsStats.twilioNumber}</span>
+                </div>
               </div>
             )}
           </div>

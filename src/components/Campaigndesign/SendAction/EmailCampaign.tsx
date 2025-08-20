@@ -68,8 +68,10 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
         if (template?._id) {
             setStatus(template?.status);
         }
-        if (template?.templateId?.elements) {
-            const previewText = template.templateId.elements
+        // Handle elements for both Email and SMS campaigns
+        const elements = template?.templateId?.elements || template?.elements;
+        if (elements) {
+            const previewText = elements
                 .map((el: any) => el.children.map((c: any) => c.text).join(" "))
                 .join(" ")
                 .trim()
@@ -78,7 +80,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             const newEmail = {
                 id: Date.now(),
                 sender: appName,
-                subject: template.templateId.subject,
+                subject: template.templateId?.subject || template?.subject || '',
                 preview: previewText || "No preview available",
                 time: new Date(template.createdAt).toLocaleTimeString([], {
                     hour: "2-digit",
@@ -88,12 +90,12 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 isStarred: false,
                 hasAttachment: false,
                 isImportant: false,
-                avatar: template.templateId.previewImage || "default.png",
+                avatar: template.templateId?.previewImage || template?.previewImage || "default.png",
             };
 
             setEmails((prev: any) => [newEmail, ...prev]);
 
-            const transformedBody = template?.templateId?.elements.map((element: any) => {
+            const transformedBody = elements.map((element: any) => {
                 const { _id, ...rest } = element;
                 return rest;
             });
@@ -113,7 +115,8 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     };
 
     useEffect(() => {
-        const previewText = template?.templateId?.elements
+        const elements = template?.templateId?.elements || template?.elements;
+        const previewText = elements
             ?.map((el: any) => el.children.map((c: any) => c.text).join(" "))
             .join(" ")
             .trim()
