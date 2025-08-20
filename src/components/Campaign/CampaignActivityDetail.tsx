@@ -23,6 +23,7 @@ interface Activity {
   status?: 'sent' | 'failed';
   sentAt?: string;
   message?: string;
+  errorMessage?: string;
   // Email Activity fields
   subject?: string;
 }
@@ -285,6 +286,11 @@ const CampaignActivityDetail: React.FC = () => {
                           Message
                         </th>
                       )}
+                      {(type?.includes('sms-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Error Message
+                        </th>
+                      )}
                       {/* Email Activity Headers */}
                       {(type?.includes('email-') && !type?.includes('email-submissions')) && (
                         <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
@@ -379,6 +385,19 @@ const CampaignActivityDetail: React.FC = () => {
                           {(type?.includes('sms-')) && (
                             <td className="px-6 py-4 text-sm text-gray-500">
                               {activity.message ? `${activity.message.substring(0, 50)}...` : 'N/A'}
+                            </td>
+                          )}
+                          {(type?.includes('sms-')) && (
+                            <td className="px-6 py-4 text-sm text-gray-500">
+                              {activity.status === 'failed' && activity.errorMessage ? (
+                                <span className="text-red-600" title={activity.errorMessage}>
+                                  {activity.errorMessage.length > 50 
+                                    ? activity.errorMessage.substring(0, 50) + '...' 
+                                    : activity.errorMessage}
+                                </span>
+                              ) : (
+                                <span className="text-gray-400">-</span>
+                              )}
                             </td>
                           )}
                           {/* Email Activity Data */}

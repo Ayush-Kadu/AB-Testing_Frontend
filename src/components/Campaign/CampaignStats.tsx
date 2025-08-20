@@ -29,6 +29,9 @@ interface SMSActivity {
   status: 'sent' | 'failed';
   sentAt: string;
   message: string;
+  visitorId?: string;
+  visitId?: string;
+  errorMessage?: string;
 }
 
 interface EmailActivity {
@@ -103,24 +106,35 @@ const CampaignInsights: React.FC = () => {
       console.log('📱 Value of smsResponse.data.success:', smsResponse.data.success);
       console.log('📱 Type of smsResponse.data.success:', typeof smsResponse.data.success);
       console.log('📱 Full response structure:', JSON.stringify(smsResponse.data, null, 2));
+      console.log('📱 Checking success property:', {
+        hasData: !!smsResponse.data,
+        successValue: smsResponse.data?.success,
+        successType: typeof smsResponse.data?.success
+      });
       
       // Check if the response has the expected structure
-      if (smsResponse.data && smsResponse.data.success === true) {
-        // Extract just the stats and activities from the response
-        const responseData = smsResponse.data.data;
+      console.log('📱 Condition check:', {
+        hasData: !!smsResponse.data,
+        hasStats: !!smsResponse.data?.stats,
+        statsValue: smsResponse.data?.stats,
+        conditionResult: !!(smsResponse.data && smsResponse.data.stats)
+      });
+      
+      if (smsResponse.data && smsResponse.data.stats) {
+        // The data is already extracted by apiCall
         setSmsStats({
-          stats: responseData.stats,
-          recentActivities: responseData.recentActivities
+          stats: smsResponse.data.stats,
+          recentActivities: smsResponse.data.recentActivities
         });
         console.log('📱 SMS Stats Set:', {
-          stats: responseData.stats,
-          recentActivities: responseData.recentActivities
+          stats: smsResponse.data.stats,
+          recentActivities: smsResponse.data.recentActivities
         });
         console.log('📱 SMS Stats Structure:', {
-          hasStats: !!responseData.stats,
-          statsKeys: responseData.stats ? Object.keys(responseData.stats) : [],
-          totalSent: responseData.stats?.totalSent,
-          successfulSent: responseData.stats?.successfulSent
+          hasStats: !!smsResponse.data.stats,
+          statsKeys: smsResponse.data.stats ? Object.keys(smsResponse.data.stats) : [],
+          totalSent: smsResponse.data.stats?.totalSent,
+          successfulSent: smsResponse.data.stats?.successfulSent
         });
       } else {
         console.log('❌ SMS Response not successful or missing data:', smsResponse.data);
@@ -160,18 +174,29 @@ const CampaignInsights: React.FC = () => {
       console.log('📧 Value of emailResponse.data.success:', emailResponse.data.success);
       console.log('📧 Type of emailResponse.data.success:', typeof emailResponse.data.success);
       console.log('📧 Full email response structure:', JSON.stringify(emailResponse.data, null, 2));
+      console.log('📧 Checking success property:', {
+        hasData: !!emailResponse.data,
+        successValue: emailResponse.data?.success,
+        successType: typeof emailResponse.data?.success
+      });
       
       // Check if the response has the expected structure
-      if (emailResponse.data && emailResponse.data.success === true) {
-        // Extract just the stats and activities from the response
-        const responseData = emailResponse.data.data;
+      console.log('📧 Condition check:', {
+        hasData: !!emailResponse.data,
+        hasStats: !!emailResponse.data?.stats,
+        statsValue: emailResponse.data?.stats,
+        conditionResult: !!(emailResponse.data && emailResponse.data.stats)
+      });
+      
+      if (emailResponse.data && emailResponse.data.stats) {
+        // The data is already extracted by apiCall
         setEmailStats({
-          stats: responseData.stats,
-          recentActivities: responseData.recentActivities
+          stats: emailResponse.data.stats,
+          recentActivities: emailResponse.data.recentActivities
         });
         console.log('📧 Email Stats Set:', {
-          stats: responseData.stats,
-          recentActivities: responseData.recentActivities
+          stats: emailResponse.data.stats,
+          recentActivities: emailResponse.data.recentActivities
         });
       } else {
         console.log('❌ Email Response not successful or missing data:', emailResponse.data);
@@ -473,8 +498,11 @@ const CampaignInsights: React.FC = () => {
                    <tr>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone Number</th>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor ID</th>
+                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visit ID</th>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sent At</th>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Message Preview</th>
+                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Error Message</th>
                    </tr>
                  </thead>
                  <tbody className="bg-white divide-y divide-gray-200">
@@ -493,10 +521,27 @@ const CampaignInsights: React.FC = () => {
                          </span>
                        </td>
                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                         {activity.visitorId || 'N/A'}
+                       </td>
+                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                         {activity.visitId || 'N/A'}
+                       </td>
+                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                          {new Date(activity.sentAt).toLocaleString()}
                        </td>
                        <td className="px-6 py-4 text-sm text-gray-500">
                          {activity.message.substring(0, 50)}...
+                       </td>
+                       <td className="px-6 py-4 text-sm text-gray-500">
+                         {activity.status === 'failed' && activity.errorMessage ? (
+                           <span className="text-red-600" title={activity.errorMessage}>
+                             {activity.errorMessage.length > 50 
+                               ? activity.errorMessage.substring(0, 50) + '...' 
+                               : activity.errorMessage}
+                           </span>
+                         ) : (
+                           <span className="text-gray-400">-</span>
+                         )}
                        </td>
                      </tr>
                    ))}
