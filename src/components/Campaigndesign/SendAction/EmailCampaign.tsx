@@ -65,12 +65,21 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
 
     useEffect(() => {
+        console.log('📱 EmailCampaign - Template received:', template);
+        console.log('📱 EmailCampaign - Template elements:', template?.templateId?.elements);
+        console.log('📱 EmailCampaign - Template direct elements:', template?.elements);
+        
         if (template?._id) {
             setStatus(template?.status);
         }
+        
         // Handle elements for both Email and SMS campaigns
         const elements = template?.templateId?.elements || template?.elements;
-        if (elements) {
+        console.log('📱 EmailCampaign - Final elements to use:', elements);
+        
+        if (elements && elements.length > 0) {
+            console.log('📱 EmailCampaign - Setting body with elements:', elements);
+            
             const previewText = elements
                 .map((el: any) => el.children.map((c: any) => c.text).join(" "))
                 .join(" ")
@@ -99,8 +108,12 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 const { _id, ...rest } = element;
                 return rest;
             });
+            console.log('📱 EmailCampaign - Transformed body:', transformedBody);
             setBody(transformedBody);
+        } else {
+            console.log('📱 EmailCampaign - No elements found, keeping default body');
         }
+        
         if (template?.subCategory === 'SMS') {
             setEditorConfig((prev: any) => ({
                 ...prev,
@@ -113,6 +126,15 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const handleBodyChange = (newValue: any) => {
         setBody(newValue);
     };
+
+    // Force re-render of SlateEditor when body changes
+    useEffect(() => {
+        console.log('📱 EmailCampaign - Body state changed:', body);
+        if (body && body.length > 0 && body[0]?.children?.[0]?.text !== 'This is the initial value') {
+            console.log('📱 EmailCampaign - Updating editor key to force re-render');
+            setEditorKey(prev => prev + 1);
+        }
+    }, [body]);
 
     useEffect(() => {
         const elements = template?.templateId?.elements || template?.elements;
