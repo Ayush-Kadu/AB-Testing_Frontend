@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiCall from '../../utils/apiInterceptor';
-import { X, Eye, MousePointer, TrendingUp, Mail } from 'lucide-react';
+import { X, Eye, MousePointer, TrendingUp, Mail, MessageSquare, Phone, CheckCircle, AlertCircle } from 'lucide-react';
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import { Tooltip, TablePagination } from "@mui/material";
 
@@ -18,6 +18,13 @@ interface Activity {
   buttonValue?: string;
   email?: string;
   name?: string;
+  // SMS Activity fields
+  to?: string;
+  status?: 'sent' | 'failed';
+  sentAt?: string;
+  message?: string;
+  // Email Activity fields
+  subject?: string;
 }
 
 const CampaignActivityDetail: React.FC = () => {
@@ -59,15 +66,86 @@ const CampaignActivityDetail: React.FC = () => {
       icon: <Mail className="w-5 h-5" />,
       color: 'text-orange-500',
       endpoint: 'email-submissions'
+    },
+    // SMS Activity Types
+    'sms-all': {
+      title: 'All SMS Activities',
+      icon: <MessageSquare className="w-5 h-5" />,
+      color: 'text-blue-500',
+      endpoint: 'sms-activities'
+    },
+    'sms-successful': {
+      title: 'Successful SMS',
+      icon: <CheckCircle className="w-5 h-5" />,
+      color: 'text-green-500',
+      endpoint: 'sms-activities'
+    },
+    'sms-failed': {
+      title: 'Failed SMS',
+      icon: <AlertCircle className="w-5 h-5" />,
+      color: 'text-red-500',
+      endpoint: 'sms-activities'
+    },
+    'sms-recipients': {
+      title: 'SMS Recipients',
+      icon: <Phone className="w-5 h-5" />,
+      color: 'text-purple-500',
+      endpoint: 'sms-activities'
+    },
+    'sms-analytics': {
+      title: 'SMS Analytics',
+      icon: <TrendingUp className="w-5 h-5" />,
+      color: 'text-orange-500',
+      endpoint: 'sms-activities'
+    },
+    // Email Activity Types
+    'email-all': {
+      title: 'All Email Activities',
+      icon: <Mail className="w-5 h-5" />,
+      color: 'text-blue-500',
+      endpoint: 'email-activities'
+    },
+    'email-successful': {
+      title: 'Successful Emails',
+      icon: <CheckCircle className="w-5 h-5" />,
+      color: 'text-green-500',
+      endpoint: 'email-activities'
+    },
+    'email-failed': {
+      title: 'Failed Emails',
+      icon: <AlertCircle className="w-5 h-5" />,
+      color: 'text-red-500',
+      endpoint: 'email-activities'
+    },
+    'email-recipients': {
+      title: 'Email Recipients',
+      icon: <Mail className="w-5 h-5" />,
+      color: 'text-purple-500',
+      endpoint: 'email-activities'
+    },
+    'email-analytics': {
+      title: 'Email Analytics',
+      icon: <TrendingUp className="w-5 h-5" />,
+      color: 'text-orange-500',
+      endpoint: 'email-activities'
     }
   };
 
   useEffect(() => {
     const fetchActivities = async () => {
       try {
-        const res: any = await apiCall.get(
-          `/campaign/${typeConfig[type as keyof typeof typeConfig].endpoint}/${id}?page=${page + 1}&limit=${rowsPerPage}`
-        );
+        let endpoint = `/campaign/${typeConfig[type as keyof typeof typeConfig].endpoint}/${id}?page=${page + 1}&limit=${rowsPerPage}`;
+        
+        // Add status filter for SMS and Email activities
+        if (type?.includes('sms-') || type?.includes('email-')) {
+          if (type === 'sms-successful' || type === 'email-successful') {
+            endpoint += '&status=sent';
+          } else if (type === 'sms-failed' || type === 'email-failed') {
+            endpoint += '&status=failed';
+          }
+        }
+
+        const res: any = await apiCall.get(endpoint);
 
         console.log('res: ', res);
         // Safely handle the response data
@@ -84,8 +162,6 @@ const CampaignActivityDetail: React.FC = () => {
         setLoading(false);
       }
     };
-
-    
 
     if (type && typeConfig[type as keyof typeof typeConfig]) {
       fetchActivities();
@@ -193,8 +269,40 @@ const CampaignActivityDetail: React.FC = () => {
                           Name
                         </th>
                       )}
+                      {/* SMS Activity Headers */}
+                      {(type?.includes('sms-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Phone Number
+                        </th>
+                      )}
+                      {(type?.includes('sms-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Status
+                        </th>
+                      )}
+                      {(type?.includes('sms-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Message
+                        </th>
+                      )}
+                      {/* Email Activity Headers */}
+                      {(type?.includes('email-') && !type?.includes('email-submissions')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Email Address
+                        </th>
+                      )}
+                      {(type?.includes('email-') && !type?.includes('email-submissions')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Status
+                        </th>
+                      )}
+                      {(type?.includes('email-') && !type?.includes('email-submissions')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Subject
+                        </th>
+                      )}
                       <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
-                        Created At
+                        {type?.includes('sms-') || (type?.includes('email-') && !type?.includes('email-submissions')) ? 'Sent At' : 'Created At'}
                       </th>
                     </tr>
                   </thead>
@@ -251,19 +359,73 @@ const CampaignActivityDetail: React.FC = () => {
                               {activity.name || 'N/A'}
                             </td>
                           )}
+                          {/* SMS Activity Data */}
+                          {(type?.includes('sms-')) && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.to ? `${activity.to.substring(0, 4)}***${activity.to.substring(-4)}` : 'N/A'}
+                            </td>
+                          )}
+                          {(type?.includes('sms-')) && (
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                activity.status === 'sent' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-red-100 text-red-800'
+                              }`}>
+                                {activity.status || 'N/A'}
+                              </span>
+                            </td>
+                          )}
+                          {(type?.includes('sms-')) && (
+                            <td className="px-6 py-4 text-sm text-gray-500">
+                              {activity.message ? `${activity.message.substring(0, 50)}...` : 'N/A'}
+                            </td>
+                          )}
+                          {/* Email Activity Data */}
+                          {(type?.includes('email-') && !type?.includes('email-submissions')) && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.to ? `${activity.to.substring(0, 3)}***@${activity.to.split('@')[1]}` : 'N/A'}
+                            </td>
+                          )}
+                          {(type?.includes('email-') && !type?.includes('email-submissions')) && (
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                activity.status === 'sent' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-red-100 text-red-800'
+                              }`}>
+                                {activity.status || 'N/A'}
+                              </span>
+                            </td>
+                          )}
+                          {(type?.includes('email-') && !type?.includes('email-submissions')) && (
+                            <td className="px-6 py-4 text-sm text-gray-500">
+                              {activity.subject ? `${activity.subject.substring(0, 50)}...` : 'N/A'}
+                            </td>
+                          )}
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {activity.createdAt ? (
-                              <Tooltip
-                                title={format(parseISO(activity.createdAt), 'dd-MM-yyyy, hh:mm a')}
-                                arrow
-                              >
-                                <span>
-                                  {formatDistanceToNow(parseISO(activity.createdAt), { addSuffix: true })}
-                                </span>
-                              </Tooltip>
-                            ) : (
-                              'N/A'
-                            )}
+                            {(type?.includes('sms-') || (type?.includes('email-') && !type?.includes('email-submissions'))) ? 
+                              (activity.sentAt ? (
+                                <Tooltip
+                                  title={format(parseISO(activity.sentAt), 'dd-MM-yyyy, hh:mm a')}
+                                  arrow
+                                >
+                                  <span>
+                                    {formatDistanceToNow(parseISO(activity.sentAt), { addSuffix: true })}
+                                  </span>
+                                </Tooltip>
+                              ) : 'N/A')
+                              : (activity.createdAt ? (
+                                <Tooltip
+                                  title={format(parseISO(activity.createdAt), 'dd-MM-yyyy, hh:mm a')}
+                                  arrow
+                                >
+                                  <span>
+                                    {formatDistanceToNow(parseISO(activity.createdAt), { addSuffix: true })}
+                                  </span>
+                                </Tooltip>
+                              ) : 'N/A')
+                            }
                           </td>
                         </tr>
                       ))
@@ -273,7 +435,9 @@ const CampaignActivityDetail: React.FC = () => {
                           colSpan={
                             type === 'conversions' ? 8 : 
                             type === 'email-submissions' ? 5 : 
-                            (type === 'clicks' || type === 'closes') ? 5 : 4
+                            (type === 'clicks' || type === 'closes') ? 5 : 
+                            type?.includes('sms-') ? 6 :
+                            type?.includes('email-') && !type?.includes('email-submissions') ? 6 : 4
                           }
                           className="px-6 py-4 text-center text-sm text-gray-500"
                         >
