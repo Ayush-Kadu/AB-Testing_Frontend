@@ -471,16 +471,6 @@ const CampaignInsights: React.FC = () => {
         {/* SMS Activity Summary */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-4">SMS Activity Summary</h2>
-          {/* Twilio Number Display */}
-          {smsStats?.twilioNumber && (
-            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center">
-                <Phone className="w-5 h-5 text-blue-600 mr-2" />
-                <span className="text-sm font-medium text-blue-800">Sending Number:</span>
-                <span className="text-sm text-blue-600 ml-2 font-mono">{smsStats.twilioNumber}</span>
-              </div>
-            </div>
-          )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <div className="text-2xl font-bold text-blue-600">{stats.totalSent?.toLocaleString() || 0}</div>
@@ -898,6 +888,16 @@ const CampaignInsights: React.FC = () => {
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                   {campaignCategory} - {campaignSubCategory}
                 </span>
+              </div>
+            )}
+            {/* Twilio Number Display for SMS Campaigns */}
+            {campaignCategory === 'Send Action' && campaignSubCategory === 'SMS' && smsStats?.twilioNumber && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center">
+                  <Phone className="w-5 h-5 text-blue-600 mr-2" />
+                  <span className="text-sm font-medium text-blue-800">Sending Number:</span>
+                  <span className="text-sm text-blue-600 ml-2 font-mono">{smsStats.twilioNumber}</span>
+                </div>
               </div>
             )}
           </div>
