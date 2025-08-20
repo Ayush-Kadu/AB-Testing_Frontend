@@ -187,10 +187,15 @@ const CampaignBuilder: React.FC = () => {
                 <EmailCampaignBuilder ref={contentRef} template={currentTemplate} />
             )}
             {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'SMS') && (
-                <EmailCampaignBuilder
-                    ref={contentRef}
-                    template={currentTemplate}
-                />
+                <>
+                    {console.log('📱 CampaignBuilder - Passing SMS template to EmailCampaignBuilder:', currentTemplate)}
+                    {console.log('📱 CampaignBuilder - Template elements:', currentTemplate?.templateId?.elements)}
+                    {console.log('📱 CampaignBuilder - Direct elements:', currentTemplate?.elements)}
+                    <EmailCampaignBuilder
+                        ref={contentRef}
+                        template={currentTemplate}
+                    />
+                </>
             )}
         </>
 
