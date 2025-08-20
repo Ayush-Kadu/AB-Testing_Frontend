@@ -168,15 +168,16 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
 
 }
 
-
 export const generateMailScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
         ${hasFilterScript ? filterScript : ''}
-    
+
         const sendMail = () => {
+            console.log('[Mail Script] Starting sendMail');
+
             function getCookie(name) {
                 const nameEQ = name + '=';
                 const ca = document.cookie.split(';');
@@ -187,35 +188,51 @@ export const generateMailScript = (template: any, user: any) => {
                 }
                 return null;
             }
-            
-            const email = getCookie('email')
-            if (email) {
-                fetch('https://urlptapi.technians.in/api/script/send-mail', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email: email, templateId: "${template._id}", userId: "${user?._id}" }),
-                })
-                .then(response => response.json())
-                .then(data => {
-                    console.log('Success:', data);
-                })
-                .catch((error) => {
-                    console.error('Error:', error);
-                });
+
+            const email = getCookie('email');
+            console.log('[Mail Script] Email from cookie:', email);
+
+            if (!email) {
+                console.log('[Mail Script] No email found in cookies. Aborting fetch.');
+                return;
             }
 
+            if (!"${template._id}" || !"${user?._id}") {
+                console.log('[Mail Script] Template ID ${template._id} or User ID ${user?._id} is missing.');
+                return;
+            }
+
+            fetch('https://urlptapi.technians.in/api/script/send-mail', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: email,
+                    templateId: "${template._id}",
+                    userId: "${user?._id}"
+                }),
+            })
+            .then(response => {
+                console.log('[Mail Script] Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('[Mail Script] Success:', data);
+            })
+            .catch((error) => {
+                console.error('[Mail Script] Fetch error:', error);
+            });
         };
-    
+
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', sendMail);
         } else {
             sendMail();
         }
     })();`;
-
 }
+
 
 
 export const generateSMSScript = (template: any, user: any) => {
