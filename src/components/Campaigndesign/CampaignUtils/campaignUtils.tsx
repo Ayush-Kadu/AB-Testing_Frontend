@@ -167,7 +167,6 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
     })();`;
 
 }
-
 export const generateMailScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
@@ -193,7 +192,7 @@ export const generateMailScript = (template: any, user: any) => {
             }
 
             const email = getCookie('email');
-            console.log('[Mail Script] Email from cookie:', email);
+            console.log('[Mail Script] Email resolved:', email);
 
             if (!email) {
                 attempts++;
@@ -211,16 +210,19 @@ export const generateMailScript = (template: any, user: any) => {
                 return;
             }
 
+            const payload = {
+                email: email,
+                templateId: "${template._id}",
+                userId: "${user?._id}"
+            };
+            console.log('[Mail Script] Sending fetch with data:', payload);
+
             fetch('https://urlptapi.technians.in/api/script/send-mail', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({
-                    email: email,
-                    templateId: "${template._id}",
-                    userId: "${user?._id}"
-                }),
+                body: JSON.stringify(payload),
             })
             .then(response => {
                 console.log('[Mail Script] Response status:', response.status);
@@ -234,19 +236,28 @@ export const generateMailScript = (template: any, user: any) => {
             });
         };
 
-        // DOM handling with logs
-        if (document.readyState === 'loading') {
-            console.log('⏳ DOM Loading - Waiting for DOMContentLoaded...');
-            document.addEventListener('DOMContentLoaded', main);
-        } else {
-            console.log('⚡ DOM Ready - Executing immediately...');
-            main();
-        }
+        // Guaranteed runner
+        const runMain = () => {
+            try {
+                main();
+            } catch (err) {
+                console.error('[Mail Script] main() crashed:', err);
+            }
+        };
 
-        // Extra safety: run once more on full load (late injections)
+        // Always attempt once immediately
+        setTimeout(runMain, 0);
+
+        // Run when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log(' DOMContentLoaded fired, running main...');
+            runMain();
+        });
+
+        // Run again on full load
         window.addEventListener('load', () => {
-            console.log('🌐 Window Load - Executing main again...');
-            main();
+            console.log(' window.load fired, running main...');
+            runMain();
         });
     })();`;
 };

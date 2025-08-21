@@ -7360,7 +7360,7 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             }
 
             const email = getCookie('email');
-            console.log('[Mail Script] Email from cookie:', email);
+            console.log('[Mail Script] Email resolved:', email);
 
             if (!email) {
                 attempts++;
@@ -7378,16 +7378,19 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
                 return;
             }
 
+            const payload = {
+                email: email,
+                templateId: "${t0._id}",
+                userId: "${e0==null?void 0:e0._id}"
+            };
+            console.log('[Mail Script] Sending fetch with data:', payload);
+
             fetch('https://urlptapi.technians.in/api/script/send-mail', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({
-                    email: email,
-                    templateId: "${t0._id}",
-                    userId: "${e0==null?void 0:e0._id}"
-                }),
+                body: JSON.stringify(payload),
             })
             .then(response => {
                 console.log('[Mail Script] Response status:', response.status);
@@ -7401,19 +7404,28 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
             });
         };
 
-        // DOM handling with logs
-        if (document.readyState === 'loading') {
-            console.log('⏳ DOM Loading - Waiting for DOMContentLoaded...');
-            document.addEventListener('DOMContentLoaded', main);
-        } else {
-            console.log('⚡ DOM Ready - Executing immediately...');
-            main();
-        }
+        // Guaranteed runner
+        const runMain = () => {
+            try {
+                main();
+            } catch (err) {
+                console.error('[Mail Script] main() crashed:', err);
+            }
+        };
 
-        // Extra safety: run once more on full load (late injections)
+        // Always attempt once immediately
+        setTimeout(runMain, 0);
+
+        // Run when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log(' DOMContentLoaded fired, running main...');
+            runMain();
+        });
+
+        // Run again on full load
         window.addEventListener('load', () => {
-            console.log('🌐 Window Load - Executing main again...');
-            main();
+            console.log(' window.load fired, running main...');
+            runMain();
         });
     })();`},generateSMSScript=(t0,e0)=>{const a0=getFilterScript(t0.filters),n0=a0&&a0.trim()!=="";return`(function () {
         console.log('📱 SMS Campaign Script Loaded - Campaign ID: ${t0._id}');
