@@ -31,7 +31,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const { template } = props;
     const user = useSelector((state: RootState) => state.user.user);
 
-    const [subject, setSubject] = useState(template?.templateId?.subject || '');
+    const [subject, setSubject] = useState(template?.templateId?.subject || 'Ads');
     const [appName, setAppName] = useState(template?.appName || 'Your App');
 
     const [body, setBody] = useState([
