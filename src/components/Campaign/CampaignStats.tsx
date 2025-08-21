@@ -40,6 +40,9 @@ interface EmailActivity {
   status: 'sent' | 'failed';
   sentAt: string;
   subject: string;
+  visitorId?: string;
+  visitId?: string;
+  errorMessage?: string;
 }
 
 const CampaignInsights: React.FC = () => {
@@ -210,7 +213,8 @@ const CampaignInsights: React.FC = () => {
             successfulSent: 0,
             failedSent: 0,
             uniqueRecipients: 0,
-            successRate: 0
+            successRate: 0,
+            sendGridEmail: null
           },
           recentActivities: []
         });
@@ -224,7 +228,8 @@ const CampaignInsights: React.FC = () => {
           successfulSent: 0,
           failedSent: 0,
           uniqueRecipients: 0,
-          successRate: 0
+          successRate: 0,
+          sendGridEmail: null
         },
         recentActivities: []
       });
@@ -708,8 +713,11 @@ const CampaignInsights: React.FC = () => {
                    <tr>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email Address</th>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor ID</th>
+                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visit ID</th>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sent At</th>
                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Error Message</th>
                    </tr>
                  </thead>
                  <tbody className="bg-white divide-y divide-gray-200">
@@ -728,10 +736,27 @@ const CampaignInsights: React.FC = () => {
                          </span>
                        </td>
                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                         {activity.visitorId || 'N/A'}
+                       </td>
+                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                         {activity.visitId || 'N/A'}
+                       </td>
+                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                          {new Date(activity.sentAt).toLocaleString()}
                        </td>
                        <td className="px-6 py-4 text-sm text-gray-500">
                          {activity.subject.substring(0, 50)}...
+                       </td>
+                       <td className="px-6 py-4 text-sm text-gray-500">
+                         {activity.status === 'failed' && activity.errorMessage ? (
+                           <span className="text-red-600" title={activity.errorMessage}>
+                             {activity.errorMessage.length > 50 
+                               ? activity.errorMessage.substring(0, 50) + '...' 
+                               : activity.errorMessage}
+                           </span>
+                         ) : (
+                           <span className="text-gray-400">-</span>
+                         )}
                        </td>
                      </tr>
                    ))}
@@ -897,6 +922,17 @@ const CampaignInsights: React.FC = () => {
                   <Phone className="w-5 h-5 text-blue-600 mr-2" />
                   <span className="text-sm font-medium text-blue-800">Sending Number:</span>
                   <span className="text-sm text-blue-600 ml-2 font-mono">{smsStats.twilioNumber}</span>
+                </div>
+              </div>
+            )}
+            
+            {/* SendGrid Email Display for Email Campaigns */}
+            {campaignCategory === 'Send Action' && campaignSubCategory === 'Email' && emailStats?.sendGridEmail && (
+              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center">
+                  <Mail className="w-5 h-5 text-green-600 mr-2" />
+                  <span className="text-sm font-medium text-green-800">Sending Email:</span>
+                  <span className="text-sm text-green-600 ml-2 font-mono">{emailStats.sendGridEmail}</span>
                 </div>
               </div>
             )}

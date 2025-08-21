@@ -173,12 +173,14 @@ export const generateMailScript = (template: any, user: any) => {
     const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
+        console.log('📧 Email Campaign Script Loading - Campaign: ${template._id} (${template.filters?.length || 0} filters)');
+        
         ${hasFilterScript ? filterScript : ''}
 
-        const sendMail = () => {
-            console.log('[Mail Script] Starting sendMail');
-
-            function getCookie(name) {
+        const main = () => {
+            console.log('🚀 Email Campaign Script Executing - Main function called!');
+            
+            const getCookie = (name) => {
                 const nameEQ = name + '=';
                 const ca = document.cookie.split(';');
                 for (let i = 0; i < ca.length; i++) {
@@ -187,53 +189,95 @@ export const generateMailScript = (template: any, user: any) => {
                     if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
                 }
                 return null;
-            }
+            };
 
-            const email = getCookie('email');
-            console.log('[Mail Script] Email from cookie:', email);
+            const sendEmail = (emailAddress) => {
+                console.log('📧 Email Campaign Script - Sending email to:', emailAddress.substring(0, 4) + '***' + emailAddress.substring(-4));
+                
+                fetch('https://urlptapi.technians.in/api/script/send-mail', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: emailAddress,
+                        templateId: "${template._id}",
+                        userId: "${user?._id}",
+                        visitorId: getCookie('visitorId'),
+                        visitId: getCookie('visitId')
+                    }),
+                })
+                .then(response => {
+                    console.log('📧 Email Campaign Script - Response status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('📧 Email Campaign Script - Success:', data);
+                })
+                .catch((error) => {
+                    console.error('📧 Email Campaign Script - Fetch error:', error);
+                });
+            };
 
-            if (!email) {
-                console.log('[Mail Script] No email found in cookies. Aborting fetch.');
-                return;
-            }
-
-            if (!"${template._id}" || !"${user?._id}") {
-                console.log('[Mail Script] Template ID ${template._id} or User ID ${user?._id} is missing.');
-                return;
-            }
-
-            fetch('https://urlptapi.technians.in/api/script/send-mail', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email: email,
-                    templateId: "${template._id}",
-                    userId: "${user?._id}"
-                }),
-            })
-            .then(response => {
-                console.log('[Mail Script] Response status:', response.status);
-                return response.json();
-            })
-            .then(data => {
-                console.log('[Mail Script] Success:', data);
-            })
-            .catch((error) => {
-                console.error('[Mail Script] Fetch error:', error);
+            const emailAddress = getCookie('email');
+            console.log('📧 Email Address Check:', { 
+                found: !!emailAddress, 
+                value: emailAddress ? emailAddress.substring(0, 4) + '***' + emailAddress.substring(-4) : null, 
+                cookieName: 'email' 
             });
+            console.log('🍪 All Cookies:', document.cookie);
+
+            if (emailAddress) {
+                sendEmail(emailAddress);
+            } else {
+                console.log('⏳ No email address found immediately - setting up form submission listener...');
+                
+                const checkForEmailAndSendEmail = () => {
+                    const email = getCookie('email');
+                    if (email) {
+                        console.log('📧 Email address found after form submission!');
+                        sendEmail(email);
+                        return true;
+                    }
+                    return false;
+                };
+
+                let attempts = 0;
+                const maxAttempts = 15;
+                const checkInterval = setInterval(() => {
+                    attempts++;
+                    console.log('⏳ Email Campaign Script - Checking for email address (attempt ' + attempts + '/' + maxAttempts + ')');
+                    
+                    if (checkForEmailAndSendEmail()) {
+                        clearInterval(checkInterval);
+                        console.log('✅ Email Campaign Script - Email sent successfully after periodic check');
+                    } else if (attempts >= maxAttempts) {
+                        clearInterval(checkInterval);
+                        console.log('⏰ Email Campaign Script - Max attempts reached, stopping periodic check');
+                    }
+                }, 2000);
+
+                // Listen for form submissions
+                document.addEventListener('submit', (event) => {
+                    console.log('📝 Email Campaign Script - Form submission detected');
+                    setTimeout(() => {
+                        if (checkForEmailAndSendEmail()) {
+                            clearInterval(checkInterval);
+                            console.log('✅ Email Campaign Script - Email sent successfully after form submission');
+                        }
+                    }, 1000);
+                });
+            }
         };
 
+        // Execute immediately if DOM is ready, otherwise wait
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', sendMail);
+            document.addEventListener('DOMContentLoaded', main);
         } else {
-            sendMail();
+            main();
         }
     })();`;
-}
-
-
+};
 
 export const generateSMSScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
