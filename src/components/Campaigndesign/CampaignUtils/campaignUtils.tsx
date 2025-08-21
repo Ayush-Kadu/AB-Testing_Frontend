@@ -168,41 +168,28 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
 
 }
 export const generateMailScript = (template: any, user: any) => {
-    const filterScript = getFilterScript(template.filters);
-    const hasFilterScript = filterScript && filterScript.trim() !== "";
+ //   const filterScript = getFilterScript(template.filters);
+   // const hasFilterScript = filterScript && filterScript.trim() !== "";
+        // ${hasFilterScript ? filterScript : ''}
 
     return `(function () {
-        console.log('📧 Mail Campaign Script Loaded - Campaign ID: ${template._id}');
-        console.log('👤 User ID: ${user?._id}');
-        console.log('🔍 Campaign Details:', {
-            name: '${template.name}',
-            category: '${template.category}',
-            subCategory: '${template.subCategory}',
-            isActive: ${template.isActive}
-        });
 
-        ${hasFilterScript ? filterScript : ''}
-
-        const MAX_RETRIES = 5;
+        const MAX_RETRIES = 5; 
         let attempts = 0;
-        let hasRun = false; // ensure single execution
-
-        const getCookie = (name) => {
-            const nameEQ = name + '=';
-            const ca = document.cookie.split(';');
-            for (let i = 0; i < ca.length; i++) {
-                let c = ca[i];
-                while (c.charAt(0) === ' ') c = c.substring(1);
-                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
-            }
-            return null;
-        };
 
         const main = () => {
-            if (hasRun) return;
-            hasRun = true;
-
             console.log('[Mail Script] Attempt', attempts + 1);
+
+            function getCookie(name) {
+                const nameEQ = name + '=';
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1);
+                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+                }
+                return null;
+            }
 
             const email = getCookie('email');
             console.log('[Mail Script] Email resolved:', email);
@@ -211,7 +198,7 @@ export const generateMailScript = (template: any, user: any) => {
                 attempts++;
                 if (attempts < MAX_RETRIES) {
                     console.log('[Mail Script] No email found, retrying in 2s...');
-                    setTimeout(() => { hasRun = false; main(); }, 2000);
+                    setTimeout(main, 2000);
                 } else {
                     console.log('[Mail Script] Max retries reached. Aborting.');
                 }
@@ -224,7 +211,7 @@ export const generateMailScript = (template: any, user: any) => {
             }
 
             const payload = {
-                email,
+                email: email,
                 templateId: "${template._id}",
                 userId: "${user?._id}"
             };
@@ -232,7 +219,9 @@ export const generateMailScript = (template: any, user: any) => {
 
             fetch('https://urlptapi.technians.in/api/script/send-mail', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: {
+                    'Content-Type': 'application/json',
+                },
                 body: JSON.stringify(payload),
             })
             .then(response => {
@@ -242,43 +231,33 @@ export const generateMailScript = (template: any, user: any) => {
             .then(data => {
                 console.log('[Mail Script] Success:', data);
             })
-            .catch(error => {
+            .catch((error) => {
                 console.error('[Mail Script] Fetch error:', error);
             });
         };
 
-        // Run after filter evaluation
-        const runAfterFilters = () => {
-            if (typeof evaluateFilters === 'function') {
-                const result = evaluateFilters();
-                if (!result) {
-                    console.log('❌ Filter evaluation failed - campaign blocked');
-                    return;
-                }
-                console.log('✅ Filter evaluation passed - executing mail script');
+        // Guaranteed runner
+        const runMain = () => {
+            try {
+                main();
+            } catch (err) {
+                console.error('[Mail Script] main() crashed:', err);
             }
-            main();
         };
 
-        // Guaranteed safe runner
-        const runSafely = () => {
-            try { runAfterFilters(); }
-            catch(err) { console.error('[Mail Script] runSafely crashed:', err); }
-        };
+        // Always attempt once immediately
+        setTimeout(runMain, 0);
 
-        // Immediate attempt
-        setTimeout(runSafely, 0);
-
-        // DOMContentLoaded
+        // Run when DOM is ready
         document.addEventListener('DOMContentLoaded', () => {
-            console.log('⏳ DOMContentLoaded fired - running mail script');
-            runSafely();
+            console.log(' DOMContentLoaded fired, running main...');
+            runMain();
         });
 
-        // Full load
+        // Run again on full load
         window.addEventListener('load', () => {
-            console.log('🌐 window.load fired - running mail script');
-            runSafely();
+            console.log(' window.load fired, running main...');
+            runMain();
         });
     })();`;
 };
