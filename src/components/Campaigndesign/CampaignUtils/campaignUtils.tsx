@@ -175,8 +175,11 @@ export const generateMailScript = (template: any, user: any) => {
     return `(function () {
         ${hasFilterScript ? filterScript : ''}
 
-        const sendMail = () => {
-            console.log('[Mail Script] Starting sendMail');
+        const MAX_RETRIES = 5; 
+        let attempts = 0;
+
+        const main = () => {
+            console.log('[Mail Script] Attempt', attempts + 1);
 
             function getCookie(name) {
                 const nameEQ = name + '=';
@@ -193,7 +196,13 @@ export const generateMailScript = (template: any, user: any) => {
             console.log('[Mail Script] Email from cookie:', email);
 
             if (!email) {
-                console.log('[Mail Script] No email found in cookies. Aborting fetch.');
+                attempts++;
+                if (attempts < MAX_RETRIES) {
+                    console.log('[Mail Script] No email found, retrying in 2s...');
+                    setTimeout(main, 2000);
+                } else {
+                    console.log('[Mail Script] Max retries reached. Aborting.');
+                }
                 return;
             }
 
@@ -225,13 +234,23 @@ export const generateMailScript = (template: any, user: any) => {
             });
         };
 
+        // DOM handling with logs
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', sendMail);
+            console.log('⏳ DOM Loading - Waiting for DOMContentLoaded...');
+            document.addEventListener('DOMContentLoaded', main);
         } else {
-            sendMail();
+            console.log('⚡ DOM Ready - Executing immediately...');
+            main();
         }
+
+        // Extra safety: run once more on full load (late injections)
+        window.addEventListener('load', () => {
+            console.log('🌐 Window Load - Executing main again...');
+            main();
+        });
     })();`;
-}
+};
+
 
 
 
