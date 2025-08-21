@@ -191,6 +191,13 @@ export const generateMailScript = (template: any, user: any) => {
             };
 
             const sendEmail = (emailAddress) => {
+                // Check if Email has already been sent for this campaign in this session
+                const emailSentKey = \`email_campaign_\${template._id}_\${getCookie('visitorId')}\`;
+                if (sessionStorage.getItem(emailSentKey)) {
+                    console.log('⚠️ Email already sent for this campaign in this session - preventing duplicate');
+                    return;
+                }
+                
                 console.log('📧 Email Campaign Script - Sending email to:', emailAddress.substring(0, 4) + '***' + emailAddress.substring(-4));
                 
                 fetch('https://urlptapi.technians.in/api/script/send-mail', {
@@ -212,6 +219,11 @@ export const generateMailScript = (template: any, user: any) => {
                 })
                 .then(data => {
                     console.log('📧 Email Campaign Script - Success:', data);
+                    
+                    // Mark Email as sent for this campaign in this session
+                    if (data.success) {
+                        sessionStorage.setItem(emailSentKey, 'true');
+                    }
                 })
                 .catch((error) => {
                     console.error('📧 Email Campaign Script - Fetch error:', error);
@@ -317,6 +329,13 @@ export const generateSMSScript = (template: any, user: any) => {
             
             // Function to send SMS
             const sendSMS = (mobileNum) => {
+                // Check if SMS has already been sent for this campaign in this session
+                const smsSentKey = \`sms_campaign_\${template._id}_\${getCookie('visitorId')}\`;
+                if (sessionStorage.getItem(smsSentKey)) {
+                    console.log('⚠️ SMS already sent for this campaign in this session - preventing duplicate');
+                    return;
+                }
+                
                 console.log('✅ Phone number found! Preparing to send SMS...');
                 console.log('📤 Sending SMS Request:', {
                     to: mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4),
@@ -333,7 +352,9 @@ export const generateSMSScript = (template: any, user: any) => {
                     body: JSON.stringify({ 
                         contact: mobileNum, 
                         templateId: "${template._id}", 
-                        userId: "${user?._id}" 
+                        userId: "${user?._id}",
+                        visitorId: getCookie('visitorId'),
+                        visitId: getCookie('visitId')
                     }),
                 })
                 .then(response => {
@@ -347,6 +368,11 @@ export const generateSMSScript = (template: any, user: any) => {
                         campaignId: '${template._id}',
                         timestamp: new Date().toISOString()
                     });
+                    
+                    // Mark SMS as sent for this campaign in this session
+                    if (data.success) {
+                        sessionStorage.setItem(smsSentKey, 'true');
+                    }
                 })
                 .catch((error) => {
                     console.error('❌ SMS Send Failed:', {
