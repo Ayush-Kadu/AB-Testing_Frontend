@@ -167,18 +167,17 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
     })();`;
 
 }
+
 export const generateMailScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
 
     return `(function () {
-        console.log('📧 Email Campaign Script Loading - Campaign: ${template._id} (${template.filters?.length || 0} filters)');
-        
         ${hasFilterScript ? filterScript : ''}
 
-                const main = () => {
-            console.log('🚀 Email Campaign Script Executing - Main function called!');
-            
+        const sendMail = () => {
+            console.log('[Mail Script] Starting sendMail');
+
             function getCookie(name) {
                 const nameEQ = name + '=';
                 const ca = document.cookie.split(';');
@@ -188,111 +187,51 @@ export const generateMailScript = (template: any, user: any) => {
                     if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
                 }
                 return null;
-            };
-
-            const sendEmail = (emailAddress) => {
-                // Check if Email has already been sent for this campaign in this session
-                const emailSentKey = \`email_campaign_\${template._id}_\${getCookie('visitorId')}\`;
-                if (sessionStorage.getItem(emailSentKey)) {
-                    console.log('⚠️ Email already sent for this campaign in this session - preventing duplicate');
-                    return;
-                }
-                
-                console.log('📧 Email Campaign Script - Sending email to:', emailAddress.substring(0, 4) + '***' + emailAddress.substring(-4));
-                
-                fetch('https://urlptapi.technians.in/api/script/send-mail', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        email: emailAddress,
-                        templateId: "${template._id}",
-                        userId: "${user?._id}",
-                        visitorId: getCookie('visitorId'),
-                        visitId: getCookie('visitId')
-                    }),
-                })
-                .then(response => {
-                    console.log('📧 Email Campaign Script - Response status:', response.status);
-                    return response.json();
-                })
-                .then(data => {
-                    console.log('📧 Email Campaign Script - Success:', data);
-                    
-                    // Mark Email as sent for this campaign in this session
-                    if (data.success) {
-                        sessionStorage.setItem(emailSentKey, 'true');
-                    }
-                })
-                .catch((error) => {
-                    console.error('📧 Email Campaign Script - Fetch error:', error);
-                });
-            };
-
-            const emailAddress = getCookie('email');
-            console.log('📧 Email Address Check:', { 
-                found: !!emailAddress, 
-                value: emailAddress ? emailAddress.substring(0, 4) + '***' + emailAddress.substring(-4) : null, 
-                cookieName: 'email' 
-            });
-            console.log('🍪 All Cookies:', document.cookie);
-
-            if (emailAddress) {
-                sendEmail(emailAddress);
-            } else {
-                console.log('⏳ No email address found immediately - setting up form submission listener...');
-                
-                const checkForEmailAndSendEmail = () => {
-                    const email = getCookie('email');
-                    if (email) {
-                        console.log('📧 Email address found after form submission!');
-                        sendEmail(email);
-                        return true;
-                    }
-                    return false;
-                };
-
-                let attempts = 0;
-                const maxAttempts = 15;
-                const checkInterval = setInterval(() => {
-                    attempts++;
-                    console.log('⏳ Email Campaign Script - Checking for email address (attempt ' + attempts + '/' + maxAttempts + ')');
-                    
-                    if (checkForEmailAndSendEmail()) {
-                        clearInterval(checkInterval);
-                        console.log('✅ Email Campaign Script - Email sent successfully after periodic check');
-                    } else if (attempts >= maxAttempts) {
-                        clearInterval(checkInterval);
-                        console.log('⏰ Email Campaign Script - Max attempts reached, stopping periodic check');
-                    }
-                }, 2000);
-
-                // Listen for form submissions
-                document.addEventListener('submit', (event) => {
-                    console.log('📝 Email Campaign Script - Form submission detected');
-                    setTimeout(() => {
-                        if (checkForEmailAndSendEmail()) {
-                            clearInterval(checkInterval);
-                            console.log('✅ Email Campaign Script - Email sent successfully after form submission');
-                        }
-                    }, 1000);
-                });
             }
 
+            const email = getCookie('email');
+            console.log('[Mail Script] Email from cookie:', email);
 
+            if (!email) {
+                console.log('[Mail Script] No email found in cookies. Aborting fetch.');
+                return;
+            }
+
+            if (!"${template._id}" || !"${user?._id}") {
+                console.log('[Mail Script] Template ID ${template._id} or User ID ${user?._id} is missing.');
+                return;
+            }
+
+            fetch('https://urlptapi.technians.in/api/script/send-mail', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: email,
+                    templateId: "${template._id}",
+                    userId: "${user?._id}"
+                }),
+            })
+            .then(response => {
+                console.log('[Mail Script] Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('[Mail Script] Success:', data);
+            })
+            .catch((error) => {
+                console.error('[Mail Script] Fetch error:', error);
+            });
         };
 
-        // Execute immediately if DOM is ready, otherwise wait
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', main);
+            document.addEventListener('DOMContentLoaded', sendMail);
         } else {
-            main();
+            sendMail();
         }
     })();`;
-};
-
-
+}
 
 
 
@@ -329,13 +268,6 @@ export const generateSMSScript = (template: any, user: any) => {
             
             // Function to send SMS
             const sendSMS = (mobileNum) => {
-                // Check if SMS has already been sent for this campaign in this session
-                const smsSentKey = \`sms_campaign_\${template._id}_\${getCookie('visitorId')}\`;
-                if (sessionStorage.getItem(smsSentKey)) {
-                    console.log('⚠️ SMS already sent for this campaign in this session - preventing duplicate');
-                    return;
-                }
-                
                 console.log('✅ Phone number found! Preparing to send SMS...');
                 console.log('📤 Sending SMS Request:', {
                     to: mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4),
@@ -352,9 +284,7 @@ export const generateSMSScript = (template: any, user: any) => {
                     body: JSON.stringify({ 
                         contact: mobileNum, 
                         templateId: "${template._id}", 
-                        userId: "${user?._id}",
-                        visitorId: getCookie('visitorId'),
-                        visitId: getCookie('visitId')
+                        userId: "${user?._id}" 
                     }),
                 })
                 .then(response => {
@@ -368,11 +298,6 @@ export const generateSMSScript = (template: any, user: any) => {
                         campaignId: '${template._id}',
                         timestamp: new Date().toISOString()
                     });
-                    
-                    // Mark SMS as sent for this campaign in this session
-                    if (data.success) {
-                        sessionStorage.setItem(smsSentKey, 'true');
-                    }
                 })
                 .catch((error) => {
                     console.error('❌ SMS Send Failed:', {
