@@ -182,40 +182,22 @@ export const generateMailScript = (template: any, user: any) => {
             isActive: ${template.isActive}
         });
         
-        // Global getCookie function for use in filters and main logic
-        function getCookie(name) {
-            const nameEQ = name + '=';
-            const ca = document.cookie.split(';');
-            for (let i = 0; i < ca.length; i++) {
-                let c = ca[i];
-                while (c.charAt(0) === ' ') c = c.substring(1);
-                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
-            }
-            return null;
-        }
-        
         ${hasFilterScript ? filterScript : ''}
 
         const main = () => {
             console.log('🚀 Email Campaign Script Executing - Main function called!');
             console.log('🚀 Email Campaign Script Executing...');
             
-            // Execute filter script if it exists
-            ${hasFilterScript ? `
-            try {
-                console.log('🔍 Executing filter evaluation...');
-                // Execute the filter evaluation
-                const filterResult = evaluateFilters();
-                if (!filterResult) {
-                    console.log('❌ Filter evaluation failed - campaign will not be shown');
-                    return; // Don't show campaign if filter check fails
+            function getCookie(name) {
+                const nameEQ = name + '=';
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1);
+                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
                 }
-                console.log('✅ Filter evaluation passed - campaign will be shown');
-            } catch (error) {
-                console.log('❌ Filter check failed:', error);
-                return; // Don't show campaign if filter check fails
+                return null;
             }
-            ` : ''}
             
             // Function to send email
             const sendEmail = (emailAddress) => {
@@ -341,40 +323,22 @@ export const generateSMSScript = (template: any, user: any) => {
             isActive: ${template.isActive}
         });
         
-        // Global getCookie function for use in filters and main logic
-        function getCookie(name) {
-            const nameEQ = name + '=';
-            const ca = document.cookie.split(';');
-            for (let i = 0; i < ca.length; i++) {
-                let c = ca[i];
-                while (c.charAt(0) === ' ') c = c.substring(1);
-                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
-            }
-            return null;
-        }
-        
         ${hasFilterScript ? filterScript : ''}
     
         const main = () => {
             console.log('🚀 SMS Campaign Script Executing - Main function called!');
             console.log('🚀 SMS Campaign Script Executing...');
             
-            // Execute filter script if it exists
-            ${hasFilterScript ? `
-            try {
-                console.log('🔍 Executing filter evaluation...');
-                // Execute the filter evaluation
-                const filterResult = evaluateFilters();
-                if (!filterResult) {
-                    console.log('❌ Filter evaluation failed - campaign will not be shown');
-                    return; // Don't show campaign if filter check fails
+            function getCookie(name) {
+                const nameEQ = name + '=';
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1);
+                    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
                 }
-                console.log('✅ Filter evaluation passed - campaign will be shown');
-            } catch (error) {
-                console.log('❌ Filter check failed:', error);
-                return; // Don't show campaign if filter check fails
+                return null;
             }
-            ` : ''}
             
             // Function to send SMS
             const sendSMS = (mobileNum) => {
