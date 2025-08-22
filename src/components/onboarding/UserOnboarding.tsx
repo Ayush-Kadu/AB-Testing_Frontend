@@ -15,11 +15,13 @@ import {
   Check,
   X,
   Rocket,
-  ChevronRight
+  ChevronRight,
+  Plus
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import apiCall from '../../utils/apiInterceptor';
+import AddWebsiteModal from './AddWebsiteModal';
 
 interface OnboardingStep {
   id: number;
@@ -50,6 +52,7 @@ const UserOnboarding: React.FC = () => {
     const saved = localStorage.getItem('urlpt_verification_completed');
     return saved === 'true';
   });
+  const [showAddWebsiteModal, setShowAddWebsiteModal] = useState(false);
 
   // Check if user has primary website
   const hasPrimaryWebsite = user?.websites?.some((website: any) => website.isPrimary && website.isActive);
@@ -77,12 +80,12 @@ const UserOnboarding: React.FC = () => {
     {
       id: 1,
       title: 'Add Website & Let\'s Start Tracking',
-      description: hasPrimaryWebsite ? `Your website: ${user?.websites?.find((w: any) => w.isPrimary)?.website}` : 'Add your website in profile and mark it as primary to start tracking',
+      description: hasPrimaryWebsite ? `Your website: ${user?.websites?.find((w: any) => w.isPrimary)?.website}` : 'Add your website to start tracking',
       icon: <Globe className="w-5 h-5" />,
       status: hasPrimaryWebsite ? 'completed' : 'current',
-      action: () => window.location.href = '/profile',
-      actionText: 'Go to Profile',
-      actionIcon: <ExternalLink className="w-4 h-4" />
+      action: () => setShowAddWebsiteModal(true),
+      actionText: 'Add Website',
+      actionIcon: <Plus className="w-4 h-4" />
     },
     {
       id: 2,
@@ -123,6 +126,11 @@ const UserOnboarding: React.FC = () => {
       // Call the verification function directly
       handleVerify();
     }
+  };
+
+  const handleWebsiteAdded = () => {
+    // Refresh the component to update the step status
+    // The user state will be updated by the modal component
   };
 
   const handleVerify = async () => {
@@ -500,10 +508,24 @@ const UserOnboarding: React.FC = () => {
                 <p className="text-blue-100 text-sm" style={{ textRendering: 'optimizeLegibility' }}>Let's get you started with tracking</p>
               </div>
             </div>
-                                                                  <div className="text-right">
-                 <div className="text-3xl font-bold text-white" style={{ textRendering: 'optimizeLegibility' }}>{finalCompletedSteps}/2</div>
-                 <div className="text-blue-100 text-xs" style={{ textRendering: 'optimizeLegibility' }}>Steps Completed</div>
-               </div>
+            
+            <div className="flex items-center gap-4">
+              {/* Add Website Button - Only show if no primary website */}
+              {!hasPrimaryWebsite && (
+                <button
+                  onClick={() => setShowAddWebsiteModal(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-white hover:bg-white/30 transition-all duration-300 border border-white/20 hover:border-white/30"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span className="text-sm font-medium">Add Website</span>
+                </button>
+              )}
+              
+              <div className="text-right">
+                <div className="text-3xl font-bold text-white" style={{ textRendering: 'optimizeLegibility' }}>{finalCompletedSteps}/2</div>
+                <div className="text-blue-100 text-xs" style={{ textRendering: 'optimizeLegibility' }}>Steps Completed</div>
+              </div>
+            </div>
           </div>
           
           {/* Clean Progress Bar */}
@@ -667,6 +689,13 @@ const UserOnboarding: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Add Website Modal */}
+      <AddWebsiteModal
+        isOpen={showAddWebsiteModal}
+        onClose={() => setShowAddWebsiteModal(false)}
+        onWebsiteAdded={handleWebsiteAdded}
+      />
     </div>
   );
 };
