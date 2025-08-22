@@ -7339,12 +7339,22 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
         }
         async function main() {
             console.log('Script Loaded - DOM Ready');
-`,generateMailScript=(t0,e0)=>{const a0=getFilterScript(t0.filters);return`(function () {
-        ${a0&&a0.trim()!==""?a0:""}
+`,generateMailScript=(t0,e0)=>{const a0=getFilterScript(t0.filters),n0=a0&&a0.trim()!=="";return`(function () {
+        console.log('📧 Email Campaign Script Loaded - Campaign ID: ${t0._id}');
+        console.log('👤 User ID: ${e0==null?void 0:e0._id}');
+        console.log('🔍 Campaign Details:', {
+            name: '${t0.name}',
+            category: '${t0.category}',
+            subCategory: '${t0.subCategory}',
+            isActive: ${t0.isActive}
+        });
+        
+        ${n0?a0:""}
 
-        const sendMail = () => {
-            console.log('[Mail Script] Starting sendMail');
-
+        const main = () => {
+            console.log('🚀 Email Campaign Script Executing - Main function called!');
+            console.log('🚀 Email Campaign Script Executing...');
+            
             function getCookie(name) {
                 const nameEQ = name + '=';
                 const ca = document.cookie.split(';');
@@ -7355,47 +7365,111 @@ This email was sent in test mode and will not actually be delivered.`}),Vt.succe
                 }
                 return null;
             }
-
-            const email = getCookie('email');
-            console.log('[Mail Script] Email from cookie:', email);
-
-            if (!email) {
-                console.log('[Mail Script] No email found in cookies. Aborting fetch.');
-                return;
-            }
-
-            if (!"${t0._id}" || !"${e0==null?void 0:e0._id}") {
-                console.log('[Mail Script] Template ID ${t0._id} or User ID ${e0==null?void 0:e0._id} is missing.');
-                return;
-            }
-
-            fetch('https://urlptapi.technians.in/api/script/send-mail', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email: email,
-                    templateId: "${t0._id}",
-                    userId: "${e0==null?void 0:e0._id}"
-                }),
-            })
-            .then(response => {
-                console.log('[Mail Script] Response status:', response.status);
-                return response.json();
-            })
-            .then(data => {
-                console.log('[Mail Script] Success:', data);
-            })
-            .catch((error) => {
-                console.error('[Mail Script] Fetch error:', error);
+            
+            // Function to send email
+            const sendEmail = (emailAddress) => {
+                console.log('✅ Email address found! Preparing to send email...');
+                console.log('📤 Sending Email Request:', {
+                    to: emailAddress.substring(0, 3) + '***' + emailAddress.substring(emailAddress.indexOf('@')),
+                    templateId: '${t0._id}',
+                    userId: '${e0==null?void 0:e0._id}',
+                    campaignName: '${t0.name}'
+                });
+                
+                fetch('https://urlptapi.technians.in/api/script/send-mail', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        email: emailAddress, 
+                        templateId: "${t0._id}", 
+                        userId: "${e0==null?void 0:e0._id}" 
+                    }),
+                })
+                .then(response => {
+                    console.log('📡 Email API Response Status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('✅ Email Sent Successfully:', {
+                        success: data.success,
+                        message: data.message,
+                        campaignId: '${t0._id}',
+                        timestamp: new Date().toISOString()
+                    });
+                })
+                .catch((error) => {
+                    console.error('❌ Email Send Failed:', {
+                        error: error.message,
+                        campaignId: '${t0._id}',
+                        timestamp: new Date().toISOString()
+                    });
+                });
+            };
+            
+            // Check for email address in cookies immediately
+            const emailAddress = getCookie('email');
+            console.log('📧 Email Address Check:', {
+                found: !!emailAddress,
+                value: emailAddress ? emailAddress.substring(0, 3) + '***' + emailAddress.substring(emailAddress.indexOf('@')) : null,
+                cookieName: 'email'
             });
+            
+            // Check all cookies for debugging
+            console.log('🍪 All Cookies:', document.cookie);
+            
+            if (emailAddress) {
+                // Email address found immediately - send email
+                sendEmail(emailAddress);
+            } else {
+                console.log('⏳ No email address found immediately - setting up form submission listener...');
+                
+                // Listen for form submissions to catch when email address gets saved
+                const checkForEmailAndSendEmail = () => {
+                    const emailInCookie = getCookie('email');
+                    if (emailInCookie) {
+                        console.log('🎉 Email address detected after form submission!');
+                        sendEmail(emailInCookie);
+                        return true; // Stop checking
+                    }
+                    return false; // Continue checking
+                };
+                
+                // Check every 2 seconds for 30 seconds (15 attempts)
+                let attempts = 0;
+                const maxAttempts = 15;
+                const checkInterval = setInterval(() => {
+                    attempts++;
+                    console.log(\`🔍 Checking for email address (attempt \${attempts}/\${maxAttempts})...\`);
+                    
+                    if (checkForEmailAndSendEmail()) {
+                        console.log('✅ Email address found and email sent!');
+                        clearInterval(checkInterval);
+                    } else if (attempts >= maxAttempts) {
+                        console.log('⏰ Timeout: No email address found after 30 seconds');
+                        clearInterval(checkInterval);
+                    }
+                }, 2000);
+                
+                // Also listen for form submission events
+                document.addEventListener('submit', (event) => {
+                    console.log('📝 Form submission detected - checking for email address...');
+                    setTimeout(() => {
+                        if (checkForEmailAndSendEmail()) {
+                            clearInterval(checkInterval);
+                        }
+                    }, 1000); // Wait 1 second after form submission
+                });
+            }
         };
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', sendMail);
+            console.log('⏳ DOM Loading - Waiting for DOMContentLoaded...');
+            document.addEventListener('DOMContentLoaded', main);
         } else {
-            sendMail();
+            console.log('⚡ DOM Ready - Executing immediately...');
+            main();
         }
     })();`},generateSMSScript=(t0,e0)=>{const a0=getFilterScript(t0.filters),n0=a0&&a0.trim()!=="";return`(function () {
         console.log('📱 SMS Campaign Script Loaded - Campaign ID: ${t0._id}');
