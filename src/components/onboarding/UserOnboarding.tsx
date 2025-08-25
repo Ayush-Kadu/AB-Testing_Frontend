@@ -76,15 +76,28 @@ const UserOnboarding: React.FC = () => {
     }
   };
 
+  // Get all active websites for display
+  const activeWebsites = user?.websites?.filter((w: any) => w.isActive) || [];
+  
+  const getWebsiteDescription = () => {
+    if (activeWebsites.length === 0) {
+      return 'Add your website to start tracking';
+    } else if (activeWebsites.length === 1) {
+      return `Your website: ${activeWebsites[0].website} (Click to add more websites)`;
+    } else {
+      return `${activeWebsites.length} websites added (Click to add more websites)`;
+    }
+  };
+
   const steps: OnboardingStep[] = [
     {
       id: 1,
       title: 'Add Website & Let\'s Start Tracking',
-      description: hasPrimaryWebsite ? `Your website: ${user?.websites?.find((w: any) => w.isPrimary)?.website}` : 'Add your website to start tracking',
+      description: getWebsiteDescription(),
       icon: <Globe className="w-5 h-5" />,
       status: hasPrimaryWebsite ? 'completed' : 'current',
       action: () => setShowAddWebsiteModal(true),
-      actionText: 'Add Website',
+      actionText: hasPrimaryWebsite ? 'Add More Websites' : 'Add Website',
       actionIcon: <Plus className="w-4 h-4" />
     },
     {
@@ -612,6 +625,31 @@ const UserOnboarding: React.FC = () => {
                          {step.description}
                        </p>
                        
+                       {/* Website List for Step 1 when multiple websites exist */}
+                       {step.id === 1 && activeWebsites.length > 1 && (
+                         <div className="mt-3 space-y-1">
+                           {activeWebsites.map((website: any, index: number) => (
+                             <div key={index} className="flex items-center gap-2 text-xs">
+                               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                               <span className={`${
+                                 step.status === 'completed'
+                                   ? 'text-green-700'
+                                   : step.status === 'current'
+                                   ? 'text-blue-700'
+                                   : 'text-gray-600'
+                               }`}>
+                                 {website.website}
+                                 {website.isPrimary && (
+                                   <span className="ml-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
+                                     Primary
+                                   </span>
+                                 )}
+                               </span>
+                             </div>
+                           ))}
+                         </div>
+                       )}
+                       
                                                {/* Script Section for Step 2 */}
                         {step.id === 2 && step.status === 'current' && (
                           <div className="mt-4">
@@ -640,8 +678,8 @@ const UserOnboarding: React.FC = () => {
                           </div>
                         )}
                        
-                                               {/* Compact Action Button - Only show if not step 2 */}
-                        {step.status === 'current' && step.actionText && step.id !== 2 && (
+                                               {/* Action Button - Show for step 1 (Add Website) regardless of status, and for other current steps */}
+                        {((step.id === 1 && step.actionText) || (step.status === 'current' && step.actionText && step.id !== 2)) && (
                           <button
                             onClick={() => handleStepAction(step)}
                             disabled={isUpdatingOnboarding}

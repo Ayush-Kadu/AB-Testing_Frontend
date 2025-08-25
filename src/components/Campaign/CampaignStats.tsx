@@ -40,6 +40,8 @@ interface EmailActivity {
   status: 'sent' | 'failed';
   sentAt: string;
   subject: string;
+  visitorId?: string;
+  visitId?: string;
 }
 
 const CampaignInsights: React.FC = () => {
@@ -405,12 +407,12 @@ const CampaignInsights: React.FC = () => {
         description: 'Unique phone numbers reached'
       },
       {
-        id: 'success-rate',
-        title: 'Success Rate',
+        id: 'conversion',
+        title: 'Conversion',
         value: `${Math.round(stats.successRate || 0)}%`,
         icon: <TrendingUp className="w-6 h-6" />,
         color: 'bg-orange-500',
-        description: 'Percentage of successful deliveries'
+        description: 'Conversion rate from successful deliveries'
       }
     ];
 
@@ -430,7 +432,7 @@ const CampaignInsights: React.FC = () => {
                   navigate(`/campaign/${id}/activity/sms-failed`);
                 } else if (insight.id === 'unique-recipients') {
                   navigate(`/campaign/${id}/activity/sms-recipients`);
-                } else if (insight.id === 'success-rate') {
+                } else if (insight.id === 'conversion') {
                   navigate(`/campaign/${id}/activity/sms-analytics`);
                 }
               }}
@@ -443,7 +445,7 @@ const CampaignInsights: React.FC = () => {
                   <div className="text-2xl font-bold text-gray-900">
                     {insight.value}
                   </div>
-                  {insight.percentage && insight.id !== 'success-rate' && (
+                  {insight.percentage && insight.id !== 'conversion' && (
                     <div className="text-sm text-gray-500">
                       {insight.percentage}% of total
                     </div>
@@ -456,7 +458,7 @@ const CampaignInsights: React.FC = () => {
                 <p className="text-sm text-gray-600">{insight.description}</p>
               </div>
 
-              {insight.percentage && insight.id !== 'success-rate' && (
+              {insight.percentage && insight.id !== 'conversion' && (
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
                     className={`h-2 rounded-full ${insight.color}`}
@@ -480,7 +482,7 @@ const CampaignInsights: React.FC = () => {
               <div className="text-2xl font-bold text-green-600">
                 {Math.round(stats.successRate || 0)}%
               </div>
-              <div className="text-sm text-gray-600">Success Rate</div>
+              <div className="text-sm text-gray-600">Conversion</div>
             </div>
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <div className="text-2xl font-bold text-purple-600">
@@ -511,9 +513,9 @@ const CampaignInsights: React.FC = () => {
                  <tbody className="bg-white divide-y divide-gray-200">
                    {activities.map((activity: SMSActivity) => (
                      <tr key={activity._id}>
-                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                         {activity.to.substring(0, 4)}***{activity.to.substring(-4)}
-                       </td>
+                                               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {activity.to}
+                        </td>
                        <td className="px-6 py-4 whitespace-nowrap">
                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                            activity.status === 'sent' 
@@ -612,12 +614,12 @@ const CampaignInsights: React.FC = () => {
         description: 'Unique email addresses reached'
       },
       {
-        id: 'success-rate',
-        title: 'Success Rate',
+        id: 'conversion',
+        title: 'Conversion',
         value: `${Math.round(stats.successRate || 0)}%`,
         icon: <TrendingUp className="w-6 h-6" />,
         color: 'bg-orange-500',
-        description: 'Percentage of successful deliveries'
+        description: 'Conversion rate from successful deliveries'
       }
     ];
 
@@ -637,7 +639,7 @@ const CampaignInsights: React.FC = () => {
                   navigate(`/campaign/${id}/activity/email-failed`);
                 } else if (insight.id === 'unique-recipients') {
                   navigate(`/campaign/${id}/activity/email-recipients`);
-                } else if (insight.id === 'success-rate') {
+                } else if (insight.id === 'conversion') {
                   navigate(`/campaign/${id}/activity/email-analytics`);
                 }
               }}
@@ -650,7 +652,7 @@ const CampaignInsights: React.FC = () => {
                   <div className="text-2xl font-bold text-gray-900">
                     {insight.value}
                   </div>
-                  {insight.percentage && insight.id !== 'success-rate' && (
+                  {insight.percentage && insight.id !== 'conversion' && (
                     <div className="text-sm text-gray-500">
                       {insight.percentage}% of total
                     </div>
@@ -663,7 +665,7 @@ const CampaignInsights: React.FC = () => {
                 <p className="text-sm text-gray-600">{insight.description}</p>
               </div>
 
-              {insight.percentage && insight.id !== 'success-rate' && (
+              {insight.percentage && insight.id !== 'conversion' && (
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
                     className={`h-2 rounded-full ${insight.color}`}
@@ -687,7 +689,7 @@ const CampaignInsights: React.FC = () => {
               <div className="text-2xl font-bold text-green-600">
                 {Math.round(stats.successRate || 0)}%
               </div>
-              <div className="text-sm text-gray-600">Success Rate</div>
+              <div className="text-sm text-gray-600">Conversion</div>
             </div>
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <div className="text-2xl font-bold text-purple-600">
@@ -704,32 +706,40 @@ const CampaignInsights: React.FC = () => {
              <h2 className="text-xl font-bold text-gray-900 mb-4">Recent Email Activities</h2>
              <div className="overflow-x-auto">
                <table className="min-w-full divide-y divide-gray-200">
-                 <thead className="bg-gray-50">
-                   <tr>
-                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email Address</th>
-                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sent At</th>
-                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                   </tr>
-                 </thead>
+                                   <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email Address</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor ID</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visit ID</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sent At</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                    </tr>
+                  </thead>
                  <tbody className="bg-white divide-y divide-gray-200">
                    {activities.map((activity: EmailActivity) => (
                      <tr key={activity._id}>
                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                         {activity.to.substring(0, 3)}***@{activity.to.split('@')[1]}
+                         {activity.to}
                        </td>
-                       <td className="px-6 py-4 whitespace-nowrap">
-                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                           activity.status === 'sent' 
-                             ? 'bg-green-100 text-green-800' 
-                             : 'bg-red-100 text-red-800'
-                         }`}>
-                           {activity.status}
-                         </span>
-                       </td>
-                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                         {new Date(activity.sentAt).toLocaleString()}
-                       </td>
+                                               <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            activity.status === 'sent' 
+                              ? 'bg-green-100 text-green-800' 
+                              : 'bg-red-100 text-red-800'
+                          }`}>
+                            {activity.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {activity.visitorId || 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {activity.visitId || 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {new Date(activity.sentAt).toLocaleString()}
+                        </td>
                        <td className="px-6 py-4 text-sm text-gray-500">
                          {activity.subject.substring(0, 50)}...
                        </td>
