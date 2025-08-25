@@ -21,6 +21,8 @@ import { useLocation } from 'react-router-dom';
 import { useTheme } from "../../context/ThemeContext";
 import VisitorTableUnique from "./VisitorTableUnique";
 import { toast } from "react-hot-toast";
+import MonthFilter from "../common/MonthFilter";
+import DateRangeFilter from "../common/DateRangeFilter";
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -176,7 +178,10 @@ const VisitorsTable = () => {
     const [loading, setLoading] = useState(false);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
-
+    const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
+    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+    const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+    const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -185,11 +190,9 @@ const VisitorsTable = () => {
         return () => clearTimeout(timer);
     }, [tempSearch]);
 
-
     useEffect(() => {
         fetchVisitorData();
-    }, [searchQuery, page, rowsPerPage]);
-
+    }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear, customStartDate, customEndDate]);
 
     interface VisitorApiResponse {
         data: VisitorData[];
@@ -199,13 +202,24 @@ const VisitorsTable = () => {
     const fetchVisitorData = async () => {
         setLoading(true);
         try {
-            const response: VisitorApiResponse = await apiCall.get("v2/visitors/getvisitor", {
-                params: {
-                    page,
-                    limit: rowsPerPage,
-                    ...searchQuery
-                }
-            });
+            const params: any = {
+                page,
+                limit: rowsPerPage,
+                ...searchQuery
+            };
+
+            // Add date filtering parameters
+            if (customStartDate && customEndDate) {
+                // Custom date range takes priority
+                params.startDate = customStartDate.toISOString().split('T')[0];
+                params.endDate = customEndDate.toISOString().split('T')[0];
+            } else {
+                // Fallback to month filtering
+                params.month = selectedMonth;
+                params.year = selectedYear;
+            }
+
+            const response: VisitorApiResponse = await apiCall.get("v2/visitors/getvisitor", { params });
 
             setVisitorData(response.data);
             setTotalRecords(response.total || 0);
@@ -215,6 +229,20 @@ const VisitorsTable = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleMonthChange = (month: number, year: number) => {
+        setSelectedMonth(month);
+        setSelectedYear(year);
+        setCustomStartDate(null);
+        setCustomEndDate(null);
+        setPage(0);
+    };
+
+    const handleDateRangeChange = (startDate: Date | null, endDate: Date | null) => {
+        setCustomStartDate(startDate);
+        setCustomEndDate(endDate);
+        setPage(0);
     };
 
     function formatISTDate(dateString: string): string {
@@ -258,21 +286,47 @@ const VisitorsTable = () => {
     const { theme } = useTheme();
     const [uniqueVisitors, setUniqueVisitors] = useState<boolean>(false);
 
+    const getFilterDisplayText = () => {
+        if (customStartDate && customEndDate) {
+            return `${customStartDate.toLocaleDateString()} - ${customEndDate.toLocaleDateString()}`;
+        } else {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            return `${monthNames[selectedMonth - 1]} ${selectedYear}`;
+        }
+    };
+
     return (
 
 
         <>
-            <div className="flex justify-end mb-4">
-                <button
-                    onClick={() => setUniqueVisitors(prev => !prev)}
-                    className={`px-5 py-2 rounded-full text-sm font-medium shadow transition-colors duration-300
-                            ${!uniqueVisitors
-                            ? 'bg-green-600 text-white hover:bg-green-700'
-                            : 'bg-blue-600 text-white hover:bg-blue-700'}
-    `}
-                >
-                    {!uniqueVisitors ? "Total visit" : "Visitor View"} {uniqueVisitors}
-                </button>
+            <div className="flex flex-col space-y-4 mb-4">
+                <div className="flex justify-between items-center">
+                    <div className="flex items-center space-x-4">
+                        <MonthFilter 
+                            onMonthChange={handleMonthChange}
+                            className="flex-1"
+                        />
+                        <span className="text-gray-500 dark:text-gray-400">or</span>
+                        <DateRangeFilter 
+                            onDateRangeChange={handleDateRangeChange}
+                            className="flex-1"
+                        />
+                    </div>
+                    <button
+                        onClick={() => setUniqueVisitors(prev => !prev)}
+                        className={`px-5 py-2 rounded-full text-sm font-medium shadow transition-colors duration-300
+                                ${!uniqueVisitors
+                                ? 'bg-green-600 text-white hover:bg-green-700'
+                                : 'bg-blue-600 text-white hover:bg-blue-700'}
+        `}
+                    >
+                        {!uniqueVisitors ? "Total visit" : "Visitor View"} {uniqueVisitors}
+                    </button>
+                </div>
+                
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                    Showing visitors for: <span className="font-medium">{getFilterDisplayText()}</span>
+                </div>
             </div>
 
             {!uniqueVisitors ? (
@@ -357,6 +411,7 @@ const VisitorsTable = () => {
                                             {visitorData.length > 0 ? (
                                                 visitorData.map((row, index) => (
 
+
                                                     <TableRow hover key={index}>
 
 
@@ -423,7 +478,7 @@ const VisitorsTable = () => {
                                                         color: theme === "dark" ? "#fff" : "#000",
                                                         backgroundColor: theme === "dark" ? "#101828" : "#fff",
                                                     }}>
-                                                        No visitor data found
+                                                        No visitor data found for {getFilterDisplayText()}
                                                     </TableCell>
                                                 </TableRow>
                                             )}

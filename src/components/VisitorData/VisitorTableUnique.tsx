@@ -20,6 +20,8 @@ import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
 import { useTheme } from "../../context/ThemeContext";
+import MonthFilter from "../common/MonthFilter";
+import DateRangeFilter from "../common/DateRangeFilter";
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -174,6 +176,10 @@ const VisitorsTable = () => {
     const [loading, setLoading] = useState(false);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
+    const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
+    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+    const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+    const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
 
     const [openModal, setOpenModal] = useState(false);
     const [selectedVisitorData, setSelectedVisitorData] = useState<VisitorData[]>([]);
@@ -189,19 +195,30 @@ const VisitorsTable = () => {
 
     useEffect(() => {
         fetchVisitorData();
-    }, [searchQuery, page, rowsPerPage]);
+    }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear, customStartDate, customEndDate]);
 
     const fetchVisitorData = async () => {
         setLoading(true);
         try {
+            const params: any = {
+                page: 0,
+                limit: 100000,  // large number to get all visits (may not be efficient for very big data)
+                ...searchQuery
+            };
+
+            // Add date filtering parameters
+            if (customStartDate && customEndDate) {
+                // Custom date range takes priority
+                params.startDate = customStartDate.toISOString().split('T')[0];
+                params.endDate = customEndDate.toISOString().split('T')[0];
+            } else {
+                // Fallback to month filtering
+                params.month = selectedMonth;
+                params.year = selectedYear;
+            }
+
             // Step 1: Fetch full data only to get total unique visitor count
-            const fullResponse = await apiCall.get("v2/visitors/getvisitor", {
-                params: {
-                    page: 0,
-                    limit: 100000,  // large number to get all visits (may not be efficient for very big data)
-                    ...searchQuery
-                }
-            });
+            const fullResponse = await apiCall.get("v2/visitors/getvisitor", { params });
             const fullData = fullResponse.data || [];
 
             // Group by visitorId to get unique visitors count
@@ -273,8 +290,48 @@ const VisitorsTable = () => {
     };
     const { theme } = useTheme();
 
+    const handleMonthChange = (month: number, year: number) => {
+        setSelectedMonth(month);
+        setSelectedYear(year);
+        setCustomStartDate(null);
+        setCustomEndDate(null);
+        setPage(0); // Reset to first page when month changes
+    };
+
+    const handleDateRangeChange = (startDate: Date | null, endDate: Date | null) => {
+        setCustomStartDate(startDate);
+        setCustomEndDate(endDate);
+        setPage(0);
+    };
+
+    const getFilterDisplayText = () => {
+        if (customStartDate && customEndDate) {
+            return `${customStartDate.toLocaleDateString()} - ${customEndDate.toLocaleDateString()}`;
+        } else {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            return `${monthNames[selectedMonth - 1]} ${selectedYear}`;
+        }
+    };
+
     return (
         <>
+            <div className="flex flex-col space-y-4 mb-4">
+                <div className="flex items-center space-x-4">
+                    <MonthFilter 
+                        onMonthChange={handleMonthChange}
+                        className="flex-1"
+                    />
+                    <span className="text-gray-500 dark:text-gray-400">or</span>
+                    <DateRangeFilter 
+                        onDateRangeChange={handleDateRangeChange}
+                        className="flex-1"
+                    />
+                </div>
+                
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                    Showing visitors for: <span className="font-medium">{getFilterDisplayText()}</span>
+                </div>
+            </div>
             <Paper sx={{
                 width: "100%", overflow: "hidden", padding: 2,
                 backgroundColor: theme === "dark" ? "#101828" : "#fff",
@@ -425,7 +482,7 @@ const VisitorsTable = () => {
                                                 color: theme === "dark" ? "#fff" : "#000",
                                                 backgroundColor: theme === "dark" ? "#101828" : "#fff",
                                             }}>
-                                                No visitor data found
+                                                No visitor data found for {getFilterDisplayText()}
                                             </TableCell>
                                         </TableRow>
                                     )}
