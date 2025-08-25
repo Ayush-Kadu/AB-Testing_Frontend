@@ -14,6 +14,9 @@ import {
     CircularProgress,
     Tooltip,
 } from "@mui/material";
+import { FaWpforms, FaGoogle, FaClock } from "react-icons/fa";
+import { MdMenuBook } from "react-icons/md";
+
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { useSelector } from "react-redux";
@@ -56,7 +59,53 @@ const LoginHistoryTable = () => {
         method: "",
         location: "",
     };
-
+    const getMethodIcon = (method: string) => {
+  const size = '30px'; // consistent size for all icons
+  switch (method?.toLowerCase()) {
+    case "form":
+      return (
+        <FaWpforms
+          style={{
+            marginRight: 6,
+            fontSize: size,
+            color: '#34A853' // Green for Form
+          }}
+        />
+      );
+    case "google":
+      return (
+        <FaGoogle
+          style={{
+            marginRight: 6,
+            fontSize: size,
+            color: '#4285F4' // Blue for Google
+          }}
+        />
+      );
+    case "manual":
+      return (
+        <MdMenuBook
+          style={{
+            marginRight: 6,
+            fontSize: size,
+            color: '#FB8C00' // Orange for Manual
+          }}
+        />
+      );
+    case "timeout":
+      return (
+        <FaClock
+          style={{
+            marginRight: 6,
+            fontSize: size,
+            color: '#EA4335' // Red for Timeout
+          }}
+        />
+      );
+    default:
+      return null;
+  }
+};
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const user = useSelector((state: RootState) => state.user.user);
@@ -395,7 +444,18 @@ const LoginHistoryTable = () => {
                                             <TableCell>{row.userId.firstName} {row.userId.lastName}</TableCell>
                                             <TableCell>{row.userId.email}</TableCell>
                                             <TableCell>{row.authType || "N/A"}</TableCell>
-                                            <TableCell>{row.method || "N/A"}</TableCell>
+                                            <TableCell
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    fontWeight: "bold",
+                                                    lineHeight: 6,
+                                                }}
+                                            >
+                                                {getMethodIcon(row.method)}
+                                                <span>{row.method || "N/A"}</span>
+                                            </TableCell>
+
                                             <TableCell>{row.ip}</TableCell>
                                             <TableCell>
                                                 {(() => {
@@ -404,21 +464,21 @@ const LoginHistoryTable = () => {
                                                     const state = row.state || "N/A";
                                                     const country = row.country || "N/A";
                                                     const postal = row.postal || "N/A";
-                                                    
+
                                                     // Filter out timezone-like data (Asia/Kolkata)
                                                     const isTimezone = (str: string) => {
                                                         return str.includes('/') || str.includes('Asia/') || str.includes('UTC');
                                                     };
-                                                    
+
                                                     const cleanCity = isTimezone(city) ? "N/A" : city;
                                                     const cleanState = isTimezone(state) ? "N/A" : state;
                                                     const cleanCountry = isTimezone(country) ? "N/A" : country;
                                                     const cleanPostal = isTimezone(postal) ? "N/A" : postal;
-                                                    
+
                                                     // Create location string
                                                     const locationParts = [cleanCity, cleanState, cleanPostal, cleanCountry].filter(part => part !== "N/A");
                                                     const locationString = locationParts.length > 0 ? locationParts.join(", ") : "Location unavailable";
-                                                    
+
                                                     console.log('🔍 Login History Location Debug:', {
                                                         original: { city, state, country, postal },
                                                         cleaned: { cleanCity, cleanState, cleanCountry, cleanPostal },
@@ -430,7 +490,7 @@ const LoginHistoryTable = () => {
                                                             postal: isTimezone(postal)
                                                         }
                                                     });
-                                                    
+
                                                     return locationString;
                                                 })()}
                                             </TableCell>
