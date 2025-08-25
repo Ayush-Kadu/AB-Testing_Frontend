@@ -1,13 +1,36 @@
-import { useMemo, useEffect, useCallback } from 'react';
-import { createEditor, Transforms, Editor, Element as SlateElement, BaseEditor } from 'slate';
-import { Slate, Editable, withReact, ReactEditor, useSlate } from 'slate-react';
-import { css } from '@emotion/css';
-import isEqual from 'lodash/isEqual';
 import {
-  FaBold, FaItalic, FaUnderline, FaStrikethrough, FaCode,
-  FaHeading, FaQuoteLeft, FaListOl, FaListUl,
-  FaAlignLeft, FaAlignCenter, FaAlignRight
-} from 'react-icons/fa';
+  useMemo,
+  useEffect,
+  useCallback,
+  useState,
+  forwardRef,
+  useImperativeHandle
+} from "react";
+import {
+  createEditor,
+  Transforms,
+  Editor,
+  Element as SlateElement,
+  BaseEditor
+} from "slate";
+import { Slate, Editable, withReact, ReactEditor, useSlate } from "slate-react";
+import { css } from "@emotion/css";
+import isEqual from "lodash/isEqual";
+
+import {
+  FaBold,
+  FaItalic,
+  FaUnderline,
+  FaStrikethrough,
+  FaCode,
+  FaHeading,
+  FaQuoteLeft,
+  FaListOl,
+  FaListUl,
+  FaAlignLeft,
+  FaAlignCenter,
+  FaAlignRight
+} from "react-icons/fa";
 
 type CustomElement = {
   type: string;
@@ -24,7 +47,7 @@ type CustomText = {
   code?: boolean;
 };
 
-declare module 'slate' {
+declare module "slate" {
   interface CustomTypes {
     Editor: BaseEditor & ReactEditor;
     Element: CustomElement;
@@ -32,9 +55,15 @@ declare module 'slate' {
   }
 }
 
-const SlateEditor = ({ initialValue, onChange, editorConfig }: { initialValue: any; onChange: (value: any) => void; editorConfig?: any }) => {
-  const editor = useMemo(() => withReact(createEditor()), []);
+interface SlateEditorProps {
+  initialValue: any;
+  editorConfig?: any;
+}
 
+const SlateEditor = forwardRef((props: SlateEditorProps, ref) => {
+  const { initialValue, editorConfig } = props;
+  const editor = useMemo(() => withReact(createEditor()), []);
+  const [value, setValue] = useState(initialValue);
 
   useEffect(() => {
     const currentContent = JSON.stringify(editor.children);
@@ -44,22 +73,38 @@ const SlateEditor = ({ initialValue, onChange, editorConfig }: { initialValue: a
       editor.children = initialValue;
       Transforms.select(editor, Editor.start(editor, []));
     }
-  }, [editor]);
+  }, [editor, initialValue]);
 
   const renderElement = useCallback((props: any) => <Element {...props} />, []);
   const renderLeaf = useCallback((props: any) => <Leaf {...props} />, []);
 
+  // ✅ Expose methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    getValue: () => value,
+    setValue: (newVal: any) => {
+      setValue(newVal);
+      editor.children = newVal;
+      Transforms.select(editor, Editor.start(editor, []));
+    },
+    clear: () => {
+      const emptyValue = [{ type: "paragraph", children: [{ text: "" }] }];
+      setValue(emptyValue);
+      editor.children = emptyValue;
+      Transforms.select(editor, Editor.start(editor, []));
+    }
+  }));
+
   return (
     <Slate
       editor={editor}
-      initialValue={initialValue}
-      onChange={value => {
-        if (!isEqual(value, initialValue)) {
-          onChange(value);
+      initialValue={value}
+      onChange={(val) => {
+        if (!isEqual(val, value)) {
+          setValue(val);
         }
       }}
     >
-      {editorConfig?.showToolBar && (<Toolbar />)}
+      {editorConfig?.showToolBar && <Toolbar />}
       <Editable
         renderElement={renderElement}
         renderLeaf={renderLeaf}
@@ -70,7 +115,7 @@ const SlateEditor = ({ initialValue, onChange, editorConfig }: { initialValue: a
       />
     </Slate>
   );
-};
+});
 
 const Toolbar = () => {
   return (

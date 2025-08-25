@@ -1,4 +1,4 @@
-import React, { ForwardedRef, forwardRef, useEffect, useImperativeHandle, useState } from 'react';
+import React, { ForwardedRef, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import SlateEditor from '../../form/input/SlateEditor';
 import { useSelector } from 'react-redux';
 import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
@@ -31,7 +31,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const { template } = props;
     const user = useSelector((state: RootState) => state.user.user);
 
-    const [subject, setSubject] = useState(template?.templateId?.subject || '');
+    const [subject, setSubject] = useState(template?.templateId?.subject || '' || template?.subject);
     const [appName, setAppName] = useState(template?.appName || 'Your App');
 
     const [body, setBody] = useState([
@@ -68,18 +68,18 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
         console.log('📱 EmailCampaign - Template received:', template);
         console.log('📱 EmailCampaign - Template elements:', template?.templateId?.elements);
         console.log('📱 EmailCampaign - Template direct elements:', template?.elements);
-        
+
         if (template?._id) {
             setStatus(template?.status);
         }
-        
+
         // Handle elements for both Email and SMS campaigns
         const elements = template?.templateId?.elements || template?.elements;
         console.log('📱 EmailCampaign - Final elements to use:', elements);
-        
+
         if (elements && elements.length > 0) {
             console.log('📱 EmailCampaign - Setting body with elements:', elements);
-            
+
             const previewText = elements
                 .map((el: any) => el.children.map((c: any) => c.text).join(" "))
                 .join(" ")
@@ -113,7 +113,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
         } else {
             console.log('📱 EmailCampaign - No elements found, keeping default body');
         }
-        
+
         if (template?.subCategory === 'SMS') {
             setEditorConfig((prev: any) => ({
                 ...prev,
@@ -122,10 +122,14 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             }));
         }
     }, [template, appName]);
+    const editorRef = useRef<any>(null);
 
-    const handleBodyChange = (newValue: any) => {
-        setBody(newValue);
-    };
+    // const handleBodyChange = (_value: any) => {
+    //     // If the editor becomes empty, reset to one empty paragraph
+    //     const currentValue = editorRef.current?.getValue();
+    //     console.log('Editor Value:', currentValue);
+    //     setBody(currentValue);
+    // };
 
     // Force re-render of SlateEditor when body changes
     useEffect(() => {
@@ -176,13 +180,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
         return {
             getData: () => ({
-                elements: body,
+                elements: editorRef.current?.getValue() || [], // ✅ Fetch latest editor value here
                 status: status,
                 subject: subject,
                 appName: appName,
                 popUpContent,
-
-
             }),
         };
     });
@@ -196,37 +198,37 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             </div>
 
             {template?.subCategory !== 'SMS' && (
-               <div className="flex gap-4">
-  {/* Name Input */}
-  <div className="w-1/2 space-y-1">
-    <label className="block text-sm font-medium text-gray-700 mb-1">
-      Name <span className="text-red-500">*</span>
-    </label>
-    <input
-      type="text"
-      className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-      value={appName}
-      onChange={(e) => setAppName(e.target.value)}
-      placeholder="Enter name"
-    />
-    {errors.appName && <p className="text-red-500 text-sm mt-1">{errors.appName}</p>}
-  </div>
+                <div className="flex gap-4">
+                    {/* Name Input */}
+                    <div className="w-1/2 space-y-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            value={appName}
+                            onChange={(e) => setAppName(e.target.value)}
+                            placeholder="Enter name"
+                        />
+                        {errors.appName && <p className="text-red-500 text-sm mt-1">{errors.appName}</p>}
+                    </div>
 
-  {/* Subject Input */}
-  <div className="w-1/2 space-y-1">
-    <label className="block text-sm font-medium text-gray-700 mb-1">
-      Subject <span className="text-red-500">*</span>
-    </label>
-    <input
-      type="text"
-      className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-      value={subject}
-      onChange={(e) => setSubject(e.target.value)}
-      placeholder="Enter email subject"
-    />
-    {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
-  </div>
-</div>
+                    {/* Subject Input */}
+                    <div className="w-1/2 space-y-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Subject <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            value={subject}
+                            onChange={(e) => setSubject(e.target.value)}
+                            placeholder="Enter email subject"
+                        />
+                        {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
+                    </div>
+                </div>
 
             )}
 
@@ -239,10 +241,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                         <SlateEditor
                             key={editorKey}
                             initialValue={body}
-                            onChange={handleBodyChange}
+                            ref={editorRef}
                             editorConfig={editorConfig}
                         />
                     </div>
+                    {/* <button onClick={handleBodyChange}>Save</button> */}
                     {errors.body && <p className="text-red-500 text-sm mt-1">{errors.body}</p>}
                 </div>
 

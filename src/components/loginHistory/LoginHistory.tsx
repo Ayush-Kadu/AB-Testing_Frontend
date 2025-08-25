@@ -15,7 +15,7 @@ import {
     Tooltip,
 } from "@mui/material";
 import { FaWpforms, FaGoogle, FaClock } from "react-icons/fa";
-import { MdMenuBook } from "react-icons/md";
+import { IoMdLogOut } from "react-icons/io";
 
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
@@ -60,52 +60,52 @@ const LoginHistoryTable = () => {
         location: "",
     };
     const getMethodIcon = (method: string) => {
-  const size = '30px'; // consistent size for all icons
-  switch (method?.toLowerCase()) {
-    case "form":
-      return (
-        <FaWpforms
-          style={{
-            marginRight: 6,
-            fontSize: size,
-            color: '#34A853' // Green for Form
-          }}
-        />
-      );
-    case "google":
-      return (
-        <FaGoogle
-          style={{
-            marginRight: 6,
-            fontSize: size,
-            color: '#4285F4' // Blue for Google
-          }}
-        />
-      );
-    case "manual":
-      return (
-        <MdMenuBook
-          style={{
-            marginRight: 6,
-            fontSize: size,
-            color: '#FB8C00' // Orange for Manual
-          }}
-        />
-      );
-    case "timeout":
-      return (
-        <FaClock
-          style={{
-            marginRight: 6,
-            fontSize: size,
-            color: '#EA4335' // Red for Timeout
-          }}
-        />
-      );
-    default:
-      return null;
-  }
-};
+        const size = '30px'; // consistent size for all icons
+        switch (method?.toLowerCase()) {
+            case "form":
+                return (
+                    <FaWpforms
+                        style={{
+                            marginRight: 6,
+                            fontSize: size,
+                            color: '#34A853' // Green for Form
+                        }}
+                    />
+                );
+            case "google":
+                return (
+                    <FaGoogle
+                        style={{
+                            marginRight: 6,
+                            fontSize: size,
+                            color: '#4285F4' // Blue for Google
+                        }}
+                    />
+                );
+            case "manual":
+                return (
+                    <IoMdLogOut
+                        style={{
+                            marginRight: 6,
+                            fontSize: size,
+                            color: '#FB8C00' // Orange for Manual
+                        }}
+                    />
+                );
+            case "timeout":
+                return (
+                    <FaClock
+                        style={{
+                            marginRight: 6,
+                            fontSize: size,
+                            color: '#EA4335' // Red for Timeout
+                        }}
+                    />
+                );
+            default:
+                return null;
+        }
+    };
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const user = useSelector((state: RootState) => state.user.user);
@@ -165,6 +165,26 @@ const LoginHistoryTable = () => {
         setTempSearch((prev) => ({ ...prev, [field]: value }));
     };
     const { theme } = useTheme();
+
+
+    const menuItems = ["All", "Login", "Logout"];
+
+    const getMenuItemStyles = (theme: string) => ({
+        color: theme === "dark" ? "#fff" : "#000",
+        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+        "&.Mui-selected": {
+            color: theme === "dark" ? "#fff" : "#000",
+            backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
+        },
+        "&.Mui-selected:hover": {
+            color: theme === "dark" ? "#fff" : "#000",
+            backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
+        },
+        "&:hover": {
+            color: theme === "dark" ? "#fff" : "#000",
+            backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
+        },
+    });
 
     return (
         <Paper sx={{
@@ -274,69 +294,11 @@ const LoginHistoryTable = () => {
                                                 backgroundColor: theme === "dark" ? "#101828" : "#fff",
                                             }}
                                         >
-                                            <MenuItem
-                                                value=""
-                                                sx={{
-                                                    color: theme === "dark" ? "#fff" : "#000",
-                                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                    '&.Mui-selected': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
-                                                    },
-                                                    '&.Mui-selected:hover': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
-                                                    },
-                                                    '&:hover': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
-                                                    },
-                                                }}
-                                            >
-                                                All
-                                            </MenuItem>
-                                            <MenuItem
-                                                value="Login"
-                                                sx={{
-                                                    color: theme === "dark" ? "#fff" : "#000",
-                                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                    '&.Mui-selected': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
-                                                    },
-                                                    '&.Mui-selected:hover': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
-                                                    },
-                                                    '&:hover': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
-                                                    },
-                                                }}
-                                            >
-                                                Login
-                                            </MenuItem>
-                                            <MenuItem
-                                                value="Logout"
-                                                sx={{
-                                                    color: theme === "dark" ? "#fff" : "#000",
-                                                    backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                    '&.Mui-selected': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
-                                                    },
-                                                    '&.Mui-selected:hover': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#222" : "#d3d3d3",
-                                                    },
-                                                    '&:hover': {
-                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                        backgroundColor: theme === "dark" ? "#222" : "#f5f5f5",
-                                                    },
-                                                }}
-                                            >
-                                                Logout
-                                            </MenuItem>
+                                            {menuItems.map((item) => (
+                                                <MenuItem key={item} value={item === "All" ? "" : item} sx={getMenuItemStyles(theme)}>
+                                                    {item}
+                                                </MenuItem>
+                                            ))}
                                         </Select>
                                     </TableCell>
                                     <TableCell sx={{
