@@ -109,9 +109,9 @@ const Websites = () => {
             setIsPrimary(false);
             setIsActive(false);
             setNewWebsiteError("");
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error adding website:", error);
-            setNewWebsiteError("Failed to add website");
+            setNewWebsiteError(error?.response?.data?.message || "Failed to add website");
         }
     };
     ;

@@ -19,21 +19,25 @@ import { useTheme } from "../../context/ThemeContext";
 import { filter } from "lodash";
 
 interface Column {
-    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "status" | "view";
+    id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "sentCount" | "failedCount" | "conversionCount" | "status" | "view";
     label: string;
     minWidth?: number;
     align?: "right" | "center";
 }
 
 const columns: readonly Column[] = [
-    { id: "campaigndesignerName", label: "Campaign Name", minWidth: 150 },
-    { id: "category", label: "Category", minWidth: 200 },
-    { id: "subCategory", label: "Sub Category", minWidth: 200 },
-    { id: "clicks", label: "Clicks" },
-    { id: "closeClicks", label: "Close Clicks" },
-    { id: "status", label: "Status", minWidth: 100 },
+    { id: "srNum", label: "Sr. No.", minWidth: 60, align: "center" },
+    { id: "campaigndesignerName", label: "Campaign Name", minWidth: 120 },
+    { id: "category", label: "Category", minWidth: 100 },
+    { id: "subCategory", label: "Sub Category", minWidth: 100 },
+    { id: "clicks", label: "Clicks", minWidth: 70 },
+    { id: "closeClicks", label: "Close Clicks", minWidth: 90 },
+    { id: "sentCount", label: "Sent Count", minWidth: 80 },
+    { id: "failedCount", label: "Failed Count", minWidth: 80 },
+    { id: "conversionCount", label: "Conversion Count", minWidth: 100 },
+    { id: "status", label: "Status", minWidth: 80 },
     { id: "time", label: "Created Time", minWidth: 100, align: "right" },
-    { id: "view", label: "View Campaign", minWidth: 120, align: "center" },
+    { id: "view", label: "View Campaign", minWidth: 100, align: "center" },
 ];
 
 interface Campaign {
@@ -47,6 +51,9 @@ interface Campaign {
     subCategory: string;
     clicks?: number;
     closeClicks?: number;
+    sentCount?: number;
+    failedCount?: number;
+    conversionCount?: number;
 }
 
 const CampaignTable = () => {
@@ -171,10 +178,20 @@ const CampaignTable = () => {
                 params: { page: pageNumber, limit: limit, subscriptionStartDate: subscriptionStartDate }
             });
             if (response.success) {
-                // Fetch click counts for each campaign using the same method as CampaignStats
-                const campaignsWithClicks = await Promise.all(
+                // Fetch click counts and Send Action stats for each campaign
+                const campaignsWithStats = await Promise.all(
                     response.data.map(async (campaign: any) => {
+                        let campaignData = {
+                            ...campaign,
+                            clicks: 0,
+                            closeClicks: 0,
+                            sentCount: 0,
+                            failedCount: 0,
+                            conversionCount: 0
+                        };
+
                         try {
+                            // Fetch click counts for all campaigns
                             const clickResponse: any = await apiCall.get(`/campaign/campaign-stat/${campaign._id}`);
                             if (clickResponse.success && clickResponse.data.length > 0) {
                                 // Total clicks excluding the close button (✕)
@@ -186,26 +203,52 @@ const CampaignTable = () => {
                                 const closeClicks = clickResponse.data
                                     .filter((btn: any) => btn._id === '✕')
                                     .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
-                                return {
-                                    ...campaign,
+
+                                campaignData = {
+                                    ...campaignData,
                                     clicks: totalClicks,
-                                    closeClicks,
+                                    closeClicks: closeClicks,
                                 };
                             }
+
+                            // Fetch Send Action stats for SMS/Email campaigns
+                            if (campaign.category === 'Send Action') {
+                                try {
+                                    if (campaign.subCategory === 'SMS') {
+                                        const smsResponse: any = await apiCall.get(`/campaign/sms-activity-stats/${campaign._id}`);
+                                        if (smsResponse.data && smsResponse.data.stats) {
+                                            campaignData = {
+                                                ...campaignData,
+                                                sentCount: smsResponse.data.stats.successfulSent || 0,
+                                                failedCount: smsResponse.data.stats.failedSent || 0,
+                                                conversionCount: Math.round(smsResponse.data.stats.successRate || 0)
+                                            };
+                                        }
+                                    } else if (campaign.subCategory === 'Email') {
+                                        const emailResponse: any = await apiCall.get(`/campaign/email-activity-stats/${campaign._id}`);
+                                        if (emailResponse.data && emailResponse.data.stats) {
+                                            campaignData = {
+                                                ...campaignData,
+                                                sentCount: emailResponse.data.stats.successfulSent || 0,
+                                                failedCount: emailResponse.data.stats.failedSent || 0,
+                                                conversionCount: Math.round(emailResponse.data.stats.successRate || 0)
+                                            };
+                                        }
+                                    }
+                                } catch (sendActionError) {
+                                    console.error(`Error fetching Send Action stats for campaign ${campaign._id}:`, sendActionError);
+                                }
+                            }
                         } catch (error) {
-                            console.error(`Error fetching clicks for campaign ${campaign._id}:`, error);
+                            console.error(`Error fetching stats for campaign ${campaign._id}:`, error);
                         }
 
-                        return {
-                            ...campaign,
-                            clicks: campaign.clicks || 0,
-                            closeClicks: campaign.closeClicks || 0,
-                        };
+                        return campaignData;
                     })
                 );
 
-                console.log(campaignsWithClicks)
-                setCampaignData(campaignsWithClicks);
+                console.log(campaignsWithStats)
+                setCampaignData(campaignsWithStats);
                 setTotalRecords(response.totalCampaigns);
                 setTotalCampaignRecords(response.campaignSinceSubscription);
             }
@@ -334,7 +377,17 @@ const CampaignTable = () => {
         try {
             const updatedCampaigns = await Promise.all(
                 campaignData.map(async (campaign: any) => {
+                    let campaignData = {
+                        ...campaign,
+                        clicks: 0,
+                        closeClicks: 0,
+                        sentCount: 0,
+                        failedCount: 0,
+                        conversionCount: 0
+                    };
+
                     try {
+                        // Fetch click counts for all campaigns
                         const clickResponse: any = await apiCall.get(`/campaign/campaign-stat/${campaign._id}`);
                         if (clickResponse.success && clickResponse.data.length > 0) {
                             // Calculate total clicks excluding the close button (✕)
@@ -347,16 +400,46 @@ const CampaignTable = () => {
                                 .filter((btn: any) => btn._id === '✕')
                                 .reduce((sum: number, btn: any) => sum + btn.clickCount, 0);
 
-                            return {
-                                ...campaign,
+                            campaignData = {
+                                ...campaignData,
                                 clicks: totalClicks,
                                 closeClicks: closeClicks
                             };
                         }
+
+                        // Fetch Send Action stats for SMS/Email campaigns
+                        if (campaign.category === 'Send Action') {
+                            try {
+                                if (campaign.subCategory === 'SMS') {
+                                    const smsResponse: any = await apiCall.get(`/campaign/sms-activity-stats/${campaign._id}`);
+                                    if (smsResponse.data && smsResponse.data.stats) {
+                                        campaignData = {
+                                            ...campaignData,
+                                            sentCount: smsResponse.data.stats.successfulSent || 0,
+                                            failedCount: smsResponse.data.stats.failedSent || 0,
+                                            conversionCount: Math.round(smsResponse.data.stats.successRate || 0)
+                                        };
+                                    }
+                                } else if (campaign.subCategory === 'Email') {
+                                    const emailResponse: any = await apiCall.get(`/campaign/email-activity-stats/${campaign._id}`);
+                                    if (emailResponse.data && emailResponse.data.stats) {
+                                        campaignData = {
+                                            ...campaignData,
+                                            sentCount: emailResponse.data.stats.successfulSent || 0,
+                                            failedCount: emailResponse.data.stats.failedSent || 0,
+                                            conversionCount: Math.round(emailResponse.data.stats.successRate || 0)
+                                        };
+                                    }
+                                }
+                            } catch (sendActionError) {
+                                console.error(`Error fetching Send Action stats for campaign ${campaign._id}:`, sendActionError);
+                            }
+                        }
                     } catch (error) {
-                        console.error(`Error fetching clicks for campaign ${campaign._id}:`, error);
+                        console.error(`Error fetching stats for campaign ${campaign._id}:`, error);
                     }
-                    return campaign;
+
+                    return campaignData;
                 })
             );
             setCampaignData(updatedCampaigns);
@@ -1175,7 +1258,7 @@ const CampaignTable = () => {
                                 }
                             }}
                         >
-                            Refresh Clicks
+                            Refresh Stats
                         </Button>
                         <Button
                             onClick={handleCreateCampaign}
@@ -1396,11 +1479,12 @@ const CampaignTable = () => {
                                 },
                             }}
                         />
-                        <TableContainer sx={{
-                            maxHeight: 440,
-                            backgroundColor: themeStyles.bg,
-                            color: themeStyles.color,
-                        }}>
+                                                 <TableContainer sx={{
+                             maxHeight: 440,
+                             backgroundColor: themeStyles.bg,
+                             color: themeStyles.color,
+                             padding: '16px 0', // Add vertical padding
+                         }}>
                             <Table stickyHeader
                                 aria-label="campaign table"
                                 sx={{
@@ -1408,6 +1492,12 @@ const CampaignTable = () => {
                                         color: themeStyles.color,
                                         backgroundColor: themeStyles.bg,
                                         borderColor: themeStyles.border,
+                                        padding: '8px 12px', // Reduced padding
+                                        fontSize: '0.875rem', // Slightly smaller font
+                                    },
+                                    '& th': {
+                                        padding: '10px 12px', // Slightly more padding for headers
+                                        fontWeight: 'bold',
                                     },
                                 }}>
                                 <TableHead>
@@ -1434,9 +1524,12 @@ const CampaignTable = () => {
                                             }}
                                             style={{ cursor: 'pointer' }}
                                         >
+                                            <TableCell align="center">
+                                                {page * rowsPerPage + filteredData.indexOf(row) + 1}
+                                            </TableCell>
                                             <TableCell>{row.campaigndesignerName}</TableCell>
-                                            <TableCell>{row.category}</TableCell>
-                                            <TableCell>{row.subCategory}</TableCell>
+                                                                                         <TableCell><span className="font-bold">{row.category}</span></TableCell>
+                                             <TableCell><span className="font-bold">{row.subCategory}</span></TableCell>
                                             <TableCell>
                                                 <span className={`font-medium ${row.clicks > 0 ? 'text-green-600' : 'text-gray-500'
                                                     }`}>
@@ -1447,6 +1540,24 @@ const CampaignTable = () => {
                                                 <span className={`font-medium ${row.closeClicks > 0 ? 'text-red-600' : 'text-gray-500'
                                                     }`}>
                                                     {row.closeClicks || 0}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className={`font-medium ${row.sentCount > 0 ? 'text-blue-600' : 'text-gray-500'
+                                                    }`}>
+                                                    {row.sentCount || 0}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className={`font-medium ${row.failedCount > 0 ? 'text-red-600' : 'text-gray-500'
+                                                    }`}>
+                                                    {row.failedCount || 0}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className={`font-medium ${row.conversionCount > 0 ? 'text-purple-600' : 'text-gray-500'
+                                                    }`}>
+                                                    {row.conversionCount || 0}%
                                                 </span>
                                             </TableCell>
                                             <TableCell>

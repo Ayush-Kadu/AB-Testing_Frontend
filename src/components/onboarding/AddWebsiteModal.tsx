@@ -64,9 +64,11 @@ const AddWebsiteModal: React.FC<AddWebsiteModalProps> = ({ isOpen, onClose, onWe
       
       toast.success('Website added successfully!');
       onWebsiteAdded?.();
-      onClose();
+      onClose(); // Close the modal after successful addition
     } catch (error: any) {
       console.error("Error adding website:", error);
+      console.log("Error response:", error?.response);
+      console.log("Error message:", error?.response?.data?.message);
       setNewWebsiteError(error?.response?.data?.message || "Failed to add website");
     } finally {
       setIsSubmitting(false);
@@ -93,9 +95,9 @@ const AddWebsiteModal: React.FC<AddWebsiteModalProps> = ({ isOpen, onClose, onWe
               <h4 className="text-xl font-semibold text-gray-800 dark:text-white/90">
                 Add Website
               </h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Add your website to start tracking
-              </p>
+                             <p className="text-sm text-gray-500 dark:text-gray-400">
+                 Add your website to start tracking
+               </p>
             </div>
           </div>
 
@@ -159,12 +161,12 @@ const AddWebsiteModal: React.FC<AddWebsiteModalProps> = ({ isOpen, onClose, onWe
 
             {/* Action Buttons */}
             <div className="flex gap-3 pt-4">
-              <button
-                onClick={handleClose}
-                className="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-              >
-                Cancel
-              </button>
+                             <button
+                 onClick={handleClose}
+                 className="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+               >
+                 Cancel
+               </button>
               <button
                 onClick={handleAddWebsite}
                 disabled={isSubmitting || !newWebsite.trim()}

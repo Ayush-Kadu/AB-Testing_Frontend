@@ -94,7 +94,7 @@ const CampaignActivityDetail: React.FC = () => {
       endpoint: 'sms-activities'
     },
     'sms-analytics': {
-      title: 'SMS Analytics',
+      title: 'Conversion Analytics',
       icon: <TrendingUp className="w-5 h-5" />,
       color: 'text-orange-500',
       endpoint: 'sms-activities'
@@ -368,7 +368,7 @@ const CampaignActivityDetail: React.FC = () => {
                           {/* SMS Activity Data */}
                           {(type?.includes('sms-')) && (
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {activity.to ? `${activity.to.substring(0, 4)}***${activity.to.substring(-4)}` : 'N/A'}
+                              {activity.to || 'N/A'}
                             </td>
                           )}
                           {(type?.includes('sms-')) && (
@@ -403,7 +403,7 @@ const CampaignActivityDetail: React.FC = () => {
                           {/* Email Activity Data */}
                           {(type?.includes('email-') && !type?.includes('email-submissions')) && (
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {activity.to ? `${activity.to.substring(0, 3)}***@${activity.to.split('@')[1]}` : 'N/A'}
+                              {activity.to || 'N/A'}
                             </td>
                           )}
                           {(type?.includes('email-') && !type?.includes('email-submissions')) && (

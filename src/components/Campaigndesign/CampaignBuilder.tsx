@@ -58,7 +58,8 @@ const CampaignBuilder: React.FC = () => {
                 hasContent: true,
                 content: data?.content,
                 styles: data?.styles,
-                imageUrl: data?.imageUrl
+                imageUrl: data?.imageUrl,
+                subject: data?.subject // Add subject field for email campaigns
             }
 
             if (data?.elements?.length) {
