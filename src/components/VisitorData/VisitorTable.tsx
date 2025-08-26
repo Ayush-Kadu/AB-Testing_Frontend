@@ -271,13 +271,10 @@ const VisitorsTable = () => {
 
         <>
             <div className="flex justify-between items-center mb-4">
-                <MonthFilter 
-                    onMonthChange={handleMonthChange}
-                    className="flex-1"
-                />
+               <div></div>
                 <button
                     onClick={() => setUniqueVisitors(prev => !prev)}
-                    className={`px-5 py-2 rounded-full text-sm font-medium shadow transition-colors duration-300
+                    className={`px-5 py-2 mt-2 rounded-full text-sm font-medium shadow transition-colors duration-300
                             ${!uniqueVisitors
                             ? 'bg-green-600 text-white hover:bg-green-700'
                             : 'bg-blue-600 text-white hover:bg-blue-700'}
@@ -289,6 +286,10 @@ const VisitorsTable = () => {
 
             {!uniqueVisitors ? (
                 <>
+                 <MonthFilter 
+                    onMonthChange={handleMonthChange}
+                    className="flex-1"
+                />
                     <Paper sx={{
                         width: "100%", overflow: "hidden", padding: 2,
                         backgroundColor: theme === "dark" ? "#101828" : "#fff",

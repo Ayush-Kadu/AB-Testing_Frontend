@@ -138,6 +138,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             console.log('📱 EmailCampaign - Updating editor key to force re-render');
             setEditorKey(prev => prev + 1);
         }
+        setBody(editorRef.current?.getValue() || body);
     }, [body]);
 
     useEffect(() => {
@@ -180,7 +181,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
         return {
             getData: () => ({
-                elements: editorRef.current?.getValue() || [], // ✅ Fetch latest editor value here
+                elements: editorRef.current?.getValue() || [], //  Fetch latest editor value here
                 status: status,
                 subject: subject,
                 appName: appName,
