@@ -5,6 +5,8 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { Eye, EyeOff } from "lucide-react";
 import Swal from "sweetalert2";
+import SubscriberPlanUI from "./SubscriberPlanUI";
+import SubscriberPlansUI from "./SubscriberPlanUI";
 
 type GeneralSettingsFormValues = {
     auto_timeout: number;
@@ -43,14 +45,14 @@ type InvoiceSeriesFormValues = {
 
 const AdminSettingUI: React.FC = () => {
     const [showApiKey, setShowApiKey] = useState(false);
-    
+
     // SMS Testing States
     const [recipientPhone, setRecipientPhone] = useState('');
     const [smsMessage, setSmsMessage] = useState('');
     const [isSendingSMS, setIsSendingSMS] = useState(false);
     const [smsStatus, setSmsStatus] = useState<{ success: boolean; message: string } | null>(null);
     const [selectedSmsTemplate, setSelectedSmsTemplate] = useState<any>(null);
-    
+
     // SMS Templates
     const smsTemplates = [
         {
@@ -79,7 +81,7 @@ const AdminSettingUI: React.FC = () => {
             message: ''
         }
     ];
-    
+
     // General Settings Form
     const generalForm = useForm<GeneralSettingsFormValues>();
 
@@ -277,9 +279,9 @@ const AdminSettingUI: React.FC = () => {
                 invoiceSeries: data.invoice_series
             });
             toast.success("Invoice series frozen successfully.");
-            invoiceSeriesForm.reset({ 
+            invoiceSeriesForm.reset({
                 invoice_series: data.invoice_series,
-                current_running_invoice: data.current_running_invoice 
+                current_running_invoice: data.current_running_invoice
             });
         } catch (error: any) {
             const message =
@@ -294,9 +296,9 @@ const AdminSettingUI: React.FC = () => {
                 invoiceSeries: data.invoice_series
             });
             toast.success("Invoice series restarted successfully.");
-            invoiceSeriesForm.reset({ 
+            invoiceSeriesForm.reset({
                 invoice_series: data.invoice_series,
-                current_running_invoice: data.current_running_invoice 
+                current_running_invoice: data.current_running_invoice
             });
         } catch (error: any) {
             const message =
@@ -324,9 +326,9 @@ const AdminSettingUI: React.FC = () => {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ 
-                    body: smsMessage, 
-                    to: recipientPhone 
+                body: JSON.stringify({
+                    body: smsMessage,
+                    to: recipientPhone
                 }),
             });
 
@@ -365,7 +367,12 @@ const AdminSettingUI: React.FC = () => {
                 <h2 className="text-2xl font-bold text-center mb-6 text-gray-600">
                     Admin Settings
                 </h2>
-
+                {/* Subscriber Plan Section */}
+                <div className="mb-8 border-b pb-6">
+                    <SubscriberPlansUI
+                       
+                    />
+                </div>
                 {/* General Settings Section */}
                 <div className="mb-8 border-b pb-6">
                     <h3 className="text-xl font-semibold mb-4 text-gray-700">General Settings</h3>
@@ -685,7 +692,7 @@ const AdminSettingUI: React.FC = () => {
                     <h3 className="text-xl font-semibold mb-4 text-gray-700">SMS Testing</h3>
                     <div className="space-y-4">
                         {/* SMS Template Selection */}
-                        <div>
+                        <>
                             <label className="block text-sm font-medium">Select SMS Template</label>
                             <select
                                 onChange={(e) => {
@@ -704,10 +711,10 @@ const AdminSettingUI: React.FC = () => {
                                     </option>
                                 ))}
                             </select>
-                        </div>
+                        </>
 
                         {/* Phone Number Input */}
-                        <div>
+                        <>
                             <label className="block text-sm font-medium">Recipient Phone Number</label>
                             <input
                                 type="text"
@@ -716,10 +723,10 @@ const AdminSettingUI: React.FC = () => {
                                 onChange={(e) => setRecipientPhone(e.target.value)}
                                 className="w-full p-2 border rounded"
                             />
-                        </div>
+                        </>
 
                         {/* Message Input */}
-                        <div>
+                        <>
                             <label className="block text-sm font-medium">Message</label>
                             <textarea
                                 rows={4}
@@ -746,7 +753,7 @@ const AdminSettingUI: React.FC = () => {
                                     Apply Template
                                 </button>
                             </div>
-                        </div>
+                        </>
 
                         {/* Send SMS Button */}
                         <button
