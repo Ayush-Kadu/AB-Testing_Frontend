@@ -7,7 +7,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
 
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'http://localhost:5008'
 
 
 const Websites = () => {

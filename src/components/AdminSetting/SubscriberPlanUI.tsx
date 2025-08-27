@@ -24,6 +24,42 @@ const SubscriberPlansUI: React.FC = () => {
     const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
     const [showModal, setShowModal] = useState<boolean>(false);
     const [activeDuration, setActiveDuration] = useState<"monthly" | "yearly">("monthly");
+
+    const [openModal, setOpenModal] = useState(false);
+    const [newPlan, setNewPlan] = useState({
+        name: "",
+        price: 0,
+        billingCycle: "monthly",
+        noOfCampaign: 0,
+        noOfVisitors: 0,
+        description: "",
+        isDefault: false,
+        features: [""],
+        isPopular: false,
+        emailLimit: 0,
+        percentage: 0,
+        SMSLimit: 0
+    });
+
+    const handleNewPlanChange = (field: string, value: string | number) => {
+        setNewPlan((prev) => ({ ...prev, [field]: value }));
+    };
+
+    const handleNewPlanFeatureChange = (index: number, value: string) => {
+        const updated = [...newPlan.features];
+        updated[index] = value;
+        setNewPlan((prev) => ({ ...prev, features: updated }));
+    };
+
+    const handleAddPlan = async () => {
+        try {
+            await apiCall.post("/pricing/add-package", newPlan);
+            setOpenModal(false);
+            fetchPlansAndSubscription(); // refresh the list
+        } catch (error) {
+            console.error("Error adding plan:", error);
+        }
+    };
     // Fetch plans
     useEffect(() => {
         const fetchPlansAndSubscription = async () => {
@@ -86,11 +122,20 @@ const SubscriberPlansUI: React.FC = () => {
         setPlans(pricingPlans[duration] || []);
     };
 
+
+
     if (loading) return <div className="text-center py-10">Loading plans...</div>;
 
     return (
-        <div className="p-6 max-w-6xl mx-auto">
-            <h2 className="text-2xl font-bold mb-6">Manage Subscription Plans</h2>
+        <div className="px-4 md:px-6">
+            {/* Header with button */}
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold">Manage Subscription Plans</h2>
+                <button className="bg-green-600 text-white px-4 py-2 rounded" onClick={() => setOpenModal(true)}>
+                    Add New Plan
+                </button>
+            </div>
+
 
             {/* Toggle Monthly / Yearly */}
             <div className="flex justify-center mb-8">
@@ -263,8 +308,151 @@ const SubscriberPlansUI: React.FC = () => {
                     </div>
                 </div>
             )}
+
+            {/* Add Plan Modal */}
+            {openModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50" style={{ zIndex: 99999 }}>
+                    <div className="bg-white rounded-lg p-6 w-full max-w-2xl overflow-y-auto max-h-[90vh]">
+                        <h2 className="text-2xl font-semibold mb-4">Add New Plan</h2>
+
+                        {/* Form */}
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Name</label>
+                                <input
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.name}
+                                    onChange={(e) => handleNewPlanChange("name", e.target.value)}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Price (USD)</label>
+                                <input
+                                    type="number"
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.price}
+                                    onChange={(e) => handleNewPlanChange("price", Number(e.target.value))}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Billing Cycle</label>
+                                <select
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.billingCycle}
+                                    onChange={(e) => handleNewPlanChange("billingCycle", e.target.value)}
+                                >
+                                    <option value="monthly">Monthly</option>
+                                    <option value="yearly">Yearly</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Description</label>
+                                <textarea
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.description}
+                                    onChange={(e) => handleNewPlanChange("description", e.target.value)}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Number of Campaigns</label>
+                                <input
+                                    type="number"
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.noOfCampaign}
+                                    onChange={(e) => handleNewPlanChange("noOfCampaign", Number(e.target.value))}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Number of Visitors</label>
+                                <input
+                                    type="number"
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.noOfVisitors}
+                                    onChange={(e) => handleNewPlanChange("noOfVisitors", Number(e.target.value))}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Email Limit</label>
+                                <input
+                                    type="number"
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.emailLimit}
+                                    onChange={(e) => handleNewPlanChange("emailLimit", Number(e.target.value))}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">SMS Limit</label>
+                                <input
+                                    type="number"
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.SMSLimit}
+                                    onChange={(e) => handleNewPlanChange("SMSLimit", Number(e.target.value))}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Discount Percentage</label>
+                                <input
+                                    type="number"
+                                    className="border p-2 w-full rounded"
+                                    value={newPlan.percentage}
+                                    onChange={(e) => handleNewPlanChange("percentage", Number(e.target.value))}
+                                />
+                            </div>
+
+                            {/* Features */}
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Features</label>
+                                {newPlan.features.map((feature, index) => (
+                                    <input
+                                        key={index}
+                                        className="border p-2 w-full rounded mb-2"
+                                        value={feature}
+                                        onChange={(e) => handleNewPlanFeatureChange(index, e.target.value)}
+                                    />
+                                ))}
+                                <button
+                                    onClick={() => setNewPlan({ ...newPlan, features: [...newPlan.features, ""] })}
+                                    className="text-blue-600 text-sm mt-2"
+                                >
+                                    + Add Feature
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex justify-end space-x-4 mt-6">
+                            <button
+                                onClick={() => setOpenModal(false)}
+                                className="bg-gray-400 text-white px-4 py-2 rounded"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleAddPlan}
+                                className="bg-blue-600 text-white px-4 py-2 rounded"
+                            >
+                                Add Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </div>
+
     );
 };
 
 export default SubscriberPlansUI;
+function fetchPlansAndSubscription() {
+    throw new Error("Function not implemented.");
+}
+

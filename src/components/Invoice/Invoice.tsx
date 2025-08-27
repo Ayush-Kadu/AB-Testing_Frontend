@@ -27,7 +27,7 @@ import { GiBank } from 'react-icons/gi';
 import { FaCreditCard } from 'react-icons/fa';
 import { MdAccountBalanceWallet } from 'react-icons/md';
 
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'http://localhost:5008'
 
 // Extend Transacton interface
 declare interface Transacton {

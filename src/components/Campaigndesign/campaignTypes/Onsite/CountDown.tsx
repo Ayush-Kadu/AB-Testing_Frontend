@@ -1,7 +1,7 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = 'https://urlptapi.technians.in';
+const baseURL = 'http://localhost:5008';
 
 export const CountDown = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
