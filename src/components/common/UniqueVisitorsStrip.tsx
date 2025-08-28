@@ -77,7 +77,7 @@ const UniqueVisitorsStrip: React.FC = () => {
   if (!visitorData) return null;
 
   const dailyCount = visitorData.daily?.uniqueVisitorCount || 0;
-  const monthlyCount = visitorData.monthly.uniqueVisitorCount || 0;
+  const monthlyCount = visitorData.monthly?.uniqueVisitorCount || 0;
 
   return (
     <div className="flex flex-col md:flex-row gap-6 w-full">
@@ -99,7 +99,7 @@ const UniqueVisitorsStrip: React.FC = () => {
           <FaUserFriends size={32} />
           <div>
             <p className="text-lg text-purple-100">Monthly Active Users</p>
-            <p className="text-xs text-purple-200">{visitorData.monthly.dateRange}</p>
+            <p className="text-xs text-purple-200">{visitorData?.monthly?.dateRange}</p>
           </div>
         </div>
         <span className="text-4xl md:text-6xl font-extrabold">{monthlyCount}</span>
