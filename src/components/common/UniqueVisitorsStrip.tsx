@@ -77,7 +77,7 @@ const UniqueVisitorsStrip: React.FC = () => {
   if (!visitorData) return null;
 
   const dailyCount = visitorData.daily?.uniqueVisitorCount || 0;
-  const monthlyCount = visitorData.monthly.uniqueVisitorCount;
+  const monthlyCount = visitorData.monthly.uniqueVisitorCount || 0;
 
   return (
     <div className="flex flex-col md:flex-row gap-6 w-full">
