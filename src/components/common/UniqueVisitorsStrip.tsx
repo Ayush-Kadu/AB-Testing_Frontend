@@ -86,7 +86,7 @@ const UniqueVisitorsStrip: React.FC = () => {
         <div className="flex items-center gap-4">
           <FaUserClock size={32} />
           <div>
-            <p className="text-lg text-green-100">Daily Active Users</p>
+            <p className="text-lg text-green-100">DAU</p>
             <p className="text-xs text-green-200">Today</p>
           </div>
         </div>
@@ -98,7 +98,7 @@ const UniqueVisitorsStrip: React.FC = () => {
         <div className="flex items-center gap-4">
           <FaUserFriends size={32} />
           <div>
-            <p className="text-lg text-purple-100">Monthly Active Users</p>
+            <p className="text-lg text-purple-100">MAU</p>
             <p className="text-xs text-purple-200">{visitorData?.monthly?.dateRange}</p>
           </div>
         </div>

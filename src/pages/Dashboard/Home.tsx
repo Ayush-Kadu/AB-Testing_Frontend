@@ -29,7 +29,7 @@ export default function Home() {
         {/* User Onboarding */}
         <UserOnboarding />
 
-        {userRole === "admin" ?
+        {userRole === "admin" || userRole === 'template_manager' ?
           <></>
           :
           <UniqueVisitorsStrip />

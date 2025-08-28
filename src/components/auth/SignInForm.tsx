@@ -83,7 +83,8 @@ const Login: React.FC = () => {
             <div className="w-full md:flex bg-white items-center justify-between mx-auto">
               {/* Left Section */}
               <div className="left w-full lg:w-5/12 border-r">
-                <div
+              <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg" alt="Logo" className="w-52 h-auto mx-auto" />
+                <div  
                   className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0"
                   style={{ minHeight: "500px" }}
                 >
