@@ -7,21 +7,35 @@ import DemographicCard from "../../components/ecommerce/DemographicCard";
 import PageMeta from "../../components/common/PageMeta";
 import UserOnboarding from "../../components/onboarding/UserOnboarding";
 import UniqueVisitorsStrip from "../../components/common/UniqueVisitorsStrip";
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const [userRole, setUserRole] = useState<any>(null);
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (user) {
+      const userDatas = JSON.parse(user);
+      setUserRole(userDatas?.role);
+    }
+  }, []);
+
   return (
     <>
       <PageMeta
-        title="React.js Ecommerce Dashboard | TailAdmin - React.js Admin Dashboard Template"
-        description="This is React.js Ecommerce Dashboard page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
+        title="URLPT - Dashboard"
+        description="This is URLPT Dashboard. Here you can find an overview of your account and activities."
       />
       <div className="space-y-6">
         {/* User Onboarding */}
         <UserOnboarding />
-        
-        {/* Unique Visitors Strip */}
-        <UniqueVisitorsStrip />
-        
+
+        {userRole === "admin" ?
+          <></>
+          :
+          <UniqueVisitorsStrip />
+        }
+
+
         <div className="grid grid-cols-12 gap-4 md:gap-6">
           <div className="col-span-12 space-y-6 xl:col-span-7">
             <EcommerceMetrics />

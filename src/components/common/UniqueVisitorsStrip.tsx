@@ -1,11 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import apiCall from '../../utils/apiInterceptor';
+import { FaUserClock, FaUserFriends } from "react-icons/fa";
 
-interface UniqueVisitorsData {
+interface DailyVisitor {
+  uniqueVisitorCount: number;
+}
+
+interface MonthlyVisitor {
   uniqueVisitorCount: number;
   dateRange: string;
   startDate: string;
   endDate: string;
+}
+
+interface UniqueVisitorsData {
+  daily: DailyVisitor | null;
+  monthly: MonthlyVisitor;
 }
 
 interface ApiResponse {
@@ -23,7 +33,7 @@ const UniqueVisitorsStrip: React.FC = () => {
       try {
         setLoading(true);
         const response = await apiCall.get('/dashboard/unique-visitors-since-signup') as ApiResponse;
-        
+
         if (response.success) {
           setVisitorData(response.data);
         } else {
@@ -64,32 +74,35 @@ const UniqueVisitorsStrip: React.FC = () => {
     );
   }
 
-  if (!visitorData) {
-    return null;
-  }
+  if (!visitorData) return null;
+
+  const dailyCount = visitorData.daily?.uniqueVisitorCount || 0;
+  const monthlyCount = visitorData.monthly.uniqueVisitorCount;
 
   return (
-    <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white shadow-lg">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center">
-          <div className="mr-4">
-            <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
+    <div className="flex flex-col md:flex-row gap-6 w-full">
+      {/* DAU */}
+      <div className="flex flex-1 items-center justify-between rounded-lg p-4 text-white bg-gradient-to-r from-green-500 to-teal-600 shadow-md">
+        <div className="flex items-center gap-4">
+          <FaUserClock size={32} />
           <div>
-            <h3 className="text-lg font-semibold mb-1">
-              You got <span className="text-2xl font-bold">{visitorData.uniqueVisitorCount}</span> unique visitors
-            </h3>
-            <p className="text-blue-100 text-sm">
-              From {visitorData.dateRange}
-            </p>
+            <p className="text-lg text-green-100">Daily Active Users</p>
+            <p className="text-xs text-green-200">Today</p>
           </div>
         </div>
-        <div className="text-right">
-          <div className="text-3xl font-bold">{visitorData.uniqueVisitorCount}</div>
-          <div className="text-blue-100 text-xs">Unique Visitors</div>
+        <span className="text-4xl md:text-6xl font-extrabold">{dailyCount}</span>
+      </div>
+
+      {/* MAU */}
+      <div className="flex flex-1 items-center justify-between rounded-lg p-4 text-white bg-gradient-to-r from-purple-500 to-pink-600 shadow-md">
+        <div className="flex items-center gap-4">
+          <FaUserFriends size={32} />
+          <div>
+            <p className="text-lg text-purple-100">Monthly Active Users</p>
+            <p className="text-xs text-purple-200">{visitorData.monthly.dateRange}</p>
+          </div>
         </div>
+        <span className="text-4xl md:text-6xl font-extrabold">{monthlyCount}</span>
       </div>
     </div>
   );
