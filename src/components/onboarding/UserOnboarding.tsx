@@ -66,7 +66,7 @@ const UserOnboarding: React.FC = () => {
       setCopiedScript('main');
       setScriptsCopied(true);
       localStorage.setItem('urlpt_scripts_copied', 'true');
-      toast.success('Script copied to clipboard! You can now proceed to step 3.');
+      toast.success('Script copied to clipboard! You can now proceed to verification.');
       
       setTimeout(() => {
         setCopiedScript(null);
@@ -105,7 +105,7 @@ const UserOnboarding: React.FC = () => {
       title: 'Copy Script & Paste in Website',
       description: 'Copy the script and paste it in your website header',
       icon: <Copy className="w-5 h-5" />,
-      status: hasPrimaryWebsite && scriptsCopied ? 'completed' : hasPrimaryWebsite ? 'current' : 'pending',
+      status: scriptsCopied ? 'completed' : hasPrimaryWebsite ? 'current' : 'pending',
       actionText: 'View Script',
       actionIcon: <CopyIcon className="w-4 h-4" />
     },
@@ -114,19 +114,20 @@ const UserOnboarding: React.FC = () => {
       title: 'Verify All',
       description: 'Verify that everything is set up correctly',
       icon: <CheckCircle className="w-5 h-5" />,
-      status: isVerified ? 'completed' : (hasPrimaryWebsite && scriptsCopied ? 'current' : 'pending'),
+      status: isVerified ? 'completed' : (hasPrimaryWebsite ? 'current' : 'pending'),
       actionText: 'Verify',
       actionIcon: <Check className="w-4 h-4" />
     }
   ];
 
-  // Calculate progress: only first 2 steps count (50% each)
+  // Calculate progress: Step 1 (33%), Step 2 (33%), Step 3 (34%)
   const step1Completed = steps[0].status === 'completed';
   const step2Completed = steps[1].status === 'completed';
-  const progressPercentage = (step1Completed ? 50 : 0) + (step2Completed ? 50 : 0); // Only first 2 steps count for progress
+  const step3Completed = steps[2].status === 'completed';
+  const progressPercentage = (step1Completed ? 33 : 0) + (step2Completed ? 33 : 0) + (step3Completed ? 34 : 0);
   
-  // Show completed steps count (only first 2 steps)
-  const finalCompletedSteps = (step1Completed ? 1 : 0) + (step2Completed ? 1 : 0);
+  // Show completed steps count (all 3 steps)
+  const finalCompletedSteps = (step1Completed ? 1 : 0) + (step2Completed ? 1 : 0) + (step3Completed ? 1 : 0);
 
   const handleStepAction = (step: OnboardingStep) => {
     if (step.id === 1) {
@@ -150,7 +151,7 @@ const UserOnboarding: React.FC = () => {
     // Show confirmation popup first
     const result = await Swal.fire({
       title: "Are you sure you're done?",
-      text: "Have you completed all the steps? Added your website, copied the scripts, and pasted them in your website?",
+      text: "Have you completed all the steps? Added your website and pasted the tracking script in your website?",
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#059669",

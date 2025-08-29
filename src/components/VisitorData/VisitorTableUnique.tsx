@@ -175,8 +175,8 @@ const VisitorsTable = () => {
     const [loading, setLoading] = useState(false);
     const [tempSearch, setTempSearch] = useState(defaultSearchState);
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
-    const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
-    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+    const [selectedMonth, setSelectedMonth] = useState<number | null>(new Date().getMonth() + 1);
+    const [selectedYear, setSelectedYear] = useState<number | null>(new Date().getFullYear());
 
     const [openModal, setOpenModal] = useState(false);
     const [selectedVisitorData, setSelectedVisitorData] = useState<VisitorData[]>([]);
@@ -198,14 +198,20 @@ const VisitorsTable = () => {
         setLoading(true);
         try {
             // Step 1: Fetch full data only to get total unique visitor count
+            const params: any = {
+                page: 0,
+                limit: 100000,  // large number to get all visits (may not be efficient for very big data)
+                ...searchQuery
+            };
+
+            // Only add month and year to params if they are not null
+            if (selectedMonth !== null && selectedYear !== null) {
+                params.month = selectedMonth;
+                params.year = selectedYear;
+            }
+
             const fullResponse = await apiCall.get("v2/visitors/getvisitor", {
-                params: {
-                    page: 0,
-                    limit: 100000,  // large number to get all visits (may not be efficient for very big data)
-                    month: selectedMonth,
-                    year: selectedYear,
-                    ...searchQuery
-                }
+                params
             });
             const fullData = fullResponse.data || [];
 
@@ -278,7 +284,7 @@ const VisitorsTable = () => {
     };
     const { theme } = useTheme();
 
-    const handleMonthChange = (month: number, year: number) => {
+    const handleMonthChange = (month: number | null, year: number | null) => {
         setSelectedMonth(month);
         setSelectedYear(year);
         setPage(0);
@@ -442,7 +448,10 @@ const VisitorsTable = () => {
                                                 color: theme === "dark" ? "#fff" : "#000",
                                                 backgroundColor: theme === "dark" ? "#101828" : "#fff",
                                             }}>
-                                                No visitor data found for {new Date(selectedYear, selectedMonth - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                                                {selectedMonth && selectedYear 
+                                                    ? `No visitor data found for ${new Date(selectedYear, selectedMonth - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`
+                                                    : 'No visitor data found'
+                                                }
                                             </TableCell>
                                         </TableRow>
                                     )}
