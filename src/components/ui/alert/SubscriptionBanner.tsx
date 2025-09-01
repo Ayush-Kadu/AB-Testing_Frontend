@@ -48,7 +48,7 @@ const SubscriptionBanner: React.FC = () => {
             >
                 <span>
                     Your <strong>{subscription?.subCriptionType}</strong> plan is active
-                    until <strong>{endDate?.toLocaleDateString()}</strong>. Enjoy all features.
+                    until <strong>{endDate}</strong>. Enjoy all features.
                 </span>
                 <button
                     onClick={() => setDismissed(true)}

@@ -16,18 +16,23 @@ type SubscriptionStatus =
 interface SubscriptionContextType {
     subscription: Subscription | null;
     status: SubscriptionStatus;
-    startDate: Date | null;
-    endDate: Date | null;
+    startDate: string | null;
+    endDate: string | null;
     setSubscription: React.Dispatch<React.SetStateAction<Subscription | null>>;
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
 export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
+
     const [subscription, setSubscription] = useState<Subscription | null>(null);
     const [status, setStatus] = useState<SubscriptionStatus>("none");
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [startDate, setStartDate] = useState<string | null>(null);
+    const [endDate, setEndDate] = useState<string | null>(null);
+
+    const formatDate = (date: Date | null) => {
+        return date ? date.toLocaleDateString("en-GB") : "-";
+    };
 
     useEffect(() => {
         const checkSubscriptionStatus = async () => {
@@ -70,8 +75,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
                 const start = sub.startDate ? new Date(sub.startDate) : null;
                 const end = sub.endDate ? new Date(sub.endDate) : null;
 
-                setStartDate(start);
-                setEndDate(end);
+                setStartDate(formatDate(start));
+                setEndDate(formatDate(end));
+
 
                 if (sub.status === "active" && end) {
                     const now = new Date();
