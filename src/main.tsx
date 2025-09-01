@@ -9,14 +9,20 @@ import { AppWrapper } from "./components/common/PageMeta.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { BrowserRouter } from "react-router-dom";  // Add BrowserRouter import
 import { Provider } from 'react-redux';
+import { SubscriptionProvider } from "./context/SubscriptionContext.tsx";
+import { SubscriptionGate } from "./components/ui/alert/SubscriptionGate.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <Provider store={store}>
     <ThemeProvider>
       <AppWrapper>
-        <BrowserRouter> {/* Wrap the App component with BrowserRouter */}
-          <App />
-        </BrowserRouter>
+        <SubscriptionProvider>
+          <BrowserRouter> {/* Wrap the App component with BrowserRouter */}
+            <SubscriptionGate>
+              <App />
+            </SubscriptionGate>
+          </BrowserRouter>
+        </SubscriptionProvider>
       </AppWrapper>
     </ThemeProvider>
   </Provider>

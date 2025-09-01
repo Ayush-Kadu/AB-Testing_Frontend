@@ -64,6 +64,7 @@ import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
 import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 import FormTracking from "./pages/FormTracking/FormTracking";
 import { ToastContainer } from "react-toastify";
+import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
 
 
 export default function App() {
@@ -108,9 +109,12 @@ export default function App() {
     return null;
   };
 
+
+
+
   return (
     <>
-      <ToastContainer 
+      <ToastContainer
         position="top-right"
         autoClose={3000}
         hideProgressBar={false}
@@ -124,7 +128,10 @@ export default function App() {
       />
       {authToken && <AutoLogoutWrapper />}
       <ScrollToTop />
+      <SubscriptionBanner />
+
       <Routes>
+
         {/* Dashboard Layout */}
         <Route element={<AppLayout />}>
 

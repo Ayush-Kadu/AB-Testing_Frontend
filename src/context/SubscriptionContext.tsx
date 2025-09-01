@@ -1,0 +1,142 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import Me from "../services/authServices"; // API for current user
+
+interface Subscription {
+    [key: string]: any;
+}
+
+type SubscriptionStatus =
+    | "free"
+    | "active"
+    | "grace"
+    | "limited"
+    | "suspended"
+    | "none"; // none = not logged in / no info yet
+
+interface SubscriptionContextType {
+    subscription: Subscription | null;
+    status: SubscriptionStatus;
+    startDate: Date | null;
+    endDate: Date | null;
+    setSubscription: React.Dispatch<React.SetStateAction<Subscription | null>>;
+}
+
+const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
+
+export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
+    const [subscription, setSubscription] = useState<Subscription | null>(null);
+    const [status, setStatus] = useState<SubscriptionStatus>("none");
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+
+    useEffect(() => {
+        const checkSubscriptionStatus = async () => {
+            try {
+                const user: any = await Me();
+                console.log("Full user response:", user?.user?.createdAt);
+                const sub = user?.user?.subscription;
+                console.log("Fetched subscription:", sub);
+
+                if (!sub) {
+                    const createdAt = user?.user?.createdAt
+                        ? new Date(user.user.createdAt)
+                        : null;
+
+                    if (!createdAt) {
+                        setStatus("free"); // fallback
+                        return;
+                    }
+
+                    const now = new Date();
+                    const daysSinceSignup = Math.floor(
+                        (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+
+                    if (daysSinceSignup <= 7) {
+                        setStatus("free"); // full free plan
+                    } else if (daysSinceSignup <= 10) {
+                        setStatus("limited"); // limited free access
+                    } else {
+                        setStatus("suspended"); // completely blocked until they buy
+                    }
+
+                    return;
+                }
+
+
+                setSubscription(sub);
+
+                // set activation and ending dates
+                const start = sub.startDate ? new Date(sub.startDate) : null;
+                const end = sub.endDate ? new Date(sub.endDate) : null;
+
+                setStartDate(start);
+                setEndDate(end);
+
+                if (sub.status === "active" && end) {
+                    const now = new Date();
+
+                    if (now <= end) {
+                        setStatus("active");
+                        return;
+                    }
+
+                    const daysSinceExpiry = Math.floor(
+                        (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+
+                    if (daysSinceExpiry <= 7) {
+                        setStatus("grace");
+                    } else if (daysSinceExpiry <= 10) {
+                        setStatus("limited");
+                    } else {
+                        setStatus("suspended");
+                    }
+                } else if (sub.status === "deactive") {
+                    if (sub.updatedAt) {
+                        const graceStart = new Date(sub.updatedAt);
+                        const now = new Date();
+
+                        const daysSinceGraceStart = Math.floor(
+                            (now.getTime() - graceStart.getTime()) / (1000 * 60 * 60 * 24)
+                        );
+
+                        if (daysSinceGraceStart <= 7) {
+                            setStatus("grace");
+                        } else if (daysSinceGraceStart <= 10) {
+                            setStatus("limited");
+                        } else {
+                            setStatus("suspended");
+                        }
+                    } else {
+                        setStatus("suspended");
+                    }
+                } else {
+                    setStatus("suspended");
+                }
+            } catch (error) {
+                console.error("Error checking subscription status:", error);
+                setStatus("none");
+                setStartDate(null);
+                setEndDate(null);
+            }
+        };
+
+        checkSubscriptionStatus();
+    }, []); // ✅ empty dependency array
+
+
+    return (
+        <SubscriptionContext.Provider
+            value={{ subscription, status, startDate, endDate, setSubscription }}
+        >
+            {children}
+        </SubscriptionContext.Provider>
+    );
+};
+
+export const useSubscription = () => {
+    const context = useContext(SubscriptionContext);
+    if (!context) throw new Error("useSubscription must be used within SubscriptionProvider");
+    return context;
+};

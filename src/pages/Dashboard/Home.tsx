@@ -8,9 +8,20 @@ import PageMeta from "../../components/common/PageMeta";
 import UserOnboarding from "../../components/onboarding/UserOnboarding";
 import UniqueVisitorsStrip from "../../components/common/UniqueVisitorsStrip";
 import { useEffect, useState } from "react";
+import { useSubscription } from "./../../context/SubscriptionContext";
+import { ToastContainer } from "react-toastify";
 
 export default function Home() {
+
   const [userRole, setUserRole] = useState<any>(null);
+
+  // const { subscription, status, startDate, endDate } = useSubscription();
+  // console.log("subscription status in home:", status);
+  // console.log("subscription details in home:", subscription);
+  // console.log("subscription startDate in home:", startDate);
+  // console.log("subscription endDate in home:", endDate);
+
+
   useEffect(() => {
     const user = localStorage.getItem("user");
     if (user) {
@@ -21,6 +32,7 @@ export default function Home() {
 
   return (
     <>
+    <ToastContainer />
       <PageMeta
         title="URLPT - Dashboard"
         description="This is URLPT Dashboard. Here you can find an overview of your account and activities."

@@ -1,0 +1,123 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { useSubscription } from "../../../context/SubscriptionContext";
+import { X } from "lucide-react";
+
+const SubscriptionBanner: React.FC = () => {
+    const { subscription, status, endDate } = useSubscription();
+    const [dismissed, setDismissed] = useState(false);
+
+    if (dismissed) return null;
+
+    const bannerBase =
+        "w-full flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 px-4 md:px-8 py-3 md:py-4 text-base md:text-lg font-medium shadow-lg rounded-b-lg text-center md:text-left";
+
+    if (status === "free") {
+        return (
+            <div
+                className={`${bannerBase} bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 text-white`}
+            >
+                <span>
+                    Welcome! You’re on the <strong>Free Plan</strong>.{" "}
+                    {subscription?.subCriptionType ? (
+                        <span>Your {subscription.subCriptionType} plan has expired.</span>
+                    ) : (
+                        <span>Upgrade anytime to unlock premium features.</span>
+                    )}
+                </span>
+                <Link
+                    to="/pricing"
+                    className="bg-white text-blue-600 font-bold px-4 py-2 rounded-lg shadow hover:bg-gray-200 transition"
+                >
+                    Upgrade Now
+                </Link>
+                <button
+                    onClick={() => setDismissed(true)}
+                    className="absolute right-3 top-3 text-white hover:text-gray-200"
+                >
+                    <X size={22} />
+                </button>
+            </div>
+        );
+    }
+
+    if (status === "active") {
+        return (
+            <div
+                className={`${bannerBase} relative bg-gradient-to-r from-green-500 via-green-600 to-green-700 text-white`}
+            >
+                <span>
+                    Your <strong>{subscription?.subCriptionType}</strong> plan is active
+                    until <strong>{endDate?.toLocaleDateString()}</strong>. Enjoy all features.
+                </span>
+                <button
+                    onClick={() => setDismissed(true)}
+                    className="absolute right-3 top-3 text-white hover:text-gray-200"
+                >
+                    <X size={22} />
+                </button>
+            </div>
+        );
+    }
+
+    if (status === "grace") {
+        return (
+            <div
+                className={`${bannerBase} bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 text-black`}
+            >
+                <span>
+                    Your subscription has expired, but you’re in a{" "}
+                    <strong>7-day Grace Period</strong>. Renew now to avoid losing access.
+                </span>
+                <Link
+                    to="/pricing"
+                    className="bg-black text-yellow-300 font-bold px-4 py-2 rounded-lg hover:bg-gray-800 transition"
+                >
+                    Renew Now
+                </Link>
+            </div>
+        );
+    }
+
+    if (status === "limited") {
+        return (
+            <div
+                className={`${bannerBase} bg-gradient-to-r from-orange-500 via-orange-600 to-orange-700 text-white`}
+            >
+                <span>
+                    You’re on <strong>Limited Access</strong>. Some features are locked. Please
+                    renew to continue enjoying full benefits.
+                </span>
+                <Link
+                    to="/pricing"
+                    className="bg-white text-orange-600 font-bold px-4 py-2 rounded-lg hover:bg-gray-200 transition"
+                >
+                    Renew Plan
+                </Link>
+            </div>
+        );
+    }
+
+    if (status === "suspended") {
+        return (
+            <div
+                className={`${bannerBase} bg-gradient-to-r from-red-600 via-red-700 to-red-800 text-white font-bold`}
+            >
+                <span>
+                    Your subscription has been <strong>suspended</strong>. Please renew to
+                    restore full access.
+                </span>
+                <Link
+                    to="/pricing"
+                    className="bg-white text-red-700 font-bold px-4 py-2 rounded-lg hover:bg-gray-200 transition"
+                >
+                    Renew to Continue
+                </Link>
+            </div>
+        );
+    }
+
+    return null;
+};
+
+export default SubscriptionBanner;
