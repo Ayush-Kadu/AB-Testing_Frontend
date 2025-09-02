@@ -18,7 +18,7 @@ declare global {
 
 const CheckoutForm: React.FC = () => {
 
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [userData, setUserData] = useState<any>({});
     const [countryOptions, setCountryOptions] = useState<any[]>([]);
     const [stateOptions, setStateOptions] = useState<any[]>([]);
