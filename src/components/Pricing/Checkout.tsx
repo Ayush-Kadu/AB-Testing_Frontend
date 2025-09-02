@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation } from "react-router-dom";
 import Me from "../../services/authServices";
 import { Country, State, City } from "country-state-city";
-import { Box, Button, CircularProgress } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 
 const BUSINESS_COUNTRY = "India";
 const BUSINESS_STATE = "Haryana";
