@@ -1,0 +1,58 @@
+name: URLPT Frontend (Console)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/**"  # Trigger only when dist/ changes
+
+jobs:
+  deploy:
+    name: URLPT Production Deployment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Deploy dist/ folder via SSH
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.HOST_DNS }}
+          REMOTE_USER: ${{ secrets.USERNAME }}
+          SOURCE: "dist/"  # Source directory to deploy
+          TARGET: ${{ secrets.TARGET_DIR }}/dist/  # Target directory with dist/ appended
+          ARGS: "-rlgoDzvc"  # Transfer arguments (recursive, preserve links, etc.)
+
+      - name: Install Dependencies & Build on Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST_DNS }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            echo "Exporting VITE_API_URL"
+            export VITE_API_URL="https://urlptapi.technians.in"
+
+            cd /home/ubuntu/projects/frontend/urlpt
+
+            sudo touch mritunjay
+
+            echo "Updating file permissions"
+            sudo chown -R ubuntu:ubuntu . 
+            sudo chmod -R 755 . 
+
+            echo "Generating meta.json with uptime"
+            echo '{"upTime": "'$(TZ="Asia/Kolkata" date +'%d-%m-%Y %I:%M %p')'", "buildTime": "'$(date +%s)'"}' > ./dist/meta.json
+
+            echo "Clearing Nginx cache if any"
+            sudo find /var/cache/nginx -type f -delete || true
+
+            echo "Reloading Nginx"
+            sudo systemctl reload nginx
+
+            echo "✅ Deployment completed successfully"
