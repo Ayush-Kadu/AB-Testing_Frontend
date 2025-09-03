@@ -20,7 +20,7 @@ import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { useNavigate } from "react-router-dom";
-import { MoreVert } from "@mui/icons-material";
+import { MoreVert, ArrowUpward, ArrowDownward } from "@mui/icons-material";
 import toast from "react-hot-toast";
 
 
@@ -56,6 +56,10 @@ const ContactTable = () => {
     const [totalRecords, setTotalRecords] = useState(0)
     const [loading, setLoading] = useState<boolean>(false);
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: HTMLElement | null }>({});
+    
+    // Sorting state
+    const [sortField, setSortField] = useState<string>('createdAt');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
     const fetchData = async () => {
         setLoading(true);
@@ -66,13 +70,59 @@ const ContactTable = () => {
                     limit: rowsPerPage,
                 },
             });
-            setData(response.data || []);
+            const fetchedData = response.data || [];
+            setData(fetchedData);
             setTotalRecords(response.total || 0);
         } catch (error) {
             console.error("Failed to fetch data:", error);
         } finally {
             setLoading(false);
         }
+    };
+
+    // Sorting function
+    const handleSort = (field: string) => {
+        if (sortField === field) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortField(field);
+            setSortDirection('asc');
+        }
+        // Reset to first page when sorting changes
+        setPage(0);
+    };
+
+    // Sort data based on current sort field and direction
+    const getSortedData = () => {
+        if (!data.length) return [];
+        
+        return [...data].sort((a, b) => {
+            let aValue: any = a[sortField as keyof Contact];
+            let bValue: any = b[sortField as keyof Contact];
+            
+            // Handle date sorting
+            if (sortField === 'createdAt') {
+                aValue = aValue ? new Date(aValue).getTime() : 0;
+                bValue = bValue ? new Date(bValue).getTime() : 0;
+            }
+            
+            // Handle string sorting
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            // Handle null/undefined values
+            if (!aValue && !bValue) return 0;
+            if (!aValue) return 1;
+            if (!bValue) return -1;
+            
+            if (sortDirection === 'asc') {
+                return aValue > bValue ? 1 : -1;
+            } else {
+                return aValue < bValue ? 1 : -1;
+            }
+        });
     };
 
     useEffect(() => {
@@ -159,14 +209,34 @@ const ContactTable = () => {
                                     <TableCell><strong>City</strong></TableCell>
                                     <TableCell><strong>State</strong></TableCell>
                                     <TableCell><strong>Country</strong></TableCell>
-                                    <TableCell><strong>Created</strong></TableCell>
+                                    <TableCell 
+                                        sx={{ 
+                                            cursor: 'pointer',
+                                            userSelect: 'none',
+                                            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+                                            transition: 'all 0.2s ease',
+                                            borderBottom: sortField === 'createdAt' ? '2px solid #1976d2' : '1px solid rgba(224, 224, 224, 1)'
+                                        }}
+                                        onClick={() => handleSort('createdAt')}
+                                    >
+                                        <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <strong>Created</strong>
+                                                {sortField === 'createdAt' && (
+                                                    sortDirection === 'asc' ? 
+                                                        <ArrowUpward fontSize="small" color="primary" /> : 
+                                                        <ArrowDownward fontSize="small" color="primary" />
+                                                )}
+                                            </Box>
+                                        </Tooltip>
+                                    </TableCell>
                                     <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
                                 </TableRow>
                             </TableHead>
 
                             <TableBody >
-                                {data.length > 0 ? (
-                                    data.map((row, index) => {
+                                {getSortedData().length > 0 ? (
+                                    getSortedData().map((row, index) => {
                                         const phoneNumberRaw = row.phone || '';
                                         const phoneNumber = parsePhoneNumberFromString(phoneNumberRaw, 'IN');
 

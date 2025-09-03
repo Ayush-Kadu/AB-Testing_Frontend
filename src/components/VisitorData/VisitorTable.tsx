@@ -12,8 +12,9 @@ import {
     TextField,
     CircularProgress,
     Tooltip,
-
+    IconButton,
 } from "@mui/material";
+import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
 
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
@@ -179,6 +180,10 @@ const VisitorsTable = () => {
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [selectedMonth, setSelectedMonth] = useState<number | null>(new Date().getMonth() + 1);
     const [selectedYear, setSelectedYear] = useState<number | null>(new Date().getFullYear());
+    
+    // Sorting state
+    const [sortField, setSortField] = useState<string>('createdAt');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -223,6 +228,51 @@ const VisitorsTable = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Sorting function
+    const handleSort = (field: string) => {
+        if (sortField === field) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortField(field);
+            setSortDirection('asc');
+        }
+        // Reset to first page when sorting changes
+        setPage(0);
+    };
+
+    // Sort data based on current sort field and direction
+    const getSortedData = () => {
+        if (!visitorData.length) return [];
+        
+        return [...visitorData].sort((a, b) => {
+            let aValue: any = a[sortField as keyof VisitorData];
+            let bValue: any = b[sortField as keyof VisitorData];
+            
+            // Handle date sorting
+            if (sortField === 'createdAt') {
+                aValue = aValue ? new Date(aValue).getTime() : 0;
+                bValue = bValue ? new Date(bValue).getTime() : 0;
+            }
+            
+            // Handle string sorting
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            // Handle null/undefined values
+            if (!aValue && !bValue) return 0;
+            if (!aValue) return 1;
+            if (!bValue) return -1;
+            
+            if (sortDirection === 'asc') {
+                return aValue > bValue ? 1 : -1;
+            } else {
+                return aValue < bValue ? 1 : -1;
+            }
+        });
     };
 
     const handleMonthChange = (month: number | null, year: number | null) => {
@@ -341,41 +391,63 @@ const VisitorsTable = () => {
                                                         fontWeight: "bold",
                                                         color: theme === "dark" ? "#fff" : "#000",
                                                         backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                        minWidth: column.minWidth
-                                                    }}>
-                                                        {column.label}
-                                                        {column.searchable && (
-                                                            <TextField
-                                                                variant="standard"
-                                                                placeholder={column.label}
-                                                                value={tempSearch[column.id] || ""}
-                                                                onChange={(e: any) => handleSearchChange(e, column.id)}
-                                                                fullWidth
-                                                                InputProps={{
-                                                                    sx: {
-                                                                        color: theme === "dark" ? "#fff" : "#000", // input text color
-                                                                        '&:before': {
-                                                                            borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
-                                                                        },
-                                                                        '&:after': {
-                                                                            borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
-                                                                        },
+                                                        minWidth: column.minWidth,
+                                                        ...(column.id === 'createdAt' && {
+                                                            cursor: 'pointer',
+                                                            userSelect: 'none',
+                                                            '&:hover': { backgroundColor: theme === "dark" ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)' },
+                                                            transition: 'all 0.2s ease',
+                                                            borderBottom: sortField === 'createdAt' ? '2px solid #1976d2' : '1px solid rgba(224, 224, 224, 1)'
+                                                        })
+                                                    }}
+                                                    {...(column.id === 'createdAt' && { onClick: () => handleSort('createdAt') })}
+                                                >
+                                                    {column.id === 'createdAt' ? (
+                                                        <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                {column.label}
+                                                                {sortField === 'createdAt' && (
+                                                                    sortDirection === 'asc' ? 
+                                                                        <ArrowUpward fontSize="small" color="primary" /> : 
+                                                                        <ArrowDownward fontSize="small" color="primary" />
+                                                                )}
+                                                            </Box>
+                                                        </Tooltip>
+                                                    ) : (
+                                                        column.label
+                                                    )}
+                                                    {column.searchable && (
+                                                        <TextField
+                                                            variant="standard"
+                                                            placeholder={column.label}
+                                                            value={tempSearch[column.id] || ""}
+                                                            onChange={(e: any) => handleSearchChange(e, column.id)}
+                                                            fullWidth
+                                                            InputProps={{
+                                                                sx: {
+                                                                    color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                                    '&:before': {
+                                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
                                                                     },
-                                                                }}
-                                                                InputLabelProps={{
-                                                                    sx: {
-                                                                        color: theme === "dark" ? "#fff" : "#000", // label color
+                                                                    '&:after': {
+                                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
                                                                     },
-                                                                }}
-                                                            />
-                                                        )}
-                                                    </TableCell>
-                                                ))}
-                                            </TableRow>
-                                        </TableHead>
+                                                                },
+                                                            }}
+                                                            InputLabelProps={{
+                                                                sx: {
+                                                                    color: theme === "dark" ? "#fff" : "#000", // label color
+                                                                    },
+                                                            }}
+                                                        />
+                                                    )}
+                                                </TableCell>
+                                            ))}
+                                        </TableRow>
+                                    </TableHead>
                                         <TableBody>
-                                            {visitorData.length > 0 ? (
-                                                visitorData.map((row, index) => {
+                                            {getSortedData().length > 0 ? (
+                                                getSortedData().map((row, index) => {
                                                     return (
                                                         <TableRow 
                                                             hover 

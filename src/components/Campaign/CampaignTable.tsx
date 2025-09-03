@@ -238,6 +238,27 @@ const CampaignTable = () => {
                                 } catch (sendActionError) {
                                     console.error(`Error fetching Send Action stats for campaign ${campaign._id}:`, sendActionError);
                                 }
+                            } else if (campaign.category === 'Onsite Action') {
+                                // Fetch conversion count for Onsite Action campaigns
+                                try {
+                                    console.log(`🔍 [Initial Fetch] Fetching conversion stats for Onsite Action campaign: ${campaign._id}`);
+                                    const conversionResponse: any = await apiCall.get(`/campaign/total/conversions/${campaign._id}`);
+                                    console.log(`🔍 [Initial Fetch] Conversion response for campaign ${campaign._id}:`, conversionResponse);
+
+                                    if (conversionResponse.success && conversionResponse.totals) {
+                                        campaignData = {
+                                            ...campaignData,
+                                            sentCount: 0, // Not applicable for onsite campaigns
+                                            failedCount: 0, // Not applicable for onsite campaigns
+                                            conversionCount: conversionResponse.totals.conversions || 0
+                                        };
+                                        console.log(`✅ [Initial Fetch] Set conversion count for Onsite Action campaign ${campaign._id}:`, conversionResponse.totals.conversions);
+                                    } else {
+                                        console.log(`⚠️ [Initial Fetch] No conversion data found for Onsite Action campaign ${campaign._id}:`, conversionResponse);
+                                    }
+                                } catch (onsiteActionError) {
+                                    console.error(`❌ [Initial Fetch] Error fetching Onsite Action conversion stats for campaign ${campaign._id}:`, onsiteActionError);
+                                }
                             }
                         } catch (error) {
                             console.error(`Error fetching stats for campaign ${campaign._id}:`, error);
@@ -433,6 +454,27 @@ const CampaignTable = () => {
                                 }
                             } catch (sendActionError) {
                                 console.error(`Error fetching Send Action stats for campaign ${campaign._id}:`, sendActionError);
+                            }
+                        } else if (campaign.category === 'Onsite Action') {
+                            // Fetch conversion count for Onsite Action campaigns
+                            try {
+                                console.log(`🔍 [Refresh] Fetching conversion stats for Onsite Action campaign: ${campaign._id}`);
+                                const conversionResponse: any = await apiCall.get(`/campaign/total/conversions/${campaign._id}`);
+                                console.log(`🔍 [Refresh] Conversion response for campaign ${campaign._id}:`, conversionResponse);
+
+                                if (conversionResponse.success && conversionResponse.totals) {
+                                    campaignData = {
+                                        ...campaignData,
+                                        sentCount: 0, // Not applicable for onsite campaigns
+                                        failedCount: 0, // Not applicable for onsite campaigns
+                                        conversionCount: conversionResponse.totals.conversions || 0
+                                    };
+                                    console.log(`✅ [Refresh] Set conversion count for Onsite Action campaign ${campaign._id}:`, conversionResponse.totals.conversions);
+                                } else {
+                                    console.log(`⚠️ [Refresh] No conversion data found for Onsite Action campaign ${campaign._id}:`, conversionResponse);
+                                }
+                            } catch (onsiteActionError) {
+                                console.error(`❌ [Refresh] Error fetching Onsite Action conversion stats for campaign ${campaign._id}:`, onsiteActionError);
                             }
                         }
                     } catch (error) {
@@ -1557,7 +1599,8 @@ const CampaignTable = () => {
                                             <TableCell>
                                                 <span className={`font-medium ${row.conversionCount > 0 ? 'text-purple-600' : 'text-gray-500'
                                                     }`}>
-                                                    {row.conversionCount || 0}%
+                                                    {row.conversionCount || 0}
+                                                    {row.category === 'Send Action' ? '%' : ''}
                                                 </span>
                                             </TableCell>
                                             <TableCell>

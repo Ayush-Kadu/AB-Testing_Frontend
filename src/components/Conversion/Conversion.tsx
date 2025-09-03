@@ -14,6 +14,7 @@ import {
     TextField,
     Box
 } from "@mui/material";
+import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -43,6 +44,10 @@ const ConversionTable = () => {
     const location = useLocation();
     const prefilterVisitorId = location.state?.visitorId || '';
     const [searchVisitorId] = useState(prefilterVisitorId);
+    
+    // Sorting state
+    const [sortField, setSortField] = useState<string>('createdAt');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
     useEffect(() => {
         const handler = setTimeout(() => {
@@ -72,6 +77,51 @@ const ConversionTable = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Sorting function
+    const handleSort = (field: string) => {
+        if (sortField === field) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortField(field);
+            setSortDirection('asc');
+        }
+        // Reset to first page when sorting changes
+        setPage(0);
+    };
+
+    // Sort data based on current sort field and direction
+    const getSortedData = () => {
+        if (!data.length) return [];
+        
+        return [...data].sort((a, b) => {
+            let aValue: any = a[sortField as keyof Conversion];
+            let bValue: any = b[sortField as keyof Conversion];
+            
+            // Handle date sorting
+            if (sortField === 'createdAt') {
+                aValue = aValue ? new Date(aValue).getTime() : 0;
+                bValue = bValue ? new Date(bValue).getTime() : 0;
+            }
+            
+            // Handle string sorting
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            // Handle null/undefined values
+            if (!aValue && !bValue) return 0;
+            if (!aValue) return 1;
+            if (!bValue) return -1;
+            
+            if (sortDirection === 'asc') {
+                return aValue > bValue ? 1 : -1;
+            } else {
+                return aValue < bValue ? 1 : -1;
+            }
+        });
     };
 
     useEffect(() => {
@@ -172,12 +222,32 @@ const ConversionTable = () => {
                                     <TableCell><strong>Currency</strong></TableCell>
                                     <TableCell><strong>Conversion Date</strong></TableCell>
                                     <TableCell><strong>Label</strong></TableCell>
-                                    <TableCell><strong>Created At</strong></TableCell>
+                                    <TableCell 
+                                        sx={{ 
+                                            cursor: 'pointer',
+                                            userSelect: 'none',
+                                            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+                                            transition: 'all 0.2s ease',
+                                            borderBottom: sortField === 'createdAt' ? '2px solid #1976d2' : '1px solid rgba(224, 224, 224, 1)'
+                                        }}
+                                        onClick={() => handleSort('createdAt')}
+                                    >
+                                        <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <strong>Created At</strong>
+                                                {sortField === 'createdAt' && (
+                                                    sortDirection === 'asc' ? 
+                                                        <ArrowUpward fontSize="small" color="primary" /> : 
+                                                        <ArrowDownward fontSize="small" color="primary" />
+                                                )}
+                                            </Box>
+                                        </Tooltip>
+                                    </TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {data.length > 0 ? (
-                                    data.map((row, index) => (
+                                {getSortedData().length > 0 ? (
+                                    getSortedData().map((row, index) => (
                                         <TableRow key={row._id}>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.visitorId || "N/A"}</TableCell>
@@ -213,7 +283,7 @@ const ConversionTable = () => {
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={4} align="center">
+                                        <TableCell colSpan={11} align="center">
                                             No data available
                                         </TableCell>
                                     </TableRow>
