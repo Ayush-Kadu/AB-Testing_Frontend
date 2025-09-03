@@ -51,32 +51,48 @@ const AccountSettingUI: React.FC = () => {
 
     const handleCancelSubscription = async () => {
         try {
-            const response: any = await apiCall.get(`/subscription/user-subscription`);
+            setLoading(true);
+            const response: any = await apiCall.post(`/subscription/cancel`);
             console.log("Cancel Response:", response);
 
-            if (Array.isArray(response) && response.length > 0) {
-                const newPlan = response[0];
+            if (response.success) {
+                if (response.redirectToPricing) {
+                    // Free plan limits exhausted - redirect to pricing
+                    toast.error(response.message);
+                    setTimeout(() => {
+                        navigate('/pricing');
+                    }, 2000);
+                } else {
+                    // Successfully switched to free plan
+                    toast.success(response.message);
+                    
+                    // Update the active plan to show free plan
+                    const formattedPlan = {
+                        subCriptionType: response.freePlan.name,
+                        price: 0,
+                        duration: "monthly",
+                        packageDetails: {
+                            noOfCampaign: response.freePlan.noOfCampaign,
+                            noOfVisitors: response.freePlan.noOfVisitors,
+                        },
+                        status: "active",
+                    };
 
-                const formattedPlan = {
-                    subCriptionType: newPlan.name,
-                    price: newPlan.price,
-                    duration: newPlan.billingCycle,
-                    packageDetails: {
-                        noOfCampaign: newPlan.noOfCampaign,
-                        noOfVisitors: newPlan.noOfVisitors,
-                    },
-                    status: "deactive",
-                };
-
-                setActivePlan(formattedPlan);
-                // toast.success("Subscription canceled successfully");
+                    setActivePlan(formattedPlan);
+                    
+                    // Refresh the page to update subscription context
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                }
             } else {
-                console.error("Unexpected response format:", response);
-                toast.error("Failed to cancel subscription");
+                toast.error(response.message || "Failed to cancel subscription");
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error canceling subscription:", error);
-            toast.error("Error canceling subscription");
+            toast.error(error.response?.data?.message || "Error canceling subscription");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -283,8 +299,9 @@ const AccountSettingUI: React.FC = () => {
                                             <>
                                                 <button
                                                     onClick={handleCancelClick}
-                                                    className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white">
-                                                    Cancel Subscription
+                                                    disabled={loading}
+                                                    className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white disabled:opacity-50 disabled:cursor-not-allowed">
+                                                    {loading ? "Cancelling..." : "Cancel Subscription"}
                                                 </button>
 
                                                 {/* <button
@@ -302,24 +319,33 @@ const AccountSettingUI: React.FC = () => {
 
                     {/* Confirmation Modal */}
                     {showModal && (
-                        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30">
-                            <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg">
-                                <h3 className="text-lg font-medium text-black dark:text-white">Cancel Subscription</h3>
-                                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
-                                    Are you sure you want to cancel your subscription?
+                        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30 z-50">
+                            <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+                                <h3 className="text-lg font-medium text-black dark:text-white mb-4">Cancel Subscription</h3>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
+                                    Are you sure you want to cancel your subscription? You can also upgrade to a better plan instead.
                                 </p>
-                                <div className="flex justify-end mt-4">
-                                    <button
-                                        onClick={() => setShowModal(false)}
-                                        className="mr-2 px-4 py-2 border rounded text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
-                                    >
-                                        No, Keep It
-                                    </button>
+                                <div className="flex flex-col space-y-3">
                                     <button
                                         onClick={confirmCancelSubscription}
-                                        className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                                        className="w-full px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
                                     >
-                                        Yes, Cancel
+                                        Yes, Cancel Subscription
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowModal(false);
+                                            navigate('/pricing');
+                                        }}
+                                        className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                                    >
+                                        Upgrade Plan Instead
+                                    </button>
+                                    <button
+                                        onClick={() => setShowModal(false)}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                    >
+                                        No, Keep Current Plan
                                     </button>
                                 </div>
                             </div>
