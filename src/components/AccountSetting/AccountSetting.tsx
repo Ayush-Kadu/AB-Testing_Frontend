@@ -16,6 +16,11 @@ interface ChangePasswordForm {
 const AccountSettingUI: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [activePlan, setActivePlan] = useState<any>(null);
+
+    // Debug effect to log activePlan changes
+    useEffect(() => {
+        console.log("Active plan changed:", activePlan);
+    }, [activePlan]);
     const [showModal, setShowModal] = useState(false);
     const [deleteModal, setDeleteModal] = useState(false);
     const navigate = useNavigate();
@@ -35,23 +40,29 @@ const AccountSettingUI: React.FC = () => {
         const checkSubscriptionStatus = async () => {
             try {
                 const user: any = await Me();
+                console.log("Full user response:", user?.user?.subscription);
 
                 if (user?.user?.subscription && user?.user?.subscription?.status === "active") {
+                    console.log("Setting active plan:", user.user.subscription);
                     setActivePlan(user?.user?.subscription);
                 } else {
-                    await handleCancelSubscription();
+                    // No active subscription - just set activePlan to null
+                    console.log("No active subscription found, setting activePlan to null");
+                    setActivePlan(null);
                 }
             } catch (error) {
                 console.error("Error checking subscription status:", error);
+                setActivePlan(null);
             }
         };
 
         checkSubscriptionStatus();
     }, []);
 
-    const handleCancelSubscription = async () => {
+    const processSubscriptionCancellation = async () => {
         try {
             setLoading(true);
+            console.log("Starting subscription cancellation process...");
             const response: any = await apiCall.post(`/subscription/cancel`);
             console.log("Cancel Response:", response);
 
@@ -59,6 +70,12 @@ const AccountSettingUI: React.FC = () => {
                 if (response.redirectToPricing) {
                     // Free plan limits exhausted - redirect to pricing
                     toast.error(response.message);
+                    
+                    // Clear the active plan since subscription is cancelled
+                    console.log("Free plan limits exhausted, clearing activePlan and redirecting to pricing");
+                    setActivePlan(null);
+                    
+                    // Redirect to pricing after showing the error message
                     setTimeout(() => {
                         navigate('/pricing');
                     }, 2000);
@@ -120,7 +137,7 @@ const AccountSettingUI: React.FC = () => {
 
     const confirmCancelSubscription = async () => {
         setShowModal(false);
-        await handleCancelSubscription();
+        await processSubscriptionCancellation();
     };
 
     const handleDeleteAccount = async () => {
@@ -253,15 +270,15 @@ const AccountSettingUI: React.FC = () => {
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="text-sm font-medium text-black dark:text-white">Current Plan</span>
                                             <span className={`inline-flex items-center justify-center rounded-full py-1 px-3 text-sm font-medium 
-                                ${activePlan ? "bg-gray-300 text-gray-500" : "bg-gray-300 text-gray-500"}`}>
+                                ${activePlan?.status === "active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
                                                 {activePlan?.status === "active" ? "Active" : "No Plan"}
                                             </span>
                                         </div>
                                         <h4 className="text-xl font-semibold text-black dark:text-white">
-                                            {activePlan?.subCriptionType}
+                                            {activePlan?.subCriptionType || "No Active Plan"}
                                         </h4>
                                         <p className="text-sm text-body mt-1">
-                                            $ {activePlan?.price} {activePlan?.duration} billed
+                                            {activePlan ? `$ ${activePlan.price} ${activePlan.duration} billed` : "No active subscription"}
                                         </p>
                                     </div>
 
@@ -274,26 +291,36 @@ const AccountSettingUI: React.FC = () => {
                                         </div>
                                     )}
 
-                                    <div className="flex justify-between mb-2">
-                                        <h5 className="text-sm font-medium text-black dark:text-white">No Of Campaign</h5>
-                                        <span className="text-sm text-body">
-                                            {activePlan?.packageDetails?.noOfCampaign ?? "N/A"}
-                                        </span>
-                                    </div>
+                                    {activePlan ? (
+                                        <>
+                                            <div className="flex justify-between mb-2">
+                                                <h5 className="text-sm font-medium text-black dark:text-white">No Of Campaign</h5>
+                                                <span className="text-sm text-body">
+                                                    {activePlan.packageDetails?.noOfCampaign ?? "N/A"}
+                                                </span>
+                                            </div>
 
-                                    <div className="flex justify-between mb-2">
-                                        <h5 className="text-sm font-medium text-black dark:text-white">No Of Visitors</h5>
-                                        <span className="text-sm text-body">
-                                            {activePlan?.packageDetails?.noOfVisitors ?? "N/A"}
-                                        </span>
-                                    </div>
+                                            <div className="flex justify-between mb-2">
+                                                <h5 className="text-sm font-medium text-black dark:text-white">No Of Visitors</h5>
+                                                <span className="text-sm text-body">
+                                                    {activePlan.packageDetails?.noOfVisitors ?? "N/A"}
+                                                </span>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                                            <p className="text-sm text-red-700">
+                                                Your subscription has been cancelled. Free plan limits are exhausted. Please purchase a new plan to continue using the service.
+                                            </p>
+                                        </div>
+                                    )}
 
                                     <div className="flex flex-col gap-2">
                                         <button
                                             onClick={() => navigate("/pricing")}
                                             className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
                                         >
-                                            {activePlan?.status === "active" ? "Upgrade Plan" : "Get a Plan"}
+                                            {activePlan?.status === "active" ? "Upgrade Plan" : "Purchase Plan"}
                                         </button>
                                         {activePlan?.status === "active" && (
                                             <>
