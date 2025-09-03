@@ -40,10 +40,14 @@ apiCall.interceptors.response.use(
     // Handle unauthorized errors (e.g., token expiration)
     if (error.response?.status === 401) {
         const currentPath = window.location.pathname;
-        if (currentPath !== "/") {
+        const authPages = ['/', '/signup', '/login', '/forgot-password', '/reset-password'];
+        
+        // Don't redirect if we're already on an auth page
+        if (!authPages.includes(currentPath)) {
+          console.log('🔒 Unauthorized access, redirecting to login page');
           window.location.href = "/"; // Redirect to login page
         } else {
-          console.log("Already at home page, not redirecting");
+          console.log("Already on auth page, not redirecting");
         }
     }
 

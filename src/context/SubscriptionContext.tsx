@@ -26,112 +26,123 @@ const SubscriptionContext = createContext<SubscriptionContextType | undefined>(u
 
 export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const location = useLocation(); // detects route changes
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [status, setStatus] = useState<SubscriptionStatus>("none");
+  const [startDate, setStartDate] = useState<string | null>(null);
+  const [endDate, setEndDate] = useState<string | null>(null);
 
-    const [subscription, setSubscription] = useState<Subscription | null>(null);
-    const [status, setStatus] = useState<SubscriptionStatus>("none");
-    const [startDate, setStartDate] = useState<string | null>(null);
-    const [endDate, setEndDate] = useState<string | null>(null);
+  const formatDate = (date: Date | null) => {
+    return date ? date.toLocaleDateString("en-GB") : "-";
+  };
 
-    const formatDate = (date: Date | null) => {
-        return date ? date.toLocaleDateString("en-GB") : "-";
+  useEffect(() => {
+    const checkSubscriptionStatus = async () => {
+      // Check if user is authenticated before making API calls
+      const authToken = localStorage.getItem('authToken');
+      if (!authToken) {
+        console.log('🔒 No auth token found, skipping subscription check');
+        setStatus("none");
+        setStartDate(null);
+        setEndDate(null);
+        return;
+      }
+
+      try {
+        const user: any = await Me();
+        console.log("Full user response:", user?.user?.createdAt);
+        const sub = user?.user?.subscription;
+        console.log("Fetched subscription:", sub);
+
+        if (!sub) {
+          const createdAt = user?.user?.createdAt
+            ? new Date(user.user.createdAt)
+            : null;
+
+          if (!createdAt) {
+            setStatus("free"); // fallback
+            return;
+          }
+
+          const now = new Date();
+          const daysSinceSignup = Math.floor(
+            (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
+          );
+
+          if (daysSinceSignup <= 7) {
+            setStatus("free"); // full free plan
+          } else if (daysSinceSignup <= 10) {
+            setStatus("limited"); // limited free access
+          } else {
+            setStatus("suspended"); // completely blocked until they buy
+          }
+
+          return;
+        }
+
+        setSubscription(sub);
+
+        // set activation and ending dates
+        const start = sub.startDate ? new Date(sub.startDate) : null;
+        const end = sub.endDate ? new Date(sub.endDate) : null;
+
+        setStartDate(formatDate(start));
+        setEndDate(formatDate(end));
+
+        if (sub.status === "active" && end) {
+          const now = new Date();
+
+          if (now <= end) {
+            setStatus("active");
+            return;
+          }
+
+          const daysSinceExpiry = Math.floor(
+            (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
+          );
+
+          if (daysSinceExpiry <= 7) {
+            setStatus("grace");
+          } else if (daysSinceExpiry <= 10) {
+            setStatus("limited");
+          } else {
+            setStatus("suspended");
+          }
+        } else if (sub.status === "deactive") {
+          if (sub.updatedAt) {
+            const graceStart = new Date(sub.updatedAt);
+            const now = new Date();
+
+            const daysSinceGraceStart = Math.floor(
+              (now.getTime() - graceStart.getTime()) / (1000 * 60 * 60 * 24)
+            );
+
+            if (daysSinceGraceStart <= 7) {
+              setStatus("grace");
+            } else if (daysSinceGraceStart <= 10) {
+              setStatus("limited");
+            } else {
+              setStatus("suspended");
+            }
+          } else {
+            setStatus("suspended");
+          }
+        } else {
+          setStatus("suspended");
+        }
+      } catch (error) {
+        console.error("Error checking subscription status:", error);
+        // Only set status to "none" if we have an auth token but the API call failed
+        const authToken = localStorage.getItem('authToken');
+        if (authToken) {
+          setStatus("none");
+          setStartDate(null);
+          setEndDate(null);
+        }
+      }
     };
 
-    useEffect(() => {
-        const checkSubscriptionStatus = async () => {
-            try {
-                const user: any = await Me();
-                console.log("Full user response:", user?.user?.createdAt);
-                const sub = user?.user?.subscription;
-                console.log("Fetched subscription:", sub);
-
-                if (!sub) {
-                    const createdAt = user?.user?.createdAt
-                        ? new Date(user.user.createdAt)
-                        : null;
-
-                    if (!createdAt) {
-                        setStatus("free"); // fallback
-                        return;
-                    }
-
-                    const now = new Date();
-                    const daysSinceSignup = Math.floor(
-                        (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
-                    );
-
-                    if (daysSinceSignup <= 7) {
-                        setStatus("free"); // full free plan
-                    } else if (daysSinceSignup <= 10) {
-                        setStatus("limited"); // limited free access
-                    } else {
-                        setStatus("suspended"); // completely blocked until they buy
-                    }
-
-                    return;
-                }
-
-
-                setSubscription(sub);
-
-                // set activation and ending dates
-                const start = sub.startDate ? new Date(sub.startDate) : null;
-                const end = sub.endDate ? new Date(sub.endDate) : null;
-
-                setStartDate(formatDate(start));
-                setEndDate(formatDate(end));
-
-
-                if (sub.status === "active" && end) {
-                    const now = new Date();
-
-                    if (now <= end) {
-                        setStatus("active");
-                        return;
-                    }
-
-                    const daysSinceExpiry = Math.floor(
-                        (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
-                    );
-
-                    if (daysSinceExpiry <= 7) {
-                        setStatus("grace");
-                    } else if (daysSinceExpiry <= 10) {
-                        setStatus("limited");
-                    } else {
-                        setStatus("suspended");
-                    }
-                } else if (sub.status === "deactive") {
-                    if (sub.updatedAt) {
-                        const graceStart = new Date(sub.updatedAt);
-                        const now = new Date();
-
-                        const daysSinceGraceStart = Math.floor(
-                            (now.getTime() - graceStart.getTime()) / (1000 * 60 * 60 * 24)
-                        );
-
-                        if (daysSinceGraceStart <= 7) {
-                            setStatus("grace");
-                        } else if (daysSinceGraceStart <= 10) {
-                            setStatus("limited");
-                        } else {
-                            setStatus("suspended");
-                        }
-                    } else {
-                        setStatus("suspended");
-                    }
-                } else {
-                    setStatus("suspended");
-                }
-            } catch (error) {
-                console.error("Error checking subscription status:", error);
-                setStatus("none");
-                setStartDate(null);
-                setEndDate(null);
-            }
-        };
-
-        checkSubscriptionStatus();
-  }, [location.pathname]); //  runs every time the route changes
+    checkSubscriptionStatus();
+  }, [location.pathname]); // Re-run when route changes
 
 
     return (

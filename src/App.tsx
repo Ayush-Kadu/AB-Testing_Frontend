@@ -78,6 +78,13 @@ export default function App() {
   const getCurrUser = async () => {
     try {
       const pathName = window.location.pathname
+      
+      // Only make API call if we have an auth token
+      if (!authToken) {
+        console.log('🔒 No auth token found, skipping user fetch');
+        return;
+      }
+
       const user: any = await Me();
 
       if (user?.user) {
@@ -87,6 +94,11 @@ export default function App() {
       }
     } catch (error) {
       console.log('error: ', error);
+      // If there's an error and we're on an auth page, don't redirect
+      if (location.pathname === '/signup' || location.pathname === '/login' || location.pathname === '/') {
+        console.log('🔒 On auth page, not redirecting due to error');
+        return;
+      }
     }
   };
 
