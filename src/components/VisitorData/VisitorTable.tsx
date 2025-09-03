@@ -179,7 +179,6 @@ const VisitorsTable = () => {
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [selectedMonth, setSelectedMonth] = useState<number | null>(new Date().getMonth() + 1);
     const [selectedYear, setSelectedYear] = useState<number | null>(new Date().getFullYear());
-    const [multiMonthVisitors, setMultiMonthVisitors] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -191,53 +190,6 @@ const VisitorsTable = () => {
     useEffect(() => {
         fetchVisitorData();
     }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear]);
-
-    // Function to check if a visitor has visited across multiple months
-    const checkMultiMonthVisitors = async () => {
-        try {
-            // Fetch all visitor data without month/year filter to check for multi-month visitors
-            const allVisitorsResponse = await apiCall.get("v2/visitors/getvisitor", {
-                params: {
-                    page: 0,
-                    limit: 10000, // Large limit to get comprehensive data
-                    ...searchQuery
-                }
-            });
-
-            const allVisitors = allVisitorsResponse.data || [];
-            
-            // Group visitors by visitorId and check their visit months
-            const visitorMonthMap = new Map<string, Set<string>>();
-            
-            allVisitors.forEach((visitor: VisitorData) => {
-                if (visitor.createdAt) {
-                    const visitDate = new Date(visitor.createdAt);
-                    const monthYear = `${visitDate.getFullYear()}-${visitDate.getMonth() + 1}`;
-                    
-                    if (!visitorMonthMap.has(visitor.visitorId)) {
-                        visitorMonthMap.set(visitor.visitorId, new Set());
-                    }
-                    visitorMonthMap.get(visitor.visitorId)!.add(monthYear);
-                }
-            });
-
-            // Find visitors who visited in multiple months
-            const multiMonthVisitorIds = new Set<string>();
-            visitorMonthMap.forEach((months, visitorId) => {
-                if (months.size > 1) {
-                    multiMonthVisitorIds.add(visitorId);
-                }
-            });
-
-            setMultiMonthVisitors(multiMonthVisitorIds);
-        } catch (error) {
-            console.error("Error checking multi-month visitors:", error);
-        }
-    };
-
-    useEffect(() => {
-        checkMultiMonthVisitors();
-    }, [searchQuery]); // Re-check when search query changes
 
     interface VisitorApiResponse {
         data: VisitorData[];
@@ -345,28 +297,6 @@ const VisitorsTable = () => {
                     className="flex-1"
                 />
                 
-                {/* Legend for multi-month visitors */}
-                {multiMonthVisitors.size > 0 && (
-                    <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
-                        <div className="flex items-center gap-2 text-sm">
-                            <span
-                                style={{
-                                    backgroundColor: theme === "dark" ? '#22c55e' : '#16a34a',
-                                    color: 'white',
-                                    padding: '2px 6px',
-                                    borderRadius: '4px',
-                                    fontSize: '10px',
-                                    fontWeight: 'bold'
-                                }}
-                                                         >
-                                 Recurring
-                             </span>
-                                                         <span className="text-gray-700 dark:text-gray-300">
-                                 Visitors who have visited across multiple months are highlighted with a green background and "Recurring" badge
-                             </span>
-                        </div>
-                    </div>
-                )}
                     <Paper sx={{
                         width: "100%", overflow: "hidden", padding: 2,
                         backgroundColor: theme === "dark" ? "#101828" : "#fff",
@@ -446,29 +376,11 @@ const VisitorsTable = () => {
                                         <TableBody>
                                             {visitorData.length > 0 ? (
                                                 visitorData.map((row, index) => {
-                                                    const isMultiMonthVisitor = multiMonthVisitors.has(row.visitorId);
-                                                    
                                                     return (
                                                         <TableRow 
                                                             hover 
                                                             key={index}
-                                                            sx={{
-                                                                backgroundColor: isMultiMonthVisitor 
-                                                                    ? theme === "dark" 
-                                                                        ? 'rgba(34, 197, 94, 0.1)' // Green tint for dark theme
-                                                                        : 'rgba(34, 197, 94, 0.05)' // Light green tint for light theme
-                                                                    : 'transparent',
-                                                                '&:hover': {
-                                                                    backgroundColor: isMultiMonthVisitor 
-                                                                        ? theme === "dark" 
-                                                                            ? 'rgba(34, 197, 94, 0.15)' // Slightly darker green on hover
-                                                                            : 'rgba(34, 197, 94, 0.1)' // Slightly darker green on hover
-                                                                        : undefined
-                                                                }
-                                                            }}
                                                         >
-
-
                                                         {columns.map((column) => {
                                                             if (column.id === "srNo") {
                                                                 return (
@@ -507,25 +419,7 @@ const VisitorsTable = () => {
                                                                     }}>
                                                                         <>
                                                                             {column.id === "visitorId" ? (
-                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                                    <span>{String(row[column.id as keyof VisitorData] || "N/A")}</span>
-                                                                                    {isMultiMonthVisitor && (
-                                                                                        <span
-                                                                                            style={{
-                                                                                                backgroundColor: theme === "dark" ? '#22c55e' : '#16a34a',
-                                                                                                color: 'white',
-                                                                                                padding: '2px 6px',
-                                                                                                borderRadius: '4px',
-                                                                                                                                fontSize: '10px',
-                                                                                                fontWeight: 'bold',
-                                                                                                display: 'inline-block'
-                                                                                            }}
-                                                                                                                                                                                title="This visitor has visited across multiple months"
-                                                                                >
-                                                                                    Recurring
-                                                                                </span>
-                                                                                    )}
-                                                                                </div>
+                                                                                <span>{String(row[column.id as keyof VisitorData] || "N/A")}</span>
                                                                             ) : (
                                                                                 column.id === "deviceInfo"
                                                                                     ? row.deviceInfo

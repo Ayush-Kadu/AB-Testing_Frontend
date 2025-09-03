@@ -321,15 +321,15 @@ const isActive = useCallback(
                 <div
                   className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer select-none ${
                     billingChildRoutes.some(route => location.pathname.startsWith(route))
-                      ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
-                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                      ? "bg-slate-700/50 text-slate-100 dark:bg-slate-600/50 dark:text-slate-100 border border-slate-600/50"
+                      : "text-slate-200 hover:bg-slate-700/50 dark:text-slate-300 dark:hover:bg-slate-700/50"
                   }`}
                   onClick={() => setBillingOpen((open) => !open)}
                 >
                   <span className={`w-5 h-5 ${
                     billingChildRoutes.some(route => location.pathname.startsWith(route))
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-gray-500 dark:text-gray-400"
+                      ? "text-slate-100 dark:text-slate-100"
+                      : "text-slate-300 dark:text-slate-400"
                   }`}>
                     {nav.icon}
                   </span>
@@ -352,14 +352,14 @@ const isActive = useCallback(
                           to={child.route || ''}
                           className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                             isActive(child.route || '')
-                              ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                              ? "bg-slate-700/50 text-slate-100 dark:bg-slate-600/50 dark:text-slate-100 border border-slate-600/50"
+                              : "text-slate-200 hover:bg-slate-700/50 dark:text-slate-300 dark:hover:bg-slate-700/50"
                           }`}
                         >
                           <span className={`w-4 h-4 ${
                             isActive(child.route || '')
-                              ? "text-blue-600 dark:text-blue-400"
-                              : "text-gray-500 dark:text-gray-400"
+                              ? "text-slate-100 dark:text-slate-100"
+                              : "text-slate-300 dark:text-slate-400"
                           }`}>
                             {child.icon}
                           </span>
@@ -376,15 +376,15 @@ const isActive = useCallback(
                 <div
                   className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer select-none ${
                     templatesChildRoutes.some(route => location.pathname.startsWith(route))
-                      ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
-                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                      ? "bg-slate-700/50 text-slate-100 dark:bg-slate-600/50 dark:text-slate-100 border border-slate-600/50"
+                      : "text-slate-200 hover:bg-slate-700/50 dark:text-slate-300 dark:hover:bg-slate-700/50"
                   }`}
                   onClick={() => setTemplatesOpen((open) => !open)}
                 >
                   <span className={`w-5 h-5 ${
                     templatesChildRoutes.some(route => location.pathname.startsWith(route))
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-gray-500 dark:text-gray-400"
+                      ? "text-slate-100 dark:text-slate-100"
+                      : "text-slate-300 dark:text-slate-400"
                   }`}>
                     {nav.icon}
                   </span>
@@ -407,14 +407,14 @@ const isActive = useCallback(
                           to={child.route || ''}
                           className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                             isActive(child.route || '')
-                              ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                              ? "bg-slate-700/50 text-slate-100 dark:bg-slate-600/50 dark:text-slate-100 border border-slate-600/50"
+                              : "text-slate-200 hover:bg-slate-700/50 dark:text-slate-300 dark:hover:bg-slate-700/50"
                           }`}
                         >
                           <span className={`w-4 h-4 ${
                             isActive(child.route || '')
-                              ? "text-blue-600 dark:text-blue-400"
-                              : "text-gray-500 dark:text-gray-400"
+                              ? "text-slate-100 dark:text-slate-100"
+                              : "text-slate-300 dark:text-slate-400"
                           }`}>
                             {child.icon}
                           </span>
@@ -430,13 +430,13 @@ const isActive = useCallback(
               <div className="menu-item group">
                 <div className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer ${
                   nav.children.some(child => isActive(child.route || '')) 
-                    ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400" 
-                    : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                    ? "bg-slate-700/50 text-slate-100 dark:bg-slate-600/50 dark:text-slate-100 border border-slate-600/50" 
+                    : "text-slate-200 hover:bg-slate-700/50 dark:text-slate-300 dark:hover:bg-slate-700/50"
                 }`}>
                   <span className={`w-5 h-5 ${
                     nav.children.some(child => isActive(child.route || ''))
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-gray-500 dark:text-gray-400"
+                      ? "text-slate-100 dark:text-slate-100"
+                      : "text-slate-300 dark:text-slate-400"
                   }`}>
                     {nav.icon}
                   </span>
@@ -452,14 +452,14 @@ const isActive = useCallback(
                           to={child.route || ''}
                           className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                             isActive(child.route || '')
-                              ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                              ? "bg-slate-700/50 text-slate-100 dark:bg-slate-600/50 dark:text-slate-100 border border-slate-600/50"
+                              : "text-slate-200 hover:bg-slate-700/50 dark:text-slate-300 dark:hover:bg-slate-700/50"
                           }`}
                         >
                           <span className={`w-4 h-4 ${
                             isActive(child.route || '')
-                              ? "text-blue-600 dark:text-blue-400"
-                              : "text-gray-500 dark:text-gray-400"
+                              ? "text-slate-100 dark:text-slate-100"
+                              : "text-slate-300 dark:text-slate-400"
                           }`}>
                             {child.icon}
                           </span>
@@ -500,7 +500,7 @@ const isActive = useCallback(
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
+      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-slate-900 dark:bg-slate-950 text-white h-screen transition-all duration-300 ease-in-out z-50 border-r border-slate-700/50 shadow-2xl
         ${isExpanded || isMobileOpen
           ? "w-[290px]"
           : "w-[90px]"
@@ -547,7 +547,7 @@ const isActive = useCallback(
           <div className="flex flex-col gap-4">
             <div>
               <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
+                className={`mb-4 text-xs uppercase flex leading-[20px] text-slate-300 font-semibold tracking-wider ${!isExpanded && !isHovered
                   ? "lg:justify-center"
                   : "justify-start"
                   }`}

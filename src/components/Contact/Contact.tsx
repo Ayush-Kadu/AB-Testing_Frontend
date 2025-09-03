@@ -150,12 +150,12 @@ const ContactTable = () => {
                             <TableHead>
                                 <TableRow>
                                     <TableCell><strong>Sr Num.</strong></TableCell>
-                                    <TableCell><strong>Visitor ID</strong></TableCell>
-                                    <TableCell><strong>Creation Source</strong></TableCell>
                                     <TableCell><strong>Firstname</strong></TableCell>
                                     <TableCell><strong>Lastname</strong></TableCell>
                                     <TableCell><strong>Email</strong></TableCell>
                                     <TableCell><strong>Phone</strong></TableCell>
+                                    <TableCell><strong>Visitor ID</strong></TableCell>
+                                    <TableCell><strong>Creation Source</strong></TableCell>
                                     <TableCell><strong>City</strong></TableCell>
                                     <TableCell><strong>State</strong></TableCell>
                                     <TableCell><strong>Country</strong></TableCell>
@@ -176,12 +176,6 @@ const ContactTable = () => {
                                                     {index + 1 + page * rowsPerPage}.
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
-                                                    {Array.isArray(row.visitorId) ? row.visitorId.join(', ') : row.visitorId || "N/A"}
-                                                </TableCell>
-                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
-                                                    {row.creation_source || "N/A"}
-                                                </TableCell>
-                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
                                                     {row.firstName || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
@@ -192,6 +186,12 @@ const ContactTable = () => {
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
                                                     {phoneNumber ? phoneNumber.formatInternational() : phoneNumberRaw || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {Array.isArray(row.visitorId) ? row.visitorId.join(', ') : row.visitorId || "N/A"}
+                                                </TableCell>
+                                                <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
+                                                    {row.creation_source || "N/A"}
                                                 </TableCell>
                                                 <TableCell onClick={() => navigate(`/contact/${row._id}`)} sx={{ cursor: 'pointer' }}>
                                                     {row.city || row.visitorInfo?.city || "N/A"}
@@ -235,7 +235,7 @@ const ContactTable = () => {
                                     })
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={8} align="center">
+                                        <TableCell colSpan={12} align="center">
                                             No data available
                                         </TableCell>
                                     </TableRow>

@@ -22,6 +22,10 @@ const AppHeader: React.FC = () => {
     remaining: 0,
     max: 0
   });
+  const [visitorData, setVisitorData] = useState<{
+    daily: { uniqueVisitorCount: number } | null;
+    monthly: { uniqueVisitorCount: number; dateRange: string; startDate: string; endDate: string };
+  } | null>(null);
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
@@ -58,8 +62,20 @@ const AppHeader: React.FC = () => {
     }
   };
 
+  const fetchUniqueVisitors = async () => {
+    try {
+      const response: any = await apiCall.get('/dashboard/unique-visitors-since-signup');
+      if (response.success) {
+        setVisitorData(response.data);
+      }
+    } catch (err) {
+      console.error('Error fetching unique visitors:', err);
+    }
+  };
+
   useEffect(() => {
     fetchVisitorLimit();
+    fetchUniqueVisitors();
   }, [])
 
   const handleToggle = () => {
@@ -266,6 +282,58 @@ const AppHeader: React.FC = () => {
             } items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
         >
           <div className="flex items-center gap-2 2xsm:gap-3">
+            {/* DAU Badge */}
+            <div className="flex items-center gap-2">
+              <div 
+                className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer relative group"
+                title={`DAU: ${visitorData?.daily?.uniqueVisitorCount || 0}\nDaily Active Users\nToday`}
+              >
+                {visitorData?.daily?.uniqueVisitorCount || 0}
+                {/* Tooltip */}
+                <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-black text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50 pointer-events-none">
+                  <div className="text-left">
+                    <div className="font-bold flex items-center gap-2">
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd"/>
+                      </svg>
+                      DAU: {visitorData?.daily?.uniqueVisitorCount || 0}
+                    </div>
+                    <div>Daily Active Users</div>
+                    <div className="text-blue-300 font-medium">Today</div>
+                  </div>
+                  {/* Arrow */}
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-black"></div>
+                </div>
+              </div>
+            </div>
+            
+            {/* MAU Badge */}
+            <div className="flex items-center gap-2">
+              <div 
+                className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer relative group"
+                title={`MAU: ${visitorData?.monthly?.uniqueVisitorCount || 0}\nMonthly Active Users\n${visitorData?.monthly?.dateRange || ''}`}
+              >
+                {visitorData?.monthly?.uniqueVisitorCount || 0}
+                {/* Tooltip */}
+                <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-black text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50 pointer-events-none">
+                  <div className="text-left">
+                    <div className="font-bold flex items-center gap-2">
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd"/>
+                      </svg>
+                      MAU: {visitorData?.monthly?.uniqueVisitorCount || 0}
+                    </div>
+                    <div>Monthly Active Users</div>
+                    <div className="text-blue-300 font-medium">{visitorData?.monthly?.dateRange || ''}</div>
+                  </div>
+                  {/* Arrow */}
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-black"></div>
+                </div>
+              </div>
+            </div>
+
             {/* <!-- Dark Mode Toggler --> */}
             <ScriptActions/>
             <ThemeToggleButton />

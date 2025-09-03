@@ -6,7 +6,6 @@ import RecentOrders from "../../components/ecommerce/RecentOrders";
 import DemographicCard from "../../components/ecommerce/DemographicCard";
 import PageMeta from "../../components/common/PageMeta";
 import UserOnboarding from "../../components/onboarding/UserOnboarding";
-import UniqueVisitorsStrip from "../../components/common/UniqueVisitorsStrip";
 import { useEffect, useState } from "react";
 import { useSubscription } from "./../../context/SubscriptionContext";
 import { ToastContainer } from "react-toastify";
@@ -44,7 +43,7 @@ export default function Home() {
         {userRole === "admin" || userRole === 'template_manager' ?
           <></>
           :
-          <UniqueVisitorsStrip />
+          <></>
         }
 
 
