@@ -16,7 +16,7 @@ import { IoFilterSharp } from "react-icons/io5";
 import { FaFileInvoice } from "react-icons/fa6";
 import { BiDollar } from "react-icons/bi";
 import { IoChevronDown, IoChevronForward } from "react-icons/io5";
-import { Plus, List, FileText, FormInput } from "lucide-react";
+import { Plus, List, FileText, FormInput, History } from "lucide-react";
 
 
 // Assume these icons are imported from an icon library
@@ -84,6 +84,7 @@ const AppSidebar: React.FC = () => {
       '/template-details',
       '/template-builder',
       '/settings',
+      '/plan-history',
     ];
 
     const isAdminRoute = adminOnlyPaths.includes(currentPath);
@@ -273,6 +274,11 @@ const isActive = useCallback(
           label: "Account Settings",
           route: "/settings",
         },
+        {
+          icon: <History className="w-5 h-5" />,
+          label: "Plan History",
+          route: "/plan-history",
+        },
       ]
       : []),
     // Only show Contacts for non-template-manager users
@@ -305,6 +311,14 @@ const isActive = useCallback(
         icon: <FormInput className="w-5 h-5" />,
         label: "Form Tracking",
         route: "/form-tracking",
+      },
+    ] : []),
+    // Only show Plan History for non-template-manager users
+    ...((!user?.role || user?.role !== "template_manager") ? [
+      {
+        icon: <History className="w-5 h-5" />,
+        label: "Plan History",
+        route: "/plan-history",
       },
     ] : []),
   ];

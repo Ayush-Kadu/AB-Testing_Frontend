@@ -73,6 +73,25 @@ const SubscriptionBanner: React.FC = () => {
     );
   }
 
+  if (status === "cancelled") {
+    return (
+      <div
+        className={`${bannerBase} bg-gradient-to-r from-yellow-500 via-yellow-600 to-yellow-700 text-black`}
+      >
+        <span>
+          Your <strong>{subscription?.subCriptionType}</strong> plan is cancelled but you still have access
+          until <strong>{endDate}</strong>. Enjoy all features until then.
+        </span>
+        <button
+          onClick={handleDismiss}
+          className="absolute right-3 top-3 text-black hover:text-gray-800"
+        >
+          <X size={22} />
+        </button>
+      </div>
+    );
+  }
+
   if (status === "grace") {
     return (
       <div

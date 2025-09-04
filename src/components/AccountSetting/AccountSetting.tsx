@@ -38,6 +38,7 @@ const AccountSettingUI: React.FC = () => {
 
     const newPassword = watch("newPassword");
 
+
     // Function to refresh subscription data
     const refreshSubscriptionData = async () => {
         try {
@@ -475,15 +476,16 @@ const AccountSettingUI: React.FC = () => {
                                                              activePlan?.startDate ? new Date(activePlan.startDate).toDateString() : "N/A"}
                                                         </span>
                                                     </div>
-                                                    <div className="flex justify-between mb-2">
+                                        <div className="flex justify-between mb-2">
                                                         <h5 className="text-sm font-medium text-black dark:text-white">
                                                             {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
                                                         </h5>
-                                                        <span className="text-sm text-body">
-                                                            {activePlan?.isCancelled ? "N/A" : 
-                                                             activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
-                                                        </span>
-                                                    </div>
+                                            <span className="text-sm text-body">
+                                                            {activePlan?.isCancelled ? 
+                                                             (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A") :
+                                                             (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A")}
+                                            </span>
+                                        </div>
                                                 </>
                                             )}
                                             
@@ -612,12 +614,12 @@ const AccountSettingUI: React.FC = () => {
                                                 >
                                                     Upgrade Plan
                                                 </button>
-                                                <button
-                                                    onClick={() => navigate("/pricing")}
-                                                    className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                                >
+                                        <button
+                                            onClick={() => navigate("/pricing")}
+                                            className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                                        >
                                                     View All Plans
-                                                </button>
+                                        </button>
                                                 <button
                                                     onClick={handleCancelClick}
                                                     disabled={loading}
@@ -640,6 +642,39 @@ const AccountSettingUI: React.FC = () => {
                                                 Purchase Plan
                                             </button>
                                         )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Plan History Section - Only show for non-template-manager users */}
+                    {user?.role !== 'template_manager' && (
+                        <div className="col-span-12 md:col-span-6">
+                            <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
+                                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                                    <h3 className="font-medium text-lg text-black dark:text-white">Plan History</h3>
+                                </div>
+                                <div className="p-7">
+                                    <div className="text-center py-6">
+                                        <div className="mb-4">
+                                            <svg className="mx-auto h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        </div>
+                                        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">View Your Plan History</h3>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                                            See all your subscription plans, upgrades, cancellations, and detailed information in one place.
+                                        </p>
+                                        <button
+                                            onClick={() => navigate("/plan-history")}
+                                            className="w-full inline-flex items-center justify-center rounded bg-blue-600 py-3 px-6 font-medium text-white hover:bg-blue-700 transition-colors"
+                                        >
+                                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                            </svg>
+                                            Check Plan History
+                                        </button>
                                     </div>
                                 </div>
                             </div>

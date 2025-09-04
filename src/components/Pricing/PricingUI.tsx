@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import apiCall from "../../utils/apiInterceptor";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify";
 import Me from "../../services/authServices";
 
 const PricingUI: React.FC = () => {
@@ -22,6 +22,7 @@ const PricingUI: React.FC = () => {
     const [endDate, setEndDate] = useState<string>("");
     const [startDate, setStartDate] = useState<string>("");
     const [remainPriceSoFar, setRemainPriceSoFar] = useState(0);
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -40,7 +41,7 @@ const PricingUI: React.FC = () => {
                 });
 
                 const user: any = await Me();
-                if (user?.user?.subscription && user.user.subscription.status === "active") {
+                if (user?.user?.subscription && user.user.subscription.status === "active" && !user.user.subscription.cancelledAt) {
                     const { price, startDate, endDate, subCriptionType, duration } = user.user.subscription;
 
                     setActiveSubscription(subCriptionType);
@@ -73,22 +74,47 @@ const PricingUI: React.FC = () => {
         fetchPlansAndSubscription();
     }, []);
 
-    const handleSubscribe = (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
-        const checkoutData = {
-            plan: packageName,
-            price: price,
-            package_id: packageId,
-            duration: activeTab,
-            startDate: startDate,
-            endDate: endDate,
-            totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2)),
-            no_of_campaign: noOfCampaign,
-            no_of_visitors: noOfVisitors,
-            email_limit: emailLimit,
-            SMS_limit: SMSLimit
-        };
+    const handleSubscribe = async (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
+        // Check if this is an upgrade scenario
+        if (upgradeContext.isUpgrade && price > upgradeContext.currentPrice) {
+            try {
+                setLoading(true);
+                const response: any = await apiCall.post("/subscription/upgrade", {
+                    newPackageId: packageId,
+                    newPackageName: packageName
+                });
 
-        navigate("/pricing/checkout", { state: checkoutData });
+                if (response.success) {
+                    toast.success("Subscription upgraded successfully!");
+                    // Refresh the page to show updated subscription
+                    window.location.reload();
+                } else {
+                    toast.error(response.message || "Failed to upgrade subscription");
+                }
+            } catch (error: any) {
+                console.error("Error upgrading subscription:", error);
+                toast.error(error.response?.data?.message || "Failed to upgrade subscription");
+            } finally {
+                setLoading(false);
+            }
+        } else {
+            // Regular purchase flow
+            const checkoutData = {
+                plan: packageName,
+                price: price,
+                package_id: packageId,
+                duration: activeTab,
+                startDate: startDate,
+                endDate: endDate,
+                totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2)),
+                no_of_campaign: noOfCampaign,
+                no_of_visitors: noOfVisitors,
+                email_limit: emailLimit,
+                SMS_limit: SMSLimit
+            };
+
+            navigate("/pricing/checkout", { state: checkoutData });
+        }
     };
 
     const filteredPlans = pricingPlans[activeTab].filter(plan => {
@@ -159,9 +185,10 @@ const PricingUI: React.FC = () => {
                                         onClick={() =>
                                             handleSubscribe(plan._id, plan.name, plan.price, plan.noOfCampaign, plan.noOfVisitors, plan.emailLimit, plan.SMSLimit)
                                         }
-                                        disabled={isActive}
+                                        disabled={isActive || loading}
                                     >
-                                        {isActive ? "Current Plan" : 
+                                        {loading ? "Processing..." :
+                                         isActive ? "Current Plan" : 
                                          upgradeContext.isUpgrade && plan.price > upgradeContext.currentPrice ? "Upgrade Plan" : 
                                          "Choose Plan"}
                                     </Button>

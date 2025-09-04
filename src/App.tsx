@@ -63,6 +63,7 @@ import CampaignActivityDetail from "./pages/TempalateStat/CampaignActivityDetail
 import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
 import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 import FormTracking from "./pages/FormTracking/FormTracking";
+import PlanHistory from "./pages/PlanHistory/PlanHistory";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
 
@@ -156,6 +157,7 @@ export default function App() {
           <Route index path="/add-package" element={<Auth><AddPackage /></Auth>} />
           <Route index path="/visitors" element={<Auth><VisitorTable /></Auth>} />
           <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
+          <Route index path="/plan-history" element={<Auth><PlanHistory /></Auth>} />
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
           <Route index path="/create-campaign" element={<Auth><DesignCampaign /></Auth>} />

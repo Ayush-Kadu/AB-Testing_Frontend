@@ -9,6 +9,7 @@ interface Subscription {
 type SubscriptionStatus =
     | "free"
     | "active"
+    | "cancelled"
     | "grace"
     | "limited"
     | "suspended"
@@ -90,6 +91,12 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
                 if (sub.status === "active" && end) {
                     const now = new Date();
+
+                    // Check if subscription is cancelled but still active (graceful cancellation)
+                    if (sub.cancelledAt) {
+                        setStatus("cancelled");
+                        return;
+                    }
 
                     if (now <= end) {
                         setStatus("active");
