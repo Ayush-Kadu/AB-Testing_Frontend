@@ -169,6 +169,40 @@ const UserInfoCard: React.FC = () => {
               </div>
 
               <div>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Account Created</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                  {user?.createdAt 
+                    ? new Date(user.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      })
+                    : "N/A"
+                  }
+                </p>
+                {user?.createdAt && (
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {(() => {
+                      const createdDate = new Date(user.createdAt);
+                      const now = new Date();
+                      const diffTime = Math.abs(now.getTime() - createdDate.getTime());
+                      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                      
+                      if (diffDays === 1) return "1 day ago";
+                      if (diffDays < 30) return `${diffDays} days ago`;
+                      if (diffDays < 365) {
+                        const months = Math.floor(diffDays / 30);
+                        return months === 1 ? "1 month ago" : `${months} months ago`;
+                      } else {
+                        const years = Math.floor(diffDays / 365);
+                        return years === 1 ? "1 year ago" : `${years} years ago`;
+                      }
+                    })()}
+                  </p>
+                )}
+              </div>
+
+              <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Billing Start Date</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                   {activePlan?.startDate ? new Date(activePlan.startDate).toLocaleDateString('en-US', {

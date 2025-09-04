@@ -23,6 +23,8 @@ const AccountSettingUI: React.FC = () => {
     }, [activePlan]);
     const [showModal, setShowModal] = useState(false);
     const [deleteModal, setDeleteModal] = useState(false);
+    const [cancellationReason, setCancellationReason] = useState("");
+    const [selectedReason, setSelectedReason] = useState("");
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
 
@@ -59,15 +61,42 @@ const AccountSettingUI: React.FC = () => {
         checkSubscriptionStatus();
     }, []);
 
+
     const processSubscriptionCancellation = async () => {
         try {
             setLoading(true);
             console.log("Starting subscription cancellation process...");
-            const response: any = await apiCall.post(`/subscription/cancel`);
+            const response: any = await apiCall.post(`/subscription/cancel`, {
+                userCancellationReason: cancellationReason || selectedReason
+            });
             console.log("Cancel Response:", response);
 
             if (response.success) {
-                if (response.redirectToPricing) {
+                if (response.gracefulCancellation) {
+                    // Graceful cancellation - services continue until end date
+                    toast.success(response.message);
+                    
+                    // Update the active plan to show cancellation status
+                    const formattedPlan = {
+                        subCriptionType: response.cancellationDetails.currentPlan.name,
+                        price: activePlan?.price || 0,
+                        duration: activePlan?.duration || "monthly",
+                        packageDetails: activePlan?.packageDetails || {},
+                        status: "active", // Still active until end date
+                        cancelledAt: response.cancellationDetails.cancelledAt,
+                        accessUntil: response.cancellationDetails.accessUntil,
+                        remainingDays: response.cancellationDetails.remainingDays,
+                        userCancellationReason: response.cancellationDetails.userCancellationReason,
+                        isCancelled: true
+                    };
+
+                    setActivePlan(formattedPlan);
+                    
+                    // Refresh the page to update subscription context
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else if (response.redirectToPricing) {
                     // Free plan limits exhausted - redirect to pricing
                     toast.error(response.message);
                     
@@ -80,7 +109,7 @@ const AccountSettingUI: React.FC = () => {
                         navigate('/pricing');
                     }, 2000);
                 } else {
-                    // Successfully switched to free plan
+                    // Successfully switched to free plan (legacy flow)
                     toast.success(response.message);
                     
                     // Update the active plan to show free plan
@@ -138,6 +167,9 @@ const AccountSettingUI: React.FC = () => {
     const confirmCancelSubscription = async () => {
         setShowModal(false);
         await processSubscriptionCancellation();
+        // Reset form
+        setCancellationReason("");
+        setSelectedReason("");
     };
 
     const handleDeleteAccount = async () => {
@@ -162,6 +194,17 @@ const AccountSettingUI: React.FC = () => {
         await handleDeleteAccount();
     };
 
+    const handleUpgradeClick = () => {
+        // Navigate to pricing page with upgrade context
+        navigate("/pricing", { 
+            state: { 
+                isUpgrade: true, 
+                currentPlan: activePlan?.subCriptionType,
+                currentPrice: activePlan?.price 
+            } 
+        });
+    };
+
     // const downloadInvoice = (subscriptionId: any) => {
     //     console.log('subscriptionId: ', subscriptionId);
     //     const link = document.createElement("a");
@@ -178,8 +221,8 @@ const AccountSettingUI: React.FC = () => {
             <div className="mx-auto max-w-270">
                 {/* Grid layout */}
                 <div className="grid grid-cols-12 gap-8">
-                    {/* Change Password - col-span-6 for regular users, col-span-12 for template managers */}
-                    <div className={`${user?.role === 'template_manager' ? 'col-span-12' : 'col-span-12 md:col-span-6'}`}>
+                    {/* Change Password */}
+                    <div className="col-span-12 md:col-span-6">
                         <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                             <div className="p-7">
                                 <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
@@ -283,12 +326,75 @@ const AccountSettingUI: React.FC = () => {
                                     </div>
 
                                     {activePlan?.status === "active" && (
-                                        <div className="flex justify-between mb-2">
-                                            <h5 className="text-sm font-medium text-black dark:text-white">Next Billing Date</h5>
-                                            <span className="text-sm text-body">
-                                                {activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
-                                            </span>
-                                        </div>
+                                        <>
+                                            <div className="flex justify-between mb-2">
+                                                <h5 className="text-sm font-medium text-black dark:text-white">
+                                                    {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
+                                                </h5>
+                                                <span className="text-sm text-body">
+                                                    {activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
+                                                </span>
+                                            </div>
+                                            
+                                            {activePlan?.isCancelled && (
+                                                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                                                    <div className="flex items-center mb-2">
+                                                        <svg className="w-4 h-4 text-yellow-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                        </svg>
+                                                        <span className="text-sm font-medium text-yellow-800">Subscription Cancelled</span>
+                                                    </div>
+                                                    <p className="text-xs text-yellow-700">
+                                                        Your subscription has been cancelled. You will retain access to all features until {activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "the end of your billing period"}.
+                                                        {activePlan?.remainingDays && activePlan.remainingDays > 0 && (
+                                                            <span className="block mt-1 font-medium">
+                                                                {activePlan.remainingDays} days remaining
+                                                            </span>
+                                                        )}
+                                                    </p>
+                                                    
+                                                    {/* Display Cancellation Reason */}
+                                                    {activePlan?.userCancellationReason && (
+                                                        <div className="mt-3 pt-3 border-t border-yellow-300">
+                                                            <div className="flex items-start">
+                                                                <svg className="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                                                </svg>
+                                                                <div>
+                                                                    <p className="text-xs font-medium text-yellow-800">Cancellation Reason:</p>
+                                                                    <p className="text-xs text-yellow-700 mt-1 italic">
+                                                                        "{activePlan.userCancellationReason}"
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                            
+                                            {/* Display Upgrade Information */}
+                                            {activePlan?.isUpgraded && activePlan?.upgradeDetails && (
+                                                <div className="mt-3 pt-3 border-t border-green-300">
+                                                    <div className="flex items-start">
+                                                        <svg className="w-4 h-4 text-green-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                        </svg>
+                                                        <div>
+                                                            <p className="text-xs font-medium text-green-800">Recently Upgraded:</p>
+                                                            <p className="text-xs text-green-700 mt-1">
+                                                                From {activePlan.upgradeDetails.fromPackage.name} to {activePlan.upgradeDetails.toPackage.name}
+                                                            </p>
+                                                            <p className="text-xs text-green-600 mt-1">
+                                                                Upgrade cost: ₹{activePlan.upgradeDetails.calculation.upgradeCost}
+                                                            </p>
+                                                            <p className="text-xs text-green-600 mt-1">
+                                                                New billing cycle: {activePlan.upgradeDetails.calculation.totalNewDays} days
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
                                     )}
 
                                     {activePlan ? (
@@ -316,13 +422,30 @@ const AccountSettingUI: React.FC = () => {
                                     )}
 
                                     <div className="flex flex-col gap-2">
-                                        <button
-                                            onClick={() => navigate("/pricing")}
-                                            className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                        >
-                                            {activePlan?.status === "active" ? "Upgrade Plan" : "Purchase Plan"}
-                                        </button>
-                                        {activePlan?.status === "active" && (
+                                        {activePlan?.status === "active" && !activePlan?.isCancelled ? (
+                                            <>
+                                                <button
+                                                    onClick={handleUpgradeClick}
+                                                    className="inline-flex items-center justify-center rounded bg-green-600 py-2 px-6 font-medium text-white hover:bg-green-700"
+                                                >
+                                                    Upgrade Plan
+                                                </button>
+                                                <button
+                                                    onClick={() => navigate("/pricing")}
+                                                    className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                                                >
+                                                    View All Plans
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <button
+                                                onClick={() => navigate("/pricing")}
+                                                className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                                            >
+                                                Purchase Plan
+                                            </button>
+                                        )}
+                                        {activePlan?.status === "active" && !activePlan?.isCancelled && (
                                             <>
                                                 <button
                                                     onClick={handleCancelClick}
@@ -344,33 +467,123 @@ const AccountSettingUI: React.FC = () => {
                         </div>
                     )}
 
-                    {/* Confirmation Modal */}
+                    {/* Beautiful Cancellation Reason Modal */}
                     {showModal && (
-                        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30 z-50">
-                            <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
-                                <h3 className="text-lg font-medium text-black dark:text-white mb-4">Cancel Subscription</h3>
-                                <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
-                                    Are you sure you want to cancel your subscription? You can also upgrade to a better plan instead.
-                                </p>
+                        <div className="fixed inset-0 flex items-start justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30 z-[999999] pt-24 pb-8">
+                            <div className="bg-white dark:bg-boxdark p-8 rounded-xl shadow-2xl max-w-lg w-full mx-4 border border-gray-200 dark:border-gray-700 max-h-[calc(100vh-10rem)] overflow-y-auto mt-8 relative">
+                                {/* Close Button */}
+                                <button
+                                    onClick={() => {
+                                        setShowModal(false);
+                                        setCancellationReason("");
+                                        setSelectedReason("");
+                                    }}
+                                    className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                                    aria-label="Close modal"
+                                >
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                                
+                                {/* Header */}
+                                <div className="text-center mb-6">
+                                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/20 mb-4">
+                                        <svg className="h-6 w-6 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                        </svg>
+                                    </div>
+                                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Cancel Subscription</h3>
+                                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                                        We're sorry to see you go! Help us improve by telling us why you're cancelling.
+                                    </p>
+                                </div>
+
+                                {/* Cancellation Reason Selection */}
+                                <div className="mb-6">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                                        Why are you cancelling? (Optional)
+                                    </label>
+                                    <div className="space-y-2">
+                                        {[
+                                            "Too expensive",
+                                            "Found a better alternative",
+                                            "Not using the service enough",
+                                            "Technical issues",
+                                            "Missing features I need",
+                                            "Poor customer support",
+                                            "Just testing the service",
+                                            "Other"
+                                        ].map((reason) => (
+                                            <label key={reason} className="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                                <input
+                                                    type="radio"
+                                                    name="cancellationReason"
+                                                    value={reason}
+                                                    checked={selectedReason === reason}
+                                                    onChange={(e) => setSelectedReason(e.target.value)}
+                                                    className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 dark:border-gray-600"
+                                                />
+                                                <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">{reason}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Additional Comments */}
+                                <div className="mb-6">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Additional comments (Optional)
+                                    </label>
+                                    <textarea
+                                        value={cancellationReason}
+                                        onChange={(e) => setCancellationReason(e.target.value)}
+                                        placeholder="Tell us more about your experience..."
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white resize-none"
+                                        rows={3}
+                                    />
+                                </div>
+
+                                {/* Important Notice */}
+                                <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                    <div className="flex items-start">
+                                        <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                        </svg>
+                                        <div>
+                                            <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Important Notice</h4>
+                                            <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                                                Your subscription will remain active until the end of your current billing period. You'll retain access to all features until then.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Action Buttons */}
                                 <div className="flex flex-col space-y-3">
                                     <button
                                         onClick={confirmCancelSubscription}
-                                        className="w-full px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+                                        disabled={loading}
+                                        className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                                     >
-                                        Yes, Cancel Subscription
+                                        {loading ? "Cancelling..." : "Yes, Cancel Subscription"}
                                     </button>
                                     <button
                                         onClick={() => {
                                             setShowModal(false);
                                             navigate('/pricing');
                                         }}
-                                        className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                                        className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium"
                                     >
-                                        Upgrade Plan Instead
+                                        Change Plan Instead
                                     </button>
                                     <button
-                                        onClick={() => setShowModal(false)}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                        onClick={() => {
+                                            setShowModal(false);
+                                            setCancellationReason("");
+                                            setSelectedReason("");
+                                        }}
+                                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors font-medium"
                                     >
                                         No, Keep Current Plan
                                     </button>
@@ -424,6 +637,7 @@ const AccountSettingUI: React.FC = () => {
                             </div>
                         </div>
                     )}
+
 
                 </div>
             </div>

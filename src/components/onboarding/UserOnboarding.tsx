@@ -54,8 +54,8 @@ const UserOnboarding: React.FC = () => {
   });
   const [showAddWebsiteModal, setShowAddWebsiteModal] = useState(false);
 
-  // Check if user has primary website
-  const hasPrimaryWebsite = user?.websites?.some((website: any) => website.isPrimary && website.isActive);
+  // Check if user has any active website
+  const hasActiveWebsite = user?.websites?.some((website: any) => website.isActive);
 
   // Generate script
   const mainScript = `<script src="https://urlptapi.technians.in/api/script?clientId=${user?._id}"></script>`;
@@ -95,9 +95,9 @@ const UserOnboarding: React.FC = () => {
       title: 'Add Website & Let\'s Start Tracking',
       description: getWebsiteDescription(),
       icon: <Globe className="w-5 h-5" />,
-      status: hasPrimaryWebsite ? 'completed' : 'current',
+      status: hasActiveWebsite ? 'completed' : 'current',
       action: () => setShowAddWebsiteModal(true),
-      actionText: hasPrimaryWebsite ? 'Add More Websites' : 'Add Website',
+      actionText: hasActiveWebsite ? 'Add More Websites' : 'Add Website',
       actionIcon: <Plus className="w-4 h-4" />
     },
     {
@@ -105,7 +105,7 @@ const UserOnboarding: React.FC = () => {
       title: 'Copy Script & Paste in Website',
       description: 'Copy the script and paste it in your website header',
       icon: <Copy className="w-5 h-5" />,
-      status: scriptsCopied ? 'completed' : hasPrimaryWebsite ? 'current' : 'pending',
+      status: scriptsCopied ? 'completed' : hasActiveWebsite ? 'current' : 'pending',
       actionText: 'View Script',
       actionIcon: <CopyIcon className="w-4 h-4" />
     },
@@ -114,7 +114,7 @@ const UserOnboarding: React.FC = () => {
       title: 'Verify All',
       description: 'Verify that everything is set up correctly',
       icon: <CheckCircle className="w-5 h-5" />,
-      status: isVerified ? 'completed' : (hasPrimaryWebsite ? 'current' : 'pending'),
+      status: isVerified ? 'completed' : (hasActiveWebsite ? 'current' : 'pending'),
       actionText: 'Verify',
       actionIcon: <Check className="w-4 h-4" />
     }
@@ -524,8 +524,8 @@ const UserOnboarding: React.FC = () => {
             </div>
             
             <div className="flex items-center gap-4">
-              {/* Add Website Button - Only show if no primary website */}
-              {!hasPrimaryWebsite && (
+              {/* Add Website Button - Only show if no active website */}
+              {!hasActiveWebsite && (
                 <button
                   onClick={() => setShowAddWebsiteModal(true)}
                   className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-white hover:bg-white/30 transition-all duration-300 border border-white/20 hover:border-white/30"
@@ -652,7 +652,7 @@ const UserOnboarding: React.FC = () => {
                        )}
                        
                                                {/* Script Section for Step 2 */}
-                        {step.id === 2 && step.status === 'current' && (
+                        {step.id === 2 && (step.status === 'current' || step.status === 'completed') && (
                           <div className="mt-4">
                             {/* Main Script */}
                             <div>

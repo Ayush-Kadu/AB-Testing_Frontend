@@ -427,14 +427,13 @@ const CheckoutForm: React.FC = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700"> Address Line 2 <span className="text-red-500">*</span> </label>
+                            <label className="block text-sm font-medium text-gray-700"> Address Line 2 </label>
                             <input
                                 type="text"
-                                {...register("addressLine2", { required: 'Address Line 2 is required' })}
+                                {...register("addressLine2")}
                                 className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm"
-                                placeholder="Enter Address Line 2"
+                                placeholder="Enter Address Line 2 (Optional)"
                             />
-                            {errors.addressLine2 && <p className="text-red-500 text-sm mt-1">{errors.addressLine2.message as string}</p>}
                         </div>
 
                         <div>

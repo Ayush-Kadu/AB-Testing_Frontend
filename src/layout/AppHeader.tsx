@@ -286,7 +286,6 @@ const AppHeader: React.FC = () => {
             <div className="flex items-center gap-2">
               <div 
                 className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer relative group"
-                title={`DAU: ${visitorData?.daily?.uniqueVisitorCount || 0}\nDaily Active Users\nToday`}
               >
                 {visitorData?.daily?.uniqueVisitorCount || 0}
                 {/* Tooltip */}
@@ -312,7 +311,6 @@ const AppHeader: React.FC = () => {
             <div className="flex items-center gap-2">
               <div 
                 className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer relative group"
-                title={`MAU: ${visitorData?.monthly?.uniqueVisitorCount || 0}\nMonthly Active Users\n${visitorData?.monthly?.dateRange || ''}`}
               >
                 {visitorData?.monthly?.uniqueVisitorCount || 0}
                 {/* Tooltip */}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
     Card,
     CardContent,
@@ -24,6 +24,8 @@ const PricingUI: React.FC = () => {
     const [remainPriceSoFar, setRemainPriceSoFar] = useState(0);
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const upgradeContext = location.state || {};
 
     useEffect(() => {
         const fetchPlansAndSubscription = async () => {
@@ -99,6 +101,24 @@ const PricingUI: React.FC = () => {
         <>
             <ToastContainer />
             <div className="px-4 md:px-6">
+                {/* Upgrade Information Banner */}
+                {upgradeContext.isUpgrade && (
+                    <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                        <div className="flex items-start">
+                            <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                            </svg>
+                            <div>
+                                <h4 className="text-sm font-medium text-green-800 dark:text-green-200">Upgrade Your Plan</h4>
+                                <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                                    You're currently on the <strong>{upgradeContext.currentPlan}</strong> plan. 
+                                    Choose a higher plan below to unlock more features. Your upgrade will be prorated - you'll get 30 days of the new plan plus additional days calculated from your remaining subscription value.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+                
                 <Box sx={{ width: "100%", mb: 4 }}>
                     <Tabs
                         value={activeTab === "monthly" ? 0 : 1}
@@ -134,14 +154,16 @@ const PricingUI: React.FC = () => {
                                     <Button
                                         variant="contained"
                                         fullWidth
-                                        className={`mt-4 ${isActive ? "bg-green-600" : "bg-indigo-700"
+                                        className={`mt-4 ${isActive ? "bg-green-600" : upgradeContext.isUpgrade && plan.price > upgradeContext.currentPrice ? "bg-green-600" : "bg-indigo-700"
                                             } text-white`}
                                         onClick={() =>
                                             handleSubscribe(plan._id, plan.name, plan.price, plan.noOfCampaign, plan.noOfVisitors, plan.emailLimit, plan.SMSLimit)
                                         }
                                         disabled={isActive}
                                     >
-                                        {isActive ? "Current Plan" : "Choose Plan"}
+                                        {isActive ? "Current Plan" : 
+                                         upgradeContext.isUpgrade && plan.price > upgradeContext.currentPrice ? "Upgrade Plan" : 
+                                         "Choose Plan"}
                                     </Button>
                                     <div className="mt-6">
                                         <Typography variant="subtitle1" className="font-bold mb-2">
