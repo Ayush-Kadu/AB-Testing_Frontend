@@ -38,18 +38,146 @@ const AccountSettingUI: React.FC = () => {
 
     const newPassword = watch("newPassword");
 
+    // Function to refresh subscription data
+    const refreshSubscriptionData = async () => {
+        try {
+            const subscriptions: any = await apiCall.get("/subscription/user-subscription");
+            console.log("Refreshed subscriptions:", subscriptions);
+
+            if (Array.isArray(subscriptions) && subscriptions.length > 0) {
+                const activeSubscription = subscriptions.find((sub: any) => sub.status === "active");
+                
+                if (activeSubscription) {
+                    if (activeSubscription.cancelledAt) {
+                        const formattedPlan = {
+                            subCriptionType: activeSubscription.subCriptionType,
+                            price: activeSubscription.price,
+                            duration: activeSubscription.duration,
+                            packageDetails: {
+                                noOfCampaign: activeSubscription.remainCampaign || 0,
+                                noOfVisitors: activeSubscription.remainVisitors || 0,
+                            },
+                            status: "active",
+                            cancelledAt: activeSubscription.cancelledAt,
+                            endDate: activeSubscription.endDate,
+                            userCancellationReason: activeSubscription.userCancellationReason,
+                            isCancelled: true
+                        };
+                        setActivePlan(formattedPlan);
+                    } else {
+                        const formattedPlan = {
+                            subCriptionType: activeSubscription.subCriptionType,
+                            price: activeSubscription.price,
+                            duration: activeSubscription.duration,
+                            packageDetails: {
+                                noOfCampaign: activeSubscription.remainCampaign || 0,
+                                noOfVisitors: activeSubscription.remainVisitors || 0,
+                            },
+                            status: "active",
+                            endDate: activeSubscription.endDate,
+                            startDate: activeSubscription.startDate
+                        };
+                        setActivePlan(formattedPlan);
+                    }
+                } else {
+                    const freePlan = {
+                        subCriptionType: "Free",
+                        price: 0,
+                        duration: "monthly",
+                        packageDetails: {
+                            noOfCampaign: 1,
+                            noOfVisitors: 1000,
+                        },
+                        status: "active",
+                        isFreePlan: true
+                    };
+                    setActivePlan(freePlan);
+                }
+            } else {
+                const freePlan = {
+                    subCriptionType: "Free",
+                    price: 0,
+                    duration: "monthly",
+                    packageDetails: {
+                        noOfCampaign: 1,
+                        noOfVisitors: 1000,
+                    },
+                    status: "active",
+                    isFreePlan: true
+                };
+                setActivePlan(freePlan);
+            }
+        } catch (error) {
+            console.error("Error refreshing subscription data:", error);
+        }
+    };
+
     useEffect(() => {
         const checkSubscriptionStatus = async () => {
             try {
-                const user: any = await Me();
-                console.log("Full user response:", user?.user?.subscription);
+                // Fetch user subscriptions from the subscription API
+                const subscriptions: any = await apiCall.get("/subscription/user-subscription");
+                console.log("All subscriptions:", subscriptions);
 
-                if (user?.user?.subscription && user?.user?.subscription?.status === "active") {
-                    console.log("Setting active plan:", user.user.subscription);
-                    setActivePlan(user?.user?.subscription);
+                if (Array.isArray(subscriptions) && subscriptions.length > 0) {
+                    // Find the active subscription
+                    const activeSubscription = subscriptions.find((sub: any) => sub.status === "active");
+                    
+                    if (activeSubscription) {
+                        console.log("Setting active plan:", activeSubscription);
+                        
+                        // Check if subscription is cancelled but still active (graceful cancellation)
+                        if (activeSubscription.cancelledAt) {
+                            const formattedPlan = {
+                                subCriptionType: activeSubscription.subCriptionType,
+                                price: activeSubscription.price,
+                                duration: activeSubscription.duration,
+                                packageDetails: {
+                                    noOfCampaign: activeSubscription.remainCampaign || 0,
+                                    noOfVisitors: activeSubscription.remainVisitors || 0,
+                                },
+                                status: "active", // Still active until end date
+                                cancelledAt: activeSubscription.cancelledAt,
+                                endDate: activeSubscription.endDate,
+                                userCancellationReason: activeSubscription.userCancellationReason,
+                                isCancelled: true
+                            };
+                            setActivePlan(formattedPlan);
+                        } else {
+                            // Normal active subscription
+                            const formattedPlan = {
+                                subCriptionType: activeSubscription.subCriptionType,
+                                price: activeSubscription.price,
+                                duration: activeSubscription.duration,
+                                packageDetails: {
+                                    noOfCampaign: activeSubscription.remainCampaign || 0,
+                                    noOfVisitors: activeSubscription.remainVisitors || 0,
+                                },
+                                status: "active",
+                                endDate: activeSubscription.endDate,
+                                startDate: activeSubscription.startDate
+                            };
+                            setActivePlan(formattedPlan);
+                        }
+                    } else {
+                        // No active subscription - set free plan for new users
+                        console.log("No active subscription found, setting free plan");
+                        const freePlan = {
+                            subCriptionType: "Free",
+                            price: 0,
+                            duration: "monthly",
+                            packageDetails: {
+                                noOfCampaign: 1,
+                                noOfVisitors: 1000,
+                            },
+                            status: "active",
+                            isFreePlan: true
+                        };
+                        setActivePlan(freePlan);
+                    }
                 } else {
-                    // No active subscription - set free plan for new users
-                    console.log("No active subscription found, setting free plan");
+                    // No subscriptions at all - set free plan for new users
+                    console.log("No subscriptions found, setting free plan");
                     const freePlan = {
                         subCriptionType: "Free",
                         price: 0,
@@ -99,26 +227,8 @@ const AccountSettingUI: React.FC = () => {
                     // Graceful cancellation - services continue until end date
                     toast.success(response.message);
                     
-                    // Update the active plan to show cancellation status
-                    const formattedPlan = {
-                        subCriptionType: response.cancellationDetails.currentPlan.name,
-                        price: activePlan?.price || 0,
-                        duration: activePlan?.duration || "monthly",
-                        packageDetails: activePlan?.packageDetails || {},
-                        status: "active", // Still active until end date
-                        cancelledAt: response.cancellationDetails.cancelledAt,
-                        accessUntil: response.cancellationDetails.accessUntil,
-                        remainingDays: response.cancellationDetails.remainingDays,
-                        userCancellationReason: response.cancellationDetails.userCancellationReason,
-                        isCancelled: true
-                    };
-
-                    setActivePlan(formattedPlan);
-                    
-                    // Don't reload the page, just update the state
-                    // setTimeout(() => {
-                    //     window.location.reload();
-                    // }, 1500);
+                    // Refresh subscription data to get the updated cancellation status
+                    await refreshSubscriptionData();
                 } else if (response.redirectToPricing) {
                     // Free plan limits exhausted - redirect to pricing
                     toast.error(response.message);
@@ -355,15 +465,26 @@ const AccountSettingUI: React.FC = () => {
                                     {activePlan?.status === "active" && (
                                         <>
                                             {!activePlan?.isFreePlan && (
-                                                <div className="flex justify-between mb-2">
-                                                    <h5 className="text-sm font-medium text-black dark:text-white">
-                                                        {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
-                                                    </h5>
-                                                    <span className="text-sm text-body">
-                                                        {activePlan?.isCancelled ? "N/A" : 
-                                                         activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
-                                                    </span>
-                                                </div>
+                                                <>
+                                                    <div className="flex justify-between mb-2">
+                                                        <h5 className="text-sm font-medium text-black dark:text-white">
+                                                            {activePlan?.isCancelled ? "Billing Start Date" : "Billing Start Date"}
+                                                        </h5>
+                                                        <span className="text-sm text-body">
+                                                            {activePlan?.isCancelled ? "N/A" : 
+                                                             activePlan?.startDate ? new Date(activePlan.startDate).toDateString() : "N/A"}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between mb-2">
+                                                        <h5 className="text-sm font-medium text-black dark:text-white">
+                                                            {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
+                                                        </h5>
+                                                        <span className="text-sm text-body">
+                                                            {activePlan?.isCancelled ? "N/A" : 
+                                                             activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
+                                                        </span>
+                                                    </div>
+                                                </>
                                             )}
                                             
                                             {activePlan?.isCancelled && (
