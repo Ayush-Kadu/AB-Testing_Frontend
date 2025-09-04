@@ -48,13 +48,36 @@ const AccountSettingUI: React.FC = () => {
                     console.log("Setting active plan:", user.user.subscription);
                     setActivePlan(user?.user?.subscription);
                 } else {
-                    // No active subscription - just set activePlan to null
-                    console.log("No active subscription found, setting activePlan to null");
-                    setActivePlan(null);
+                    // No active subscription - set free plan for new users
+                    console.log("No active subscription found, setting free plan");
+                    const freePlan = {
+                        subCriptionType: "Free",
+                        price: 0,
+                        duration: "monthly",
+                        packageDetails: {
+                            noOfCampaign: 1,
+                            noOfVisitors: 1000,
+                        },
+                        status: "active",
+                        isFreePlan: true
+                    };
+                    setActivePlan(freePlan);
                 }
             } catch (error) {
                 console.error("Error checking subscription status:", error);
-                setActivePlan(null);
+                // Set free plan as fallback
+                const freePlan = {
+                    subCriptionType: "Free",
+                    price: 0,
+                    duration: "monthly",
+                    packageDetails: {
+                        noOfCampaign: 1,
+                        noOfVisitors: 1000,
+                    },
+                    status: "active",
+                    isFreePlan: true
+                };
+                setActivePlan(freePlan);
             }
         };
 
@@ -92,10 +115,10 @@ const AccountSettingUI: React.FC = () => {
 
                     setActivePlan(formattedPlan);
                     
-                    // Refresh the page to update subscription context
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1500);
+                    // Don't reload the page, just update the state
+                    // setTimeout(() => {
+                    //     window.location.reload();
+                    // }, 1500);
                 } else if (response.redirectToPricing) {
                     // Free plan limits exhausted - redirect to pricing
                     toast.error(response.message);
@@ -321,20 +344,27 @@ const AccountSettingUI: React.FC = () => {
                                             {activePlan?.subCriptionType || "No Active Plan"}
                                         </h4>
                                         <p className="text-sm text-body mt-1">
-                                            {activePlan ? `$ ${activePlan.price} ${activePlan.duration} billed` : "No active subscription"}
+                                            {activePlan ? 
+                                                activePlan.isFreePlan ? 
+                                                    "Free plan - No billing" : 
+                                                    `₹ ${activePlan.price} ${activePlan.duration} billed` 
+                                                : "No active subscription"}
                                         </p>
                                     </div>
 
                                     {activePlan?.status === "active" && (
                                         <>
-                                            <div className="flex justify-between mb-2">
-                                                <h5 className="text-sm font-medium text-black dark:text-white">
-                                                    {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
-                                                </h5>
-                                                <span className="text-sm text-body">
-                                                    {activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
-                                                </span>
-                                            </div>
+                                            {!activePlan?.isFreePlan && (
+                                                <div className="flex justify-between mb-2">
+                                                    <h5 className="text-sm font-medium text-black dark:text-white">
+                                                        {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
+                                                    </h5>
+                                                    <span className="text-sm text-body">
+                                                        {activePlan?.isCancelled ? "N/A" : 
+                                                         activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A"}
+                                                    </span>
+                                                </div>
+                                            )}
                                             
                                             {activePlan?.isCancelled && (
                                                 <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -379,7 +409,7 @@ const AccountSettingUI: React.FC = () => {
                                                         <svg className="w-4 h-4 text-green-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                                         </svg>
-                                                        <div>
+                                                        <div className="flex-1">
                                                             <p className="text-xs font-medium text-green-800">Recently Upgraded:</p>
                                                             <p className="text-xs text-green-700 mt-1">
                                                                 From {activePlan.upgradeDetails.fromPackage.name} to {activePlan.upgradeDetails.toPackage.name}
@@ -390,6 +420,37 @@ const AccountSettingUI: React.FC = () => {
                                                             <p className="text-xs text-green-600 mt-1">
                                                                 New billing cycle: {activePlan.upgradeDetails.calculation.totalNewDays} days
                                                             </p>
+                                                            
+                                                            {/* Detailed Upgrade Calculation */}
+                                                            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                                                <h4 className="text-xs font-semibold text-green-800 mb-2">Upgrade Calculation Details:</h4>
+                                                                <div className="space-y-1 text-xs text-green-700">
+                                                                    <div className="flex justify-between">
+                                                                        <span>Previous Plan Used:</span>
+                                                                        <span>{activePlan.upgradeDetails.fromPackage.daysUsed} days</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between">
+                                                                        <span>Remaining Days:</span>
+                                                                        <span>{activePlan.upgradeDetails.fromPackage.remainingDays} days</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between">
+                                                                        <span>Amount Left:</span>
+                                                                        <span>₹{activePlan.upgradeDetails.fromPackage.amountLeft.toFixed(2)}</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between">
+                                                                        <span>New Plan Per Day:</span>
+                                                                        <span>₹{activePlan.upgradeDetails.toPackage.perDayCost.toFixed(2)}</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between">
+                                                                        <span>Days Covered by Upgrade:</span>
+                                                                        <span>{activePlan.upgradeDetails.calculation.daysCoveredByUpgrade} days</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between font-semibold border-t border-green-300 pt-1">
+                                                                        <span>New Billing Cycle:</span>
+                                                                        <span>{activePlan.upgradeDetails.calculation.totalNewDays} days (30 + {activePlan.upgradeDetails.calculation.daysCoveredByUpgrade})</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -422,7 +483,7 @@ const AccountSettingUI: React.FC = () => {
                                     )}
 
                                     <div className="flex flex-col gap-2">
-                                        {activePlan?.status === "active" && !activePlan?.isCancelled ? (
+                                        {activePlan?.status === "active" && !activePlan?.isCancelled && !activePlan?.isFreePlan ? (
                                             <>
                                                 <button
                                                     onClick={handleUpgradeClick}
@@ -436,7 +497,20 @@ const AccountSettingUI: React.FC = () => {
                                                 >
                                                     View All Plans
                                                 </button>
+                                                <button
+                                                    onClick={handleCancelClick}
+                                                    disabled={loading}
+                                                    className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white disabled:opacity-50 disabled:cursor-not-allowed">
+                                                    {loading ? "Cancelling..." : "Cancel Subscription"}
+                                                </button>
                                             </>
+                                        ) : activePlan?.isFreePlan ? (
+                                            <button
+                                                onClick={() => navigate("/pricing")}
+                                                className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                                            >
+                                                Upgrade to Premium
+                                            </button>
                                         ) : (
                                             <button
                                                 onClick={() => navigate("/pricing")}
@@ -444,22 +518,6 @@ const AccountSettingUI: React.FC = () => {
                                             >
                                                 Purchase Plan
                                             </button>
-                                        )}
-                                        {activePlan?.status === "active" && !activePlan?.isCancelled && (
-                                            <>
-                                                <button
-                                                    onClick={handleCancelClick}
-                                                    disabled={loading}
-                                                    className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    {loading ? "Cancelling..." : "Cancel Subscription"}
-                                                </button>
-
-                                                {/* <button
-                                                    onClick={() => downloadInvoice(activePlan?.subCriptionId)}
-                                                    className="inline-flex items-center justify-center rounded border border-blue-600 py-2 px-6 font-medium text-blue-600 hover:bg-blue-50">
-                                                    Download Invoice
-                                                </button> */}
-                                            </>
                                         )}
                                     </div>
                                 </div>
