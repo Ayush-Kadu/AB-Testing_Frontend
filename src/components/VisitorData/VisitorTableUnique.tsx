@@ -197,7 +197,7 @@ const VisitorsTable = () => {
 
     useEffect(() => {
         fetchVisitorData();
-    }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear]);
+    }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear, sortField, sortDirection]);
 
     const fetchVisitorData = async () => {
         setLoading(true);
@@ -206,6 +206,8 @@ const VisitorsTable = () => {
             const params: any = {
                 page: 0,
                 limit: 100000,  // large number to get all visits (may not be efficient for very big data)
+                sortField,
+                sortDirection,
                 ...searchQuery
             };
 

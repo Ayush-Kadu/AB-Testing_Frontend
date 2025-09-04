@@ -194,7 +194,7 @@ const VisitorsTable = () => {
 
     useEffect(() => {
         fetchVisitorData();
-    }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear]);
+    }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear, sortField, sortDirection]);
 
     interface VisitorApiResponse {
         data: VisitorData[];
@@ -207,6 +207,8 @@ const VisitorsTable = () => {
             const params: any = {
                 page,
                 limit: rowsPerPage,
+                sortField,
+                sortDirection,
                 ...searchQuery
             };
 
