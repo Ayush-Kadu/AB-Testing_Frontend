@@ -78,7 +78,7 @@ export default function App() {
   const getCurrUser = async () => {
     try {
       const pathName = window.location.pathname
-      
+
       // Only make API call if we have an auth token
       if (!authToken) {
         console.log('🔒 No auth token found, skipping user fetch');

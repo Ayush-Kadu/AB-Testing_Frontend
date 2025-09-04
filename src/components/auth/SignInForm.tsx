@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 // import apiCall from "../../utils/apiInterceptor";
@@ -30,6 +30,30 @@ const Login: React.FC = () => {
     formState: { errors },
   } = useForm<FormValues>();
 
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    const userStr = params.get("user"); // optional
+    if (token) {
+      localStorage.setItem("authToken", token);
+      if (userStr) {
+        const user = JSON.parse(atob(userStr));
+        localStorage.setItem("user", JSON.stringify(user));
+        dispatch(setUser(user));
+      } else {
+        Me().then((res) => {
+          if (res.data?.user) {
+            dispatch(setUser(res.data.user));
+          }
+        });
+      }
+      navigate("/dashboard");
+    } else {
+      navigate("/");
+    }
+  }, []);
+
   const onSubmit = async (data: FormValues) => {
 
     try {
@@ -52,7 +76,7 @@ const Login: React.FC = () => {
     } catch (error: any) {
       toast.error(error.response.data.message);
       setErrorMessage(error.response.data.message);
-      if(error.status === 403){
+      if (error.status === 403) {
         setShowErrorModal(true);
       }
     } finally {
@@ -83,8 +107,8 @@ const Login: React.FC = () => {
             <div className="w-full md:flex bg-white items-center justify-between mx-auto">
               {/* Left Section */}
               <div className="left w-full lg:w-5/12 border-r">
-              <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg" alt="Logo" className="w-52 h-auto mx-auto" />
-                <div  
+                <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg" alt="Logo" className="w-52 h-auto mx-auto" />
+                <div
                   className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0"
                   style={{ minHeight: "500px" }}
                 >
