@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 interface MonthFilterProps {
   onMonthChange: (month: number | null, year: number | null) => void;
@@ -28,16 +28,20 @@ const MonthFilter: React.FC<MonthFilterProps> = ({ onMonthChange, className = ''
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
 
-  useEffect(() => {
-    if (showAllTime) {
-      onMonthChange(null, null);
-    } else {
-      onMonthChange(selectedMonth, selectedYear);
-    }
-  }, [selectedMonth, selectedYear, showAllTime, onMonthChange]);
-
   const handleAllTimeToggle = () => {
-    setShowAllTime(!showAllTime);
+    const newValue = !showAllTime;
+    setShowAllTime(newValue);
+    onMonthChange(newValue ? null : selectedMonth, newValue ? null : selectedYear);
+  };
+
+  const handleMonthChange = (month: number | null) => {
+    setSelectedMonth(month);
+    onMonthChange(month, selectedYear);
+  };
+
+  const handleYearChange = (year: number | null) => {
+    setSelectedYear(year);
+    onMonthChange(selectedMonth, year);
   };
 
   return (
@@ -51,11 +55,10 @@ const MonthFilter: React.FC<MonthFilterProps> = ({ onMonthChange, className = ''
         </label>
         <button
           onClick={handleAllTimeToggle}
-          className={`px-3 py-2 text-sm rounded-lg border transition ${
-            showAllTime
+          className={`px-3 py-2 text-sm rounded-lg border transition ${showAllTime
               ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
               : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600'
-          }`}
+            }`}
         >
           {showAllTime ? 'Yes' : 'No'}
         </button>
@@ -68,11 +71,10 @@ const MonthFilter: React.FC<MonthFilterProps> = ({ onMonthChange, className = ''
         </label>
         <select
           value={selectedMonth || ''}
-          onChange={(e) => setSelectedMonth(e.target.value ? parseInt(e.target.value) : null)}
+          onChange={(e) => handleMonthChange(e.target.value ? parseInt(e.target.value) : null)}
           disabled={showAllTime}
-          className={`px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
-            showAllTime ? 'opacity-50 cursor-not-allowed' : ''
-          }`}
+          className={`px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${showAllTime ? 'opacity-50 cursor-not-allowed' : ''
+            }`}
         >
           {months.map((month) => (
             <option key={month.value} value={month.value}>
@@ -89,11 +91,10 @@ const MonthFilter: React.FC<MonthFilterProps> = ({ onMonthChange, className = ''
         </label>
         <select
           value={selectedYear || ''}
-          onChange={(e) => setSelectedYear(e.target.value ? parseInt(e.target.value) : null)}
+          onChange={(e) => handleYearChange(e.target.value ? parseInt(e.target.value) : null)}
           disabled={showAllTime}
-          className={`px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
-            showAllTime ? 'opacity-50 cursor-not-allowed' : ''
-          }`}
+          className={`px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${showAllTime ? 'opacity-50 cursor-not-allowed' : ''
+            }`}
         >
           {years.map((year) => (
             <option key={year} value={year}>

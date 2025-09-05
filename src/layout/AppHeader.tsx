@@ -7,21 +7,12 @@ import { ThemeToggleButton } from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
 import { ScriptActions } from "../components/common/CopyScript";
 import apiCall from "../utils/apiInterceptor";
-
+ 
 const AppHeader: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
-  const [visitorWarning, setVisitorWarning] = useState<{
-    show: boolean;
-    percentage: number;
-    remaining: number;
-    max: number;
-  }>({
-    show: false,
-    percentage: 0,
-    remaining: 0,
-    max: 0
-  });
+ 
+
   const [visitorData, setVisitorData] = useState<{
     daily: { uniqueVisitorCount: number } | null;
     monthly: { uniqueVisitorCount: number; dateRange: string; startDate: string; endDate: string };
@@ -29,38 +20,7 @@ const AppHeader: React.FC = () => {
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
-  const fetchVisitorLimit = async () => {
-    try {
-      const response: any = await apiCall.get("visitors/get-visitor-limit");
-
-      if (response.success) {
-        const { maxVisitors, currentVisitorCount } = response.data;
-        const remainingSlots = maxVisitors - currentVisitorCount;
-        const percentageRemaining = (remainingSlots / maxVisitors) * 100;
-
-        if (percentageRemaining <= 10) {
-          setVisitorWarning({
-            show: true,
-            percentage: Math.round(percentageRemaining),
-            remaining: remainingSlots,
-            max: maxVisitors
-          });
-        } else {
-          setVisitorWarning({
-            show: false,
-            percentage: 0,
-            remaining: 0,
-            max: 0
-          });
-        }
-      } else {
-        console.log(response.message);
-
-      }
-    } catch (error) {
-      console.error("Error fetching visitor limit:", error);
-    }
-  };
+  
 
   const fetchUniqueVisitors = async () => {
     try {
@@ -74,8 +34,7 @@ const AppHeader: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchVisitorLimit();
-    fetchUniqueVisitors();
+     fetchUniqueVisitors();
   }, [])
 
   const handleToggle = () => {
@@ -94,33 +53,33 @@ const AppHeader: React.FC = () => {
   const handleDeleteCookies = () => {
     const website = user?.websites || [];
     const primaryWebsite = website.filter((el: any) => el.isPrimary);
-    
+
     if (primaryWebsite?.length) {
       const websiteData = primaryWebsite[0] as any;
-      
+
       // Check if the primary website is also active
       if (!websiteData.isActive) {
         alert('❌ Please activate your primary website to delete cookies.\n\nYour primary website is currently inactive. Please activate it in your account settings first.');
         return;
       }
-      
+
       const userWebsite = websiteData.website;
-      
+
       // Add a special parameter to the URL to trigger cookie deletion
       const separator = userWebsite.includes('?') ? '&' : '?';
       const deleteUrl = `${userWebsite}${separator}delete_cookies=true`;
-      
+
       // Open user's website with the special parameter
       const newWindow = window.open(deleteUrl, '_blank');
-      
+
       if (newWindow) {
         // Show success message
         alert(`✅ Cookie deletion initiated!\n\nYour website (${userWebsite}) has been opened in a new tab.\n\nA confirmation dialog will automatically appear asking if you want to delete all cookies.\n\nClick "OK" to proceed with deletion or "Cancel" to abort.\n\nThe page will automatically refresh after the process completes.`);
-        
+
       } else {
         alert(`❌ Popup blocked!\n\nPlease allow popups for this site and try again.\n\nOr manually visit: ${deleteUrl}`);
       }
-      
+
     } else {
       alert('❌ No primary website found!\n\nPlease set a primary website in your account settings first.');
     }
@@ -147,10 +106,10 @@ const AppHeader: React.FC = () => {
     <header className="sticky top-0 flex w-full bg-white border-gray-200 z-99999 dark:border-gray-800 dark:bg-gray-900 lg:border-b">
       <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
         <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-gray-200 dark:border-gray-800 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
-          
+
 
           <button
-            className="items-center justify-center w-10 h-10 text-gray-500 border-gray-200 rounded-lg z-99999 dark:border-gray-800 lg:flex dark:text-gray-400 lg:h-[30px] lg:w-[30px] lg:border" style={{position:"absolute",left: 0,borderRadius: "0 5px 5px 0",border: 0,top:0}}
+            className="items-center justify-center w-10 h-10 text-gray-500 border-gray-200 rounded-lg z-99999 dark:border-gray-800 lg:flex dark:text-gray-400 lg:h-[30px] lg:w-[30px] lg:border" style={{ position: "absolute", left: 0, borderRadius: "0 5px 5px 0", border: 0, top: 0 }}
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
@@ -220,61 +179,8 @@ const AppHeader: React.FC = () => {
               />
             </svg>
           </button>
-          {/* Centered Visitor Warning Message */}
-          <div className="absolute left-1/2 transform -translate-x-1/2">
-            {visitorWarning.show && (
-              <div className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-md text-sm flex items-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 mr-1"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                Only {visitorWarning.percentage}% slots remaining ({visitorWarning.remaining}/{visitorWarning.max})
-              </div>
-            )}
-          </div>
-
-          {/* <div className="hidden lg:block">
-            <form>
-              <div className="relative">
-                <span className="absolute -translate-y-1/2 pointer-events-none left-4 top-1/2">
-                  <svg
-                    className="fill-gray-500 dark:fill-gray-400"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
-                      fill=""
-                    />
-                  </svg>
-                </span>
-                <input
-                  ref={inputRef}
-                  type="text"
-                  placeholder="Search or type command..."
-                  className="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pl-12 pr-14 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 xl:w-[430px]"
-                />
-
-                <button className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400">
-                  <span> ⌘ </span>
-                  <span> K </span>
-                </button>
-              </div>
-            </form>
-          </div> */}
+          
+          
         </div>
 
         <div
@@ -284,7 +190,7 @@ const AppHeader: React.FC = () => {
           <div className="flex items-center gap-2 2xsm:gap-3">
             {/* DAU Badge */}
             <div className="flex items-center gap-2">
-              <div 
+              <div
                 className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer relative group"
               >
                 {visitorData?.daily?.uniqueVisitorCount || 0}
@@ -293,8 +199,8 @@ const AppHeader: React.FC = () => {
                   <div className="text-left">
                     <div className="font-bold flex items-center gap-2">
                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
-                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd"/>
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
                       </svg>
                       DAU: {visitorData?.daily?.uniqueVisitorCount || 0}
                     </div>
@@ -306,10 +212,10 @@ const AppHeader: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* MAU Badge */}
             <div className="flex items-center gap-2">
-              <div 
+              <div
                 className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer relative group"
               >
                 {visitorData?.monthly?.uniqueVisitorCount || 0}
@@ -318,8 +224,8 @@ const AppHeader: React.FC = () => {
                   <div className="text-left">
                     <div className="font-bold flex items-center gap-2">
                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
-                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd"/>
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
                       </svg>
                       MAU: {visitorData?.monthly?.uniqueVisitorCount || 0}
                     </div>
@@ -333,9 +239,9 @@ const AppHeader: React.FC = () => {
             </div>
 
             {/* <!-- Dark Mode Toggler --> */}
-            <ScriptActions/>
+            <ScriptActions />
             <ThemeToggleButton />
-            
+
             {/* <!-- Delete Cookies Button --> */}
             <button
               onClick={handleDeleteCookies}
@@ -365,7 +271,7 @@ const AppHeader: React.FC = () => {
                 />
               </svg>
             </button>
-            
+
             {/* <!-- Notification Menu Area --> */}
           </div>
           {/* <!-- User Area --> */}

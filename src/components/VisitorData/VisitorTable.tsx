@@ -15,13 +15,12 @@ import {
     IconButton,
 } from "@mui/material";
 import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
-
+import { useSubscription } from "../../context/SubscriptionContext";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
 import { useTheme } from "../../context/ThemeContext";
 import VisitorTableUnique from "./VisitorTableUnique";
-import { toast } from "react-hot-toast";
 import MonthFilter from "../common/MonthFilter";
 
 interface Column {
@@ -180,7 +179,7 @@ const VisitorsTable = () => {
     const [searchQuery, setSearchQuery] = useState(defaultSearchState);
     const [selectedMonth, setSelectedMonth] = useState<number | null>(new Date().getMonth() + 1);
     const [selectedYear, setSelectedYear] = useState<number | null>(new Date().getFullYear());
-    
+
     // Sorting state
     const [sortField, setSortField] = useState<string>('createdAt');
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -247,28 +246,28 @@ const VisitorsTable = () => {
     // Sort data based on current sort field and direction
     const getSortedData = () => {
         if (!visitorData.length) return [];
-        
+
         return [...visitorData].sort((a, b) => {
             let aValue: any = a[sortField as keyof VisitorData];
             let bValue: any = b[sortField as keyof VisitorData];
-            
+
             // Handle date sorting
             if (sortField === 'createdAt') {
                 aValue = aValue ? new Date(aValue).getTime() : 0;
                 bValue = bValue ? new Date(bValue).getTime() : 0;
             }
-            
+
             // Handle string sorting
             if (typeof aValue === 'string') {
                 aValue = aValue.toLowerCase();
                 bValue = bValue.toLowerCase();
             }
-            
+
             // Handle null/undefined values
             if (!aValue && !bValue) return 0;
             if (!aValue) return 1;
             if (!bValue) return -1;
-            
+
             if (sortDirection === 'asc') {
                 return aValue > bValue ? 1 : -1;
             } else {
@@ -324,12 +323,16 @@ const VisitorsTable = () => {
     const { theme } = useTheme();
     const [uniqueVisitors, setUniqueVisitors] = useState<boolean>(false);
 
+    const { subscription, status, startDate, endDate } = useSubscription();
+    
+    console.log("subscription", subscription, status, startDate, endDate);
+
     return (
 
 
         <>
             <div className="flex justify-between items-center mb-4">
-               <div></div>
+                <div></div>
                 <button
                     onClick={() => setUniqueVisitors(prev => !prev)}
                     className={`px-5 py-2 mt-2 rounded-full text-sm font-medium shadow transition-colors duration-300
@@ -344,11 +347,11 @@ const VisitorsTable = () => {
 
             {!uniqueVisitors ? (
                 <>
-                 <MonthFilter 
-                    onMonthChange={handleMonthChange}
-                    className="flex-1"
-                />
-                
+                    <MonthFilter
+                        onMonthChange={handleMonthChange}
+                        className="flex-1"
+                    />
+
                     <Paper sx={{
                         width: "100%", overflow: "hidden", padding: 2,
                         backgroundColor: theme === "dark" ? "#101828" : "#fff",
@@ -402,117 +405,117 @@ const VisitorsTable = () => {
                                                             borderBottom: sortField === 'createdAt' ? '2px solid #1976d2' : '1px solid rgba(224, 224, 224, 1)'
                                                         })
                                                     }}
-                                                    {...(column.id === 'createdAt' && { onClick: () => handleSort('createdAt') })}
-                                                >
-                                                    {column.id === 'createdAt' ? (
-                                                        <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                                {column.label}
-                                                                {sortField === 'createdAt' && (
-                                                                    sortDirection === 'asc' ? 
-                                                                        <ArrowUpward fontSize="small" color="primary" /> : 
-                                                                        <ArrowDownward fontSize="small" color="primary" />
-                                                                )}
-                                                            </Box>
-                                                        </Tooltip>
-                                                    ) : (
-                                                        column.label
-                                                    )}
-                                                    {column.searchable && (
-                                                        <TextField
-                                                            variant="standard"
-                                                            placeholder={column.label}
-                                                            value={tempSearch[column.id] || ""}
-                                                            onChange={(e: any) => handleSearchChange(e, column.id)}
-                                                            fullWidth
-                                                            InputProps={{
-                                                                sx: {
-                                                                    color: theme === "dark" ? "#fff" : "#000", // input text color
-                                                                    '&:before': {
-                                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                        {...(column.id === 'createdAt' && { onClick: () => handleSort('createdAt') })}
+                                                    >
+                                                        {column.id === 'createdAt' ? (
+                                                            <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
+                                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                    {column.label}
+                                                                    {sortField === 'createdAt' && (
+                                                                        sortDirection === 'asc' ?
+                                                                            <ArrowUpward fontSize="small" color="primary" /> :
+                                                                            <ArrowDownward fontSize="small" color="primary" />
+                                                                    )}
+                                                                </Box>
+                                                            </Tooltip>
+                                                        ) : (
+                                                            column.label
+                                                        )}
+                                                        {column.searchable && (
+                                                            <TextField
+                                                                variant="standard"
+                                                                placeholder={column.label}
+                                                                value={tempSearch[column.id] || ""}
+                                                                onChange={(e: any) => handleSearchChange(e, column.id)}
+                                                                fullWidth
+                                                                InputProps={{
+                                                                    sx: {
+                                                                        color: theme === "dark" ? "#fff" : "#000", // input text color
+                                                                        '&:before': {
+                                                                            borderBottomColor: theme === "dark" ? "#fff" : "#000", // underline color
+                                                                        },
+                                                                        '&:after': {
+                                                                            borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                                        },
                                                                     },
-                                                                    '&:after': {
-                                                                        borderBottomColor: theme === "dark" ? "#fff" : "#000", // focused underline color
+                                                                }}
+                                                                InputLabelProps={{
+                                                                    sx: {
+                                                                        color: theme === "dark" ? "#fff" : "#000", // label color
                                                                     },
-                                                                },
-                                                            }}
-                                                            InputLabelProps={{
-                                                                sx: {
-                                                                    color: theme === "dark" ? "#fff" : "#000", // label color
-                                                                    },
-                                                            }}
-                                                        />
-                                                    )}
-                                                </TableCell>
-                                            ))}
-                                        </TableRow>
-                                    </TableHead>
+                                                                }}
+                                                            />
+                                                        )}
+                                                    </TableCell>
+                                                ))}
+                                            </TableRow>
+                                        </TableHead>
                                         <TableBody>
                                             {getSortedData().length > 0 ? (
                                                 getSortedData().map((row, index) => {
                                                     return (
-                                                        <TableRow 
-                                                            hover 
+                                                        <TableRow
+                                                            hover
                                                             key={index}
                                                         >
-                                                        {columns.map((column) => {
-                                                            if (column.id === "srNo") {
-                                                                return (
-                                                                    <TableCell key={column.id} sx={{
-                                                                        fontWeight: "bold",
-                                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                                        minWidth: column.minWidth
-                                                                    }}>
-                                                                        {index + 1 + page * rowsPerPage}.
-                                                                    </TableCell>
-                                                                );
-                                                            } else if (column.id === "createdAt") {
-                                                                return (
-                                                                    <TableCell key={column.id} sx={{
-                                                                        fontWeight: "bold",
-                                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                                        minWidth: column.minWidth
-                                                                    }}>
-                                                                        {row.createdAt ? (
-                                                                            <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
-                                                                                <span>
-                                                                                    {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
-                                                                                </span>
-                                                                            </Tooltip>
-                                                                        ) : "N/A"}
-                                                                    </TableCell>
-                                                                );
-                                                            } else {
-                                                                return (
-                                                                    <TableCell key={column.id} sx={{
-                                                                        color: theme === "dark" ? "#fff" : "#000",
-                                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
-                                                                        minWidth: column.minWidth
-                                                                    }}>
-                                                                        <>
-                                                                            {column.id === "visitorId" ? (
-                                                                                <span>{String(row[column.id as keyof VisitorData] || "N/A")}</span>
-                                                                            ) : (
-                                                                                column.id === "deviceInfo"
-                                                                                    ? row.deviceInfo
-                                                                                        ? `${row.deviceInfo.deviceType || "N/A"}, ${row.deviceInfo.os || "N/A"}, ${row.deviceInfo.browser || "N/A"} (${row.deviceInfo.screenWidth || "?"}x${row.deviceInfo.screenHeight || "?"})`
-                                                                                        : "N/A"
-                                                                                    : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(column.id)
-                                                                                        ? formatISTDate(row[column.id as keyof VisitorData] as string)
-                                                                                        : column.id === "sessionDuration"
-                                                                                            ? formatDuration(row?.sessionDuration as number)
-                                                                                            : row[column.id as keyof VisitorData] || "N/A"
-                                                                            )}
-                                                                        </>
-                                                                    </TableCell>
-                                                                );
-                                                            }
-                                                        })}
-                                                    </TableRow>
-                                                );
-                                            })
+                                                            {columns.map((column) => {
+                                                                if (column.id === "srNo") {
+                                                                    return (
+                                                                        <TableCell key={column.id} sx={{
+                                                                            fontWeight: "bold",
+                                                                            color: theme === "dark" ? "#fff" : "#000",
+                                                                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                            minWidth: column.minWidth
+                                                                        }}>
+                                                                            {index + 1 + page * rowsPerPage}.
+                                                                        </TableCell>
+                                                                    );
+                                                                } else if (column.id === "createdAt") {
+                                                                    return (
+                                                                        <TableCell key={column.id} sx={{
+                                                                            fontWeight: "bold",
+                                                                            color: theme === "dark" ? "#fff" : "#000",
+                                                                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                            minWidth: column.minWidth
+                                                                        }}>
+                                                                            {row.createdAt ? (
+                                                                                <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
+                                                                                    <span>
+                                                                                        {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
+                                                                                    </span>
+                                                                                </Tooltip>
+                                                                            ) : "N/A"}
+                                                                        </TableCell>
+                                                                    );
+                                                                } else {
+                                                                    return (
+                                                                        <TableCell key={column.id} sx={{
+                                                                            color: theme === "dark" ? "#fff" : "#000",
+                                                                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                            minWidth: column.minWidth
+                                                                        }}>
+                                                                            <>
+                                                                                {column.id === "visitorId" ? (
+                                                                                    <span>{String(row[column.id as keyof VisitorData] || "N/A")}</span>
+                                                                                ) : (
+                                                                                    column.id === "deviceInfo"
+                                                                                        ? row.deviceInfo
+                                                                                            ? `${row.deviceInfo.deviceType || "N/A"}, ${row.deviceInfo.os || "N/A"}, ${row.deviceInfo.browser || "N/A"} (${row.deviceInfo.screenWidth || "?"}x${row.deviceInfo.screenHeight || "?"})`
+                                                                                            : "N/A"
+                                                                                        : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(column.id)
+                                                                                            ? formatISTDate(row[column.id as keyof VisitorData] as string)
+                                                                                            : column.id === "sessionDuration"
+                                                                                                ? formatDuration(row?.sessionDuration as number)
+                                                                                                : row[column.id as keyof VisitorData] || "N/A"
+                                                                                )}
+                                                                            </>
+                                                                        </TableCell>
+                                                                    );
+                                                                }
+                                                            })}
+                                                        </TableRow>
+                                                    );
+                                                })
                                             ) : (
                                                 <TableRow>
                                                     <TableCell colSpan={columns.length} align="center" sx={{
@@ -520,7 +523,7 @@ const VisitorsTable = () => {
                                                         color: theme === "dark" ? "#fff" : "#000",
                                                         backgroundColor: theme === "dark" ? "#101828" : "#fff",
                                                     }}>
-                                                        {selectedMonth && selectedYear 
+                                                        {selectedMonth && selectedYear
                                                             ? `No visitor data found for ${new Date(selectedYear, selectedMonth - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`
                                                             : 'No visitor data found'
                                                         }

@@ -1,0 +1,470 @@
+import { useEffect, useState } from "react";
+import {
+    Box,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TablePagination,
+    TableRow,
+    TextField,
+    CircularProgress,
+    Tooltip,
+
+} from "@mui/material";
+
+import { formatDistanceToNow, parseISO, format } from "date-fns";
+import apiCall from "../../utils/apiInterceptor";
+import { useLocation } from 'react-router-dom';
+import { useTheme } from "../../context/ThemeContext";
+import VisitorTableUnique from "./VisitorTableUnique";
+import { toast } from "react-hot-toast";
+
+interface Column {
+    id: keyof VisitorData | "srNo";
+    label: string;
+    minWidth?: number;
+    searchable?: boolean;
+}
+
+interface VisitorData {
+    visitorId: string;
+    visitId: string | number;
+    urlpt_ip: string;
+    //   name?: string;
+    //   email?: string;
+    //   mobile?: string;
+    traffic_source?: string;
+    first_traffic_source?: string;
+    organic_source?: string;
+    organic_source_str?: string;
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_content?: string;
+    utm_term?: string;
+    first_utm_source?: string;
+    first_utm_medium?: string;
+    first_utm_campaign?: string;
+    first_utm_content?: string;
+    first_utm_term?: string;
+    gaclientid?: string | null;
+    fbclid?: string | null;
+    msclkid?: string | null;
+    gclid?: string | null;
+    _fbc?: string | null;
+    _fbp?: string | null;
+    urlpt_ref?: string;
+    urlpt_ref_domain?: string;
+    urlpt_original_ref?: string;
+    urlpt_url?: string;
+    urlpt_url_base?: string;
+    urlpt_landing_page?: string;
+    urlpt_landing_page_base?: string;
+    country?: string;
+    state?: string;
+    city?: string;
+    // utm_device?: string;
+    // utm_devicemodel?: string;
+    user_agent?: string;
+    createdAt?: string;
+
+    // New fields
+    domain?: string;
+    latitude?: string;
+    longitude?: string;
+    firstSeen?: string;
+    lastSeen?: string;
+    sessionDuration?: number;
+    sessionCount?: number;
+    // new?: boolean;
+    clientId?: string;
+    updatedAt?: string;
+
+    // Device info grouped
+    deviceInfo?: {
+        screenWidth?: number;
+        screenHeight?: number;
+        deviceType?: string;
+        deviceModel?: string;
+        os?: string;
+        browser?: string;
+        language?: string;
+        colorDepth?: number;
+        pixelRatio?: number;
+        touchScreen?: boolean;
+        userAgent?: string;
+    };
+}
+
+
+const columns: readonly Column[] = [
+    { id: "srNo", label: "Sr No.", minWidth: 50 },
+    { id: "visitorId", label: "Visitor ID", minWidth: 150, searchable: true },
+    { id: "visitId", label: "Visit ID", minWidth: 150, searchable: true },
+    { id: "urlpt_ip", label: "User IP", minWidth: 150, searchable: true },
+    //   { id: "name", label: "User Name", minWidth: 150, searchable: true },
+    //   { id: "email", label: "User Email", minWidth: 150, searchable: true },
+    //   { id: "mobile", label: "User Mob.", minWidth: 150, searchable: true },
+    { id: "traffic_source", label: "Traffic Source", minWidth: 150, searchable: true },
+    { id: "first_traffic_source", label: "First Traffic Source", minWidth: 150, searchable: true },
+    { id: "organic_source", label: "Organic Source", minWidth: 150, searchable: true },
+    { id: "organic_source_str", label: "Organic Source Str", minWidth: 150, searchable: true },
+    { id: "utm_source", label: "UTM Source", minWidth: 150, searchable: true },
+    { id: "utm_medium", label: "UTM Medium", minWidth: 150, searchable: true },
+    { id: "utm_campaign", label: "UTM Campaign", minWidth: 150, searchable: true },
+    { id: "utm_content", label: "UTM Content", minWidth: 150, searchable: true },
+    { id: "utm_term", label: "UTM Term", minWidth: 150, searchable: true },
+    { id: "first_utm_source", label: "First UTM Source", minWidth: 150, searchable: true },
+    { id: "first_utm_medium", label: "First UTM Medium", minWidth: 150, searchable: true },
+    { id: "first_utm_campaign", label: "First UTM Campaign", minWidth: 150, searchable: true },
+    { id: "first_utm_term", label: "First UTM Term", minWidth: 150, searchable: true },
+    { id: "first_utm_content", label: "First UTM Content", minWidth: 150, searchable: true },
+    { id: "gaclientid", label: "Google Client ID", minWidth: 150, searchable: true },
+    { id: "fbclid", label: "Facebook Click ID", minWidth: 150, searchable: true },
+    { id: "msclkid", label: "Microsoft Click ID", minWidth: 150, searchable: true },
+    { id: "gclid", label: "Google Click ID", minWidth: 150, searchable: true },
+    { id: "_fbc", label: "Facebook Browser Cookie", minWidth: 150, searchable: true },
+    { id: "_fbp", label: "Facebook Browser Pixel", minWidth: 150, searchable: true },
+    { id: "urlpt_ref", label: "Referrer URL", minWidth: 200, searchable: true },
+    { id: "urlpt_ref_domain", label: "Referrer Domain", minWidth: 200, searchable: true },
+    { id: "urlpt_original_ref", label: "Original Referrer", minWidth: 200, searchable: true },
+    { id: "urlpt_url", label: "URL", minWidth: 200, searchable: true },
+    { id: "urlpt_url_base", label: "URL Base", minWidth: 200, searchable: true },
+    { id: "urlpt_landing_page", label: "Landing Page", minWidth: 200, searchable: true },
+    { id: "urlpt_landing_page_base", label: "Landing Page Base", minWidth: 200, searchable: true },
+    { id: "country", label: "Country", minWidth: 150, searchable: true },
+    { id: "state", label: "State", minWidth: 150, searchable: true },
+    { id: "city", label: "City", minWidth: 150, searchable: true },
+    // { id: "utm_device", label: "Device Type", minWidth: 150, searchable: true },
+    // { id: "utm_devicemodel", label: "Device Model", minWidth: 150, searchable: true },
+    { id: "user_agent", label: "User Agent", minWidth: 250, searchable: true },
+
+    // New fields
+    { id: "domain", label: "Domain", minWidth: 150, searchable: true },
+    { id: "latitude", label: "Latitude", minWidth: 150, searchable: false },
+    { id: "longitude", label: "Longitude", minWidth: 150, searchable: false },
+    { id: "sessionCount", label: "Session Count", minWidth: 150, searchable: false },
+    { id: "sessionDuration", label: "Session Duration", minWidth: 150, searchable: false },
+    { id: "firstSeen", label: "First Seen", minWidth: 180, searchable: false },
+    { id: "lastSeen", label: "Last Seen", minWidth: 180, searchable: false },
+    // { id: "new", label: "New Visitor", minWidth: 100 },
+    { id: "deviceInfo", label: "Device Info", minWidth: 300 },
+    { id: "createdAt", label: "Created At", minWidth: 180 },
+    { id: "updatedAt", label: "Updated At", minWidth: 180 }
+];
+
+
+const VisitorsTable = () => {
+
+    const location = useLocation();
+    const prefilterVisitorId = location.state?.visitorId || '';
+
+    const searchableFields = columns.filter(c => c.searchable).map(c => c.id as keyof VisitorData);
+
+    const defaultSearchState = searchableFields.reduce((acc, field) => {
+        acc[field] = field === "visitorId" ? prefilterVisitorId : "";
+        return acc;
+    }, {} as Record<string, string>);
+
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [visitorData, setVisitorData] = useState<VisitorData[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [loading, setLoading] = useState(false);
+    const [tempSearch, setTempSearch] = useState(defaultSearchState);
+    const [searchQuery, setSearchQuery] = useState(defaultSearchState);
+    const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+    const getSortedData = () => {
+        return [...visitorData].sort((a, b) => {
+            const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+
+            return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+        });
+    };
+
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setSearchQuery(tempSearch);
+        }, 1000);
+        return () => clearTimeout(timer);
+    }, [tempSearch]);
+
+
+    useEffect(() => {
+        fetchVisitorData();
+    }, [searchQuery, page, rowsPerPage]);
+
+
+    interface VisitorApiResponse {
+        data: VisitorData[];
+        total: number;
+    }
+
+    const fetchVisitorData = async () => {
+        setLoading(true);
+        try {
+            const response: VisitorApiResponse = await apiCall.get("v2/visitors/getvisitor", {
+                params: {
+                    page,
+                    limit: rowsPerPage,
+                    ...searchQuery
+                }
+            });
+
+            setVisitorData(response.data);
+            setTotalRecords(response.total || 0);
+
+        } catch (error) {
+            console.error("Error fetching visitor data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    function formatISTDate(dateString: string): string {
+        if (!dateString) return "N/A";
+        const options: Intl.DateTimeFormatOptions = {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+        };
+        return new Date(dateString).toLocaleString('en-IN', options);
+    }
+
+
+
+    const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
+        const value = event.target.value;
+        setTempSearch(prev => ({ ...prev, [field]: value }));
+        setPage(0);
+    };
+    const { theme } = useTheme();
+    const [uniqueVisitors, setUniqueVisitors] = useState<boolean>(false);
+
+    return (
+
+
+        <>
+            <div className="flex justify-end mb-4">
+                <button
+                    onClick={() => setUniqueVisitors(prev => !prev)}
+                    className={`px-5 py-2 rounded-full text-sm font-medium shadow transition-colors duration-300
+                            ${!uniqueVisitors
+                            ? 'bg-green-600 text-white hover:bg-green-700'
+                            : 'bg-blue-600 text-white hover:bg-blue-700'}
+    `}
+                >
+                    {!uniqueVisitors ? "Total visit" : "Visitor View"} {uniqueVisitors}
+                </button>
+            </div>
+
+            {!uniqueVisitors ? (
+                <>
+                    <Paper sx={{
+                        width: "100%", overflow: "hidden", padding: 2,
+                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                        color: theme === "dark" ? "#fff" : "#000",
+                        boxShadow: "none"
+                    }}>
+                        {loading ? (
+                            <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
+                                <CircularProgress />
+                            </Box>
+                        ) : (
+                            <>
+                                <TablePagination
+                                    sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}
+                                    rowsPerPageOptions={[10, 25, 50]}
+                                    component="div"
+                                    count={totalRecords}
+                                    rowsPerPage={rowsPerPage}
+                                    page={page}
+                                    onPageChange={(_event, newPage) => setPage(newPage)}
+                                    onRowsPerPageChange={(e) => {
+                                        setRowsPerPage(parseInt(e.target.value, 10));
+                                        setPage(0);
+                                    }}
+                                />
+                                <TableContainer sx={{ maxHeight: 600 }}>
+                                    <Table stickyHeader sx={{
+                                        '& td, & th': {
+                                            color: theme === "dark" ? "#fff" : "#000",
+                                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                            borderColor: theme === "dark" ? "#333" : undefined,
+                                        },
+                                    }}>
+                                        <TableHead>
+                                            <TableRow>
+                                                {columns.map((column) => (
+                                                    <TableCell
+                                                        key={column.id}
+                                                        sx={{
+                                                            fontWeight: "bold",
+                                                            color: theme === "dark" ? "#fff" : "#000",
+                                                            backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                            minWidth: column.minWidth,
+                                                            cursor: column.id === "createdAt" ? "pointer" : "default"
+                                                        }}
+                                                        onClick={() => {
+                                                            if (column.id === "createdAt") {
+                                                                setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+                                                            }
+                                                        }}
+                                                    >
+                                                        {column.label}
+                                                        {column.id === "createdAt" && (
+                                                            <span style={{ marginLeft: 8 }}>
+                                                                {sortOrder === "asc" ? "▲" : "▼"}
+                                                            </span>
+                                                        )}
+                                                        {column.searchable && (
+                                                            <TextField
+                                                                variant="standard"
+                                                                placeholder={column.label}
+                                                                value={tempSearch[column.id] || ""}
+                                                                onChange={(e: any) => handleSearchChange(e, column.id)}
+                                                                fullWidth
+                                                                InputProps={{
+                                                                    sx: {
+                                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                                        "&:before": {
+                                                                            borderBottomColor: theme === "dark" ? "#fff" : "#000",
+                                                                        },
+                                                                        "&:after": {
+                                                                            borderBottomColor: theme === "dark" ? "#fff" : "#000",
+                                                                        },
+                                                                    },
+                                                                }}
+                                                                InputLabelProps={{
+                                                                    sx: {
+                                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                                    },
+                                                                }}
+                                                            />
+                                                        )}
+                                                    </TableCell>
+                                                ))}
+                                            </TableRow>
+                                        </TableHead>
+
+                                        <TableBody>
+                                            {getSortedData().length > 0 ? (
+                                                getSortedData().map((row, index) => (
+
+                                                    <TableRow hover key={index}>
+
+
+                                                        {columns.map((column) => {
+                                                            if (column.id === "srNo") {
+                                                                return (
+                                                                    <TableCell key={column.id} sx={{
+                                                                        fontWeight: "bold",
+                                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                        minWidth: column.minWidth
+                                                                    }}>
+                                                                        {index + 1 + page * rowsPerPage}.
+                                                                    </TableCell>
+                                                                );
+                                                            } else if (column.id === "createdAt") {
+                                                                return (
+                                                                    <TableCell key={column.id} sx={{
+                                                                        fontWeight: "bold",
+                                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                        minWidth: column.minWidth
+                                                                    }}>
+                                                                        {row.createdAt ? (
+                                                                            <Tooltip title={format(parseISO(row.createdAt), 'dd-MM-yyyy, hh:mm a')} arrow>
+                                                                                <span>
+                                                                                    {formatDistanceToNow(parseISO(row.createdAt), { addSuffix: true })}
+                                                                                </span>
+                                                                            </Tooltip>
+                                                                        ) : "N/A"}
+                                                                    </TableCell>
+                                                                );
+                                                            } else {
+                                                                return (
+                                                                    <TableCell key={column.id} sx={{
+                                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                                        minWidth: column.minWidth
+                                                                    }}>
+                                                                        <>
+                                                                            {
+                                                                                column.id === "deviceInfo"
+                                                                                    ? row.deviceInfo
+                                                                                        ? `${row.deviceInfo.deviceType || "N/A"}, ${row.deviceInfo.os || "N/A"}, ${row.deviceInfo.browser || "N/A"} (${row.deviceInfo.screenWidth || "?"}x${row.deviceInfo.screenHeight || "?"})`
+                                                                                        : "N/A"
+                                                                                    : ["createdAt", "updatedAt", "firstSeen", "lastSeen"].includes(column.id)
+                                                                                        ? formatISTDate(row[column.id as keyof VisitorData] as string)
+                                                                                        : row[column.id as keyof VisitorData] || "N/A"
+                                                                            }
+                                                                        </>
+                                                                    </TableCell>
+                                                                );
+                                                            }
+                                                        })}
+                                                    </TableRow>
+                                                ))
+                                            ) : (
+                                                <TableRow>
+                                                    <TableCell colSpan={columns.length} align="center" sx={{
+                                                        fontWeight: "bold",
+                                                        color: theme === "dark" ? "#fff" : "#000",
+                                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                                    }}>
+                                                        No visitor data found
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+                                <TablePagination
+                                    rowsPerPageOptions={[10, 25, 50]}
+                                    component="div"
+                                    count={totalRecords}
+                                    rowsPerPage={rowsPerPage}
+                                    page={page}
+                                    onPageChange={(_event, newPage) => setPage(newPage)}
+                                    onRowsPerPageChange={(e) => {
+                                        setRowsPerPage(parseInt(e.target.value, 10));
+                                        setPage(0);
+                                    }}
+                                    sx={{
+                                        fontWeight: "bold",
+                                        color: theme === "dark" ? "#fff" : "#000",
+                                        backgroundColor: theme === "dark" ? "#101828" : "#fff",
+                                    }}
+                                />
+                            </>
+                        )}
+                    </Paper>
+                </>
+            ) : (
+                <>
+                    <VisitorTableUnique />
+
+                </>
+
+            )}
+        </>
+    );
+};
+
+export default VisitorsTable;
