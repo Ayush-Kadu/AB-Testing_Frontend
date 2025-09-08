@@ -63,80 +63,79 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
                     if (!createdAt) {
                         setStatus("free"); // fallback
-                        return;
-                    }
-
-                    const now = new Date();
-                    const daysSinceSignup = Math.floor(
-                        (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
-                    );
-
-                    if (daysSinceSignup <= 7) {
-                        setStatus("free"); // full free plan
-                    } else if (daysSinceSignup <= 10) {
-                        setStatus("limited"); // limited free access
-                    } else {
-                        setStatus("suspended"); // completely blocked until they buy
-                    }
-
-                    return;
-                }
-
-                setSubscription(sub);
-
-                // set activation and ending dates
-                const start = sub.startDate ? new Date(sub.startDate) : null;
-                const end = sub.endDate ? new Date(sub.endDate) : null;
-
-                setStartDate(formatDate(start));
-                setEndDate(formatDate(end));
-
-                if (sub.status === "active" && end) {
-                    const now = new Date();
-
-                    // Check if subscription is cancelled but still active (graceful cancellation)
-                    if (sub.cancelledAt) {
-                        setStatus("cancelled");
-                        return;
-                    }
-
-                    if (now <= end) {
-                        setStatus("active");
                         // Don't return here - continue to visitor limit check
                     } else {
-                        const daysSinceExpiry = Math.floor(
-                            (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
+                        const now = new Date();
+                        const daysSinceSignup = Math.floor(
+                            (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
                         );
 
-                        if (daysSinceExpiry <= 7) {
-                            setStatus("grace");
-                        } else if (daysSinceExpiry <= 10) {
-                            setStatus("limited");
+                        if (daysSinceSignup <= 7) {
+                            setStatus("free"); // full free plan
+                        } else if (daysSinceSignup <= 10) {
+                            setStatus("limited"); // limited free access
                         } else {
-                            setStatus("suspended");
+                            setStatus("suspended"); // completely blocked until they buy
                         }
+                        // Don't return here - continue to visitor limit check
                     }
-                } else if (sub.status === "deactive") {
-                    if (sub.updatedAt) {
-                        const graceStart = new Date(sub.updatedAt);
+                } else {
+                    setSubscription(sub);
+
+                    // set activation and ending dates
+                    const start = sub.startDate ? new Date(sub.startDate) : null;
+                    const end = sub.endDate ? new Date(sub.endDate) : null;
+
+                    setStartDate(formatDate(start));
+                    setEndDate(formatDate(end));
+
+                    if (sub.status === "active" && end) {
                         const now = new Date();
 
-                        const daysSinceGraceStart = Math.floor(
-                            (now.getTime() - graceStart.getTime()) / (1000 * 60 * 60 * 24)
-                        );
+                        // Check if subscription is cancelled but still active (graceful cancellation)
+                        if (sub.cancelledAt) {
+                            setStatus("cancelled");
+                            // Don't return here - continue to visitor limit check
+                        }
 
-                        if (daysSinceGraceStart <= 7) {
-                            setStatus("grace");
-                        } else if (daysSinceGraceStart <= 10) {
-                            setStatus("limited");
+                        if (now <= end) {
+                            setStatus("active");
+                            // Don't return here - continue to visitor limit check
+                        } else {
+                            const daysSinceExpiry = Math.floor(
+                                (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
+                            );
+
+                            if (daysSinceExpiry <= 7) {
+                                setStatus("grace");
+                            } else if (daysSinceExpiry <= 10) {
+                                setStatus("limited");
+                            } else {
+                                setStatus("suspended");
+                            }
+                        }
+                    } else if (sub.status === "deactive") {
+                        if (sub.updatedAt) {
+                            const graceStart = new Date(sub.updatedAt);
+                            const now = new Date();
+
+                            const daysSinceGraceStart = Math.floor(
+                                (now.getTime() - graceStart.getTime()) / (1000 * 60 * 60 * 24)
+                            );
+
+                            if (daysSinceGraceStart <= 7) {
+                                setStatus("grace");
+                            } else if (daysSinceGraceStart <= 10) {
+                                setStatus("limited");
+                            } else {
+                                setStatus("suspended");
+                            }
                         } else {
                             setStatus("suspended");
                         }
                     } else {
                         setStatus("suspended");
                     }
-                } else {
-                    setStatus("suspended");
                 }
 
                 // Check visitor limit after determining subscription status
@@ -148,15 +147,36 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
                     console.log("📊 Visitor limit response:", visitorLimitResponse);
                     console.log("📊 Response data:", visitorLimitResponse.data);
                     console.log("📊 Success status:", visitorLimitResponse.data?.success);
+                    console.log("📊 Full response structure:", JSON.stringify(visitorLimitResponse.data, null, 2));
                     
-                    if (!visitorLimitResponse.data?.success) {
-                        // Visitor limit exhausted - override current status
-                        console.log("🚨 Visitor limit exhausted! Setting status to visitor_limit_exhausted");
-                        console.log("🚨 Previous status was:", status);
-                        setStatus("visitor_limit_exhausted");
-                        console.log("🚨 Status set to visitor_limit_exhausted");
+                    // Check if the response has the expected structure
+                    if (visitorLimitResponse.data && typeof visitorLimitResponse.data.success === 'boolean') {
+                        if (visitorLimitResponse.data.success === false) {
+                            // Visitor limit exhausted - override current status
+                            console.log("🚨 Visitor limit exhausted! Setting status to visitor_limit_exhausted");
+                            console.log("🚨 Previous status was:", status);
+                            setStatus("visitor_limit_exhausted");
+                            console.log("🚨 Status set to visitor_limit_exhausted");
+                        } else {
+                            console.log("✅ Visitor limit check passed, keeping current status:", status);
+                            console.log("✅ Success status was:", visitorLimitResponse.data.success);
+                        }
+                    } else if (visitorLimitResponse.data && visitorLimitResponse.data.maxVisitors && visitorLimitResponse.data.currentVisitorCount) {
+                        // Handle the current response format: check if limit is reached
+                        const { maxVisitors, currentVisitorCount } = visitorLimitResponse.data;
+                        console.log("📊 Checking limit from response data:", `${currentVisitorCount}/${maxVisitors}`);
+                        
+                        if (currentVisitorCount >= maxVisitors) {
+                            console.log("🚨 Visitor limit reached based on count! Setting status to visitor_limit_exhausted");
+                            console.log("🚨 Previous status was:", status);
+                            setStatus("visitor_limit_exhausted");
+                            console.log("🚨 Status set to visitor_limit_exhausted");
+                        } else {
+                            console.log("✅ Visitor limit not reached, keeping current status:", status);
+                        }
                     } else {
-                        console.log("✅ Visitor limit check passed, keeping current status:", status);
+                        console.log("⚠️ Unexpected API response structure, keeping current status:", status);
+                        console.log("⚠️ Response data:", visitorLimitResponse.data);
                     }
                 } catch (visitorError: any) {
                     console.error("❌ Error checking visitor limit:", visitorError);
