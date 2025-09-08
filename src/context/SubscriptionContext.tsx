@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import Me from "../services/authServices"; // API for current user
+import apiCall from "../utils/apiInterceptor";
 import { useLocation } from "react-router-dom";
 
 interface Subscription {
@@ -13,6 +14,7 @@ type SubscriptionStatus =
     | "grace"
     | "limited"
     | "suspended"
+    | "visitor_limit_exhausted"
     | "none"; // none = not logged in / no info yet
 
 interface SubscriptionContextType {
@@ -135,6 +137,18 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
                     }
                 } else {
                     setStatus("suspended");
+                }
+
+                // Check visitor limit after determining subscription status
+                try {
+                    const visitorLimitResponse = await apiCall.get('/visitors/visitor-limit');
+                    if (!visitorLimitResponse.success) {
+                        // Visitor limit exhausted - override current status
+                        setStatus("visitor_limit_exhausted");
+                    }
+                } catch (visitorError) {
+                    console.error("Error checking visitor limit:", visitorError);
+                    // Don't override subscription status if visitor limit check fails
                 }
             } catch (error) {
                 console.error("Error checking subscription status:", error);

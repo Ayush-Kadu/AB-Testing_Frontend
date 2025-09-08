@@ -205,7 +205,12 @@ const AppHeader: React.FC = () => {
                       DAU: {visitorData?.daily?.uniqueVisitorCount || 0}
                     </div>
                     <div>Daily Active Users</div>
-                    <div className="text-blue-300 font-medium">Today</div>
+                    <div className="text-blue-300 font-medium">
+                      {visitorData?.daily?.dateRange ? 
+                        `Today (${visitorData.daily.dateRange.split(' to ')[0]})` : 
+                        'Today'
+                      }
+                    </div>
                   </div>
                   {/* Arrow */}
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-black"></div>

@@ -75,46 +75,25 @@ const PricingUI: React.FC = () => {
     }, []);
 
     const handleSubscribe = async (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
-        // Check if this is an upgrade scenario
-        if (upgradeContext.isUpgrade && price > upgradeContext.currentPrice) {
-            try {
-                setLoading(true);
-                const response: any = await apiCall.post("/subscription/upgrade", {
-                    newPackageId: packageId,
-                    newPackageName: packageName
-                });
+        // Always go through checkout flow for both purchases and upgrades to ensure GST calculation
+        const checkoutData = {
+            plan: packageName,
+            price: price,
+            package_id: packageId,
+            duration: activeTab,
+            startDate: startDate,
+            endDate: endDate,
+            totalPayPrice: upgradeContext.isUpgrade && price > upgradeContext.currentPrice 
+                ? price - parseFloat(remainPriceSoFar.toFixed(2))  // For upgrades, subtract remaining value
+                : price,  // For new purchases, use full price
+            no_of_campaign: noOfCampaign,
+            no_of_visitors: noOfVisitors,
+            email_limit: emailLimit,
+            SMS_limit: SMSLimit,
+            isUpgrade: upgradeContext.isUpgrade && price > upgradeContext.currentPrice
+        };
 
-                if (response.success) {
-                    toast.success("Subscription upgraded successfully!");
-                    // Refresh the page to show updated subscription
-                    window.location.reload();
-                } else {
-                    toast.error(response.message || "Failed to upgrade subscription");
-                }
-            } catch (error: any) {
-                console.error("Error upgrading subscription:", error);
-                toast.error(error.response?.data?.message || "Failed to upgrade subscription");
-            } finally {
-                setLoading(false);
-            }
-        } else {
-            // Regular purchase flow
-            const checkoutData = {
-                plan: packageName,
-                price: price,
-                package_id: packageId,
-                duration: activeTab,
-                startDate: startDate,
-                endDate: endDate,
-                totalPayPrice: price - parseFloat(remainPriceSoFar.toFixed(2)),
-                no_of_campaign: noOfCampaign,
-                no_of_visitors: noOfVisitors,
-                email_limit: emailLimit,
-                SMS_limit: SMSLimit
-            };
-
-            navigate("/pricing/checkout", { state: checkoutData });
-        }
+        navigate("/pricing/checkout", { state: checkoutData });
     };
 
     const filteredPlans = pricingPlans[activeTab].filter(plan => {

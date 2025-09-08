@@ -167,6 +167,30 @@ const SubscriptionBanner: React.FC = () => {
     );
   }
 
+  if (status === "visitor_limit_exhausted") {
+    return (
+      <div
+        className={`${bannerBase} bg-gradient-to-r from-red-500 via-red-600 to-red-700 text-white font-bold`}
+      >
+        <span>
+          You have exhausted your visitor limit. Please upgrade your plan to continue services.
+        </span>
+        <Link
+          to="/pricing"
+          className="bg-white text-red-600 font-bold px-4 py-2 rounded-lg hover:bg-gray-200 transition"
+        >
+          Upgrade Plan
+        </Link>
+        <button
+          onClick={handleDismiss}
+          className="absolute right-3 top-3 text-white hover:text-gray-200"
+        >
+          <X size={22} />
+        </button>
+      </div>
+    );
+  }
+
   return null;
 };
 

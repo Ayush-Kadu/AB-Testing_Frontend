@@ -483,7 +483,7 @@ const AccountSettingUI: React.FC = () => {
                                             <span className="text-sm text-body">
                                                             {activePlan?.isCancelled ? 
                                                              (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A") :
-                                                             (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A")}
+                                                             (activePlan?.endDate && activePlan.endDate !== 'Never' ? new Date(activePlan.endDate).toDateString() : "You are on free plan")}
                                             </span>
                                         </div>
                                                 </>
