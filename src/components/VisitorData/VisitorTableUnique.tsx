@@ -22,7 +22,6 @@ import apiCall from "../../utils/apiInterceptor";
 import { useLocation } from 'react-router-dom';
 import { useTheme } from "../../context/ThemeContext";
 import MonthFilter from "../common/MonthFilter";
-import { useSubscription } from "../../context/SubscriptionContext";
 
 interface Column {
     id: keyof VisitorData | "srNo";
@@ -200,31 +199,39 @@ const VisitorsTable = () => {
         fetchVisitorData();
     }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear, sortField, sortDirection]);
 
-    const { subscription } = useSubscription();
-    const [overLimit, setOverLimit] = useState(false);
-
+    
     const fetchVisitorData = async () => {
         setLoading(true);
         try {
+            // Step 1: Fetch full data only to get total unique visitor count
             const params: any = {
                 page: 0,
-                limit: 100000, // ⚠️ may need server-side support later if data grows
+                limit: 100000,  // large number to get all visits (may not be efficient for very big data)
                 sortField,
                 sortDirection,
-                ...searchQuery,
+                ...searchQuery
             };
 
+            // Only add month and year to params if they are not null
             if (selectedMonth !== null && selectedYear !== null) {
                 params.month = selectedMonth;
                 params.year = selectedYear;
             }
 
             const fullResponse = await apiCall.get("v2/visitors/getvisitor", {
-                params,
+                params
             });
             const fullData = fullResponse.data || [];
 
-            // Group by visitorId
+            // Group by visitorId to get unique visitors count
+            const visitorIds = new Set(fullData.map((item: { visitorId: any; }) => item.visitorId));
+            const totalUniqueVisitors = visitorIds.size;
+
+            setTotalRecords(totalUniqueVisitors);
+
+            // Step 2: Fetch current page of unique visitors (simulate pagination by unique visitors)
+            // For that, you have to slice unique visitorIds manually and get their first visit or so.
+
             const groupedVisitorMap = new Map<string, VisitorData[]>();
             for (const item of fullData) {
                 if (!groupedVisitorMap.has(item.visitorId)) {
@@ -232,35 +239,14 @@ const VisitorsTable = () => {
                 }
                 groupedVisitorMap.get(item.visitorId)!.push(item);
             }
+            const uniqueVisitors = Array.from(groupedVisitorMap.values()).map(group => group[0]);
 
-            const uniqueVisitors = Array.from(groupedVisitorMap.values()).map(
-                (group) => group[0]
-            );
-            const totalUniqueVisitors = uniqueVisitors.length;
-
-            setTotalRecords(totalUniqueVisitors);
-
-            // ✅ Check subscription visitor limit
-            const allowedVisitors =
-                subscription?.packageDetails?.noOfVisitors ?? Infinity;
-
-            if (totalUniqueVisitors > allowedVisitors) {
-                // crossed limit → stop and show alert
-                setVisitorData([]); // hide visitors
-                setOverLimit(true); // flag for alert/upgrade message
-                return;
-            } else {
-                setOverLimit(false);
-            }
-
-            // Manual pagination
-            const paginatedVisitors = uniqueVisitors.slice(
-                page * rowsPerPage,
-                (page + 1) * rowsPerPage
-            );
+            // paginate uniqueVisitors manually:
+            const paginatedVisitors = uniqueVisitors.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
 
             setVisitorData(paginatedVisitors);
             setFullVisitorMap(groupedVisitorMap);
+
         } catch (error) {
             console.error("Error fetching visitor data:", error);
         } finally {
@@ -356,37 +342,6 @@ const VisitorsTable = () => {
         setSelectedYear(year);
         setPage(0);
     };
-
-    interface UniqueVisitorsResponse {
-        success: boolean;
-        data: {
-            monthly?: {
-                uniqueVisitorCount: number;
-            };
-            total?: {
-                uniqueVisitorCount: number;
-            };
-        };
-    }
-    const [thisMonthVisitor, setThisMonthVisitor] = useState<
-        UniqueVisitorsResponse["data"] | null
-    >(null);
-    const fetchUniqueVisitors = async () => {
-        try {
-            const response: any = await apiCall.get('/dashboard/unique-visitors-since-signup');
-            if (response.success) {
-                setThisMonthVisitor(response.data);
-            }
-        } catch (err) {
-            console.error('Error fetching unique visitors:', err);
-        }
-    };
-    const monthlyuserData = thisMonthVisitor?.monthly?.uniqueVisitorCount || 0;
-    console.log("monthlyuserData", monthlyuserData);
-
-    useEffect(() => {
-        fetchUniqueVisitors();
-    }, [])
 
     return (
         <>
@@ -697,5 +652,3 @@ const VisitorsTable = () => {
 };
 
 export default VisitorsTable;
-
-
