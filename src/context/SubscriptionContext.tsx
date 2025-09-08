@@ -141,9 +141,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
                 // Check visitor limit after determining subscription status
                 try {
-                    const visitorLimitResponse = await apiCall.get('/visitors/visitor-limit');
-                    if (!visitorLimitResponse.success) {
+                    const visitorLimitResponse = await apiCall.get('/visitors/get-visitor-limit');
+                    console.log("Visitor limit response:", visitorLimitResponse);
+                    if (!visitorLimitResponse.data?.success) {
                         // Visitor limit exhausted - override current status
+                        console.log("Setting status to visitor_limit_exhausted");
                         setStatus("visitor_limit_exhausted");
                     }
                 } catch (visitorError) {

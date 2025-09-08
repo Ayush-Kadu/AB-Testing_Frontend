@@ -606,7 +606,7 @@ const AccountSettingUI: React.FC = () => {
                                     )}
 
                                     <div className="flex flex-col gap-2">
-                                        {activePlan?.status === "active" && !activePlan?.isCancelled && !activePlan?.isFreePlan ? (
+                                        {activePlan?.status === "active" && !activePlan?.isCancelled && !activePlan?.isFreePlan && activePlan?.price > 0 ? (
                                             <>
                                                 <button
                                                     onClick={handleUpgradeClick}
