@@ -5,6 +5,7 @@ import { ToastContainer, toast } from "react-toastify";
 
 interface Subscription {
     _id: string;
+    subCriptionId?: string;
     subCriptionType: string;
     price: number;
     duration: string;
@@ -22,6 +23,7 @@ interface Subscription {
     upgradedFrom?: string;
     upgradeCost?: number;
     proratedDays?: number;
+    isFreePlan?: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -115,9 +117,9 @@ const PlanHistory: React.FC = () => {
     };
 
     const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-IN', {
+        return new Intl.NumberFormat('en-US', {
             style: 'currency',
-            currency: 'INR',
+            currency: 'USD',
             minimumFractionDigits: 0,
             maximumFractionDigits: 0,
         }).format(amount);
@@ -238,10 +240,10 @@ const PlanHistory: React.FC = () => {
                                     {/* Price */}
                                     <div className="mb-4">
                                         <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                                            {formatCurrency(subscription.price)}
+                                            {subscription.isFreePlan ? 'Free' : formatCurrency(subscription.price)}
                                         </p>
                                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                                            {subscription.duration} billing
+                                            {subscription.isFreePlan ? 'Lifetime access' : `${subscription.duration} billing`}
                                         </p>
                                     </div>
 
@@ -253,7 +255,9 @@ const PlanHistory: React.FC = () => {
                                         </div>
                                         <div className="flex justify-between text-sm">
                                             <span className="text-gray-500 dark:text-gray-400">End Date:</span>
-                                            <span className="text-gray-900 dark:text-white">{formatDate(subscription.endDate)}</span>
+                                            <span className="text-gray-900 dark:text-white">
+                                                {subscription.isFreePlan ? 'Never' : formatDate(subscription.endDate)}
+                                            </span>
                                         </div>
                                         {subscription.cancelledAt && (
                                             <div className="flex justify-between text-sm">
@@ -293,6 +297,15 @@ const PlanHistory: React.FC = () => {
                                     </div>
 
                                     {/* Special Information */}
+                                    {subscription.isFreePlan && (
+                                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 mb-4">
+                                            <h4 className="text-sm font-medium text-green-800 dark:text-green-200 mb-1">Free Plan</h4>
+                                            <p className="text-xs text-green-700 dark:text-green-300">
+                                                You're currently using our free plan with basic features. Upgrade to unlock more capabilities!
+                                            </p>
+                                        </div>
+                                    )}
+
                                     {subscription.userCancellationReason && (
                                         <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 mb-4">
                                             <h4 className="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">Cancellation Reason:</h4>
@@ -316,7 +329,14 @@ const PlanHistory: React.FC = () => {
 
                                     {/* Actions */}
                                     <div className="flex space-x-2">
-                                        {subscription.status === "active" && !subscription.cancelledAt ? (
+                                        {subscription.isFreePlan ? (
+                                            <button
+                                                onClick={() => navigate("/pricing")}
+                                                className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
+                                            >
+                                                Upgrade to Premium
+                                            </button>
+                                        ) : subscription.status === "active" && !subscription.cancelledAt ? (
                                             <button
                                                 onClick={() => navigate("/pricing")}
                                                 className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700"

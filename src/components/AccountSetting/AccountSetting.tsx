@@ -458,7 +458,7 @@ const AccountSettingUI: React.FC = () => {
                                             {activePlan ? 
                                                 activePlan.isFreePlan ? 
                                                     "Free plan - No billing" : 
-                                                    `₹ ${activePlan.price} ${activePlan.duration} billed` 
+                                                    `$ ${activePlan.price} ${activePlan.duration} billed` 
                                                 : "No active subscription"}
                                         </p>
                                     </div>
@@ -538,7 +538,7 @@ const AccountSettingUI: React.FC = () => {
                                                                 From {activePlan.upgradeDetails.fromPackage.name} to {activePlan.upgradeDetails.toPackage.name}
                                                             </p>
                                                             <p className="text-xs text-green-600 mt-1">
-                                                                Upgrade cost: ₹{activePlan.upgradeDetails.calculation.upgradeCost}
+                                                                Upgrade cost: ${activePlan.upgradeDetails.calculation.upgradeCost}
                                                             </p>
                                                             <p className="text-xs text-green-600 mt-1">
                                                                 New billing cycle: {activePlan.upgradeDetails.calculation.totalNewDays} days
@@ -558,11 +558,11 @@ const AccountSettingUI: React.FC = () => {
                                                                     </div>
                                                                     <div className="flex justify-between">
                                                                         <span>Amount Left:</span>
-                                                                        <span>₹{activePlan.upgradeDetails.fromPackage.amountLeft.toFixed(2)}</span>
+                                                                        <span>${activePlan.upgradeDetails.fromPackage.amountLeft.toFixed(2)}</span>
                                                                     </div>
                                                                     <div className="flex justify-between">
                                                                         <span>New Plan Per Day:</span>
-                                                                        <span>₹{activePlan.upgradeDetails.toPackage.perDayCost.toFixed(2)}</span>
+                                                                        <span>${activePlan.upgradeDetails.toPackage.perDayCost.toFixed(2)}</span>
                                                                     </div>
                                                                     <div className="flex justify-between">
                                                                         <span>Days Covered by Upgrade:</span>
