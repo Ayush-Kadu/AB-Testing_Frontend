@@ -7,6 +7,11 @@ const SubscriptionBanner: React.FC = () => {
   const { subscription, status, endDate } = useSubscription();
   const [dismissed, setDismissed] = useState(false);
 
+  // Debug logging
+  console.log("🎯 SubscriptionBanner - Current status:", status);
+  console.log("🎯 SubscriptionBanner - Subscription:", subscription);
+  console.log("🎯 SubscriptionBanner - End date:", endDate);
+
   // Check if dismissed in this session
   useEffect(() => {
     const dismissedFlag = sessionStorage.getItem("subscriptionBannerDismissed");
@@ -20,12 +25,18 @@ const SubscriptionBanner: React.FC = () => {
     sessionStorage.setItem("subscriptionBannerDismissed", "true");
   };
 
-  if (dismissed) return null;
+  if (dismissed) {
+    console.log("🚫 SubscriptionBanner - Dismissed, not showing");
+    return null;
+  }
 
   const bannerBase =
     "relative w-full flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 px-4 md:px-8 py-3 md:py-4 text-base md:text-lg font-medium shadow-lg rounded-b-lg text-center md:text-left";
 
+  console.log("🎨 SubscriptionBanner - Rendering banner for status:", status);
+
   if (status === "free") {
+    console.log("🆓 Showing FREE plan banner");
     return (
       <div
         className={`${bannerBase} bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 text-white`}
@@ -168,6 +179,7 @@ const SubscriptionBanner: React.FC = () => {
   }
 
   if (status === "visitor_limit_exhausted") {
+    console.log("🚨 Showing VISITOR LIMIT EXHAUSTED banner");
     return (
       <div
         className={`${bannerBase} bg-gradient-to-r from-red-500 via-red-600 to-red-700 text-white font-bold`}
@@ -191,6 +203,7 @@ const SubscriptionBanner: React.FC = () => {
     );
   }
 
+  console.log("❌ SubscriptionBanner - No matching status, returning null");
   return null;
 };
 

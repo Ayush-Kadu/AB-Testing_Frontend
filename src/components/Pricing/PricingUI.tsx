@@ -27,6 +27,9 @@ const PricingUI: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const upgradeContext = location.state || {};
+    
+    // Auto-detect upgrade scenario if user has active subscription
+    const [isAutoUpgrade, setIsAutoUpgrade] = useState(false);
 
     useEffect(() => {
         const fetchPlansAndSubscription = async () => {
@@ -59,6 +62,11 @@ const PricingUI: React.FC = () => {
                     const daysPassed = Math.ceil((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
                     const totalPriceUsedSoFar: any = daysPassed * perDayPrice;
                     setRemainPriceSoFar(price - totalPriceUsedSoFar.toFixed(2));
+                    
+                    // Auto-detect upgrade scenario if no explicit upgrade context is provided
+                    if (!upgradeContext.isUpgrade && price > 0) {
+                        setIsAutoUpgrade(true);
+                    }
                 } else {
                     const defaultPlan = monthlyPlans.find((plan: any) => plan.isDefault == true);
                     if (defaultPlan) {
@@ -75,6 +83,11 @@ const PricingUI: React.FC = () => {
     }, []);
 
     const handleSubscribe = async (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
+        // Determine if this is an upgrade scenario
+        const isUpgradeScenario = upgradeContext.isUpgrade || (isAutoUpgrade && price > 0 && activeSubscription && price > 0);
+        const currentPlanPrice = upgradeContext.currentPrice || 0;
+        const currentPlanName = upgradeContext.currentPlan || activeSubscription;
+        
         // Always go through checkout flow for both purchases and upgrades to ensure GST calculation
         const checkoutData = {
             plan: packageName,
@@ -83,14 +96,24 @@ const PricingUI: React.FC = () => {
             duration: activeTab,
             startDate: startDate,
             endDate: endDate,
-            totalPayPrice: upgradeContext.isUpgrade && price > upgradeContext.currentPrice 
+            totalPayPrice: price,  // Always use full plan price for display
+            upgradePrice: isUpgradeScenario && price > currentPlanPrice
                 ? price - parseFloat(remainPriceSoFar.toFixed(2))  // For upgrades, subtract remaining value
                 : price,  // For new purchases, use full price
             no_of_campaign: noOfCampaign,
             no_of_visitors: noOfVisitors,
             email_limit: emailLimit,
             SMS_limit: SMSLimit,
-            isUpgrade: upgradeContext.isUpgrade && price > upgradeContext.currentPrice
+            isUpgrade: isUpgradeScenario && price > currentPlanPrice,
+            // Upgrade breakdown details
+            upgradeDetails: isUpgradeScenario && price > currentPlanPrice ? {
+                currentPlan: currentPlanName,
+                currentPrice: currentPlanPrice,
+                newPlan: packageName,
+                newPrice: price,
+                remainingValue: parseFloat(remainPriceSoFar.toFixed(2)),
+                upgradeDiscount: parseFloat(remainPriceSoFar.toFixed(2))
+            } : null
         };
 
         navigate("/pricing/checkout", { state: checkoutData });
@@ -107,7 +130,7 @@ const PricingUI: React.FC = () => {
             <ToastContainer />
             <div className="px-4 md:px-6">
                 {/* Upgrade Information Banner */}
-                {upgradeContext.isUpgrade && (
+                {(upgradeContext.isUpgrade || isAutoUpgrade) && (
                     <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                         <div className="flex items-start">
                             <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -116,7 +139,7 @@ const PricingUI: React.FC = () => {
                             <div>
                                 <h4 className="text-sm font-medium text-green-800 dark:text-green-200">Upgrade Your Plan</h4>
                                 <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                    You're currently on the <strong>{upgradeContext.currentPlan}</strong> plan. 
+                                    You're currently on the <strong>{upgradeContext.currentPlan || activeSubscription}</strong> plan. 
                                     Choose a higher plan below to unlock more features. Your upgrade will be prorated - you'll get 30 days of the new plan plus additional days calculated from your remaining subscription value.
                                 </p>
                             </div>

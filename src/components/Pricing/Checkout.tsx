@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation } from "react-router-dom";
 import Me from "../../services/authServices";
 import { Country, State, City } from "country-state-city";
-import { Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress, Tooltip } from '@mui/material';
 
 const BUSINESS_COUNTRY = "India";
 const BUSINESS_STATE = "Haryana";
@@ -33,9 +33,15 @@ const CheckoutForm: React.FC = () => {
     const selectedCountry = watch("country");
     const selectedState = watch("state");
 
-    const basePrice = parseFloat(checkoutData.totalPayPrice || 0);
+    // Use upgradePrice for upgrades, totalPayPrice for new purchases
+    const paymentPrice = checkoutData.isUpgrade ? checkoutData.upgradePrice : checkoutData.totalPayPrice;
+    const basePrice = parseFloat(paymentPrice || 0);
     const inrValueData = parseFloat(userData?.adminSettingData?.[0]?.InrValue);
     const totalInrPrice = parseFloat((basePrice * inrValueData).toFixed(2));
+    
+    // For display purposes, always show the full plan price
+    const displayPrice = parseFloat(checkoutData.totalPayPrice || 0);
+    const displayInrPrice = parseFloat((displayPrice * inrValueData).toFixed(2));
 
     // Modified GST calculation function to use dynamic rates
     const calculateGST = (baseAmount: number, country: string, state: string) => {
@@ -522,8 +528,62 @@ const CheckoutForm: React.FC = () => {
                         </div>
                         <div className="flex justify-between mb-2">
                             <span>Base Price</span>
-                            <span>₹ {totalInrPrice.toFixed(2)}</span>
+                            <span>₹ {displayInrPrice.toFixed(2)}</span>
                         </div>
+                        
+                        {/* Show simple upgrade discount line */}
+                        {checkoutData.isUpgrade && displayInrPrice !== totalInrPrice && (
+                            <div className="flex justify-between mb-2 text-green-600">
+                                <span>Upgrade Discount</span>
+                                <span>-₹ {(displayInrPrice - totalInrPrice).toFixed(2)}</span>
+                            </div>
+                        )}
+                        
+                        {/* Show upgrade discount breakdown if applicable */}
+                        {checkoutData.isUpgrade && checkoutData.upgradeDetails && displayInrPrice !== totalInrPrice && (
+                            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <div className="text-sm font-medium text-green-800 mb-2">Upgrade Discount Breakdown</div>
+                                <div className="space-y-1 text-xs text-green-700">
+                                    <div className="flex justify-between">
+                                        <span>Current Plan ({checkoutData.upgradeDetails.currentPlan}):</span>
+                                        <span>₹ {(checkoutData.upgradeDetails.currentPrice * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>New Plan ({checkoutData.upgradeDetails.newPlan}):</span>
+                                        <span>₹ {(checkoutData.upgradeDetails.newPrice * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <Tooltip 
+                                            title={
+                                                <div className="text-sm">
+                                                    <div className="font-medium mb-2">Remaining Value Calculation:</div>
+                                                    <div className="space-y-1">
+                                                        <div>• Original Plan Price: ₹{(checkoutData.upgradeDetails.currentPrice * inrValueData).toFixed(2)}</div>
+                                                        <div>• Plan Duration: 30 days</div>
+                                                        <div>• Per Day Cost: ₹{((checkoutData.upgradeDetails.currentPrice * inrValueData) / 30).toFixed(2)}</div>
+                                                        <div>• Days Used: {Math.ceil((new Date().getTime() - new Date(checkoutData.startDate).getTime()) / (1000 * 60 * 60 * 24))} days</div>
+                                                        <div>• Used Value: ₹{(Math.ceil((new Date().getTime() - new Date(checkoutData.startDate).getTime()) / (1000 * 60 * 60 * 24)) * (checkoutData.upgradeDetails.currentPrice * inrValueData) / 30).toFixed(2)}</div>
+                                                        <div className="font-medium pt-1 border-t border-gray-300">
+                                                            Remaining Value = Original Price - Used Value
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            arrow
+                                            placement="top"
+                                        >
+                                            <span className="cursor-help underline decoration-dotted">Remaining Value from Current Plan:</span>
+                                        </Tooltip>
+                                        <span>₹ {(checkoutData.upgradeDetails.remainingValue * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <hr className="border-green-300" />
+                                    <div className="flex justify-between font-medium">
+                                        <span>Total Upgrade Discount:</span>
+                                        <span>-₹ {(checkoutData.upgradeDetails.upgradeDiscount * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Updated GST display based on location */}
                         {watch("country") === BUSINESS_COUNTRY && watch("state") === BUSINESS_STATE ? (

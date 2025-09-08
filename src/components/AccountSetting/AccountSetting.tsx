@@ -614,12 +614,6 @@ const AccountSettingUI: React.FC = () => {
                                                 >
                                                     Upgrade Plan
                                                 </button>
-                                        <button
-                                            onClick={() => navigate("/pricing")}
-                                            className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                        >
-                                                    View All Plans
-                                        </button>
                                                 <button
                                                     onClick={handleCancelClick}
                                                     disabled={loading}

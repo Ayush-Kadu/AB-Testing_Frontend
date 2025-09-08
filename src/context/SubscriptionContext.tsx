@@ -102,19 +102,19 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
                     if (now <= end) {
                         setStatus("active");
-                        return;
-                    }
-
-                    const daysSinceExpiry = Math.floor(
-                        (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
-                    );
-
-                    if (daysSinceExpiry <= 7) {
-                        setStatus("grace");
-                    } else if (daysSinceExpiry <= 10) {
-                        setStatus("limited");
+                        // Don't return here - continue to visitor limit check
                     } else {
-                        setStatus("suspended");
+                        const daysSinceExpiry = Math.floor(
+                            (now.getTime() - end.getTime()) / (1000 * 60 * 60 * 24)
+                        );
+
+                        if (daysSinceExpiry <= 7) {
+                            setStatus("grace");
+                        } else if (daysSinceExpiry <= 10) {
+                            setStatus("limited");
+                        } else {
+                            setStatus("suspended");
+                        }
                     }
                 } else if (sub.status === "deactive") {
                     if (sub.updatedAt) {
@@ -140,16 +140,27 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
                 }
 
                 // Check visitor limit after determining subscription status
+                console.log("🎯 About to check visitor limit for subscription status");
                 try {
+                    console.log("🔍 Checking visitor limit...");
+                    console.log("🔍 Current status before visitor check:", status);
                     const visitorLimitResponse = await apiCall.get('/visitors/get-visitor-limit');
-                    console.log("Visitor limit response:", visitorLimitResponse);
+                    console.log("📊 Visitor limit response:", visitorLimitResponse);
+                    console.log("📊 Response data:", visitorLimitResponse.data);
+                    console.log("📊 Success status:", visitorLimitResponse.data?.success);
+                    
                     if (!visitorLimitResponse.data?.success) {
                         // Visitor limit exhausted - override current status
-                        console.log("Setting status to visitor_limit_exhausted");
+                        console.log("🚨 Visitor limit exhausted! Setting status to visitor_limit_exhausted");
+                        console.log("🚨 Previous status was:", status);
                         setStatus("visitor_limit_exhausted");
+                        console.log("🚨 Status set to visitor_limit_exhausted");
+                    } else {
+                        console.log("✅ Visitor limit check passed, keeping current status:", status);
                     }
-                } catch (visitorError) {
-                    console.error("Error checking visitor limit:", visitorError);
+                } catch (visitorError: any) {
+                    console.error("❌ Error checking visitor limit:", visitorError);
+                    console.error("❌ Error details:", visitorError.response?.data || visitorError.message);
                     // Don't override subscription status if visitor limit check fails
                 }
             } catch (error) {
