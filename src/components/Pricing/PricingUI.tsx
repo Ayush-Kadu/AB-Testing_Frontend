@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import apiCall from "../../utils/apiInterceptor";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 
 const PricingUI: React.FC = () => {
@@ -22,7 +22,7 @@ const PricingUI: React.FC = () => {
     const [endDate, setEndDate] = useState<string>("");
     const [startDate, setStartDate] = useState<string>("");
     const [remainPriceSoFar, setRemainPriceSoFar] = useState(0);
-    const [loading, setLoading] = useState(false);
+    const [loading] = useState(false);
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -83,10 +83,11 @@ const PricingUI: React.FC = () => {
     }, []);
 
     const handleSubscribe = async (packageId: string, packageName: string, price: number, noOfCampaign: number, noOfVisitors: number, emailLimit: number, SMSLimit: number) => {
-        // Determine if this is an upgrade scenario
-        const isUpgradeScenario = upgradeContext.isUpgrade || (isAutoUpgrade && price > 0 && activeSubscription && price > 0);
+        // Determine if this is an upgrade or downgrade scenario
         const currentPlanPrice = upgradeContext.currentPrice || 0;
         const currentPlanName = upgradeContext.currentPlan || activeSubscription;
+        const isUpgradeScenario = upgradeContext.isUpgrade || (isAutoUpgrade && price > 0 && activeSubscription && price > currentPlanPrice);
+        const isDowngradeScenario = isAutoUpgrade && price > 0 && activeSubscription && price < currentPlanPrice;
         
         // Always go through checkout flow for both purchases and upgrades to ensure GST calculation
         const checkoutData = {
@@ -98,13 +99,14 @@ const PricingUI: React.FC = () => {
             endDate: endDate,
             totalPayPrice: price,  // Always use full plan price for display
             upgradePrice: isUpgradeScenario && price > currentPlanPrice
-                ? price - parseFloat(remainPriceSoFar.toFixed(2))  // For upgrades, subtract remaining value
+                ? parseFloat(remainPriceSoFar.toFixed(2))  // For upgrades, pay only remaining days at new plan rate
                 : price,  // For new purchases, use full price
             no_of_campaign: noOfCampaign,
             no_of_visitors: noOfVisitors,
             email_limit: emailLimit,
             SMS_limit: SMSLimit,
             isUpgrade: isUpgradeScenario && price > currentPlanPrice,
+            isDowngrade: isDowngradeScenario,
             // Upgrade breakdown details
             upgradeDetails: isUpgradeScenario && price > currentPlanPrice ? {
                 currentPlan: currentPlanName,
@@ -113,6 +115,15 @@ const PricingUI: React.FC = () => {
                 newPrice: price,
                 remainingValue: parseFloat(remainPriceSoFar.toFixed(2)),
                 upgradeDiscount: parseFloat(remainPriceSoFar.toFixed(2))
+            } : null,
+            // Downgrade breakdown details
+            downgradeDetails: isDowngradeScenario ? {
+                currentPlan: currentPlanName,
+                currentPrice: currentPlanPrice,
+                newPlan: packageName,
+                newPrice: price,
+                remainingValue: parseFloat(remainPriceSoFar.toFixed(2)),
+                creditAmount: currentPlanPrice - price
             } : null
         };
 
@@ -129,18 +140,18 @@ const PricingUI: React.FC = () => {
         <>
             <ToastContainer />
             <div className="px-4 md:px-6">
-                {/* Upgrade Information Banner */}
+                {/* Upgrade/Downgrade Information Banner */}
                 {(upgradeContext.isUpgrade || isAutoUpgrade) && (
-                    <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                    <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                         <div className="flex items-start">
-                            <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                             </svg>
                             <div>
-                                <h4 className="text-sm font-medium text-green-800 dark:text-green-200">Upgrade Your Plan</h4>
-                                <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                                <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Change Your Plan</h4>
+                                <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
                                     You're currently on the <strong>{upgradeContext.currentPlan || activeSubscription}</strong> plan. 
-                                    Choose a higher plan below to unlock more features. Your upgrade will be prorated - you'll get 30 days of the new plan plus additional days calculated from your remaining subscription value.
+                                    Choose a different plan below. Higher plans will be prorated with upgrade discounts, while lower plans will provide credits for the remaining value.
                                 </p>
                             </div>
                         </div>

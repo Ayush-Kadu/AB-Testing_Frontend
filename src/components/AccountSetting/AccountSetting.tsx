@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Me from "../../services/authServices";
 import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
 import { useForm } from "react-hook-form";
@@ -613,6 +612,12 @@ const AccountSettingUI: React.FC = () => {
                                                     className="inline-flex items-center justify-center rounded bg-green-600 py-2 px-6 font-medium text-white hover:bg-green-700"
                                                 >
                                                     Upgrade Plan
+                                                </button>
+                                                <button
+                                                    onClick={() => navigate("/pricing")}
+                                                    className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                                                >
+                                                    Downgrade Plan
                                                 </button>
                                                 <button
                                                     onClick={handleCancelClick}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import apiCall from "../../utils/apiInterceptor";
 import { useForm } from 'react-hook-form';
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Me from "../../services/authServices";
 import { Country, State, City } from "country-state-city";
 import { Box, CircularProgress, Tooltip } from '@mui/material';
@@ -26,6 +26,7 @@ const CheckoutForm: React.FC = () => {
     const [gstRates, setGstRates] = useState<any>(null); // Add state for dynamic GST rates
 
     const location = useLocation();
+    const navigate = useNavigate();
     const checkoutData = location.state || {};
 
     const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<any>();
@@ -186,6 +187,25 @@ const CheckoutForm: React.FC = () => {
     const onSubmit = async (data: any) => {
         setLoading(true);
         try {
+            // For downgrades, we might not need payment processing
+            if (checkoutData.isDowngrade) {
+                // Handle downgrade without payment
+                const downgradeResponse = await apiCall.post("/subscription/downgrade", {
+                    newPackageId: checkoutData.package_id,
+                    newPackageName: checkoutData.plan,
+                    downgradeType: 'immediate'
+                });
+
+                if (downgradeResponse.data.success) {
+                    toast.success("Plan downgraded successfully!");
+                    navigate("/settings");
+                } else {
+                    toast.error(downgradeResponse.data.message || "Failed to downgrade plan");
+                }
+                setLoading(false);
+                return;
+            }
+
             const response: any = await apiCall.post("/payment/create-order", {
                 name: checkoutData.plan,
                 amount: roundOfAmount,
@@ -539,11 +559,11 @@ const CheckoutForm: React.FC = () => {
                             </div>
                         )}
                         
-                        {/* Show upgrade discount breakdown if applicable */}
+                        {/* Show upgrade calculation breakdown if applicable */}
                         {checkoutData.isUpgrade && checkoutData.upgradeDetails && displayInrPrice !== totalInrPrice && (
-                            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                                <div className="text-sm font-medium text-green-800 mb-2">Upgrade Discount Breakdown</div>
-                                <div className="space-y-1 text-xs text-green-700">
+                            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div className="text-sm font-medium text-blue-800 mb-2">Upgrade Calculation Breakdown</div>
+                                <div className="space-y-1 text-xs text-blue-700">
                                     <div className="flex justify-between">
                                         <span>Current Plan ({checkoutData.upgradeDetails.currentPlan}):</span>
                                         <span>₹ {(checkoutData.upgradeDetails.currentPrice * inrValueData).toFixed(2)}</span>
@@ -553,18 +573,25 @@ const CheckoutForm: React.FC = () => {
                                         <span>₹ {(checkoutData.upgradeDetails.newPrice * inrValueData).toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span>New Plan Per Day Cost:</span>
+                                        <span>₹ {((checkoutData.upgradeDetails.newPrice / 30) * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>Days Remaining in Current Cycle:</span>
+                                        <span>{Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <Tooltip 
                                             title={
                                                 <div className="text-sm">
-                                                    <div className="font-medium mb-2">Remaining Value Calculation:</div>
+                                                    <div className="font-medium mb-2">New Upgrade Calculation:</div>
                                                     <div className="space-y-1">
-                                                        <div>• Original Plan Price: ₹{(checkoutData.upgradeDetails.currentPrice * inrValueData).toFixed(2)}</div>
+                                                        <div>• New Plan Price: ₹{(checkoutData.upgradeDetails.newPrice * inrValueData).toFixed(2)}</div>
                                                         <div>• Plan Duration: 30 days</div>
-                                                        <div>• Per Day Cost: ₹{((checkoutData.upgradeDetails.currentPrice * inrValueData) / 30).toFixed(2)}</div>
-                                                        <div>• Days Used: {Math.ceil((new Date().getTime() - new Date(checkoutData.startDate).getTime()) / (1000 * 60 * 60 * 24))} days</div>
-                                                        <div>• Used Value: ₹{(Math.ceil((new Date().getTime() - new Date(checkoutData.startDate).getTime()) / (1000 * 60 * 60 * 24)) * (checkoutData.upgradeDetails.currentPrice * inrValueData) / 30).toFixed(2)}</div>
+                                                        <div>• New Plan Per Day: ₹{((checkoutData.upgradeDetails.newPrice / 30) * inrValueData).toFixed(2)}</div>
+                                                        <div>• Days Remaining: {Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</div>
                                                         <div className="font-medium pt-1 border-t border-gray-300">
-                                                            Remaining Value = Original Price - Used Value
+                                                            Amount to Pay = Remaining Days × New Plan Per Day Rate
                                                         </div>
                                                     </div>
                                                 </div>
@@ -572,14 +599,38 @@ const CheckoutForm: React.FC = () => {
                                             arrow
                                             placement="top"
                                         >
-                                            <span className="cursor-help underline decoration-dotted">Remaining Value from Current Plan:</span>
+                                            <span className="cursor-help underline decoration-dotted">Amount to Pay (Remaining Days × New Plan Rate):</span>
                                         </Tooltip>
                                         <span>₹ {(checkoutData.upgradeDetails.remainingValue * inrValueData).toFixed(2)}</span>
                                     </div>
-                                    <hr className="border-green-300" />
+                                    <div className="text-xs text-blue-600 mt-2 p-2 bg-blue-100 rounded">
+                                        <strong>Note:</strong> Billing cycle remains the same ({new Date(checkoutData.startDate).toLocaleDateString()} - {new Date(checkoutData.endDate).toLocaleDateString()})
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Show downgrade credit breakdown if applicable */}
+                        {checkoutData.isDowngrade && checkoutData.downgradeDetails && (
+                            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div className="text-sm font-medium text-blue-800 mb-2">Downgrade Credit Breakdown</div>
+                                <div className="space-y-1 text-xs text-blue-700">
+                                    <div className="flex justify-between">
+                                        <span>Current Plan ({checkoutData.downgradeDetails.currentPlan}):</span>
+                                        <span>₹ {(checkoutData.downgradeDetails.currentPrice * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>New Plan ({checkoutData.downgradeDetails.newPlan}):</span>
+                                        <span>₹ {(checkoutData.downgradeDetails.newPrice * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>Remaining Value from Current Plan:</span>
+                                        <span>₹ {(checkoutData.downgradeDetails.remainingValue * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <hr className="border-blue-300" />
                                     <div className="flex justify-between font-medium">
-                                        <span>Total Upgrade Discount:</span>
-                                        <span>-₹ {(checkoutData.upgradeDetails.upgradeDiscount * inrValueData).toFixed(2)}</span>
+                                        <span>Credit Amount:</span>
+                                        <span>₹ {(checkoutData.downgradeDetails.creditAmount * inrValueData).toFixed(2)}</span>
                                     </div>
                                 </div>
                             </div>
