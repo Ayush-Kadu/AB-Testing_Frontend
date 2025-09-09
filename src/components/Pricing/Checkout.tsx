@@ -551,16 +551,16 @@ const CheckoutForm: React.FC = () => {
                             <span>₹ {displayInrPrice.toFixed(2)}</span>
                         </div>
                         
-                        {/* Show simple upgrade discount line */}
-                        {checkoutData.isUpgrade && displayInrPrice !== totalInrPrice && (
-                            <div className="flex justify-between mb-2 text-green-600">
-                                <span>Upgrade Discount</span>
-                                <span>-₹ {(displayInrPrice - totalInrPrice).toFixed(2)}</span>
+                        {/* Show upgrade cost line */}
+                        {checkoutData.isUpgrade && (
+                            <div className="flex justify-between mb-2 text-blue-600">
+                                <span>Upgrade Cost</span>
+                                <span>₹ {totalInrPrice.toFixed(2)}</span>
                             </div>
                         )}
                         
                         {/* Show upgrade calculation breakdown if applicable */}
-                        {checkoutData.isUpgrade && checkoutData.upgradeDetails && displayInrPrice !== totalInrPrice && (
+                        {checkoutData.isUpgrade && checkoutData.upgradeDetails && (
                             <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                                 <div className="text-sm font-medium text-blue-800 mb-2">Upgrade Calculation Breakdown</div>
                                 <div className="space-y-1 text-xs text-blue-700">
@@ -574,11 +574,11 @@ const CheckoutForm: React.FC = () => {
                                     </div>
                                     <div className="flex justify-between">
                                         <span>New Plan Per Day Cost:</span>
-                                        <span>₹ {((checkoutData.upgradeDetails.newPrice / 30) * inrValueData).toFixed(2)}</span>
+                                        <span>₹ {((checkoutData.upgradeDetails.newPlanPerDayCost || checkoutData.upgradeDetails.newPrice / 30) * inrValueData).toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span>Days Remaining in Current Cycle:</span>
-                                        <span>{Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</span>
+                                        <span>{checkoutData.upgradeDetails.remainingDays || Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <Tooltip 
@@ -589,7 +589,7 @@ const CheckoutForm: React.FC = () => {
                                                         <div>• New Plan Price: ₹{(checkoutData.upgradeDetails.newPrice * inrValueData).toFixed(2)}</div>
                                                         <div>• Plan Duration: 30 days</div>
                                                         <div>• New Plan Per Day: ₹{((checkoutData.upgradeDetails.newPrice / 30) * inrValueData).toFixed(2)}</div>
-                                                        <div>• Days Remaining: {Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</div>
+                                                        <div>• Days Remaining: {checkoutData.upgradeDetails.remainingDays || Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</div>
                                                         <div className="font-medium pt-1 border-t border-gray-300">
                                                             Amount to Pay = Remaining Days × New Plan Per Day Rate
                                                         </div>

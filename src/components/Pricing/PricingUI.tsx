@@ -99,7 +99,23 @@ const PricingUI: React.FC = () => {
             endDate: endDate,
             totalPayPrice: price,  // Always use full plan price for display
             upgradePrice: isUpgradeScenario && price > currentPlanPrice
-                ? parseFloat(remainPriceSoFar.toFixed(2))  // For upgrades, pay only remaining days at new plan rate
+                ? (() => {
+                    // Calculate remaining days in current cycle
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    const today = new Date();
+                    const daysPassed = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    const remainingDays = totalDays - daysPassed;
+                    
+                    // Calculate new plan per day cost
+                    const newPlanPerDayCost = price / totalDays;
+                    
+                    // Calculate upgrade cost: remaining days × new plan per day cost
+                    const upgradeCost = remainingDays * newPlanPerDayCost;
+                    
+                    return parseFloat(upgradeCost.toFixed(2));
+                })()
                 : price,  // For new purchases, use full price
             no_of_campaign: noOfCampaign,
             no_of_visitors: noOfVisitors,
@@ -108,14 +124,27 @@ const PricingUI: React.FC = () => {
             isUpgrade: isUpgradeScenario && price > currentPlanPrice,
             isDowngrade: isDowngradeScenario,
             // Upgrade breakdown details
-            upgradeDetails: isUpgradeScenario && price > currentPlanPrice ? {
-                currentPlan: currentPlanName,
-                currentPrice: currentPlanPrice,
-                newPlan: packageName,
-                newPrice: price,
-                remainingValue: parseFloat(remainPriceSoFar.toFixed(2)),
-                upgradeDiscount: parseFloat(remainPriceSoFar.toFixed(2))
-            } : null,
+            upgradeDetails: isUpgradeScenario && price > currentPlanPrice ? (() => {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                const today = new Date();
+                const daysPassed = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                const remainingDays = totalDays - daysPassed;
+                const newPlanPerDayCost = price / totalDays;
+                const upgradeCost = remainingDays * newPlanPerDayCost;
+                
+                return {
+                    currentPlan: currentPlanName,
+                    currentPrice: currentPlanPrice,
+                    newPlan: packageName,
+                    newPrice: price,
+                    remainingDays: remainingDays,
+                    newPlanPerDayCost: newPlanPerDayCost,
+                    remainingValue: parseFloat(upgradeCost.toFixed(2)),
+                    upgradeDiscount: parseFloat(upgradeCost.toFixed(2))
+                };
+            })() : null,
             // Downgrade breakdown details
             downgradeDetails: isDowngradeScenario ? {
                 currentPlan: currentPlanName,
