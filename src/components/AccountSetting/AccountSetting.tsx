@@ -329,8 +329,8 @@ const AccountSettingUI: React.FC = () => {
     };
 
     const handleUpgradeClick = () => {
-        // Navigate to pricing page with upgrade context
-        navigate("/pricing", { 
+        // Navigate to pricing page with upgrade context and discount
+        navigate("/pricing?discount=upgrade", { 
             state: { 
                 isUpgrade: true, 
                 currentPlan: activePlan?.subCriptionType,
