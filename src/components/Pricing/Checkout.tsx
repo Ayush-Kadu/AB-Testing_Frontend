@@ -27,7 +27,52 @@ const CheckoutForm: React.FC = () => {
 
     const location = useLocation();
     const navigate = useNavigate();
-    const checkoutData = location.state || {};
+    
+    // Get checkout data from location.state or localStorage (for page refresh)
+    const [checkoutData, setCheckoutData] = useState<any>({});
+    
+    useEffect(() => {
+        // First, try to get data from location.state (normal navigation)
+        if (location.state) {
+            console.log('Checkout: Data received from location.state, saving to localStorage');
+            setCheckoutData(location.state);
+            // Save to localStorage for persistence
+            localStorage.setItem('checkoutData', JSON.stringify(location.state));
+        } else {
+            // If no location.state (page refresh), try to get from localStorage
+            const savedData = localStorage.getItem('checkoutData');
+            if (savedData) {
+                try {
+                    const parsedData = JSON.parse(savedData);
+                    console.log('Checkout: Data restored from localStorage after page refresh');
+                    setCheckoutData(parsedData);
+                } catch (error) {
+                    console.error('Error parsing saved checkout data:', error);
+                    // If parsing fails, redirect to pricing page
+                    navigate('/pricing');
+                }
+            } else {
+                console.log('Checkout: No saved data found, redirecting to pricing page');
+                // If no saved data, redirect to pricing page
+                navigate('/pricing');
+            }
+        }
+    }, [location.state, navigate]);
+
+    // Cleanup effect to clear localStorage when component unmounts
+    useEffect(() => {
+        return () => {
+            // Only clear if user is navigating away from checkout (not completing payment)
+            // This will be overridden by the success handlers above
+            const currentPath = window.location.pathname;
+            if (currentPath !== '/settings' && !currentPath.includes('payment')) {
+                // Small delay to allow success handlers to run first
+                setTimeout(() => {
+                    localStorage.removeItem('checkoutData');
+                }, 100);
+            }
+        };
+    }, []);
 
     const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<any>();
 
@@ -198,6 +243,8 @@ const CheckoutForm: React.FC = () => {
 
                 if (downgradeResponse.data.success) {
                     toast.success("Plan downgraded successfully!");
+                    // Clear checkout data from localStorage after successful downgrade
+                    localStorage.removeItem('checkoutData');
                     navigate("/settings");
                 } else {
                     toast.error(downgradeResponse.data.message || "Failed to downgrade plan");
@@ -272,6 +319,9 @@ const CheckoutForm: React.FC = () => {
                         if (usermail?.status == 200) {
                             toast.success('Invoice sent on your Email.');
                         }
+
+                        // Clear checkout data from localStorage after successful payment
+                        localStorage.removeItem('checkoutData');
 
                     }
 

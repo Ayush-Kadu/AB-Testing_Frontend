@@ -114,7 +114,7 @@ const PricingUI: React.FC = () => {
                     const totalDays = Math.ceil((endDateOnly.getTime() - startDateOnly.getTime()) / (1000 * 60 * 60 * 24));
                     const remainingDays = totalDays - daysPassed;
                     
-                    // Calculate new plan per day cost
+                    // Calculate new plan per day cost (use totalDays for consistency with backend)
                     const newPlanPerDayCost = price / totalDays;
                     
                     // Calculate upgrade cost: remaining days × new plan per day cost
