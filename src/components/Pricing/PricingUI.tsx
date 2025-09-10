@@ -114,6 +114,18 @@ const PricingUI: React.FC = () => {
                     // Calculate upgrade cost: remaining days × new plan per day cost
                     const upgradeCost = remainingDays * newPlanPerDayCost;
                     
+                    console.log("=== FRONTEND UPGRADE CALCULATION DEBUG ===");
+                    console.log("Frontend - Start Date:", start.toISOString());
+                    console.log("Frontend - End Date:", end.toISOString());
+                    console.log("Frontend - Today:", today.toISOString());
+                    console.log("Frontend - Days Passed:", daysPassed);
+                    console.log("Frontend - Total Days:", totalDays);
+                    console.log("Frontend - Remaining Days:", remainingDays);
+                    console.log("Frontend - New Plan Price:", price);
+                    console.log("Frontend - New Plan Per Day Cost:", newPlanPerDayCost);
+                    console.log("Frontend - Upgrade Cost:", upgradeCost);
+                    console.log("=== END FRONTEND UPGRADE CALCULATION DEBUG ===");
+                    
                     return parseFloat(upgradeCost.toFixed(2));
                 })()
                 : price,  // For new purchases, use full price
@@ -133,6 +145,14 @@ const PricingUI: React.FC = () => {
                 const remainingDays = totalDays - daysPassed;
                 const newPlanPerDayCost = price / totalDays;
                 const upgradeCost = remainingDays * newPlanPerDayCost;
+                
+                console.log("=== FRONTEND UPGRADE DETAILS DEBUG ===");
+                console.log("Frontend Details - Current Plan:", currentPlanName, "- Price:", currentPlanPrice);
+                console.log("Frontend Details - New Plan:", packageName, "- Price:", price);
+                console.log("Frontend Details - Remaining Days:", remainingDays);
+                console.log("Frontend Details - New Plan Per Day Cost:", newPlanPerDayCost);
+                console.log("Frontend Details - Upgrade Cost:", upgradeCost);
+                console.log("=== END FRONTEND UPGRADE DETAILS DEBUG ===");
                 
                 return {
                     currentPlan: currentPlanName,
