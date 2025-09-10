@@ -104,8 +104,14 @@ const PricingUI: React.FC = () => {
                     const start = new Date(startDate);
                     const end = new Date(endDate);
                     const today = new Date();
-                    const daysPassed = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-                    const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                    
+                    // Normalize dates to remove time component for accurate day calculation
+                    const startDateOnly = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+                    const endDateOnly = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+                    const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                    
+                    const daysPassed = Math.floor((todayOnly.getTime() - startDateOnly.getTime()) / (1000 * 60 * 60 * 24));
+                    const totalDays = Math.ceil((endDateOnly.getTime() - startDateOnly.getTime()) / (1000 * 60 * 60 * 24));
                     const remainingDays = totalDays - daysPassed;
                     
                     // Calculate new plan per day cost
@@ -115,9 +121,12 @@ const PricingUI: React.FC = () => {
                     const upgradeCost = remainingDays * newPlanPerDayCost;
                     
                     console.log("=== FRONTEND UPGRADE CALCULATION DEBUG ===");
-                    console.log("Frontend - Start Date:", start.toISOString());
-                    console.log("Frontend - End Date:", end.toISOString());
-                    console.log("Frontend - Today:", today.toISOString());
+                    console.log("Frontend - Original Start Date:", start.toISOString());
+                    console.log("Frontend - Original End Date:", end.toISOString());
+                    console.log("Frontend - Original Today:", today.toISOString());
+                    console.log("Frontend - Normalized Start Date:", startDateOnly.toISOString());
+                    console.log("Frontend - Normalized End Date:", endDateOnly.toISOString());
+                    console.log("Frontend - Normalized Today:", todayOnly.toISOString());
                     console.log("Frontend - Days Passed:", daysPassed);
                     console.log("Frontend - Total Days:", totalDays);
                     console.log("Frontend - Remaining Days:", remainingDays);
@@ -140,8 +149,14 @@ const PricingUI: React.FC = () => {
                 const start = new Date(startDate);
                 const end = new Date(endDate);
                 const today = new Date();
-                const daysPassed = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-                const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                
+                // Normalize dates to remove time component for accurate day calculation
+                const startDateOnly = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+                const endDateOnly = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+                const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                
+                const daysPassed = Math.floor((todayOnly.getTime() - startDateOnly.getTime()) / (1000 * 60 * 60 * 24));
+                const totalDays = Math.ceil((endDateOnly.getTime() - startDateOnly.getTime()) / (1000 * 60 * 60 * 24));
                 const remainingDays = totalDays - daysPassed;
                 const newPlanPerDayCost = price / totalDays;
                 const upgradeCost = remainingDays * newPlanPerDayCost;
