@@ -56,8 +56,11 @@ const PricingUI: React.FC = () => {
                 });
 
                 const user: any = await Me();
+                console.log("=== USER SUBSCRIPTION DATA ===");
+                console.log("User subscription:", user?.user?.subscription);
                 if (user?.user?.subscription && user.user.subscription.status === "active" && !user.user.subscription.cancelledAt) {
                     const { price, startDate, endDate, subCriptionType, duration } = user.user.subscription;
+                    console.log("Active subscription details:", { price, startDate, endDate, subCriptionType, duration });
 
                     setActiveSubscription(subCriptionType);
                     setActiveDuration(duration);
@@ -77,7 +80,21 @@ const PricingUI: React.FC = () => {
                     
                     // Auto-detect upgrade scenario if no explicit upgrade context is provided
                     if (!upgradeContext.isUpgrade && price > 0) {
+                        console.log("=== AUTO-DETECTING UPGRADE SCENARIO ===");
+                        console.log("Setting isAutoUpgrade to true");
+                        console.log("Populating upgradeContext with:", {
+                            isUpgrade: true,
+                            currentPrice: price,
+                            currentPlan: subCriptionType
+                        });
                         setIsAutoUpgrade(true);
+                        // Populate upgrade context with current subscription data
+                        setUpgradeContext((prev: any) => ({
+                            ...prev,
+                            isUpgrade: true,
+                            currentPrice: price,
+                            currentPlan: subCriptionType
+                        }));
                     }
                     
                     // If we have upgrade context from settings, ensure we have the current plan data
