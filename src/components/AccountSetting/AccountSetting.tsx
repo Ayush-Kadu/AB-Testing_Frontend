@@ -616,13 +616,18 @@ const AccountSettingUI: React.FC = () => {
                                                 <button
                                                     onClick={() => {
                                                         // Navigate to pricing page with downgrade context
-                                                        navigate('/pricing', {
-                                                            state: {
-                                                                isUpgrade: true,
-                                                                currentPlan: activePlan?.subCriptionType,
-                                                                currentPrice: activePlan?.price
-                                                            }
-                                                        });
+                                                        const navigationState = {
+                                                            isUpgrade: true,
+                                                            currentPlan: activePlan?.subCriptionType,
+                                                            currentPrice: activePlan?.price
+                                                        };
+                                                        console.log("=== ACCOUNT SETTING NAVIGATION ===");
+                                                        console.log("activePlan:", activePlan);
+                                                        console.log("activePlan?.subCriptionType:", activePlan?.subCriptionType);
+                                                        console.log("activePlan?.price:", activePlan?.price);
+                                                        console.log("navigationState:", navigationState);
+                                                        console.log("=== END ACCOUNT SETTING NAVIGATION ===");
+                                                        navigate('/pricing', { state: navigationState });
                                                     }}
                                                     className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
                                                 >

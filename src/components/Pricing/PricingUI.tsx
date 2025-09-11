@@ -26,10 +26,22 @@ const PricingUI: React.FC = () => {
 
     const navigate = useNavigate();
     const location = useLocation();
-    const upgradeContext = location.state || {};
+    const [upgradeContext, setUpgradeContext] = useState(location.state || {});
+    
+    console.log("=== NAVIGATION STATE DEBUG ===");
+    console.log("location.state:", location.state);
+    console.log("upgradeContext:", upgradeContext);
+    console.log("=== END NAVIGATION STATE DEBUG ===");
     
     // Auto-detect upgrade scenario if user has active subscription
     const [isAutoUpgrade, setIsAutoUpgrade] = useState(false);
+
+    // Update upgrade context when location state changes
+    useEffect(() => {
+        if (location.state) {
+            setUpgradeContext(location.state);
+        }
+    }, [location.state]);
 
     useEffect(() => {
         const fetchPlansAndSubscription = async () => {
@@ -67,6 +79,16 @@ const PricingUI: React.FC = () => {
                     if (!upgradeContext.isUpgrade && price > 0) {
                         setIsAutoUpgrade(true);
                     }
+                    
+                    // If we have upgrade context from settings, ensure we have the current plan data
+                    if (upgradeContext.isUpgrade && !upgradeContext.currentPrice) {
+                        // Update the context with current subscription data
+                        setUpgradeContext((prev: any) => ({
+                            ...prev,
+                            currentPrice: price,
+                            currentPlan: subCriptionType
+                        }));
+                    }
                 } else {
                     const defaultPlan = monthlyPlans.find((plan: any) => plan.isDefault == true);
                     if (defaultPlan) {
@@ -87,7 +109,18 @@ const PricingUI: React.FC = () => {
         const currentPlanPrice = upgradeContext.currentPrice || 0;
         const currentPlanName = upgradeContext.currentPlan || activeSubscription;
         const isUpgradeScenario = upgradeContext.isUpgrade || (isAutoUpgrade && price > 0 && activeSubscription && price > currentPlanPrice);
-        const isDowngradeScenario = isAutoUpgrade && price > 0 && activeSubscription && price < currentPlanPrice;
+        const isDowngradeScenario = (upgradeContext.isUpgrade || isAutoUpgrade) && price > 0 && activeSubscription && price < currentPlanPrice;
+        
+        console.log("=== PRICING UI DEBUG ===");
+        console.log("upgradeContext:", upgradeContext);
+        console.log("isAutoUpgrade:", isAutoUpgrade);
+        console.log("activeSubscription:", activeSubscription);
+        console.log("currentPlanPrice:", currentPlanPrice);
+        console.log("currentPlanName:", currentPlanName);
+        console.log("newPlanPrice:", price);
+        console.log("isUpgradeScenario:", isUpgradeScenario);
+        console.log("isDowngradeScenario:", isDowngradeScenario);
+        console.log("=== END PRICING UI DEBUG ===");
         
         // Check downgrade eligibility if it's a downgrade scenario
         if (isDowngradeScenario) {
@@ -96,6 +129,7 @@ const PricingUI: React.FC = () => {
                 console.log("Current Plan:", currentPlanName, "- Price:", currentPlanPrice);
                 console.log("New Plan:", packageName, "- Price:", price);
                 
+                console.log("Sending packageId to backend:", packageId);
                 const eligibilityResponse: any = await apiCall.post("/subscription/check-downgrade-eligibility", {
                     newPackageId: packageId
                 });
@@ -109,6 +143,8 @@ const PricingUI: React.FC = () => {
                 console.log("Downgrade eligible:", eligibilityResponse.details);
             } catch (error: any) {
                 console.error("Error checking downgrade eligibility:", error);
+                console.error("Error response:", error.response?.data);
+                console.error("Error status:", error.response?.status);
                 if (error.response?.data?.message) {
                     alert(error.response.data.message);
                 } else {
