@@ -89,6 +89,35 @@ const PricingUI: React.FC = () => {
         const isUpgradeScenario = upgradeContext.isUpgrade || (isAutoUpgrade && price > 0 && activeSubscription && price > currentPlanPrice);
         const isDowngradeScenario = isAutoUpgrade && price > 0 && activeSubscription && price < currentPlanPrice;
         
+        // Check downgrade eligibility if it's a downgrade scenario
+        if (isDowngradeScenario) {
+            try {
+                console.log("=== CHECKING DOWNGRADE ELIGIBILITY ===");
+                console.log("Current Plan:", currentPlanName, "- Price:", currentPlanPrice);
+                console.log("New Plan:", packageName, "- Price:", price);
+                
+                const eligibilityResponse: any = await apiCall.post("/subscription/check-downgrade-eligibility", {
+                    newPackageId: packageId
+                });
+                
+                if (!eligibilityResponse.eligible) {
+                    // Show error message and return early
+                    alert(eligibilityResponse.message);
+                    return;
+                }
+                
+                console.log("Downgrade eligible:", eligibilityResponse.details);
+            } catch (error: any) {
+                console.error("Error checking downgrade eligibility:", error);
+                if (error.response?.data?.message) {
+                    alert(error.response.data.message);
+                } else {
+                    alert("Error checking downgrade eligibility. Please try again.");
+                }
+                return;
+            }
+        }
+        
         // Always go through checkout flow for both purchases and upgrades to ensure GST calculation
         const checkoutData = {
             plan: packageName,
@@ -267,6 +296,7 @@ const PricingUI: React.FC = () => {
                                         {loading ? "Processing..." :
                                          isActive ? "Current Plan" : 
                                          upgradeContext.isUpgrade && plan.price > upgradeContext.currentPrice ? "Upgrade Plan" : 
+                                         isAutoUpgrade && plan.price < (upgradeContext.currentPrice || 0) ? "Downgrade Plan" :
                                          "Choose Plan"}
                                     </Button>
                                     <div className="mt-6">

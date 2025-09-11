@@ -253,33 +253,51 @@ const CheckoutForm: React.FC = () => {
                 return;
             }
 
-            const response: any = await apiCall.post("/payment/create-order", {
-                name: checkoutData.plan,
-                amount: roundOfAmount,
-                currency: "INR",
-                customer_name: data.name,
-                customer_email: data.email,
-                customer_addressLine1: data.addressLine1,
-                customer_addressLine2: data.addressLine2,
-                customer_country: data.country,
-                customer_state: data.state,
-                customer_city: data.city,
-                customer_zip: data.zip,
-                duration: checkoutData.duration,
-                sDate: checkoutData.startDate,
-                eDate: checkoutData.endDate,
-                noOfCampaign: checkoutData.no_of_campaign,
-                noOfVisitors: checkoutData.no_of_visitors,
-                emailLimit: checkoutData.email_limit,
-                SMSLimit: checkoutData.SMS_limit,
-                gst_details: {
-                    is_same_country: data.country === BUSINESS_COUNTRY,
-                    is_same_state: data.state === BUSINESS_STATE,
-                    gst_amount: gst,
-                    gst_breakdown: breakdown,
-                    gst_percentages: percentages
-                }
-            });
+            let response: any;
+            
+            // Handle downgrade scenarios differently
+            if (checkoutData.isDowngrade) {
+                console.log("Processing downgrade...");
+                response = await apiCall.post("/subscription/downgrade-new", {
+                    newPackageId: checkoutData.package_id,
+                    newPackageName: checkoutData.plan
+                });
+                
+                // For downgrades, we don't need payment processing
+                toast.success("Subscription downgraded successfully!");
+                localStorage.removeItem('checkoutData');
+                navigate('/settings');
+                return;
+            } else {
+                // Regular payment processing for new purchases and upgrades
+                response = await apiCall.post("/payment/create-order", {
+                    name: checkoutData.plan,
+                    amount: roundOfAmount,
+                    currency: "INR",
+                    customer_name: data.name,
+                    customer_email: data.email,
+                    customer_addressLine1: data.addressLine1,
+                    customer_addressLine2: data.addressLine2,
+                    customer_country: data.country,
+                    customer_state: data.state,
+                    customer_city: data.city,
+                    customer_zip: data.zip,
+                    duration: checkoutData.duration,
+                    sDate: checkoutData.startDate,
+                    eDate: checkoutData.endDate,
+                    noOfCampaign: checkoutData.no_of_campaign,
+                    noOfVisitors: checkoutData.no_of_visitors,
+                    emailLimit: checkoutData.email_limit,
+                    SMSLimit: checkoutData.SMS_limit,
+                    gst_details: {
+                        is_same_country: data.country === BUSINESS_COUNTRY,
+                        is_same_state: data.state === BUSINESS_STATE,
+                        gst_amount: gst,
+                        gst_breakdown: breakdown,
+                        gst_percentages: percentages
+                    }
+                });
+            }
 
             var transactionId = response?.transactionId;
             //console.log(transactionId)
@@ -462,10 +480,11 @@ const CheckoutForm: React.FC = () => {
             <div className="container mx-auto p-4">
                 <div className="flex flex-col md:flex-row gap-8">
                     {/* Checkout Form */}
-                    <form
-                        onSubmit={handleSubmit(onSubmit)}
-                        className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
-                    >
+                    {!checkoutData.isDowngrade && (
+                        <form
+                            onSubmit={handleSubmit(onSubmit)}
+                            className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
+                        >
                         <h2 className="text-2xl font-bold mb-4">Checkout Form</h2>
 
                         <div>
@@ -584,10 +603,38 @@ const CheckoutForm: React.FC = () => {
                                     <span className="ml-2">Processing...</span>
                                 </div>
                             ) : (
-                                "Place Order"
+                                checkoutData.isDowngrade ? "Confirm Downgrade" : "Place Order"
                             )}
                         </button>
                     </form>
+                    )}
+                    
+                    {/* Downgrade confirmation form */}
+                    {checkoutData.isDowngrade && (
+                        <div className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg">
+                            <h2 className="text-2xl font-bold mb-4">Confirm Downgrade</h2>
+                            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                                <p className="text-green-800">
+                                    You are about to downgrade from <strong>{checkoutData.downgradeDetails?.currentPlan}</strong> to <strong>{checkoutData.plan}</strong>.
+                                    This will start a new billing cycle from today.
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => onSubmit({})}
+                                disabled={loading}
+                                className={`w-full px-4 py-2 rounded-lg text-white ${loading ? "bg-gray-500 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"
+                                    }`}
+                            >
+                                {loading ? (
+                                    <div className="flex justify-center items-center">
+                                        <span className="ml-2">Processing...</span>
+                                    </div>
+                                ) : (
+                                    "Confirm Downgrade"
+                                )}
+                            </button>
+                        </div>
+                    )}
 
                     {/* Order Summary */}
                     <div className="w-full md:w-1/3 bg-white p-6 rounded-lg shadow-lg">
@@ -662,9 +709,9 @@ const CheckoutForm: React.FC = () => {
 
                         {/* Show downgrade credit breakdown if applicable */}
                         {checkoutData.isDowngrade && checkoutData.downgradeDetails && (
-                            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                <div className="text-sm font-medium text-blue-800 mb-2">Downgrade Credit Breakdown</div>
-                                <div className="space-y-1 text-xs text-blue-700">
+                            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <div className="text-sm font-medium text-green-800 mb-2">Downgrade Information</div>
+                                <div className="space-y-1 text-xs text-green-700">
                                     <div className="flex justify-between">
                                         <span>Current Plan ({checkoutData.downgradeDetails.currentPlan}):</span>
                                         <span>₹ {(checkoutData.downgradeDetails.currentPrice * inrValueData).toFixed(2)}</span>
@@ -677,17 +724,20 @@ const CheckoutForm: React.FC = () => {
                                         <span>Remaining Value from Current Plan:</span>
                                         <span>₹ {(checkoutData.downgradeDetails.remainingValue * inrValueData).toFixed(2)}</span>
                                     </div>
-                                    <hr className="border-blue-300" />
+                                    <hr className="border-green-300" />
                                     <div className="flex justify-between font-medium">
                                         <span>Credit Amount:</span>
                                         <span>₹ {(checkoutData.downgradeDetails.creditAmount * inrValueData).toFixed(2)}</span>
+                                    </div>
+                                    <div className="text-xs text-green-600 mt-2 p-2 bg-green-100 rounded">
+                                        <strong>Note:</strong> New billing cycle will start from today and last for 30 days. No payment required for downgrade.
                                     </div>
                                 </div>
                             </div>
                         )}
 
-                        {/* Updated GST display based on location */}
-                        {watch("country") === BUSINESS_COUNTRY && watch("state") === BUSINESS_STATE ? (
+                        {/* Updated GST display based on location - Hide for downgrades */}
+                        {!checkoutData.isDowngrade && watch("country") === BUSINESS_COUNTRY && watch("state") === BUSINESS_STATE ? (
                             <>
                                 <div className="flex justify-between mb-2">
                                     <span>CGST {percentages.cgst}%</span>
@@ -698,25 +748,27 @@ const CheckoutForm: React.FC = () => {
                                     <span>₹ {breakdown.sgst.toFixed(2)}</span>
                                 </div>
                             </>
-                        ) : watch("country") === BUSINESS_COUNTRY ? (
+                        ) : !checkoutData.isDowngrade && watch("country") === BUSINESS_COUNTRY ? (
                             <div className="flex justify-between mb-2">
                                 <span>IGST {percentages.igst}%</span>
                                 <span>₹ {breakdown.igst.toFixed(2)}</span>
                             </div>
-                        ) : (
+                        ) : !checkoutData.isDowngrade ? (
                             <div className="flex justify-between mb-2">
                                 <span>GST {percentages.international_gst}%</span>
                                 <span>₹ {breakdown.international_gst.toFixed(2)}</span>
                             </div>
-                        )}
+                        ) : null}
 
 
-                        <div className="border-t border-gray-300 mt-4 pt-4">
-                            <div className="flex justify-between font-bold">
-                                <span>Total</span>
-                                <span>₹ {roundOfAmount.toFixed(2)}</span>
+                        {!checkoutData.isDowngrade && (
+                            <div className="border-t border-gray-300 mt-4 pt-4">
+                                <div className="flex justify-between font-bold">
+                                    <span>Total</span>
+                                    <span>₹ {roundOfAmount.toFixed(2)}</span>
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </div>
             </div>
