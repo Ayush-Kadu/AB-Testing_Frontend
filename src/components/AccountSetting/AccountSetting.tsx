@@ -14,7 +14,6 @@ interface ChangePasswordForm {
 
 const AccountSettingUI: React.FC = () => {
     const [loading, setLoading] = useState(false);
-    const [showDowngradeModal, setShowDowngradeModal] = useState(false);
     const [activePlan, setActivePlan] = useState<any>(null);
 
     // Debug effect to log activePlan changes
@@ -615,7 +614,16 @@ const AccountSettingUI: React.FC = () => {
                                                     Upgrade Plan
                                                 </button>
                                                 <button
-                                                    onClick={() => setShowDowngradeModal(true)}
+                                                    onClick={() => {
+                                                        // Navigate to pricing page with downgrade context
+                                                        navigate('/pricing', {
+                                                            state: {
+                                                                isUpgrade: true,
+                                                                currentPlan: activePlan?.subCriptionType,
+                                                                currentPrice: activePlan?.price
+                                                            }
+                                                        });
+                                                    }}
                                                     className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
                                                 >
                                                     Downgrade Plan
@@ -856,107 +864,6 @@ const AccountSettingUI: React.FC = () => {
                 </div>
             </div>
 
-            {/* Downgrade Feature Coming Soon Modal */}
-            {showDowngradeModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] p-4 pt-20">
-                    <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full mx-4 transform transition-all duration-300 scale-100 max-h-[80vh] overflow-y-auto">
-                        {/* Header with gradient background */}
-                        <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 p-4 rounded-t-xl text-white relative overflow-hidden">
-                            {/* Animated background elements */}
-                            <div className="absolute top-0 left-0 w-full h-full">
-                                <div className="absolute top-2 left-2 w-12 h-12 bg-white opacity-10 rounded-full animate-pulse"></div>
-                                <div className="absolute bottom-2 right-2 w-8 h-8 bg-white opacity-10 rounded-full animate-pulse delay-1000"></div>
-                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-white opacity-5 rounded-full animate-ping"></div>
-                            </div>
-                            
-                            {/* Content */}
-                            <div className="relative z-10 text-center">
-                                <div className="w-12 h-12 mx-auto mb-3 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
-                                </div>
-                                <h3 className="text-lg font-bold mb-1">Feature Coming Soon!</h3>
-                                <p className="text-blue-100 text-xs">Downgrade functionality is currently in development</p>
-                            </div>
-                        </div>
-
-                        {/* Body */}
-                        <div className="p-4">
-                            <div className="text-center mb-4">
-                                <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center">
-                                    <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                                    </svg>
-                                </div>
-                                <h4 className="text-base font-semibold text-gray-800 mb-2">Downgrade Feature</h4>
-                                <p className="text-gray-600 text-xs leading-relaxed">
-                                    We're working hard to bring you a seamless downgrade experience with credit calculations and prorated billing. 
-                                    
-                                </p>
-                            </div>
-
-                            {/* Feature highlights */}
-                            <div className="space-y-2 mb-4">
-                                <div className="flex items-center space-x-2">
-                                    <div className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                        <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <span className="text-xs text-gray-700">Credit calculation for remaining value</span>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <div className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                        <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <span className="text-xs text-gray-700">Prorated billing adjustments</span>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <div className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                        <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <span className="text-xs text-gray-700">Same billing cycle maintenance</span>
-                                </div>
-                            </div>
-
-                            {/* Progress indicator */}
-                            <div className="mb-4">
-                                <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                    <span>Development Progress</span>
-                                    <span>75%</span>
-                                </div>
-                                <div className="w-full bg-gray-200 rounded-full h-1.5">
-                                    <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-1.5 rounded-full w-3/4 animate-pulse"></div>
-                                </div>
-                            </div>
-
-                            {/* Action buttons */}
-                            <div className="flex space-x-2">
-                                <button
-                                    onClick={() => setShowDowngradeModal(false)}
-                                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-3 rounded-lg transition-colors duration-200 text-sm"
-                                >
-                                    Got it
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setShowDowngradeModal(false);
-                                        // You can add a contact support action here
-                                    }}
-                                    className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 transform hover:scale-105 text-sm"
-                                >
-                                    Contact Support
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
         </>
     );
 
