@@ -297,7 +297,7 @@ const PlanHistory: React.FC = () => {
                                     </div>
 
                                     {/* Special Information */}
-                                    {subscription.isFreePlan && (
+                                    {subscription.isFreePlan && subscription.status === "active" && !subscription.cancelledAt && (
                                         <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 mb-4">
                                             <h4 className="text-sm font-medium text-green-800 dark:text-green-200 mb-1">Free Plan</h4>
                                             <p className="text-xs text-green-700 dark:text-green-300">
@@ -329,7 +329,7 @@ const PlanHistory: React.FC = () => {
 
                                     {/* Actions */}
                                     <div className="flex space-x-2">
-                                        {subscription.isFreePlan ? (
+                                        {subscription.isFreePlan && subscription.status === "active" && !subscription.cancelledAt ? (
                                             <button
                                                 onClick={() => navigate("/pricing")}
                                                 className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
@@ -343,14 +343,14 @@ const PlanHistory: React.FC = () => {
                                             >
                                                 Upgrade Plan
                                             </button>
-                                        ) : (
+                                        ) : subscription.status === "deactive" && !subscription.cancelledAt && !subscription.upgradedAt ? (
                                             <button
                                                 onClick={() => navigate("/pricing")}
                                                 className="flex-1 bg-green-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-green-700"
                                             >
                                                 Reactivate Plan
                                             </button>
-                                        )}
+                                        ) : null}
                                     </div>
                                 </div>
                             </div>

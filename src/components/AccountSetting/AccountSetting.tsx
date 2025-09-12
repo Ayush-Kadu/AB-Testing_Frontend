@@ -328,8 +328,8 @@ const AccountSettingUI: React.FC = () => {
     };
 
     const handleUpgradeClick = () => {
-        // Navigate to pricing page with upgrade context and discount
-        navigate("/pricing?discount=upgrade", { 
+        // Navigate to pricing page with upgrade context
+        navigate("/pricing?action=upgrade", { 
             state: { 
                 isUpgrade: true, 
                 currentPlan: activePlan?.subCriptionType,
@@ -617,7 +617,7 @@ const AccountSettingUI: React.FC = () => {
                                                     onClick={() => {
                                                         // Navigate to pricing page with downgrade context
                                                         const navigationState = {
-                                                            isUpgrade: true,
+                                                            isDowngrade: true,
                                                             currentPlan: activePlan?.subCriptionType,
                                                             currentPrice: activePlan?.price
                                                         };
@@ -627,7 +627,7 @@ const AccountSettingUI: React.FC = () => {
                                                         console.log("activePlan?.price:", activePlan?.price);
                                                         console.log("navigationState:", navigationState);
                                                         console.log("=== END ACCOUNT SETTING NAVIGATION ===");
-                                                        navigate('/pricing', { state: navigationState });
+                                                        navigate('/pricing?action=downgrade', { state: navigationState });
                                                     }}
                                                     className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
                                                 >
@@ -875,4 +875,3 @@ const AccountSettingUI: React.FC = () => {
 };
 
 export default AccountSettingUI;
-
