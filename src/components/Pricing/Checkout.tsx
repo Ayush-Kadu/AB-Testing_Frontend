@@ -236,6 +236,7 @@ const CheckoutForm: React.FC = () => {
         try {
             // For downgrades, we need payment processing with adjusted days
             if (checkoutData.isDowngrade) {
+                console.log("Full checkout data for downgrade:", checkoutData);
                 try {
                     // Process downgrade with payment for adjusted days
                     const downgradeResponse = await apiCall.post("/payment/create-order", {
@@ -291,16 +292,17 @@ const CheckoutForm: React.FC = () => {
                                     duration: checkoutData.duration,
                                     userId: userData._id,
                                     amount: checkoutData.price,
-                                    sDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.startDate,
-                                    eDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.endDate,
+                                    sDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.startDate || new Date().toISOString(),
+                                    eDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.endDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
                                     isDowngrade: true,
-                                    adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays,
+                                    adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays || 20,
                                     // Add additional downgrade-specific data
-                                    downgradeDetails: checkoutData.downgradeDetails?.eligibilityData,
+                                    downgradeDetails: checkoutData.downgradeDetails?.eligibilityData || {},
                                     newPackageId: checkoutData.package_id,
                                     newPackageName: checkoutData.plan
                                 };
 
+                                console.log("Checkout data:", checkoutData);
                                 console.log("Downgrade verification payload:", verificationPayload);
                                 
                                 // For downgrades, we need to call the downgrade-specific endpoint after payment verification
@@ -312,7 +314,9 @@ const CheckoutForm: React.FC = () => {
                                         newPackageId: checkoutData.package_id,
                                         newPackageName: checkoutData.plan,
                                         paymentVerified: true,
-                                        transactionId: transactionId
+                                        transactionId: transactionId,
+                                        adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays || 20,
+                                        newBillingCycle: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle
                                     });
                                     
                                     console.log("Downgrade response:", downgradeResponse);

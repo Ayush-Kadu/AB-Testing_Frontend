@@ -146,6 +146,7 @@ const PricingUI: React.FC = () => {
         console.log("=== END PRICING UI DEBUG ===");
         
         // Check downgrade eligibility if it's a downgrade scenario
+        let downgradeEligibilityData = null;
         if (isDowngradeScenario) {
             try {
                 console.log("=== CHECKING DOWNGRADE ELIGIBILITY ===");
@@ -164,6 +165,8 @@ const PricingUI: React.FC = () => {
                 }
                 
                 console.log("Downgrade eligible:", eligibilityResponse.details);
+                console.log("Storing eligibility data:", eligibilityResponse.details);
+                downgradeEligibilityData = eligibilityResponse.details;
             } catch (error: any) {
                 console.error("Error checking downgrade eligibility:", error);
                 console.error("Error response:", error.response?.data);
@@ -275,10 +278,13 @@ const PricingUI: React.FC = () => {
                 newPlan: packageName,
                 newPrice: price,
                 remainingValue: parseFloat(remainPriceSoFar.toFixed(2)),
-                creditAmount: currentPlanPrice - price
+                creditAmount: currentPlanPrice - price,
+                // Include eligibility data for proper payment calculation
+                eligibilityData: downgradeEligibilityData
             } : null
         };
 
+        console.log("Final checkout data being sent:", checkoutData);
         navigate("/pricing/checkout", { state: checkoutData });
     };
 

@@ -126,7 +126,7 @@ const PricingUI: React.FC = () => {
         const currentPlanPrice = upgradeContext.currentPrice || 0;
         const currentPlanName = upgradeContext.currentPlan || activeSubscription;
         const isUpgradeScenario = upgradeContext.isUpgrade || (isAutoUpgrade && price > 0 && activeSubscription && price > currentPlanPrice);
-        const isDowngradeScenario = (upgradeContext.isUpgrade || isAutoUpgrade) && price > 0 && activeSubscription && price < currentPlanPrice;
+        const isDowngradeScenario = (upgradeContext.isDowngrade || (upgradeContext.isUpgrade || isAutoUpgrade)) && price > 0 && activeSubscription && price < currentPlanPrice;
         
         console.log("=== PRICING UI DEBUG ===");
         console.log("upgradeContext:", upgradeContext);
@@ -159,6 +159,7 @@ const PricingUI: React.FC = () => {
                 }
                 
                 console.log("Downgrade eligible:", eligibilityResponse.details);
+                console.log("Storing eligibility data:", eligibilityResponse.details);
                 downgradeEligibilityData = eligibilityResponse.details;
             } catch (error: any) {
                 console.error("Error checking downgrade eligibility:", error);
@@ -277,6 +278,7 @@ const PricingUI: React.FC = () => {
             } : null
         };
 
+        console.log("Final checkout data being sent:", checkoutData);
         navigate("/pricing/checkout", { state: checkoutData });
     };
 
@@ -291,7 +293,7 @@ const PricingUI: React.FC = () => {
             <ToastContainer />
             <div className="px-4 md:px-6">
                 {/* Upgrade/Downgrade Information Banner */}
-                {(upgradeContext.isUpgrade || isAutoUpgrade) && (
+                {(upgradeContext.isUpgrade || upgradeContext.isDowngrade || isAutoUpgrade) && (
                     <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                         <div className="flex items-start">
                             <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -353,7 +355,7 @@ const PricingUI: React.FC = () => {
                                         {loading ? "Processing..." :
                                          isActive ? "Current Plan" : 
                                          upgradeContext.isUpgrade && plan.price > upgradeContext.currentPrice ? "Upgrade Plan" : 
-                                         isAutoUpgrade && plan.price < (upgradeContext.currentPrice || 0) ? "Downgrade Plan" :
+                                         (upgradeContext.isDowngrade || isAutoUpgrade) && plan.price < (upgradeContext.currentPrice || 0) ? "Downgrade Plan" :
                                          "Choose Plan"}
                                     </Button>
                                     <div className="mt-6">
