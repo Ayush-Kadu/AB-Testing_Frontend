@@ -236,8 +236,9 @@ const CheckoutForm: React.FC = () => {
         try {
             // For downgrades, we need payment processing with adjusted days
             if (checkoutData.isDowngrade) {
-                // Process downgrade with payment for adjusted days
-                const downgradeResponse = await apiCall.post("/payment/create-order", {
+                try {
+                    // Process downgrade with payment for adjusted days
+                    const downgradeResponse = await apiCall.post("/payment/create-order", {
                     name: checkoutData.plan,
                     amount: roundOfAmount,
                     currency: "INR",
@@ -267,33 +268,71 @@ const CheckoutForm: React.FC = () => {
                     }
                 });
 
-                if (downgradeResponse.data.success) {
-                    // Initialize Razorpay for downgrade payment
-                    const options = {
-                        key: downgradeResponse.data.key,
-                        amount: downgradeResponse.data.amount,
-                        currency: downgradeResponse.data.currency,
-                        name: downgradeResponse.data.name,
-                        description: downgradeResponse.data.description,
-                        order_id: downgradeResponse.data.order_id,
+                console.log("Downgrade payment response:", downgradeResponse.data);
+                
+                // Use the same approach as regular payments - no success check, just use the data directly
+                var transactionId = downgradeResponse?.data?.transactionId;
+                console.log("Transaction ID:", transactionId);
+                
+                const options = {
+                    key: "rzp_test_V7qxkq5ILMLdAu",
+                    amount: downgradeResponse.data.amount,
+                    currency: downgradeResponse.data.currency,
+                    name: "Technians SofTech Private Limited",
+                    description: "Test Transaction",
+                    image: "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
+                    order_id: downgradeResponse.data.id,
                         handler: async function (response: any) {
                             try {
-                                const verifyResponse = await apiCall.post("/payment/verify-payment", {
-                                    razorpay_order_id: response.razorpay_order_id,
-                                    razorpay_payment_id: response.razorpay_payment_id,
-                                    razorpay_signature: response.razorpay_signature,
+                                const verificationPayload = {
+                                    ...response,
+                                    package_id: checkoutData.package_id,
+                                    package_name: checkoutData.plan,
+                                    duration: checkoutData.duration,
+                                    userId: userData._id,
+                                    amount: checkoutData.price,
+                                    sDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.startDate,
+                                    eDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.endDate,
                                     isDowngrade: true,
+                                    adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays,
+                                    // Add additional downgrade-specific data
+                                    downgradeDetails: checkoutData.downgradeDetails?.eligibilityData,
                                     newPackageId: checkoutData.package_id,
-                                    adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays
-                                });
+                                    newPackageName: checkoutData.plan
+                                };
 
-                                if (verifyResponse.data.success) {
-                                    toast.success("Downgrade completed successfully!");
-                                    localStorage.removeItem('checkoutData');
-                                    navigate("/settings");
+                                console.log("Downgrade verification payload:", verificationPayload);
+                                
+                                // For downgrades, we need to call the downgrade-specific endpoint after payment verification
+                                const paymentVerification = await apiCall.post("/payment/payment-verification", verificationPayload);
+                                
+                                if (paymentVerification) {
+                                    // Now call the downgrade endpoint to apply adjusted days and send email
+                                    const downgradeResponse = await apiCall.post("/subscription/downgrade-new", {
+                                        newPackageId: checkoutData.package_id,
+                                        newPackageName: checkoutData.plan,
+                                        paymentVerified: true,
+                                        transactionId: transactionId
+                                    });
+                                    
+                                    console.log("Downgrade response:", downgradeResponse);
+                                    const res = downgradeResponse;
                                 } else {
-                                    toast.error(verifyResponse.data.message || "Payment verification failed");
+                                    throw new Error("Payment verification failed");
                                 }
+
+                                if (downgradeResponse) {
+                                    setLoading(true);
+
+                                    // The downgrade endpoint should have already sent the email
+                                    toast.success('Downgrade completed successfully! Confirmation email sent.');
+
+                                    // Clear checkout data from localStorage after successful payment
+                                    localStorage.removeItem('checkoutData');
+                                }
+
+                                window.location.assign("/settings");
+                                setLoading(false);
                             } catch (error: any) {
                                 console.error("Payment verification error:", error);
                                 toast.error("Payment verification failed");
@@ -308,13 +347,19 @@ const CheckoutForm: React.FC = () => {
                         },
                     };
 
+                    console.log("About to open Razorpay...");
+                    
                     const razorpay = new window.Razorpay(options);
                     razorpay.open();
-                } else {
-                    toast.error(downgradeResponse.data.message || "Failed to create payment order");
-                }
+                    console.log("Razorpay opened successfully");
                 setLoading(false);
                 return;
+                } catch (error: any) {
+                    console.error("Error creating downgrade payment order:", error);
+                    toast.error(error.response?.data?.message || "Failed to create payment order");
+                    setLoading(false);
+                    return;
+                }
             }
 
             let response: any;
@@ -532,10 +577,10 @@ const CheckoutForm: React.FC = () => {
             <div className="container mx-auto p-4">
                 <div className="flex flex-col md:flex-row gap-8">
                     {/* Checkout Form */}
-                    <form
-                        onSubmit={handleSubmit(onSubmit)}
-                        className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
-                    >
+                        <form
+                            onSubmit={handleSubmit(onSubmit)}
+                            className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
+                        >
                         <h2 className="text-2xl font-bold mb-4">Checkout Form</h2>
 
                         <div>
@@ -789,12 +834,12 @@ const CheckoutForm: React.FC = () => {
                         )}
 
 
-                        <div className="border-t border-gray-300 mt-4 pt-4">
-                            <div className="flex justify-between font-bold">
-                                <span>Total</span>
-                                <span>₹ {roundOfAmount.toFixed(2)}</span>
+                            <div className="border-t border-gray-300 mt-4 pt-4">
+                                <div className="flex justify-between font-bold">
+                                    <span>Total</span>
+                                    <span>₹ {roundOfAmount.toFixed(2)}</span>
+                                </div>
                             </div>
-                        </div>
                     </div>
                 </div>
             </div>
