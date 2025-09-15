@@ -305,27 +305,17 @@ const CheckoutForm: React.FC = () => {
                                 console.log("Checkout data:", checkoutData);
                                 console.log("Downgrade verification payload:", verificationPayload);
                                 
-                                // For downgrades, we need to call the downgrade-specific endpoint after payment verification
+                                // For downgrades, payment verification will handle everything including adjusted days
                                 const paymentVerification = await apiCall.post("/payment/payment-verification", verificationPayload);
                                 
                                 if (paymentVerification) {
-                                    // Now call the downgrade endpoint to apply adjusted days and send email
-                                    const downgradeResponse = await apiCall.post("/subscription/downgrade-new", {
-                                        newPackageId: checkoutData.package_id,
-                                        newPackageName: checkoutData.plan,
-                                        paymentVerified: true,
-                                        transactionId: transactionId,
-                                        adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays || 20,
-                                        newBillingCycle: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle
-                                    });
-                                    
-                                    console.log("Downgrade response:", downgradeResponse);
-                                    const res = downgradeResponse;
+                                    console.log("Downgrade payment verified successfully");
+                                    const res = paymentVerification;
                                 } else {
                                     throw new Error("Payment verification failed");
                                 }
 
-                                if (downgradeResponse) {
+                                if (res) {
                                     setLoading(true);
 
                                     // The downgrade endpoint should have already sent the email
