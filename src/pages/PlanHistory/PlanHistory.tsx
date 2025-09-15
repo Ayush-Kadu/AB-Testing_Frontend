@@ -24,6 +24,12 @@ interface Subscription {
     upgradeCost?: number;
     proratedDays?: number;
     isFreePlan?: boolean;
+    // Downgrade fields
+    downgradedAt?: string;
+    downgradeReason?: string;
+    downgradedTo?: string;
+    downgradedFrom?: string;
+    creditAmount?: number;
     createdAt: string;
     updatedAt: string;
 }
@@ -31,7 +37,7 @@ interface Subscription {
 const PlanHistory: React.FC = () => {
     const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'all' | 'active' | 'cancelled' | 'upgraded'>('all');
+    const [activeTab, setActiveTab] = useState<'all' | 'active' | 'cancelled' | 'upgraded' | 'downgraded'>('all');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -61,21 +67,38 @@ const PlanHistory: React.FC = () => {
             sub.upgradedFrom && sub.upgradedFrom.toString() === subscription.subCriptionId?.toString()
         );
         
+        // Check if this subscription was downgraded to (by checking if any other subscription has downgradedTo pointing to this one)
+        const wasDowngradedTo = subscriptions.some(sub => 
+            sub.downgradedTo && sub.downgradedTo.toString() === subscription.subCriptionId?.toString()
+        );
+        
+        // Check if this subscription was downgraded from (by checking if any other subscription has downgradedFrom pointing to this one)
+        const wasDowngradedFrom = subscriptions.some(sub => 
+            sub.downgradedFrom && sub.downgradedFrom.toString() === subscription.subCriptionId?.toString()
+        );
+        
         // Additional check: if this is a deactive subscription and there's a newer active subscription with higher price, it might be an upgrade
-        const isLikelyUpgrade = subscription.status === "deactive" && !subscription.cancelledAt && !subscription.upgradedAt && 
+        const isLikelyUpgrade = subscription.status === "deactive" && !subscription.cancelledAt && !subscription.upgradedAt && !subscription.downgradedAt && !wasDowngradedTo && 
             subscriptions.some(sub => 
                 sub.status === "active" && 
                 sub.price > subscription.price && 
                 new Date(sub.createdAt) > new Date(subscription.createdAt)
             );
         
+        // Check if this is a downgrade (active subscription with proratedDays and creditAmount)
+        const isDowngrade = subscription.status === "active" && subscription.proratedDays && subscription.creditAmount;
         
         if (subscription.status === "active" && !subscription.cancelledAt) {
+            if (isDowngrade) {
+                return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Downgraded</span>;
+            }
             return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>;
         } else if (subscription.cancelledAt) {
             return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Cancelled</span>;
         } else if (subscription.upgradedAt || wasUpgradedFrom || isLikelyUpgrade) {
             return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Upgraded</span>;
+        } else if (subscription.downgradedAt || wasDowngradedTo || wasDowngradedFrom) {
+            return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Downgraded</span>;
         } else if (subscription.status === "deactive") {
             return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Deactivated</span>;
         }
@@ -88,13 +111,26 @@ const PlanHistory: React.FC = () => {
             sub.upgradedFrom && sub.upgradedFrom.toString() === subscription.subCriptionId?.toString()
         );
         
+        // Check if this subscription was downgraded to (by checking if any other subscription has downgradedTo pointing to this one)
+        const wasDowngradedTo = subscriptions.some(sub => 
+            sub.downgradedTo && sub.downgradedTo.toString() === subscription.subCriptionId?.toString()
+        );
+        
+        // Check if this subscription was downgraded from (by checking if any other subscription has downgradedFrom pointing to this one)
+        const wasDowngradedFrom = subscriptions.some(sub => 
+            sub.downgradedFrom && sub.downgradedFrom.toString() === subscription.subCriptionId?.toString()
+        );
+        
         // Additional check: if this is a deactive subscription and there's a newer active subscription with higher price, it might be an upgrade
-        const isLikelyUpgrade = subscription.status === "deactive" && !subscription.cancelledAt && !subscription.upgradedAt && 
+        const isLikelyUpgrade = subscription.status === "deactive" && !subscription.cancelledAt && !subscription.upgradedAt && !subscription.downgradedAt && !wasDowngradedTo && 
             subscriptions.some(sub => 
                 sub.status === "active" && 
                 sub.price > subscription.price && 
                 new Date(sub.createdAt) > new Date(subscription.createdAt)
             );
+        
+        // Check if this is a downgrade (active subscription with proratedDays and creditAmount)
+        const isDowngrade = subscription.status === "active" && subscription.proratedDays && subscription.creditAmount;
         
         switch (activeTab) {
             case 'active':
@@ -103,6 +139,12 @@ const PlanHistory: React.FC = () => {
                 return subscription.cancelledAt;
             case 'upgraded':
                 return subscription.upgradedAt || wasUpgradedFrom || isLikelyUpgrade;
+            case 'downgraded':
+                // Check if this subscription was downgraded to (by checking if any other subscription has downgradedTo pointing to this one)
+                const wasDowngradedTo = subscriptions.some(sub => 
+                    sub.downgradedTo && sub.downgradedTo.toString() === subscription.subCriptionId?.toString()
+                );
+                return subscription.downgradedAt || wasDowngradedTo || wasDowngradedFrom || isDowngrade;
             default:
                 return true;
         }
@@ -170,13 +212,26 @@ const PlanHistory: React.FC = () => {
                                     const wasUpgradedFrom = subscriptions.some(sub => 
                                         sub.upgradedFrom && sub.upgradedFrom.toString() === s.subCriptionId?.toString()
                                     );
-                                    const isLikelyUpgrade = s.status === "deactive" && !s.cancelledAt && !s.upgradedAt && 
+                                    const isLikelyUpgrade = s.status === "deactive" && !s.cancelledAt && !s.upgradedAt && !s.downgradedAt && 
                                         subscriptions.some(sub => 
                                             sub.status === "active" && 
                                             sub.price > s.price && 
                                             new Date(sub.createdAt) > new Date(s.createdAt)
                                         );
                                     return s.upgradedAt || wasUpgradedFrom || isLikelyUpgrade;
+                                }).length },
+                                { key: 'downgraded', label: 'Downgraded', count: subscriptions.filter(s => {
+                                    // Check if this subscription was downgraded to (by checking if any other subscription has downgradedTo pointing to this one)
+                                    const wasDowngradedTo = subscriptions.some(sub => 
+                                        sub.downgradedTo && sub.downgradedTo.toString() === s.subCriptionId?.toString()
+                                    );
+                                    // Check if this subscription was downgraded from (by checking if any other subscription has downgradedFrom pointing to this one)
+                                    const wasDowngradedFrom = subscriptions.some(sub => 
+                                        sub.downgradedFrom && sub.downgradedFrom.toString() === s.subCriptionId?.toString()
+                                    );
+                                    // Check if this is a downgrade (active subscription with proratedDays and creditAmount)
+                                    const isDowngrade = s.status === "active" && s.proratedDays && s.creditAmount;
+                                    return s.downgradedAt || wasDowngradedTo || wasDowngradedFrom || isDowngrade;
                                 }).length },
                             ].map((tab) => (
                                 <button
@@ -271,6 +326,12 @@ const PlanHistory: React.FC = () => {
                                                 <span className="text-gray-900 dark:text-white">{formatDate(subscription.upgradedAt)}</span>
                                             </div>
                                         )}
+                                        {subscription.downgradedAt && (
+                                            <div className="flex justify-between text-sm">
+                                                <span className="text-gray-500 dark:text-gray-400">Downgraded:</span>
+                                                <span className="text-gray-900 dark:text-white">{formatDate(subscription.downgradedAt)}</span>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Package Details */}
@@ -323,6 +384,17 @@ const PlanHistory: React.FC = () => {
                                                 {subscription.proratedDays && (
                                                     <div>Prorated Days: {subscription.proratedDays}</div>
                                                 )}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {(subscription.creditAmount && subscription.proratedDays) && (
+                                        <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-3 mb-4">
+                                            <h4 className="text-sm font-medium text-orange-800 dark:text-orange-200 mb-1">Downgrade Details:</h4>
+                                            <div className="text-xs text-orange-700 dark:text-orange-300 space-y-1">
+                                                <div>Credit Amount: {formatCurrency(subscription.creditAmount)}</div>
+                                                <div>Adjusted Days: {subscription.proratedDays} days</div>
+                                                <div>Total Billing Period: {30 + subscription.proratedDays} days</div>
                                             </div>
                                         </div>
                                     )}
