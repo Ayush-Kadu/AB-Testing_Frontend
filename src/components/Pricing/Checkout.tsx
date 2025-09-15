@@ -310,12 +310,7 @@ const CheckoutForm: React.FC = () => {
                                 
                                 if (paymentVerification) {
                                     console.log("Downgrade payment verified successfully");
-                                    const res = paymentVerification;
-                                } else {
-                                    throw new Error("Payment verification failed");
-                                }
-
-                                if (res) {
+                                    
                                     setLoading(true);
 
                                     // The downgrade endpoint should have already sent the email
@@ -323,6 +318,8 @@ const CheckoutForm: React.FC = () => {
 
                                     // Clear checkout data from localStorage after successful payment
                                     localStorage.removeItem('checkoutData');
+                                } else {
+                                    throw new Error("Payment verification failed");
                                 }
 
                                 window.location.assign("/settings");
