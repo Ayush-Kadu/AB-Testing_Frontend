@@ -199,7 +199,7 @@ const VisitorsTable = () => {
         fetchVisitorData();
     }, [searchQuery, page, rowsPerPage, selectedMonth, selectedYear, sortField, sortDirection]);
 
-    
+
     const fetchVisitorData = async () => {
         setLoading(true);
         try {

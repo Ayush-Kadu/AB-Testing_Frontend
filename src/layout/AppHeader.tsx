@@ -14,7 +14,7 @@ const AppHeader: React.FC = () => {
  
 
   const [visitorData, setVisitorData] = useState<{
-    daily: { uniqueVisitorCount: number } | null;
+    daily: { uniqueVisitorCount: number ,dateRange :string} | null;
     monthly: { uniqueVisitorCount: number; dateRange: string; startDate: string; endDate: string };
   } | null>(null);
 

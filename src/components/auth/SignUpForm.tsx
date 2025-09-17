@@ -30,6 +30,12 @@ const SignUp: React.FC = () => {
   const { register, handleSubmit, getValues, formState: { errors } } = useForm<FormData>();
   const dispatch = useDispatch();
 
+  interface SignUpResponse {
+    success: boolean;
+    message: string;
+    token: string;
+    user: any; // can refine this if you have a User type
+  }
 
   const onSubmit = async (data: FormData) => {
     try {
@@ -38,20 +44,23 @@ const SignUp: React.FC = () => {
       const convertIp = await ipData.json();
       const finalData = { ...(data || {}), IP: convertIp?.ip };
 
-      const responseData: any = await apiCall.post("auth/sign-up", finalData);
-
-      if (responseData && responseData.success === true) {
+      const responseData: SignUpResponse = await apiCall.post("auth/sign-up", finalData);
+// console.log("SignUp Response:", responseData);
+      if (responseData?.success) {
         localStorage.setItem("authToken", responseData.token);
         localStorage.setItem("user", JSON.stringify(responseData.user));
+
         const user: any = await Me();
         if (user?.user) {
-          dispatch(setUser(user?.user))
+          dispatch(setUser(user.user));
         }
+
         navigate("/dashboard");
         toast.success(responseData.message);
       } else {
         toast.error(responseData?.message || "Registration failed. Please try again.");
       }
+
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Something went wrong");
     } finally {
@@ -111,7 +120,7 @@ const SignUp: React.FC = () => {
     }
   };
 
- const handleGoogleLogin = async () => {
+  const handleGoogleLogin = async () => {
     window.location.href = `${baseURL}/api/auth/auth/google`;
   };
 

@@ -305,12 +305,27 @@ const CheckoutForm: React.FC = () => {
                                 console.log("Checkout data:", checkoutData);
                                 console.log("Downgrade verification payload:", verificationPayload);
                                 
-                                // For downgrades, payment verification will handle everything including adjusted days
+                                // For downgrades, we need to call the downgrade-specific endpoint after payment verification
                                 const paymentVerification = await apiCall.post("/payment/payment-verification", verificationPayload);
                                 
                                 if (paymentVerification) {
-                                    console.log("Downgrade payment verified successfully");
+                                    // Now call the downgrade endpoint to apply adjusted days and send email
+                                    const downgradeResponse = await apiCall.post("/subscription/downgrade-new", {
+                                        newPackageId: checkoutData.package_id,
+                                        newPackageName: checkoutData.plan,
+                                        paymentVerified: true,
+                                        transactionId: transactionId,
+                                        adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays || 20,
+                                        newBillingCycle: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle
+                                    });
                                     
+                                    console.log("Downgrade response:", downgradeResponse);
+                                    const res = downgradeResponse;
+                                } else {
+                                    throw new Error("Payment verification failed");
+                                }
+
+                                if (downgradeResponse) {
                                     setLoading(true);
 
                                     // The downgrade endpoint should have already sent the email
@@ -318,8 +333,6 @@ const CheckoutForm: React.FC = () => {
 
                                     // Clear checkout data from localStorage after successful payment
                                     localStorage.removeItem('checkoutData');
-                                } else {
-                                    throw new Error("Payment verification failed");
                                 }
 
                                 window.location.assign("/settings");
