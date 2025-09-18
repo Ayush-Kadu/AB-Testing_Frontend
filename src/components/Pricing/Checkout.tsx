@@ -27,10 +27,10 @@ const CheckoutForm: React.FC = () => {
 
     const location = useLocation();
     const navigate = useNavigate();
-    
+
     // Get checkout data from location.state or localStorage (for page refresh)
     const [checkoutData, setCheckoutData] = useState<any>({});
-    
+
     useEffect(() => {
         // First, try to get data from location.state (normal navigation)
         if (location.state) {
@@ -80,13 +80,13 @@ const CheckoutForm: React.FC = () => {
     const selectedState = watch("state");
 
     // Use upgradePrice for upgrades, totalPayPrice for new purchases, adjusted price for downgrades
-    const paymentPrice = checkoutData.isUpgrade ? checkoutData.upgradePrice : 
-                        checkoutData.isDowngrade ? checkoutData.totalPayPrice : 
-                        checkoutData.totalPayPrice;
+    const paymentPrice = checkoutData.isUpgrade ? checkoutData.upgradePrice :
+        checkoutData.isDowngrade ? checkoutData.totalPayPrice :
+            checkoutData.totalPayPrice;
     const basePrice = parseFloat(paymentPrice || 0);
     const inrValueData = parseFloat(userData?.adminSettingData?.[0]?.InrValue);
     const totalInrPrice = parseFloat((basePrice * inrValueData).toFixed(2));
-    
+
     // For display purposes, always show the full plan price
     const displayPrice = parseFloat(checkoutData.totalPayPrice || 0);
     const displayInrPrice = parseFloat((displayPrice * inrValueData).toFixed(2));
@@ -240,49 +240,49 @@ const CheckoutForm: React.FC = () => {
                 try {
                     // Process downgrade with payment for adjusted days
                     const downgradeResponse = await apiCall.post("/payment/create-order", {
-                    name: checkoutData.plan,
-                    amount: roundOfAmount,
-                    currency: "INR",
-                    customer_name: data.name,
-                    customer_email: data.email,
-                    customer_addressLine1: data.addressLine1,
-                    customer_addressLine2: data.addressLine2,
-                    customer_country: data.country,
-                    customer_state: data.state,
-                    customer_city: data.city,
-                    customer_zip: data.zip,
-                    duration: checkoutData.duration,
-                    sDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.startDate,
-                    eDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.endDate,
-                    noOfCampaign: checkoutData.no_of_campaign,
-                    noOfVisitors: checkoutData.no_of_visitors,
-                    emailLimit: checkoutData.email_limit,
-                    SMSLimit: checkoutData.SMS_limit,
-                    isDowngrade: true,
-                    adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays,
-                    gst_details: {
-                        is_same_country: data.country === BUSINESS_COUNTRY,
-                        is_same_state: data.state === BUSINESS_STATE,
-                        gst_amount: gst,
-                        gst_breakdown: breakdown,
-                        gst_percentages: percentages
-                    }
-                });
+                        name: checkoutData.plan,
+                        amount: roundOfAmount,
+                        currency: "INR",
+                        customer_name: data.name,
+                        customer_email: data.email,
+                        customer_addressLine1: data.addressLine1,
+                        customer_addressLine2: data.addressLine2,
+                        customer_country: data.country,
+                        customer_state: data.state,
+                        customer_city: data.city,
+                        customer_zip: data.zip,
+                        duration: checkoutData.duration,
+                        sDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.startDate,
+                        eDate: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle?.endDate,
+                        noOfCampaign: checkoutData.no_of_campaign,
+                        noOfVisitors: checkoutData.no_of_visitors,
+                        emailLimit: checkoutData.email_limit,
+                        SMSLimit: checkoutData.SMS_limit,
+                        isDowngrade: true,
+                        adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays,
+                        gst_details: {
+                            is_same_country: data.country === BUSINESS_COUNTRY,
+                            is_same_state: data.state === BUSINESS_STATE,
+                            gst_amount: gst,
+                            gst_breakdown: breakdown,
+                            gst_percentages: percentages
+                        }
+                    });
 
-                console.log("Downgrade payment response:", downgradeResponse.data);
-                
-                // Use the same approach as regular payments - no success check, just use the data directly
-                var transactionId = downgradeResponse?.data?.transactionId;
-                console.log("Transaction ID:", transactionId);
-                
-                const options = {
-                    key: "rzp_test_V7qxkq5ILMLdAu",
-                    amount: downgradeResponse.data.amount,
-                    currency: downgradeResponse.data.currency,
-                    name: "Technians SofTech Private Limited",
-                    description: "Test Transaction",
-                    image: "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
-                    order_id: downgradeResponse.data.id,
+                    console.log("Downgrade payment response:", downgradeResponse.data);
+
+                    // Use the same approach as regular payments - no success check, just use the data directly
+                    var transactionId = downgradeResponse?.data?.transactionId;
+                    console.log("Transaction ID:", transactionId);
+
+                    const options = {
+                        key: "rzp_test_V7qxkq5ILMLdAu",
+                        amount: downgradeResponse.data.amount,
+                        currency: downgradeResponse.data.currency,
+                        name: "Technians SofTech Private Limited",
+                        description: "Test Transaction",
+                        image: "https://technians.com/wp-content/themes/technians-child/asset/images/mini_logo.png?x67759",
+                        order_id: downgradeResponse.data.id,
                         handler: async function (response: any) {
                             try {
                                 const verificationPayload = {
@@ -304,28 +304,29 @@ const CheckoutForm: React.FC = () => {
 
                                 console.log("Checkout data:", checkoutData);
                                 console.log("Downgrade verification payload:", verificationPayload);
-                                
+
                                 // For downgrades, we need to call the downgrade-specific endpoint after payment verification
                                 const paymentVerification = await apiCall.post("/payment/payment-verification", verificationPayload);
-                                
-                                if (paymentVerification) {
-                                    // Now call the downgrade endpoint to apply adjusted days and send email
-                                    const downgradeResponse = await apiCall.post("/subscription/downgrade-new", {
-                                        newPackageId: checkoutData.package_id,
-                                        newPackageName: checkoutData.plan,
-                                        paymentVerified: true,
-                                        transactionId: transactionId,
-                                        adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays || 20,
-                                        newBillingCycle: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle
-                                    });
-                                    
-                                    console.log("Downgrade response:", downgradeResponse);
-                                    const res = downgradeResponse;
-                                } else {
-                                    throw new Error("Payment verification failed");
-                                }
 
-                                if (downgradeResponse) {
+                                // if (paymentVerification) {
+                                //     // Now call the downgrade endpoint to apply adjusted days and send email
+                                //     const downgradeResponse = await apiCall.post("/subscription/downgrade-new", {
+                                //         newPackageId: checkoutData.package_id,
+                                //         newPackageName: checkoutData.plan,
+                                //         paymentVerified: true,
+                                //         transactionId: transactionId,
+                                //         adjustedDays: checkoutData.downgradeDetails?.eligibilityData?.adjustedDays || 20,
+                                //         newBillingCycle: checkoutData.downgradeDetails?.eligibilityData?.newBillingCycle
+                                //     });
+
+                                //     const res = downgradeResponse;
+                                //     console.log("Downgrade response:", res);
+
+                                // } else {
+                                //     throw new Error("Payment verification failed");
+                                // }
+
+                                if (paymentVerification) {
                                     setLoading(true);
 
                                     // The downgrade endpoint should have already sent the email
@@ -352,12 +353,12 @@ const CheckoutForm: React.FC = () => {
                     };
 
                     console.log("About to open Razorpay...");
-                    
+
                     const razorpay = new window.Razorpay(options);
                     razorpay.open();
                     console.log("Razorpay opened successfully");
-                setLoading(false);
-                return;
+                    setLoading(false);
+                    return;
                 } catch (error: any) {
                     console.error("Error creating downgrade payment order:", error);
                     toast.error(error.response?.data?.message || "Failed to create payment order");
@@ -367,7 +368,7 @@ const CheckoutForm: React.FC = () => {
             }
 
             let response: any;
-            
+
             // Regular payment processing for new purchases and upgrades
             {
                 // Regular payment processing for new purchases and upgrades
@@ -581,10 +582,10 @@ const CheckoutForm: React.FC = () => {
             <div className="container mx-auto p-4">
                 <div className="flex flex-col md:flex-row gap-8">
                     {/* Checkout Form */}
-                        <form
-                            onSubmit={handleSubmit(onSubmit)}
-                            className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
-                        >
+                    <form
+                        onSubmit={handleSubmit(onSubmit)}
+                        className="w-full md:w-2/3 space-y-4 bg-white p-6 rounded-lg shadow-lg"
+                    >
                         <h2 className="text-2xl font-bold mb-4">Checkout Form</h2>
 
                         <div>
@@ -707,7 +708,7 @@ const CheckoutForm: React.FC = () => {
                             )}
                         </button>
                     </form>
-                    
+
 
                     {/* Order Summary */}
                     <div className="w-full md:w-1/3 bg-white p-6 rounded-lg shadow-lg">
@@ -720,7 +721,7 @@ const CheckoutForm: React.FC = () => {
                             <span>Base Price</span>
                             <span>₹ {displayInrPrice.toFixed(2)}</span>
                         </div>
-                        
+
                         {/* Show upgrade cost line */}
                         {checkoutData.isUpgrade && (
                             <div className="flex justify-between mb-2 text-blue-600">
@@ -728,7 +729,7 @@ const CheckoutForm: React.FC = () => {
                                 <span>₹ {totalInrPrice.toFixed(2)}</span>
                             </div>
                         )}
-                        
+
                         {/* Show upgrade calculation breakdown if applicable */}
                         {checkoutData.isUpgrade && checkoutData.upgradeDetails && (
                             <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
@@ -751,7 +752,7 @@ const CheckoutForm: React.FC = () => {
                                         <span>{checkoutData.upgradeDetails.remainingDays || Math.ceil((new Date(checkoutData.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <Tooltip 
+                                        <Tooltip
                                             title={
                                                 <div className="text-sm">
                                                     <div className="font-medium mb-2">New Upgrade Calculation:</div>
@@ -838,12 +839,12 @@ const CheckoutForm: React.FC = () => {
                         )}
 
 
-                            <div className="border-t border-gray-300 mt-4 pt-4">
-                                <div className="flex justify-between font-bold">
-                                    <span>Total</span>
-                                    <span>₹ {roundOfAmount.toFixed(2)}</span>
-                                </div>
+                        <div className="border-t border-gray-300 mt-4 pt-4">
+                            <div className="flex justify-between font-bold">
+                                <span>Total</span>
+                                <span>₹ {roundOfAmount.toFixed(2)}</span>
                             </div>
+                        </div>
                     </div>
                 </div>
             </div>
