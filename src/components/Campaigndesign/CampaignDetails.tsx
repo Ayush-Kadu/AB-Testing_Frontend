@@ -52,6 +52,7 @@ const CampaignDetails = () => {
     category: '',
     subCategory: '',
     noOfTimeToShow: 1,
+    websiteId: '',
     showTeaser: true
   };
   const loaded = loadFormWithExpiry();
@@ -68,6 +69,11 @@ const CampaignDetails = () => {
   const [filteredActions, setFilteredActions] = useState<any>([]);
   const [selectedCategory, setSelectedCategory] = useState<any>("");
   const [selectedSubCategory, setSelectedSubCategory] = useState<any>("");
+
+  // New state for websites
+  const [websites, setWebsites] = useState<any[]>([]);
+  const [selectedWebsite, setSelectedWebsite] = useState<string>("");
+
   const getUserDataAndCampaigns = async () => {
     try {
       const [campaignTypeRes, campaignActionRes, userRes]: any = await Promise.all([
@@ -75,7 +81,14 @@ const CampaignDetails = () => {
         apiCall.get('/campaign/get-campaign-action'),
         Me()
       ]);
-
+      const website = userRes?.user?.websites || '';
+      setWebsites(website);
+      console.log('User website:', website);
+      // if (website === '' || website === undefined) {
+      //   toast.error('Please add your website in profile settings to create campaigns.');
+      //   navigate('/profile');
+      //   return;
+      // }
       if (campaignTypeRes.success && campaignActionRes.success) {
         const user = userRes?.user;
         const role = user?.role;
@@ -170,7 +183,7 @@ const CampaignDetails = () => {
         setValue('noOfTimeToShow', temp?.noOfTimeToShow || 1)
         setSelectedCategory(temp?.category);
         setSelectedSubCategory(temp?.subCategory);
-        
+
         // Clear localStorage when editing an existing campaign to prevent conflicts
         localStorage.removeItem(CATEGORY_STORAGE_KEY);
         localStorage.removeItem(SUBCATEGORY_STORAGE_KEY);
@@ -198,14 +211,13 @@ const CampaignDetails = () => {
   //   }
   // };
 
-  
-  const onSubmit = async (data: any) => {
 
+  const onSubmit = async (data: any) => {
     if (id) {
       const endpoint = `/campaign/update-campaign/${id}`
       const res: any = await apiCall.put(endpoint, data)
       if (res.success) {
-          navigate(`/campaign/triggers/${res.data?._id}`);
+        navigate(`/campaign/triggers/${res.data?._id}`);
 
         // if (selectedCategory === 'Send Action') {
         //   navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } })
@@ -217,7 +229,7 @@ const CampaignDetails = () => {
       const endpoint = `/campaign/create-campaign`
       const res: any = await apiCall.post(endpoint, data)
       if (res.success) {
-          navigate(`/campaign/triggers/${res.data?._id}`);
+        navigate(`/campaign/triggers/${res.data?._id}`);
 
         // if (selectedCategory === 'Send Action') {
         //   navigate(`/templates/${selectedCategory}/${selectedSubCategory}`, { state: { campaignId: res.data?._id } });
@@ -235,7 +247,7 @@ const CampaignDetails = () => {
   const saveFormToStorage = (field?: string, value?: any) => {
     // Don't save to localStorage when editing an existing campaign
     if (id) return;
-    
+
     let formData: Record<string, any> = { ...getValues() };
     if (field && value !== undefined) {
       formData[field] = value;
@@ -255,19 +267,19 @@ const CampaignDetails = () => {
   useEffect(() => {
     // Only restore from localStorage if we're not editing an existing campaign
     if (!id) {
-    const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
-    //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
-    if (campaignType.length > 0) {
-      if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
-        setSelectedCategory(savedCategory);
-        setValue('category', savedCategory);
-        //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
-      } else {
-        setSelectedCategory('');
-        setValue('category', '');
-        //   console.log('[useEffect] Reset selectedCategory to empty');
+      const savedCategory = localStorage.getItem(CATEGORY_STORAGE_KEY) || '';
+      //   console.log('[useEffect] campaignType loaded, savedCategory:', savedCategory, 'campaignType:', campaignType);
+      if (campaignType.length > 0) {
+        if (savedCategory && campaignType.some((cat: any) => cat.value === savedCategory)) {
+          setSelectedCategory(savedCategory);
+          setValue('category', savedCategory);
+          //   console.log('[useEffect] Restored selectedCategory:', savedCategory);
+        } else {
+          setSelectedCategory('');
+          setValue('category', '');
+          //   console.log('[useEffect] Reset selectedCategory to empty');
+        }
       }
-    }
     }
   }, [campaignType, setValue, id]);
 
@@ -275,19 +287,19 @@ const CampaignDetails = () => {
   useEffect(() => {
     // Only restore from localStorage if we're not editing an existing campaign
     if (!id) {
-    const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
-    //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
-    if (filteredActions.length > 0) {
-      if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
-        setSelectedSubCategory(savedSubCategory);
-        setValue('subCategory', savedSubCategory);
-        //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
-      } else {
-        setSelectedSubCategory('');
-        setValue('subCategory', '');
-        //   console.log('[useEffect] Reset selectedSubCategory to empty');
+      const savedSubCategory = localStorage.getItem(SUBCATEGORY_STORAGE_KEY) || '';
+      //   console.log('[useEffect] filteredActions loaded, savedSubCategory:', savedSubCategory, 'filteredActions:', filteredActions);
+      if (filteredActions.length > 0) {
+        if (savedSubCategory && filteredActions.some((sub: any) => sub.value === savedSubCategory)) {
+          setSelectedSubCategory(savedSubCategory);
+          setValue('subCategory', savedSubCategory);
+          //   console.log('[useEffect] Restored selectedSubCategory:', savedSubCategory);
+        } else {
+          setSelectedSubCategory('');
+          setValue('subCategory', '');
+          //   console.log('[useEffect] Reset selectedSubCategory to empty');
+        }
       }
-    }
     }
   }, [filteredActions, setValue, id]);
 
@@ -330,7 +342,36 @@ const CampaignDetails = () => {
             />
             {errors.campaignName && <p className="text-red-500 text-sm mt-1">{errors.campaignName.message as string}</p>}
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">
+              Website <span className="text-red-500">*</span>
+            </label>
+            <select
+              {...register("websiteId", { required: "Website is required" })}
+              value={selectedWebsite || ""}
+              onChange={e => {
+                setSelectedWebsite(e.target.value);
+                saveFormToStorage("websiteId", e.target.value);
+              }}
+              className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 
+   focus:ring-indigo-500 focus:border-indigo-500"
+            >
+              <option value="">Select Website</option>
+              {websites
+                .filter(site => site.isActive)
+                .map(site => (
+                  <option key={site._id} value={site._id}>
+                    {site.website} {site.isPrimary ? "(Primary)" : ""}
+                  </option>
+                ))}
+            </select>
 
+            {errors.websiteId && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.websiteId.message as string}
+              </p>
+            )}
+          </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Category <span className="text-red-500">*</span>
@@ -380,7 +421,7 @@ const CampaignDetails = () => {
 
           <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-3">Campaign Settings</h3>
-            
+
             <div className="flex items-center justify-between">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
