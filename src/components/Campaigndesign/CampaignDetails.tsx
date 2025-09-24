@@ -83,7 +83,9 @@ const CampaignDetails = () => {
       ]);
       const website = userRes?.user?.websites || '';
       setWebsites(website);
-      console.log('User website:', website);
+      console.log('campaignTypeRes:', campaignTypeRes);
+    //  console.log('campaignActionRes:', campaignActionRes);
+      // console.log('User website:', website);
       // if (website === '' || website === undefined) {
       //   toast.error('Please add your website in profile settings to create campaigns.');
       //   navigate('/profile');
@@ -175,7 +177,7 @@ const CampaignDetails = () => {
 
       const template: any = await apiCall.get('/campaign/get-campaign/' + templateId);
       if (template.success) {
-        console.log(template.data);
+        //  console.log(template.data);
         const temp = template?.data;
         setValue('campaignName', temp?.campaignName);
         setValue('subCategory', temp?.subCategory);

@@ -48,9 +48,9 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="flex items-center text-gray-700 dropdown-toggle dark:text-gray-400"
       >
-       {/* Avatar */}
-<span
-  className="
+        {/* Avatar */}
+        <span
+          className="
     mr-3 
     flex items-center justify-center 
     h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 
@@ -60,15 +60,15 @@ export default function UserDropdown() {
     shadow-md
     transition-all duration-300
   "
->
-  {user?.firstName ? user.firstName.charAt(0).toUpperCase() : "U"}
-</span>
+        >
+          {user?.firstName ? user.firstName.charAt(0).toUpperCase() : "U"}
+        </span>
 
 
-{/* User Name */}
-<span className="hidden sm:block mr-1 font-medium text-theme-sm sm:text-base md:text-lg">
-  {user?.firstName}
-</span>
+        {/* User Name */}
+        <span className="hidden sm:block mr-1 font-medium text-theme-sm sm:text-base md:text-lg">
+          {user?.firstName}
+        </span>
 
         <ChevronDown
           className={`h-5 w-5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""

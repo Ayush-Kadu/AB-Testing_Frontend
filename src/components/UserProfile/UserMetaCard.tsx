@@ -18,12 +18,11 @@ export default function UserMetaCard() {
       <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col items-center w-full gap-6 xl:flex-row">
-            <span className="mr-3 overflow-hidden rounded-full h-11 w-11 flex items-center justify-center bg-gray-200">
-              <img
-                src='https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/avtar.jpg'
-                alt="User Avatar"
-                className="h-full w-full object-cover"
-              />
+            <span
+              className="mr-3 flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full 
+    bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-bold text-base sm:text-lg md:text-xl 
+    shadow-md transition-all duration-300" >
+              {user?.firstName ? user.firstName.charAt(0).toUpperCase() : "U"}
             </span>
 
             <div className="order-3 xl:order-2">
