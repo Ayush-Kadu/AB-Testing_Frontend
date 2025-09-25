@@ -17,15 +17,19 @@ const AccountSettingUI: React.FC = () => {
     const [activePlan, setActivePlan] = useState<any>(null);
 
     // Debug effect to log activePlan changes
-    useEffect(() => {
-        console.log("Active plan changed:", activePlan);
-    }, [activePlan]);
+
     const [showModal, setShowModal] = useState(false);
     const [deleteModal, setDeleteModal] = useState(false);
     const [cancellationReason, setCancellationReason] = useState("");
     const [selectedReason, setSelectedReason] = useState("");
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
+    const [loginType, setLoginType] = useState(user?.authProvider);
+
+    useEffect(() => {
+        setLoginType(user?.authProvider);
+        console.log("Active plan changed:", activePlan);
+    }, [activePlan]);
 
     const {
         register,
@@ -46,7 +50,7 @@ const AccountSettingUI: React.FC = () => {
 
             if (Array.isArray(subscriptions) && subscriptions.length > 0) {
                 const activeSubscription = subscriptions.find((sub: any) => sub.status === "active");
-                
+
                 if (activeSubscription) {
                     if (activeSubscription.cancelledAt) {
                         const formattedPlan = {
@@ -122,10 +126,10 @@ const AccountSettingUI: React.FC = () => {
                 if (Array.isArray(subscriptions) && subscriptions.length > 0) {
                     // Find the active subscription
                     const activeSubscription = subscriptions.find((sub: any) => sub.status === "active");
-                    
+
                     if (activeSubscription) {
                         console.log("Setting active plan:", activeSubscription);
-                        
+
                         // Check if subscription is cancelled but still active (graceful cancellation)
                         if (activeSubscription.cancelledAt) {
                             const formattedPlan = {
@@ -226,17 +230,17 @@ const AccountSettingUI: React.FC = () => {
                 if (response.gracefulCancellation) {
                     // Graceful cancellation - services continue until end date
                     toast.success(response.message);
-                    
+
                     // Refresh subscription data to get the updated cancellation status
                     await refreshSubscriptionData();
                 } else if (response.redirectToPricing) {
                     // Free plan limits exhausted - redirect to pricing
                     toast.error(response.message);
-                    
+
                     // Clear the active plan since subscription is cancelled
                     console.log("Free plan limits exhausted, clearing activePlan and redirecting to pricing");
                     setActivePlan(null);
-                    
+
                     // Redirect to pricing after showing the error message
                     setTimeout(() => {
                         navigate('/pricing');
@@ -244,7 +248,7 @@ const AccountSettingUI: React.FC = () => {
                 } else {
                     // Successfully switched to free plan (legacy flow)
                     toast.success(response.message);
-                    
+
                     // Update the active plan to show free plan
                     const formattedPlan = {
                         subCriptionType: response.freePlan.name,
@@ -258,7 +262,7 @@ const AccountSettingUI: React.FC = () => {
                     };
 
                     setActivePlan(formattedPlan);
-                    
+
                     // Refresh the page to update subscription context
                     setTimeout(() => {
                         window.location.reload();
@@ -274,7 +278,6 @@ const AccountSettingUI: React.FC = () => {
             setLoading(false);
         }
     };
-
 
     const onSubmit = async (data: ChangePasswordForm) => {
         try {
@@ -329,12 +332,12 @@ const AccountSettingUI: React.FC = () => {
 
     const handleUpgradeClick = () => {
         // Navigate to pricing page with upgrade context
-        navigate("/pricing?action=upgrade", { 
-            state: { 
-                isUpgrade: true, 
+        navigate("/pricing?action=upgrade", {
+            state: {
+                isUpgrade: true,
                 currentPlan: activePlan?.subCriptionType,
-                currentPrice: activePlan?.price 
-            } 
+                currentPrice: activePlan?.price
+            }
         });
     };
 
@@ -365,19 +368,26 @@ const AccountSettingUI: React.FC = () => {
                                 </div>
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     {/* Current Password */}
-                                    <div className="mb-5.5">
-                                        <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                                            Current Password
-                                        </label>
-                                        <input
-                                            className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            type="password"
-                                            placeholder="Enter your current password"
-                                            {...register("oldPassword", { required: "Current password is required" })}
-                                        />
-                                        {errors.oldPassword && <p className="text-red-500 text-sm">{errors.oldPassword.message}</p>}
-                                    </div>
-
+                                    {(loginType === 'form' || loginType === 'form+google')
+                                        ? (<div className="mb-5.5">
+                                            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                                                Current Password
+                                            </label>
+                                            <input
+                                                className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                                type="password"
+                                                placeholder="Enter your current password"
+                                                {...register("oldPassword", { required: "Current password is required" })}
+                                            />
+                                            {errors.oldPassword && <p className="text-red-500 text-sm">{errors.oldPassword.message}</p>}
+                                        </div>
+                                        )
+                                        : <><h5 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                                            Set a Password to Enable Login via Form
+                                        </h5>
+                                            <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">
+                                                You currently use Google to sign in. Add a password if you’d like to log in with email as well.
+                                            </p></>}
                                     {/* New Password */}
                                     <div className="mb-4.5 mt-4">
                                         <label className="mb-3 block text-sm font-medium text-black dark:text-white">
@@ -454,10 +464,10 @@ const AccountSettingUI: React.FC = () => {
                                             {activePlan?.subCriptionType || "No Active Plan"}
                                         </h4>
                                         <p className="text-sm text-body mt-1">
-                                            {activePlan ? 
-                                                activePlan.isFreePlan ? 
-                                                    "Free plan - No billing" : 
-                                                    `$ ${activePlan.price} ${activePlan.duration} billed` 
+                                            {activePlan ?
+                                                activePlan.isFreePlan ?
+                                                    "Free plan - No billing" :
+                                                    `$ ${activePlan.price} ${activePlan.duration} billed`
                                                 : "No active subscription"}
                                         </p>
                                     </div>
@@ -471,23 +481,23 @@ const AccountSettingUI: React.FC = () => {
                                                             {activePlan?.isCancelled ? "Billing Start Date" : "Billing Start Date"}
                                                         </h5>
                                                         <span className="text-sm text-body">
-                                                            {activePlan?.isCancelled ? "N/A" : 
-                                                             activePlan?.startDate ? new Date(activePlan.startDate).toDateString() : "N/A"}
+                                                            {activePlan?.isCancelled ? "N/A" :
+                                                                activePlan?.startDate ? new Date(activePlan.startDate).toDateString() : "N/A"}
                                                         </span>
                                                     </div>
-                                        <div className="flex justify-between mb-2">
+                                                    <div className="flex justify-between mb-2">
                                                         <h5 className="text-sm font-medium text-black dark:text-white">
                                                             {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
                                                         </h5>
-                                            <span className="text-sm text-body">
-                                                            {activePlan?.isCancelled ? 
-                                                             (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A") :
-                                                             (activePlan?.endDate && activePlan.endDate !== 'Never' ? new Date(activePlan.endDate).toDateString() : "You are on free plan")}
-                                            </span>
-                                        </div>
+                                                        <span className="text-sm text-body">
+                                                            {activePlan?.isCancelled ?
+                                                                (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A") :
+                                                                (activePlan?.endDate && activePlan.endDate !== 'Never' ? new Date(activePlan.endDate).toDateString() : "You are on free plan")}
+                                                        </span>
+                                                    </div>
                                                 </>
                                             )}
-                                            
+
                                             {activePlan?.isCancelled && (
                                                 <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                                                     <div className="flex items-center mb-2">
@@ -504,7 +514,7 @@ const AccountSettingUI: React.FC = () => {
                                                             </span>
                                                         )}
                                                     </p>
-                                                    
+
                                                     {/* Display Cancellation Reason */}
                                                     {activePlan?.userCancellationReason && (
                                                         <div className="mt-3 pt-3 border-t border-yellow-300">
@@ -523,7 +533,7 @@ const AccountSettingUI: React.FC = () => {
                                                     )}
                                                 </div>
                                             )}
-                                            
+
                                             {/* Display Upgrade Information */}
                                             {activePlan?.isUpgraded && activePlan?.upgradeDetails && (
                                                 <div className="mt-3 pt-3 border-t border-green-300">
@@ -542,7 +552,7 @@ const AccountSettingUI: React.FC = () => {
                                                             <p className="text-xs text-green-600 mt-1">
                                                                 New billing cycle: {activePlan.upgradeDetails.calculation.totalNewDays} days
                                                             </p>
-                                                            
+
                                                             {/* Detailed Upgrade Calculation */}
                                                             <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
                                                                 <h4 className="text-xs font-semibold text-green-800 mb-2">Upgrade Calculation Details:</h4>
@@ -712,7 +722,7 @@ const AccountSettingUI: React.FC = () => {
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>
-                                
+
                                 {/* Header */}
                                 <div className="text-center mb-6">
                                     <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/20 mb-4">

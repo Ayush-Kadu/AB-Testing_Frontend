@@ -22,6 +22,8 @@ interface User {
   createdAt: string;
   updatedAt: string;
   subscription: any;
+  authProvider?: "form" | "google" | "form+google";
+  googleId?: string;
 }
 
 interface UserState {
