@@ -293,6 +293,7 @@ const AccountSettingUI: React.FC = () => {
             toast.error(error.response?.data?.message || "Something went wrong");
         } finally {
             setLoading(false);
+            setLoginType(user?.authProvider); // Update loginType after password change
         }
     };
 
@@ -382,9 +383,7 @@ const AccountSettingUI: React.FC = () => {
                                             {errors.oldPassword && <p className="text-red-500 text-sm">{errors.oldPassword.message}</p>}
                                         </div>
                                         )
-                                        : <><h5 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                                            Set a Password to Enable Login via Form
-                                        </h5>
+                                        : <>
                                             <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">
                                                 You currently use Google to sign in. Add a password if you’d like to log in with email as well.
                                             </p></>}
