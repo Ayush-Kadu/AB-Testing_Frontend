@@ -12,6 +12,12 @@ interface ChangePasswordForm {
     confirmPassword: string;
 }
 
+interface WhatsAppConfig {
+    phoneNumberId: string;
+    accessToken: string;
+    businessAccountId?: string;
+}
+
 const AccountSettingUI: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [activePlan, setActivePlan] = useState<any>(null);
@@ -25,6 +31,16 @@ const AccountSettingUI: React.FC = () => {
     const navigate = useNavigate();
     const user = useSelector((state: RootState) => state.user.user);
     const [loginType, setLoginType] = useState(user?.authProvider);
+    
+    // WhatsApp Configuration State
+    const [whatsappConfig, setWhatsappConfig] = useState<WhatsAppConfig>({
+        phoneNumberId: "",
+        accessToken: "",
+        businessAccountId: ""
+    });
+    const [isWhatsAppConfigured, setIsWhatsAppConfigured] = useState(false);
+    const [whatsappLoading, setWhatsappLoading] = useState(false);
+    const [showWhatsAppGuide, setShowWhatsAppGuide] = useState(false);
 
     useEffect(() => {
         setLoginType(user?.authProvider);
@@ -296,6 +312,75 @@ const AccountSettingUI: React.FC = () => {
             setLoginType(user?.authProvider); // Update loginType after password change
         }
     };
+
+    // Fetch WhatsApp Configuration
+    const fetchWhatsAppConfig = async () => {
+        try {
+            const response: any = await apiCall.get("/auth/whatsapp/config");
+            if (response.success && response.config.isConfigured) {
+                setWhatsappConfig({
+                    phoneNumberId: response.config.phoneNumberId || "",
+                    accessToken: "", // Don't store access token in frontend
+                    businessAccountId: response.config.businessAccountId || ""
+                });
+                setIsWhatsAppConfigured(true);
+            }
+        } catch (error: any) {
+            console.error("Error fetching WhatsApp config:", error);
+        }
+    };
+
+    // Save WhatsApp Configuration
+    const handleWhatsAppConfigSave = async () => {
+        try {
+            if (!whatsappConfig.phoneNumberId || !whatsappConfig.accessToken) {
+                toast.error("Phone Number ID and Access Token are required");
+                return;
+            }
+
+            setWhatsappLoading(true);
+            const response: any = await apiCall.post("/auth/whatsapp/configure", whatsappConfig);
+            
+            if (response.success) {
+                toast.success("WhatsApp configured successfully!");
+                setIsWhatsAppConfigured(true);
+                // Clear access token from local state for security
+                setWhatsappConfig(prev => ({ ...prev, accessToken: "" }));
+                await fetchWhatsAppConfig();
+            }
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to configure WhatsApp");
+        } finally {
+            setWhatsappLoading(false);
+        }
+    };
+
+    // Remove WhatsApp Configuration
+    const handleWhatsAppConfigRemove = async () => {
+        try {
+            setWhatsappLoading(true);
+            const response: any = await apiCall.delete("/auth/whatsapp/config");
+            
+            if (response.success) {
+                toast.success("WhatsApp configuration removed");
+                setWhatsappConfig({
+                    phoneNumberId: "",
+                    accessToken: "",
+                    businessAccountId: ""
+                });
+                setIsWhatsAppConfigured(false);
+            }
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to remove configuration");
+        } finally {
+            setWhatsappLoading(false);
+        }
+    };
+
+    // Fetch WhatsApp config on mount
+    useEffect(() => {
+        fetchWhatsAppConfig();
+    }, []);
 
     const handleCancelClick = () => {
         setShowModal(true);
@@ -827,6 +912,137 @@ const AccountSettingUI: React.FC = () => {
                             </div>
                         </div>
                     )}
+
+                    {/* WhatsApp Configuration - col-span-12 */}
+                    <div className="col-span-12">
+                        <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark flex justify-between items-center">
+                                <div>
+                                    <h3 className="font-medium text-lg text-black dark:text-white">WhatsApp Business API Configuration</h3>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Configure WhatsApp to send campaign messages</p>
+                                </div>
+                                {isWhatsAppConfigured && (
+                                    <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
+                                        <svg className="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
+                                        Configured
+                                    </span>
+                                )}
+                            </div>
+                            <div className="p-7">
+                                {/* Info Banner */}
+                                <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                    <div className="flex items-start">
+                                        <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                        </svg>
+                                        <div className="flex-1">
+                                            <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Setup Required</h4>
+                                            <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                                                You need a Meta WhatsApp Business Account to use this feature. 
+                                                <button onClick={() => setShowWhatsAppGuide(!showWhatsAppGuide)} className="underline ml-1 font-medium hover:text-blue-900">
+                                                    {showWhatsAppGuide ? "Hide" : "View"} setup guide
+                                                </button>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Setup Guide */}
+                                {showWhatsAppGuide && (
+                                    <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                        <h4 className="font-medium text-black dark:text-white mb-3">How to Get Your WhatsApp Credentials:</h4>
+                                        <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                                            <li>Go to <a href="https://developers.facebook.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Meta for Developers</a></li>
+                                            <li>Create or select your WhatsApp Business App</li>
+                                            <li>Navigate to WhatsApp → Getting Started</li>
+                                            <li>Find your <strong>Phone Number ID</strong> in the "From" field</li>
+                                            <li>Generate a permanent <strong>Access Token</strong> under "Temporary access token"</li>
+                                            <li>(Optional) Find your <strong>Business Account ID</strong> (WABA ID) in Settings</li>
+                                        </ol>
+                                    </div>
+                                )}
+
+                                {/* Configuration Form */}
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                                            Phone Number ID <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Enter your WhatsApp Phone Number ID"
+                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                            value={whatsappConfig.phoneNumberId}
+                                            onChange={(e) => setWhatsappConfig({ ...whatsappConfig, phoneNumberId: e.target.value })}
+                                            disabled={isWhatsAppConfigured}
+                                        />
+                                        <p className="text-xs text-gray-500 mt-1">Example: 123456789012345</p>
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                                            Access Token <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="password"
+                                            placeholder="Enter your permanent access token"
+                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                            value={whatsappConfig.accessToken}
+                                            onChange={(e) => setWhatsappConfig({ ...whatsappConfig, accessToken: e.target.value })}
+                                            disabled={isWhatsAppConfigured}
+                                        />
+                                        <p className="text-xs text-gray-500 mt-1">Your permanent access token from Meta</p>
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                                            Business Account ID (Optional)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Enter your WhatsApp Business Account ID"
+                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                            value={whatsappConfig.businessAccountId}
+                                            onChange={(e) => setWhatsappConfig({ ...whatsappConfig, businessAccountId: e.target.value })}
+                                            disabled={isWhatsAppConfigured}
+                                        />
+                                        <p className="text-xs text-gray-500 mt-1">Your WABA ID for advanced features</p>
+                                    </div>
+                                </div>
+
+                                {/* Action Buttons */}
+                                <div className="flex gap-3 mt-6">
+                                    {!isWhatsAppConfigured ? (
+                                        <button
+                                            onClick={handleWhatsAppConfigSave}
+                                            disabled={whatsappLoading}
+                                            className="inline-flex items-center justify-center rounded-md bg-green-600 px-6 py-3 text-center font-medium text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {whatsappLoading ? "Configuring..." : "Save Configuration"}
+                                        </button>
+                                    ) : (
+                                        <>
+                                            <button
+                                                onClick={() => setIsWhatsAppConfigured(false)}
+                                                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
+                                            >
+                                                Update Configuration
+                                            </button>
+                                            <button
+                                                onClick={handleWhatsAppConfigRemove}
+                                                disabled={whatsappLoading}
+                                                className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {whatsappLoading ? "Removing..." : "Remove Configuration"}
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     {/* Delete Account - col-span-12 */}
                     <div className="col-span-12">
