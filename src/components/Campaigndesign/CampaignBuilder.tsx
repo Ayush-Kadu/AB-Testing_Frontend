@@ -198,6 +198,17 @@ const CampaignBuilder: React.FC = () => {
                     />
                 </>
             )}
+            {(currentTemplate?.category === 'Send Action' && currentTemplate.subCategory === 'WhatsApp') && (
+                <>
+                    {console.log('📱 CampaignBuilder - Passing WhatsApp template to EmailCampaignBuilder:', currentTemplate)}
+                    {console.log('📱 CampaignBuilder - Template elements:', currentTemplate?.templateId?.elements)}
+                    {console.log('📱 CampaignBuilder - Direct elements:', currentTemplate?.elements)}
+                    <EmailCampaignBuilder
+                        ref={contentRef}
+                        template={currentTemplate}
+                    />
+                </>
+            )}
         </>
 
     );

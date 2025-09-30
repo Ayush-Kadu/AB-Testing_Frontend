@@ -114,11 +114,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             console.log('📱 EmailCampaign - No elements found, keeping default body');
         }
 
-        if (template?.subCategory === 'SMS') {
+        if (template?.subCategory === 'SMS' || template?.subCategory === 'WhatsApp') {
             setEditorConfig((prev: any) => ({
                 ...prev,
                 showToolBar: false,
-                maxChar: 160,
+                maxChar: template?.subCategory === 'SMS' ? 160 : 4096, // SMS: 160, WhatsApp: 4096
             }));
         }
     }, [template, appName]);
@@ -175,9 +175,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
         const popUpContent =
             template?.subCategory === 'SMS'
                 ? generateSMSScript(template, user)
-                : template?.subCategory === 'Email'
-                    ? generateMailScript(template, user)
-                    : '';
+                : template?.subCategory === 'WhatsApp'
+                    ? generateSMSScript(template, user) // Use SMS script structure for WhatsApp
+                    : template?.subCategory === 'Email'
+                        ? generateMailScript(template, user)
+                        : '';
 
         return {
             getData: () => ({
@@ -194,11 +196,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
         <div className="p-4 space-y-6">
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold">
-                    {`${template?.subCategory === 'SMS' ? 'SMS' : 'Email'} Campaign Builder`}
+                    {`${template?.subCategory === 'SMS' ? 'SMS' : template?.subCategory === 'WhatsApp' ? 'WhatsApp' : 'Email'} Campaign Builder`}
                 </h2>
             </div>
 
-            {template?.subCategory !== 'SMS' && (
+            {template?.subCategory !== 'SMS' && template?.subCategory !== 'WhatsApp' && (
                 <div className="flex gap-4">
                     {/* Name Input */}
                     <div className="w-1/2 space-y-1">
@@ -267,13 +269,25 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                         </div>
                     </div>
 
-                    {/* SMS Preview both desktop and mobileview is same */}
-                    {template?.subCategory === 'SMS' ? (
+                    {/* SMS & WhatsApp Preview - both desktop and mobile view are same */}
+                    {(template?.subCategory === 'SMS' || template?.subCategory === 'WhatsApp') ? (
                         <div className="w-[240px] h-[480px] mx-auto bg-gray-200 rounded-[1.5rem] shadow-inner border-[5px] border-black flex flex-col items-center justify-start relative">
                             <div className="w-full text-center text-xs py-1 bg-black text-white">12:45</div>
-                            <div className="flex-1 w-full bg-white px-3 py-2 overflow-y-auto space-y-2 text-sm">
+                            {/* WhatsApp Header */}
+                            {template?.subCategory === 'WhatsApp' && (
+                                <div className="w-full bg-[#075e54] text-white px-3 py-2 flex items-center gap-2">
+                                    <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-lg">
+                                        📱
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="text-sm font-semibold">Contact</div>
+                                        <div className="text-xs opacity-80">online</div>
+                                    </div>
+                                </div>
+                            )}
+                            <div className={`flex-1 w-full ${template?.subCategory === 'WhatsApp' ? 'bg-[#ece5dd]' : 'bg-white'} px-3 py-2 overflow-y-auto space-y-2 text-sm`}>
                                 {body?.length ? body.map((node, index) => (
-                                    <div key={index} className="bg-blue-500 text-white px-3 py-1.5 rounded-xl self-end max-w-[85%] break-words">
+                                    <div key={index} className={`${template?.subCategory === 'WhatsApp' ? 'bg-[#dcf8c6]' : 'bg-blue-500'} ${template?.subCategory === 'WhatsApp' ? 'text-black' : 'text-white'} px-3 py-1.5 rounded-xl self-end max-w-[85%] break-words`}>
                                         {node.children.map((child: any, i: number) => {
                                             let content = <>{child.text}</>;
                                             if (child.bold) content = <strong key={i}>{content}</strong>;

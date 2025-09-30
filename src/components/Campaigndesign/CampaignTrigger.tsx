@@ -355,9 +355,16 @@ const CampaignTriggers = () => {
             const res: any = await apiCall.put(endpoint, data)
             if (res.success) {
                 console.log('✅ Campaign updated successfully');
-                if (res.data?.hasContent) {
+                
+                // For Send Action campaigns (Email, SMS, WhatsApp), skip templates and go directly to builder
+                if (res.data?.category === 'Send Action') {
+                    console.log('📱 Send Action campaign detected, navigating to builder');
+                    navigate(`/campaign/${res.data?._id}/builder`)
+                } else if (res.data?.hasContent) {
+                    // For Onsite Action campaigns that already have content
                     navigate(`/campaign/${res.data?._id}/builder`)
                 } else {
+                    // For Onsite Action campaigns without content, go to templates
                     navigate(`/templates/${res?.data?.category}/${res?.data?.subCategory}`, { state: { campaignId: res.data?._id } })
                 }
             }
