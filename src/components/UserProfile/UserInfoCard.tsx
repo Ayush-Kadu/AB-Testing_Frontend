@@ -13,6 +13,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Websites from "./Websites";
 import CookieConsent from "./ConsentScript";
+import EmailPlatformSelector from "./UserMailOption";
 
 const UserInfoCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
@@ -171,12 +172,12 @@ const UserInfoCard: React.FC = () => {
               <div>
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Account Created</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {user?.createdAt 
+                  {user?.createdAt
                     ? new Date(user.createdAt).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      })
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })
                     : "N/A"
                   }
                 </p>
@@ -187,7 +188,7 @@ const UserInfoCard: React.FC = () => {
                       const now = new Date();
                       const diffTime = Math.abs(now.getTime() - createdDate.getTime());
                       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                      
+
                       if (diffDays === 1) return "1 day ago";
                       if (diffDays < 30) return `${diffDays} days ago`;
                       if (diffDays < 365) {
@@ -303,6 +304,7 @@ const UserInfoCard: React.FC = () => {
       </div>
       <CookieConsent />
       <Websites />
+      <EmailPlatformSelector />
     </>
   );
 };
