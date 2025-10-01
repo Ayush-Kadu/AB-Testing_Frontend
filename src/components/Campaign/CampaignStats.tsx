@@ -57,6 +57,7 @@ const CampaignInsights: React.FC = () => {
   const [campaignCategory, setCampaignCategory] = useState<string>("");
   const [smsStats, setSmsStats] = useState<any>(null);
   const [emailStats, setEmailStats] = useState<any>(null);
+  const [whatsappStats, setWhatsappStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchCampaign = async () => {
@@ -82,12 +83,14 @@ const CampaignInsights: React.FC = () => {
         name: campaign.campaignName || campaign.name
       });
 
-      // For Send Action campaigns, fetch SMS/Email activity stats
+      // For Send Action campaigns, fetch SMS/Email/WhatsApp activity stats
       if (campaign.category === 'Send Action') {
         if (campaign.subCategory === 'SMS') {
           await fetchSMSStats();
         } else if (campaign.subCategory === 'Email') {
           await fetchEmailStats();
+        } else if (campaign.subCategory === 'WhatsApp') {
+          await fetchWhatsAppStats();
         }
       } else {
         // For Onsite Action campaigns, fetch traditional stats
@@ -221,6 +224,50 @@ const CampaignInsights: React.FC = () => {
       console.error('Error fetching Email stats:', error);
       // Set fallback data on error
       setEmailStats({
+        stats: {
+          totalSent: 0,
+          successfulSent: 0,
+          failedSent: 0,
+          uniqueRecipients: 0,
+          successRate: 0
+        },
+        recentActivities: []
+      });
+    }
+  };
+
+  const fetchWhatsAppStats = async () => {
+    try {
+      const whatsappResponse = await apiCall.get(`/campaign/whatsapp-activity-stats/${id}`);
+      console.log('📱 Raw WhatsApp Response:', whatsappResponse);
+      console.log('📱 WhatsApp Response Data:', whatsappResponse.data);
+      
+      if (whatsappResponse.data && whatsappResponse.data.stats) {
+        setWhatsappStats({
+          stats: whatsappResponse.data.stats,
+          recentActivities: whatsappResponse.data.recentActivities
+        });
+        console.log('📱 WhatsApp Stats Set:', {
+          stats: whatsappResponse.data.stats,
+          recentActivities: whatsappResponse.data.recentActivities
+        });
+      } else {
+        console.log('❌ WhatsApp Response not successful or missing data:', whatsappResponse.data);
+        setWhatsappStats({
+          stats: {
+            totalSent: 0,
+            successfulSent: 0,
+            failedSent: 0,
+            uniqueRecipients: 0,
+            successRate: 0
+          },
+          recentActivities: []
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching WhatsApp stats:', error);
+      // Set fallback data on error
+      setWhatsappStats({
         stats: {
           totalSent: 0,
           successfulSent: 0,
@@ -761,6 +808,201 @@ const CampaignInsights: React.FC = () => {
     );
   };
 
+  // Render WhatsApp Stats for Send Action WhatsApp campaigns
+  const renderWhatsAppStats = () => {
+    // Use fallback data if no stats are available
+    const stats = whatsappStats?.stats || {
+      totalSent: 0,
+      successfulSent: 0,
+      failedSent: 0,
+      uniqueRecipients: 0,
+      successRate: 0
+    };
+    const activities = whatsappStats?.recentActivities || [];
+
+    const whatsappInsights: CampaignInsight[] = [
+      {
+        id: 'total-sent',
+        title: 'Total WhatsApp Sent',
+        value: stats.totalSent || 0,
+        icon: <MessageSquare className="w-6 h-6" />,
+        color: 'bg-green-500',
+        description: 'Total WhatsApp messages sent'
+      },
+      {
+        id: 'successful-sent',
+        title: 'Successfully Sent',
+        value: stats.successfulSent || 0,
+        percentage: stats.totalSent > 0 ? Math.round((stats.successfulSent / stats.totalSent) * 100) : 0,
+        icon: <CheckCircle className="w-6 h-6" />,
+        color: 'bg-emerald-500',
+        description: 'WhatsApp messages delivered successfully'
+      },
+      {
+        id: 'failed-sent',
+        title: 'Failed to Send',
+        value: stats.failedSent || 0,
+        percentage: stats.totalSent > 0 ? Math.round((stats.failedSent / stats.totalSent) * 100) : 0,
+        icon: <AlertCircle className="w-6 h-6" />,
+        color: 'bg-red-500',
+        description: 'WhatsApp messages that failed to send'
+      },
+      {
+        id: 'unique-recipients',
+        title: 'Unique Recipients',
+        value: stats.uniqueRecipients || 0,
+        icon: <Phone className="w-6 h-6" />,
+        color: 'bg-purple-500',
+        description: 'Unique phone numbers reached'
+      },
+      {
+        id: 'conversion',
+        title: 'Success Rate',
+        value: `${Math.round(stats.successRate || 0)}%`,
+        icon: <TrendingUp className="w-6 h-6" />,
+        color: 'bg-orange-500',
+        description: 'Delivery success rate'
+      }
+    ];
+
+    return (
+      <>
+        <div className="grid grid-cols-2 gap-6 mb-8">
+          {whatsappInsights.map((insight) => (
+            <div
+              key={insight.id}
+              className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer"
+              onClick={() => {
+                if (insight.id === 'total-sent') {
+                  navigate(`/campaign/${id}/activity/whatsapp-all`);
+                } else if (insight.id === 'successful-sent') {
+                  navigate(`/campaign/${id}/activity/whatsapp-successful`);
+                } else if (insight.id === 'failed-sent') {
+                  navigate(`/campaign/${id}/activity/whatsapp-failed`);
+                } else if (insight.id === 'unique-recipients') {
+                  navigate(`/campaign/${id}/activity/whatsapp-recipients`);
+                } else if (insight.id === 'conversion') {
+                  navigate(`/campaign/${id}/activity/whatsapp-analytics`);
+                }
+              }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className={`${insight.color} text-white p-3 rounded-lg`}>
+                  {insight.icon}
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-gray-900">
+                    {insight.value}
+                  </div>
+                  {insight.percentage && insight.id !== 'conversion' && (
+                    <div className="text-sm text-gray-500">
+                      {insight.percentage}% of total
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <h3 className="text-lg font-semibold text-gray-800">{insight.title}</h3>
+                <p className="text-sm text-gray-600">{insight.description}</p>
+              </div>
+
+              {insight.percentage && insight.id !== 'conversion' && (
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className={`h-2 rounded-full ${insight.color}`}
+                    style={{ width: `${insight.percentage}%` }}
+                  ></div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* WhatsApp Activity Summary */}
+        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">WhatsApp Activity Summary</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-2xl font-bold text-green-600">{stats.totalSent?.toLocaleString() || 0}</div>
+              <div className="text-sm text-gray-600">Total WhatsApp Sent</div>
+            </div>
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-2xl font-bold text-emerald-600">
+                {Math.round(stats.successRate || 0)}%
+              </div>
+              <div className="text-sm text-gray-600">Success Rate</div>
+            </div>
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-2xl font-bold text-purple-600">
+                {stats.uniqueRecipients?.toLocaleString() || 0}
+              </div>
+              <div className="text-sm text-gray-600">Unique Recipients</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent WhatsApp Activities */}
+        {activities.length > 0 ? (
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Recent WhatsApp Activities</h2>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone Number</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor ID</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visit ID</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sent At</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Message</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {activities.map((activity: any) => (
+                    <tr key={activity._id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {activity.to}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          activity.status === 'sent' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-red-100 text-red-800'
+                        }`}>
+                          {activity.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {activity.visitorId || 'N/A'}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {activity.visitId || 'N/A'}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {new Date(activity.sentAt).toLocaleString()}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
+                        {activity.message || 'N/A'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Recent WhatsApp Activities</h2>
+            <div className="text-center py-8">
+              <p className="text-gray-500">No WhatsApp activities found yet.</p>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
   // Render Onsite Action Stats (original functionality)
   const renderOnsiteStats = () => {
     return (
@@ -920,6 +1162,7 @@ const CampaignInsights: React.FC = () => {
             <>
               {campaignCategory === 'Send Action' && campaignSubCategory === 'SMS' && renderSMSStats()}
               {campaignCategory === 'Send Action' && campaignSubCategory === 'Email' && renderEmailStats()}
+              {campaignCategory === 'Send Action' && campaignSubCategory === 'WhatsApp' && renderWhatsAppStats()}
               {campaignCategory !== 'Send Action' && renderOnsiteStats()}
             </>
           )}
