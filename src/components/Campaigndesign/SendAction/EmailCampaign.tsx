@@ -200,6 +200,45 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 </h2>
             </div>
 
+            {/* WhatsApp Template Notice */}
+            {template?.subCategory === 'WhatsApp' && (
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-l-4 border-green-500 p-4 rounded-r-lg shadow-sm">
+                    <div className="flex items-start">
+                        <div className="flex-shrink-0">
+                            <svg className="h-6 w-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                            </svg>
+                        </div>
+                        <div className="ml-3 flex-1">
+                            <h3 className="text-sm font-semibold text-green-800 mb-1">
+                                📱 WhatsApp Template Message
+                            </h3>
+                            <div className="text-sm text-green-700 space-y-2">
+                                <p>
+                                    <strong>Currently using:</strong> Meta's default <code className="px-2 py-0.5 bg-green-100 rounded text-green-900 font-mono text-xs">hello_world</code> template
+                                </p>
+                                <p className="text-xs text-green-600">
+                                    ℹ️ The message you design here is for reference only. WhatsApp requires pre-approved templates for business-initiated messages.
+                                </p>
+                                <div className="mt-2 pt-2 border-t border-green-200">
+                                    <p className="font-medium text-green-800 text-xs mb-1">📋 To use custom messages:</p>
+                                    <ol className="list-decimal list-inside text-xs text-green-700 space-y-1 ml-2">
+                                        <li>Create a message template in <a href="https://business.facebook.com/wa/manage/message-templates/" target="_blank" rel="noopener noreferrer" className="underline hover:text-green-900">Meta Business Manager</a></li>
+                                        <li>Submit for approval (usually takes a few minutes)</li>
+                                        <li>Once approved, contact support to configure your custom template</li>
+                                    </ol>
+                                </div>
+                                <div className="mt-2 pt-2 border-t border-green-200">
+                                    <p className="text-xs text-green-600">
+                                        💡 <strong>Pro Tip:</strong> For testing, the <code className="px-1 py-0.5 bg-green-100 rounded text-green-900 font-mono">hello_world</code> template works perfectly with your registered test numbers!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {template?.subCategory !== 'SMS' && template?.subCategory !== 'WhatsApp' && (
                 <div className="flex gap-4">
                     {/* Name Input */}
@@ -238,8 +277,13 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
             <div className="flex gap-4">
                 <div className="w-1/2">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Body <span className="text-red-500">*</span>
+                        {template?.subCategory === 'WhatsApp' ? 'Message (Reference Only)' : 'Body'} <span className="text-red-500">*</span>
                     </label>
+                    {template?.subCategory === 'WhatsApp' && (
+                        <div className="mb-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
+                            ⚠️ This message is for your reference. WhatsApp will send the <strong>hello_world</strong> template instead.
+                        </div>
+                    )}
                     <div className="border rounded-md p-2 shadow-sm">
                         <SlateEditor
                             key={editorKey}
@@ -286,17 +330,32 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                 </div>
                             )}
                             <div className={`flex-1 w-full ${template?.subCategory === 'WhatsApp' ? 'bg-[#ece5dd]' : 'bg-white'} px-3 py-2 overflow-y-auto space-y-2 text-sm`}>
-                                {body?.length ? body.map((node, index) => (
-                                    <div key={index} className={`${template?.subCategory === 'WhatsApp' ? 'bg-[#dcf8c6]' : 'bg-blue-500'} ${template?.subCategory === 'WhatsApp' ? 'text-black' : 'text-white'} px-3 py-1.5 rounded-xl self-end max-w-[85%] break-words`}>
-                                        {node.children.map((child: any, i: number) => {
-                                            let content = <>{child.text}</>;
-                                            if (child.bold) content = <strong key={i}>{content}</strong>;
-                                            if (child.italic) content = <em key={i}>{content}</em>;
-                                            if (child.underline) content = <u key={i}>{content}</u>;
-                                            return <React.Fragment key={i}>{content}</React.Fragment>;
-                                        })}
+                                {template?.subCategory === 'WhatsApp' ? (
+                                    // Show Meta's default hello_world template message for WhatsApp
+                                    <div className="space-y-2">
+                                        <div className="bg-[#dcf8c6] text-black px-3 py-2 rounded-lg self-end max-w-[85%] break-words shadow-sm">
+                                            <p className="font-normal">Hello World</p>
+                                        </div>
+                                        <div className="text-center">
+                                            <p className="text-xs text-gray-500 italic px-2 py-1 bg-white/50 rounded inline-block">
+                                                ✅ Meta's default template
+                                            </p>
+                                        </div>
                                     </div>
-                                )) : <p className="text-gray-500 italic text-center">No message to preview.</p>}
+                                ) : (
+                                    // Show user's message for SMS
+                                    body?.length ? body.map((node, index) => (
+                                        <div key={index} className="bg-blue-500 text-white px-3 py-1.5 rounded-xl self-end max-w-[85%] break-words">
+                                            {node.children.map((child: any, i: number) => {
+                                                let content = <>{child.text}</>;
+                                                if (child.bold) content = <strong key={i}>{content}</strong>;
+                                                if (child.italic) content = <em key={i}>{content}</em>;
+                                                if (child.underline) content = <u key={i}>{content}</u>;
+                                                return <React.Fragment key={i}>{content}</React.Fragment>;
+                                            })}
+                                        </div>
+                                    )) : <p className="text-gray-500 italic text-center">No message to preview.</p>
+                                )}
                             </div>
                             <div className="w-16 h-1.5 bg-gray-500 rounded-full my-1.5" />
                         </div>
