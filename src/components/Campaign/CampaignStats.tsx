@@ -872,6 +872,19 @@ const CampaignInsights: React.FC = () => {
             <div
               key={insight.id}
               className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer"
+              onClick={() => {
+                if (insight.id === 'total-sent') {
+                  navigate(`/campaign/${id}/activity/whatsapp-all`);
+                } else if (insight.id === 'successful-sent') {
+                  navigate(`/campaign/${id}/activity/whatsapp-successful`);
+                } else if (insight.id === 'failed-sent') {
+                  navigate(`/campaign/${id}/activity/whatsapp-failed`);
+                } else if (insight.id === 'unique-recipients') {
+                  navigate(`/campaign/${id}/activity/whatsapp-recipients`);
+                } else if (insight.id === 'conversion') {
+                  navigate(`/campaign/${id}/activity/whatsapp-analytics`);
+                }
+              }}
             >
               <div className="flex items-center justify-between mb-4">
                 <div className={`${insight.color} text-white p-3 rounded-lg`}>

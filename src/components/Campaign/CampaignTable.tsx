@@ -211,7 +211,7 @@ const CampaignTable = () => {
                                 };
                             }
 
-                            // Fetch Send Action stats for SMS/Email campaigns
+                            // Fetch Send Action stats for SMS/Email/WhatsApp campaigns
                             if (campaign.category === 'Send Action') {
                                 try {
                                     if (campaign.subCategory === 'SMS') {
@@ -232,6 +232,16 @@ const CampaignTable = () => {
                                                 sentCount: emailResponse.data.stats.successfulSent || 0,
                                                 failedCount: emailResponse.data.stats.failedSent || 0,
                                                 conversionCount: Math.round(emailResponse.data.stats.successRate || 0)
+                                            };
+                                        }
+                                    } else if (campaign.subCategory === 'WhatsApp') {
+                                        const whatsappResponse: any = await apiCall.get(`/campaign/whatsapp-activity-stats/${campaign._id}`);
+                                        if (whatsappResponse.data && whatsappResponse.data.stats) {
+                                            campaignData = {
+                                                ...campaignData,
+                                                sentCount: whatsappResponse.data.stats.successfulSent || 0,
+                                                failedCount: whatsappResponse.data.stats.failedSent || 0,
+                                                conversionCount: Math.round(whatsappResponse.data.stats.successRate || 0)
                                             };
                                         }
                                     }
@@ -428,7 +438,7 @@ const CampaignTable = () => {
                             };
                         }
 
-                        // Fetch Send Action stats for SMS/Email campaigns
+                        // Fetch Send Action stats for SMS/Email/WhatsApp campaigns
                         if (campaign.category === 'Send Action') {
                             try {
                                 if (campaign.subCategory === 'SMS') {
@@ -449,6 +459,16 @@ const CampaignTable = () => {
                                             sentCount: emailResponse.data.stats.successfulSent || 0,
                                             failedCount: emailResponse.data.stats.failedSent || 0,
                                             conversionCount: Math.round(emailResponse.data.stats.successRate || 0)
+                                        };
+                                    }
+                                } else if (campaign.subCategory === 'WhatsApp') {
+                                    const whatsappResponse: any = await apiCall.get(`/campaign/whatsapp-activity-stats/${campaign._id}`);
+                                    if (whatsappResponse.data && whatsappResponse.data.stats) {
+                                        campaignData = {
+                                            ...campaignData,
+                                            sentCount: whatsappResponse.data.stats.successfulSent || 0,
+                                            failedCount: whatsappResponse.data.stats.failedSent || 0,
+                                            conversionCount: Math.round(whatsappResponse.data.stats.successRate || 0)
                                         };
                                     }
                                 }

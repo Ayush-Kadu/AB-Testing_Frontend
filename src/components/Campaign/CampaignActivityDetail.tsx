@@ -129,6 +129,37 @@ const CampaignActivityDetail: React.FC = () => {
       icon: <TrendingUp className="w-5 h-5" />,
       color: 'text-orange-500',
       endpoint: 'email-activities'
+    },
+    // WhatsApp Activity Types
+    'whatsapp-all': {
+      title: 'All WhatsApp Activities',
+      icon: <MessageSquare className="w-5 h-5" />,
+      color: 'text-green-500',
+      endpoint: 'whatsapp-activities'
+    },
+    'whatsapp-successful': {
+      title: 'Successful WhatsApp',
+      icon: <CheckCircle className="w-5 h-5" />,
+      color: 'text-emerald-500',
+      endpoint: 'whatsapp-activities'
+    },
+    'whatsapp-failed': {
+      title: 'Failed WhatsApp',
+      icon: <AlertCircle className="w-5 h-5" />,
+      color: 'text-red-500',
+      endpoint: 'whatsapp-activities'
+    },
+    'whatsapp-recipients': {
+      title: 'WhatsApp Recipients',
+      icon: <Phone className="w-5 h-5" />,
+      color: 'text-purple-500',
+      endpoint: 'whatsapp-activities'
+    },
+    'whatsapp-analytics': {
+      title: 'WhatsApp Analytics',
+      icon: <TrendingUp className="w-5 h-5" />,
+      color: 'text-orange-500',
+      endpoint: 'whatsapp-activities'
     }
   };
 
@@ -137,11 +168,11 @@ const CampaignActivityDetail: React.FC = () => {
       try {
         let endpoint = `/campaign/${typeConfig[type as keyof typeof typeConfig].endpoint}/${id}?page=${page + 1}&limit=${rowsPerPage}`;
         
-        // Add status filter for SMS and Email activities
-        if (type?.includes('sms-') || type?.includes('email-')) {
-          if (type === 'sms-successful' || type === 'email-successful') {
+        // Add status filter for SMS, Email, and WhatsApp activities
+        if (type?.includes('sms-') || type?.includes('email-') || type?.includes('whatsapp-')) {
+          if (type === 'sms-successful' || type === 'email-successful' || type === 'whatsapp-successful') {
             endpoint += '&status=sent';
-          } else if (type === 'sms-failed' || type === 'email-failed') {
+          } else if (type === 'sms-failed' || type === 'email-failed' || type === 'whatsapp-failed') {
             endpoint += '&status=failed';
           }
         }
@@ -307,8 +338,29 @@ const CampaignActivityDetail: React.FC = () => {
                           Subject
                         </th>
                       )}
+                      {/* WhatsApp Activity Headers */}
+                      {(type?.includes('whatsapp-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Phone Number
+                        </th>
+                      )}
+                      {(type?.includes('whatsapp-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Status
+                        </th>
+                      )}
+                      {(type?.includes('whatsapp-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Message
+                        </th>
+                      )}
+                      {(type?.includes('whatsapp-')) && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
+                          Error Message
+                        </th>
+                      )}
                       <th className="px-6 py-3 text-left text-xs font-medium text-black-500 uppercase tracking-wider">
-                        {type?.includes('sms-') || (type?.includes('email-') && !type?.includes('email-submissions')) ? 'Sent At' : 'Created At'}
+                        {type?.includes('sms-') || type?.includes('whatsapp-') || (type?.includes('email-') && !type?.includes('email-submissions')) ? 'Sent At' : 'Created At'}
                       </th>
                     </tr>
                   </thead>
@@ -422,8 +474,43 @@ const CampaignActivityDetail: React.FC = () => {
                               {activity.subject ? `${activity.subject.substring(0, 50)}...` : 'N/A'}
                             </td>
                           )}
+                          {/* WhatsApp Activity Data */}
+                          {(type?.includes('whatsapp-')) && (
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {activity.to || 'N/A'}
+                            </td>
+                          )}
+                          {(type?.includes('whatsapp-')) && (
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                activity.status === 'sent' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-red-100 text-red-800'
+                              }`}>
+                                {activity.status || 'N/A'}
+                              </span>
+                            </td>
+                          )}
+                          {(type?.includes('whatsapp-')) && (
+                            <td className="px-6 py-4 text-sm text-gray-500">
+                              {activity.message ? `${activity.message.substring(0, 50)}...` : 'N/A'}
+                            </td>
+                          )}
+                          {(type?.includes('whatsapp-')) && (
+                            <td className="px-6 py-4 text-sm text-gray-500">
+                              {activity.status === 'failed' && activity.errorMessage ? (
+                                <span className="text-red-600" title={activity.errorMessage}>
+                                  {activity.errorMessage.length > 50 
+                                    ? activity.errorMessage.substring(0, 50) + '...' 
+                                    : activity.errorMessage}
+                                </span>
+                              ) : (
+                                <span className="text-gray-400">-</span>
+                              )}
+                            </td>
+                          )}
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(type?.includes('sms-') || (type?.includes('email-') && !type?.includes('email-submissions'))) ? 
+                            {(type?.includes('sms-') || type?.includes('whatsapp-') || (type?.includes('email-') && !type?.includes('email-submissions'))) ? 
                               (activity.sentAt ? (
                                 <Tooltip
                                   title={format(parseISO(activity.sentAt), 'dd-MM-yyyy, hh:mm a')}
@@ -455,7 +542,8 @@ const CampaignActivityDetail: React.FC = () => {
                             type === 'conversions' ? 8 : 
                             type === 'email-submissions' ? 5 : 
                             (type === 'clicks' || type === 'closes') ? 5 : 
-                            type?.includes('sms-') ? 6 :
+                            type?.includes('sms-') ? 8 :
+                            type?.includes('whatsapp-') ? 8 :
                             type?.includes('email-') && !type?.includes('email-submissions') ? 6 : 4
                           }
                           className="px-6 py-4 text-center text-sm text-gray-500"
