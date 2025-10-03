@@ -44,7 +44,8 @@ const AccountSettingUI: React.FC = () => {
 
     useEffect(() => {
         setLoginType(user?.authProvider);
-        console.log("Active plan changed:", activePlan);
+        console.log("User authProvider:", user?.authProvider);
+        //     console.log("Active plan changed:", activePlan);
     }, [activePlan]);
 
     const {

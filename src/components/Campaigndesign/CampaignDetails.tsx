@@ -83,8 +83,8 @@ const CampaignDetails = () => {
       ]);
       const website = userRes?.user?.websites || '';
       setWebsites(website);
-      console.log('campaignTypeRes:', campaignTypeRes);
-    //  console.log('campaignActionRes:', campaignActionRes);
+      console.log('campaignActionRes:', campaignActionRes);
+      //  console.log('campaignActionRes:', campaignActionRes);
       // console.log('User website:', website);
       // if (website === '' || website === undefined) {
       //   toast.error('Please add your website in profile settings to create campaigns.');
@@ -152,7 +152,9 @@ const CampaignDetails = () => {
 
   useEffect(() => {
     if (selectedCategory) {
+      console.log('Selected category changed:', selectedCategory);
       const filtered = campaignActions.filter((action: any) => action.campaignTypeName === selectedCategory);
+      console.log('Filtered actions:', filtered);
       setFilteredActions(filtered);
     } else {
       setFilteredActions([]);
@@ -185,7 +187,7 @@ const CampaignDetails = () => {
         setValue('noOfTimeToShow', temp?.noOfTimeToShow || 1)
         setSelectedCategory(temp?.category);
         setSelectedSubCategory(temp?.subCategory);
-
+        console.log('temp?.websiteId:', temp?.subCategory);
         // Clear localStorage when editing an existing campaign to prevent conflicts
         localStorage.removeItem(CATEGORY_STORAGE_KEY);
         localStorage.removeItem(SUBCATEGORY_STORAGE_KEY);
