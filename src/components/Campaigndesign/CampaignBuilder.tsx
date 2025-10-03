@@ -81,6 +81,9 @@ const CampaignBuilder: React.FC = () => {
             if (data?.teaserText) {
                 payload['teaserText'] = data?.teaserText
             }
+            if (data?.whatsappTemplate) {
+                payload['whatsappTemplate'] = data?.whatsappTemplate
+            }
             
             // Add filters to payload if they exist
             if (currentTemplate?.filters && currentTemplate.filters.length > 0) {

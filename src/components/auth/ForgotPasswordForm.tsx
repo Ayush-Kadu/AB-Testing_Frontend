@@ -26,7 +26,6 @@ const ForgotPassword: React.FC = () => {
     setLoading(false);
   };
 
-
   return (
     <>
       <ToastContainer />

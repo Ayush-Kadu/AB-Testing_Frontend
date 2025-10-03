@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
 import { RootState } from '../../../store/store';
 import { Apps } from '@mui/icons-material';
+import apiCall from '../../../utils/apiInterceptor';
 
 import { FaSearch, FaEllipsisV, FaDesktop, FaMobileAlt, FaTh, FaCog } from "react-icons/fa";
 import { HiOutlineDotsVertical } from "react-icons/hi";
@@ -48,6 +49,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const [selectedEmails, setSelectedEmails] = useState<Set<string | number>>(new Set());
     const [isMobilePreview, setIsMobilePreview] = useState<boolean>(false);
     const [emails, setEmails] = useState<Email[]>([]);
+    
+    // WhatsApp Custom Templates
+    const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
+    const [selectedTemplate, setSelectedTemplate] = useState<string>('hello_world');
+    const [templatesLoading, setTemplatesLoading] = useState<boolean>(false);
 
     const toggleEmailSelection = (emailId: string | number) => {
 
@@ -63,6 +69,26 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
     };
 
+    // Fetch WhatsApp custom templates
+    const fetchWhatsAppTemplates = async () => {
+        if (template?.subCategory !== 'WhatsApp') return;
+        
+        setTemplatesLoading(true);
+        try {
+            const response = await apiCall.get('/auth/whatsapp/templates');
+            if (response.data.success) {
+                setWhatsappTemplates(response.data.templates || []);
+                console.log('📱 WhatsApp Templates:', response.data.templates);
+            } else {
+                console.log('📱 No custom templates found:', response.data.message);
+            }
+        } catch (error) {
+            console.error('📱 Error fetching WhatsApp templates:', error);
+        } finally {
+            setTemplatesLoading(false);
+        }
+    };
+
 
     useEffect(() => {
         console.log('📱 EmailCampaign - Template received:', template);
@@ -71,6 +97,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
         if (template?._id) {
             setStatus(template?.status);
+        }
+
+        // Fetch WhatsApp templates if this is a WhatsApp campaign
+        if (template?.subCategory === 'WhatsApp') {
+            fetchWhatsAppTemplates();
         }
 
         // Handle elements for both Email and SMS campaigns
@@ -188,6 +219,10 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 subject: subject,
                 appName: appName,
                 popUpContent,
+                // Add WhatsApp template selection
+                ...(template?.subCategory === 'WhatsApp' && {
+                    whatsappTemplate: selectedTemplate
+                })
             }),
         };
     });
@@ -213,9 +248,52 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             <h3 className="text-sm font-semibold text-green-800 mb-1">
                                 📱 WhatsApp Template Message
                             </h3>
+                            
+                            {/* Template Selector */}
+                            <div className="mb-3">
+                                <label className="block text-sm font-medium text-green-800 mb-2">
+                                    Select Template:
+                                </label>
+                                <div className="flex gap-2">
+                                    <select
+                                        value={selectedTemplate}
+                                        onChange={(e) => setSelectedTemplate(e.target.value)}
+                                        className="px-3 py-2 border border-green-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+                                        disabled={templatesLoading}
+                                    >
+                                        <option value="hello_world">Default: hello_world</option>
+                                        {whatsappTemplates.map((template, index) => (
+                                            <option key={index} value={template.name}>
+                                                Custom: {template.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <button
+                                        onClick={fetchWhatsAppTemplates}
+                                        disabled={templatesLoading}
+                                        className="px-3 py-2 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {templatesLoading ? 'Loading...' : 'Refresh'}
+                                    </button>
+                                </div>
+                                
+                                {/* Template Status */}
+                                {whatsappTemplates.length === 0 && !templatesLoading && (
+                                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
+                                        ⚠️ No custom templates approved. Using default <code className="px-1 py-0.5 bg-yellow-100 rounded">hello_world</code> template.
+                                    </div>
+                                )}
+                                
+                                {whatsappTemplates.length > 0 && (
+                                    <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-xs text-green-800">
+                                        ✅ Found {whatsappTemplates.length} approved custom template(s)!
+                                    </div>
+                                )}
+                            </div>
+                            
                             <div className="text-sm text-green-700 space-y-2">
                                 <p>
-                                    <strong>Currently using:</strong> Meta's default <code className="px-2 py-0.5 bg-green-100 rounded text-green-900 font-mono text-xs">hello_world</code> template
+                                    <strong>Currently using:</strong> {selectedTemplate === 'hello_world' ? "Meta's default" : "Your custom"} <code className="px-2 py-0.5 bg-green-100 rounded text-green-900 font-mono text-xs">{selectedTemplate}</code> template
                                 </p>
                                 <p className="text-xs text-green-600">
                                     ℹ️ The message you design here is for reference only. WhatsApp requires pre-approved templates for business-initiated messages.
@@ -225,7 +303,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     <ol className="list-decimal list-inside text-xs text-green-700 space-y-1 ml-2">
                                         <li>Create a message template in <a href="https://business.facebook.com/wa/manage/message-templates/" target="_blank" rel="noopener noreferrer" className="underline hover:text-green-900">Meta Business Manager</a></li>
                                         <li>Submit for approval (usually takes a few minutes)</li>
-                                        <li>Once approved, contact support to configure your custom template</li>
+                                        <li>Once approved, click "Refresh" above to load your custom templates</li>
                                     </ol>
                                 </div>
                                 <div className="mt-2 pt-2 border-t border-green-200">
@@ -331,14 +409,16 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                             )}
                             <div className={`flex-1 w-full ${template?.subCategory === 'WhatsApp' ? 'bg-[#ece5dd]' : 'bg-white'} px-3 py-2 overflow-y-auto space-y-2 text-sm`}>
                                 {template?.subCategory === 'WhatsApp' ? (
-                                    // Show Meta's default hello_world template message for WhatsApp
+                                    // Show selected template message for WhatsApp
                                     <div className="space-y-2">
                                         <div className="bg-[#dcf8c6] text-black px-3 py-2 rounded-lg self-end max-w-[85%] break-words shadow-sm">
-                                            <p className="font-normal">Hello World</p>
+                                            <p className="font-normal">
+                                                {selectedTemplate === 'hello_world' ? 'Hello World' : `Template: ${selectedTemplate}`}
+                                            </p>
                                         </div>
                                         <div className="text-center">
                                             <p className="text-xs text-gray-500 italic px-2 py-1 bg-white/50 rounded inline-block">
-                                                ✅ Meta's default template
+                                                {selectedTemplate === 'hello_world' ? '✅ Meta\'s default template' : '✅ Your custom template'}
                                             </p>
                                         </div>
                                     </div>
