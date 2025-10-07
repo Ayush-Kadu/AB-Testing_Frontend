@@ -331,6 +331,40 @@ const AccountSettingUI: React.FC = () => {
         }
     };
 
+    // Check for auto-fill from WhatsApp setup
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromSetup = urlParams.get('from') === 'whatsapp-setup';
+        
+        if (fromSetup) {
+            // Auto-fill from setup data stored in localStorage or sessionStorage
+            const setupData = localStorage.getItem('whatsapp-setup-data');
+            if (setupData) {
+                try {
+                    const data = JSON.parse(setupData);
+                    console.log('🔄 ACCOUNT_SETTING: Auto-filling from setup data:', data);
+                    
+                    setWhatsappConfig({
+                        phoneNumberId: data.phoneNumbers?.[0]?.id || "",
+                        accessToken: "", // Don't store access token in frontend
+                        businessAccountId: data.businessAccountId || ""
+                    });
+                    
+                    // Mark as configured if we have the required data
+                    if (data.phoneNumbers?.[0]?.id && data.businessAccountId) {
+                        setIsWhatsAppConfigured(true);
+                        toast.success("WhatsApp configuration loaded from setup!");
+                    }
+                    
+                    // Clean up the stored data
+                    localStorage.removeItem('whatsapp-setup-data');
+                } catch (error) {
+                    console.error("Error parsing setup data:", error);
+                }
+            }
+        }
+    }, []);
+
     // Save WhatsApp Configuration
     const handleWhatsAppConfigSave = async () => {
         try {

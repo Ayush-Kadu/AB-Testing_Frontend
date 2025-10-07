@@ -131,10 +131,23 @@ const MetaWhatsAppSetup: React.FC = () => {
         
         console.log('✅ FRONTEND: Success state set, message:', message);
         
-        // Add a small delay to ensure state is set
+        // Store setup data for auto-fill in settings
+        const setupData = {
+          phoneNumbers: data.phoneNumbers,
+          businessAccountId: config.businessAccountId,
+          accessToken: data.accessToken,
+          businessName: data.businessName,
+          isTestingMode: data.isTestingMode
+        };
+        
+        localStorage.setItem('whatsapp-setup-data', JSON.stringify(setupData));
+        console.log('💾 FRONTEND: Setup data stored for auto-fill:', setupData);
+        
+        // Redirect to settings page after successful setup
         setTimeout(() => {
-          console.log('🔄 FRONTEND: Final state check after success setup');
-        }, 100);
+          console.log('🔄 FRONTEND: Redirecting to settings page...');
+          window.location.href = '/settings?from=whatsapp-setup';
+        }, 2000); // 2 second delay to show success message
       } else {
         console.log('❌ FRONTEND: Setup failed:', message);
         setError(message || 'Setup failed. Please check your credentials.');
