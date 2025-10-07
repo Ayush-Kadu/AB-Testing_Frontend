@@ -14,6 +14,7 @@ import * as Yup from "yup";
 import Websites from "./Websites";
 import CookieConsent from "./ConsentScript";
 import EmailPlatformSelector from "./UserMailOption";
+import SMSPlatformSelector from "./UserSMSOption";
 
 const UserInfoCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
@@ -305,6 +306,7 @@ const UserInfoCard: React.FC = () => {
       <CookieConsent />
       <Websites />
       <EmailPlatformSelector />
+      <SMSPlatformSelector />
     </>
   );
 };
