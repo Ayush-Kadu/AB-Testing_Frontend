@@ -41,6 +41,7 @@ const AccountSettingUI: React.FC = () => {
     const [isWhatsAppConfigured, setIsWhatsAppConfigured] = useState(false);
     const [whatsappLoading, setWhatsappLoading] = useState(false);
     const [showWhatsAppGuide, setShowWhatsAppGuide] = useState(false);
+    const [isGeneratingToken, setIsGeneratingToken] = useState(false);
 
     useEffect(() => {
         setLoginType(user?.authProvider);
@@ -346,7 +347,7 @@ const AccountSettingUI: React.FC = () => {
                     
                     setWhatsappConfig({
                         phoneNumberId: data.phoneNumbers?.[0]?.id || "",
-                        accessToken: "", // Don't store access token in frontend
+                        accessToken: data.accessToken || "", // Show the access token from setup
                         businessAccountId: data.businessAccountId || ""
                     });
                     
@@ -409,6 +410,26 @@ const AccountSettingUI: React.FC = () => {
             toast.error(error.response?.data?.message || "Failed to remove configuration");
         } finally {
             setWhatsappLoading(false);
+        }
+    };
+
+    // Generate new access token
+    const handleGenerateToken = async () => {
+        try {
+            setIsGeneratingToken(true);
+            const response: any = await apiCall.post("/auth/whatsapp/generate-token");
+            
+            if (response.success) {
+                toast.success("New access token generated successfully!");
+                setWhatsappConfig(prev => ({
+                    ...prev,
+                    accessToken: response.data.accessToken
+                }));
+            }
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to generate access token");
+        } finally {
+            setIsGeneratingToken(false);
         }
     };
 
@@ -1031,15 +1052,30 @@ const AccountSettingUI: React.FC = () => {
                                         <label className="mb-2 block text-sm font-medium text-black dark:text-white">
                                             Access Token <span className="text-red-500">*</span>
                                         </label>
-                                        <input
-                                            type="password"
-                                            placeholder="Enter your permanent access token"
-                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            value={whatsappConfig.accessToken}
-                                            onChange={(e) => setWhatsappConfig({ ...whatsappConfig, accessToken: e.target.value })}
-                                            disabled={isWhatsAppConfigured}
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">Your permanent access token from Meta</p>
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="password"
+                                                placeholder={whatsappConfig.accessToken ? "Token is configured" : "Generate a new access token"}
+                                                className="flex-1 rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                                value={whatsappConfig.accessToken}
+                                                onChange={(e) => setWhatsappConfig({ ...whatsappConfig, accessToken: e.target.value })}
+                                                disabled={isWhatsAppConfigured}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={handleGenerateToken}
+                                                disabled={isGeneratingToken || isWhatsAppConfigured}
+                                                className="px-4 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                                            >
+                                                {isGeneratingToken ? "Generating..." : "Generate Token"}
+                                            </button>
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            {whatsappConfig.accessToken 
+                                                ? "Access token is configured and ready to use" 
+                                                : "Click 'Generate Token' to create a new access token from Meta"
+                                            }
+                                        </p>
                                     </div>
 
                                     <div>
