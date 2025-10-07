@@ -55,7 +55,6 @@ import AddConversion from "./pages/ConversionPages/CreateConversion";
 import CampaignTriggers from "./components/Campaigndesign/CampaignTrigger";
 import CreateSegment from "./components/Segments/CreateSegment";
 import SegmentPage from "./pages/Segments/Table";
-import TemplateTableUser from "./components/Templates/TemplateTableUser";
 import InvoiceTable from "./components/Invoice/Invoice";
 import CampaignStat from "./pages/TempalateStat/TemplateStat";
 import TemplatesTablesUsers from "./pages/Templates/TemplateTableUsers";
@@ -64,6 +63,7 @@ import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
 import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 import FormTracking from "./pages/FormTracking/FormTracking";
 import PlanHistory from "./pages/PlanHistory/PlanHistory";
+import WhatsAppSetup from "./pages/WhatsAppSetup";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
 
@@ -196,6 +196,7 @@ export default function App() {
           <Route index path="/add-conversion" element={<Auth><AddConversion /></Auth>} />
           <Route index path="/invoice" element={<Auth><InvoiceTable /></Auth>} />
           <Route index path="/form-tracking" element={<Auth><FormTracking /></Auth>} />
+          <Route index path="/whatsapp-setup" element={<Auth><WhatsAppSetup /></Auth>} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

@@ -922,6 +922,17 @@ const AccountSettingUI: React.FC = () => {
                                     <h3 className="font-medium text-lg text-black dark:text-white">WhatsApp Business API Configuration</h3>
                                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Configure WhatsApp to send campaign messages</p>
                                 </div>
+                                <div className="flex space-x-2">
+                                    <button
+                                        onClick={() => navigate('/whatsapp-setup')}
+                                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                                    >
+                                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                        Guided Setup
+                                    </button>
+                                </div>
                                 {isWhatsAppConfigured && (
                                     <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
                                         <svg className="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
