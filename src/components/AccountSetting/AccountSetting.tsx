@@ -42,6 +42,10 @@ const AccountSettingUI: React.FC = () => {
     const [whatsappLoading, setWhatsappLoading] = useState(false);
     const [showWhatsAppGuide, setShowWhatsAppGuide] = useState(false);
     const [isGeneratingToken, setIsGeneratingToken] = useState(false);
+    const [whatsappDetails, setWhatsappDetails] = useState<any>(null);
+    const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
+    const [whatsappRecipients, setWhatsappRecipients] = useState<any[]>([]);
+    const [loadingWhatsappDetails, setLoadingWhatsappDetails] = useState(false);
 
     useEffect(() => {
         setLoginType(user?.authProvider);
@@ -326,6 +330,9 @@ const AccountSettingUI: React.FC = () => {
                     businessAccountId: response.config.businessAccountId || ""
                 });
                 setIsWhatsAppConfigured(true);
+                
+                // Also fetch detailed WhatsApp information
+                await fetchWhatsAppDetails();
             }
         } catch (error: any) {
             console.error("Error fetching WhatsApp config:", error);
@@ -380,6 +387,22 @@ const AccountSettingUI: React.FC = () => {
             if (response.success) {
                 toast.success("WhatsApp configured successfully!");
                 setIsWhatsAppConfigured(true);
+                
+                // Store the WhatsApp details from the response
+                if (response.whatsappDetails) {
+                    setWhatsappDetails({
+                        phoneNumber: response.whatsappDetails.id,
+                        businessAccountId: whatsappConfig.businessAccountId,
+                        displayPhoneNumber: response.whatsappDetails.display_phone_number,
+                        verifiedName: response.whatsappDetails.verified_name,
+                        businessName: response.whatsappDetails.businessName || "Not available",
+                        testNumbers: response.whatsappDetails.testNumbers || [],
+                        qualityRating: response.whatsappDetails.quality_rating,
+                        status: response.whatsappDetails.status || "CONNECTED",
+                        phoneNumbers: [response.whatsappDetails]
+                    });
+                }
+                
                 // Clear access token from local state for security
                 setWhatsappConfig(prev => ({ ...prev, accessToken: "" }));
                 await fetchWhatsAppConfig();
@@ -433,10 +456,111 @@ const AccountSettingUI: React.FC = () => {
         }
     };
 
+    // Fetch WhatsApp configuration details
+    const fetchWhatsAppDetails = async () => {
+        if (!isWhatsAppConfigured) return;
+        
+        setLoadingWhatsappDetails(true);
+        try {
+            // Try to get WhatsApp details from backend first
+            try {
+                const detailsResponse = await apiCall.get("/auth/whatsapp/config");
+                if (detailsResponse.data?.success && detailsResponse.data?.whatsappDetails) {
+                    const details = detailsResponse.data.whatsappDetails;
+                    setWhatsappDetails({
+                        phoneNumber: details.id,
+                        businessAccountId: whatsappConfig.businessAccountId,
+                        displayPhoneNumber: details.display_phone_number,
+                        verifiedName: details.verified_name,
+                        businessName: details.businessName || "Not available",
+                        testNumbers: details.testNumbers || [],
+                        qualityRating: details.quality_rating,
+                        status: details.status || "CONNECTED",
+                        phoneNumbers: [details]
+                    });
+                }
+            } catch (detailsError) {
+                console.log('Could not fetch WhatsApp details from backend, trying user data...');
+            }
+
+            // Fetch templates
+            try {
+                const templatesResponse = await apiCall.get("/auth/whatsapp/templates-enhanced");
+                console.log('📋 Templates Response:', templatesResponse);
+                if (templatesResponse.data?.success) {
+                    setWhatsappTemplates(templatesResponse.data.templates || []);
+                    console.log('📋 Templates set:', templatesResponse.data.templates);
+                } else {
+                    console.log('📋 Templates failed:', templatesResponse.data?.message);
+                }
+            } catch (templatesError) {
+                console.error('📋 Templates error:', templatesError);
+            }
+
+            // Fetch recipients
+            try {
+                const recipientsResponse = await apiCall.get("/auth/whatsapp/recipients");
+                console.log('📞 Recipients Response:', recipientsResponse);
+                if (recipientsResponse.data?.success) {
+                    setWhatsappRecipients(recipientsResponse.data.recipients || []);
+                    console.log('📞 Recipients set:', recipientsResponse.data.recipients);
+                } else {
+                    console.log('📞 Recipients failed:', recipientsResponse.data?.message);
+                }
+            } catch (recipientsError) {
+                console.error('📞 Recipients error:', recipientsError);
+            }
+
+            // Fallback: Set basic details from user's WhatsApp config if backend didn't provide details
+            if (!whatsappDetails) {
+                const userData = user as any;
+                if (userData?.whatsappConfig) {
+                    const phoneNumbers = userData.whatsappConfig.phoneNumbers || [];
+                    const firstPhone = phoneNumbers[0] || {};
+                    
+                    setWhatsappDetails({
+                        phoneNumber: firstPhone.id,
+                        businessAccountId: userData.whatsappConfig.businessAccountId,
+                        displayPhoneNumber: firstPhone.display_phone_number,
+                        verifiedName: firstPhone.verified_name,
+                        businessName: userData.whatsappConfig.businessName,
+                        testNumbers: userData.whatsappConfig.testNumbers || [],
+                        qualityRating: firstPhone.quality_rating,
+                        status: firstPhone.status,
+                        phoneNumbers: phoneNumbers
+                    });
+                } else if (userData?.whatsapp) {
+                    // Fallback to old structure
+                    setWhatsappDetails({
+                        phoneNumber: userData.whatsapp.phoneNumberId,
+                        businessAccountId: userData.whatsapp.businessAccountId,
+                        displayPhoneNumber: userData.whatsapp.displayPhoneNumber,
+                        verifiedName: userData.whatsapp.verifiedName,
+                        businessName: userData.whatsapp.businessName,
+                        testNumbers: userData.whatsapp.testNumbers || [],
+                        qualityRating: userData.whatsapp.qualityRating,
+                        status: userData.whatsapp.status
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching WhatsApp details:', error);
+        } finally {
+            setLoadingWhatsappDetails(false);
+        }
+    };
+
     // Fetch WhatsApp config on mount
     useEffect(() => {
         fetchWhatsAppConfig();
     }, []);
+
+    // Fetch WhatsApp details when configured
+    useEffect(() => {
+        if (isWhatsAppConfigured) {
+            fetchWhatsAppDetails();
+        }
+    }, [isWhatsAppConfigured]);
 
     const handleCancelClick = () => {
         setShowModal(true);
@@ -998,23 +1122,256 @@ const AccountSettingUI: React.FC = () => {
                                 )}
                             </div>
                             <div className="p-7">
-                                {/* Info Banner */}
-                                <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                                    <div className="flex items-start">
-                                        <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                                        </svg>
-                                        <div className="flex-1">
-                                            <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Setup Required</h4>
-                                            <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                                                You need a Meta WhatsApp Business Account to use this feature. 
-                                                <button onClick={() => setShowWhatsAppGuide(!showWhatsAppGuide)} className="underline ml-1 font-medium hover:text-blue-900">
-                                                    {showWhatsAppGuide ? "Hide" : "View"} setup guide
-                                                </button>
-                                            </p>
+                                {!isWhatsAppConfigured ? (
+                                    /* Setup Required State */
+                                    <>
+                                        {/* Info Banner */}
+                                        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                            <div className="flex items-start">
+                                                <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                                </svg>
+                                                <div className="flex-1">
+                                                    <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Setup Required</h4>
+                                                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                                                        You need a Meta WhatsApp Business Account to use this feature. 
+                                                        <button onClick={() => setShowWhatsAppGuide(!showWhatsAppGuide)} className="underline ml-1 font-medium hover:text-blue-900">
+                                                            {showWhatsAppGuide ? "Hide" : "View"} setup guide
+                                                        </button>
+                                                    </p>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
+                                    </>
+                                ) : (
+                                    /* Configured State - Show Detailed Information */
+                                    <>
+                                        {/* Success Status */}
+                                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                                            <div className="flex items-start">
+                                                <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                </svg>
+                                                <div className="flex-1">
+                                                    <h4 className="text-sm font-medium text-green-800 dark:text-green-200">WhatsApp Successfully Configured</h4>
+                                                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                                                        Your WhatsApp Business API is connected and ready to send campaign messages.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* WhatsApp Details Grid */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                            {/* Phone Number Details */}
+                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                                                <div className="flex items-center mb-3">
+                                                    <svg className="h-5 w-5 text-green-600 dark:text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                                    </svg>
+                                                    <h5 className="font-medium text-gray-900 dark:text-white">Phone Number</h5>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex justify-between">
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Display Number:</span>
+                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                                            {loadingWhatsappDetails ? "Loading..." : (whatsappDetails?.displayPhoneNumber || "Not available")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Verified Name:</span>
+                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                                            {loadingWhatsappDetails ? "Loading..." : (whatsappDetails?.verifiedName || "Not available")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
+                                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                                            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                            </svg>
+                                                            Connected
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Business Details */}
+                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                                                <div className="flex items-center mb-3">
+                                                    <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                    </svg>
+                                                    <h5 className="font-medium text-gray-900 dark:text-white">Business Account</h5>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex justify-between">
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Business Name:</span>
+                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                                            {loadingWhatsappDetails ? "Loading..." : (whatsappDetails?.businessName || "Not available")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Account ID:</span>
+                                                        <span className="text-sm font-mono text-gray-900 dark:text-white">
+                                                            {loadingWhatsappDetails ? "Loading..." : whatsappConfig.businessAccountId || "Not configured"}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Phone Number ID:</span>
+                                                        <span className="text-sm font-mono text-gray-900 dark:text-white">
+                                                            {loadingWhatsappDetails ? "Loading..." : whatsappConfig.phoneNumberId || "Not configured"}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Templates Section */}
+                                        <div className="mb-6">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h5 className="font-medium text-gray-900 dark:text-white flex items-center">
+                                                    <svg className="h-5 w-5 text-purple-600 dark:text-purple-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                    </svg>
+                                                    Message Templates
+                                                </h5>
+                                                <button 
+                                                    onClick={fetchWhatsAppDetails}
+                                                    disabled={loadingWhatsappDetails}
+                                                    className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                >
+                                                    {loadingWhatsappDetails ? "Refreshing..." : "Refresh Templates"}
+                                                </button>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                {/* Default Templates */}
+                                                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                                                    <h6 className="font-medium text-blue-800 dark:text-blue-200 mb-2">Default Templates</h6>
+                                                    {loadingWhatsappDetails ? (
+                                                        <div className="text-center py-2">
+                                                            <p className="text-sm text-blue-600 dark:text-blue-400">Loading templates...</p>
+                                                        </div>
+                                                    ) : whatsappTemplates.length > 0 ? (
+                                                        <div className="space-y-2">
+                                                            {whatsappTemplates.slice(0, 3).map((template, index) => (
+                                                                <div key={index} className="flex items-center justify-between">
+                                                                    <span className="text-sm text-blue-700 dark:text-blue-300">{template.name}</span>
+                                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                                                        {template.status}
+                                                                    </span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="space-y-2">
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-sm text-blue-700 dark:text-blue-300">hello_world</span>
+                                                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                                                    Available
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-xs text-blue-600 dark:text-blue-400">Simple greeting template for testing</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                {/* Approved Templates */}
+                                                <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
+                                                    <h6 className="font-medium text-green-800 dark:text-green-200 mb-2">Approved Templates</h6>
+                                                    {loadingWhatsappDetails ? (
+                                                        <div className="text-center py-2">
+                                                            <p className="text-sm text-green-600 dark:text-green-400">Loading templates...</p>
+                                                        </div>
+                                                    ) : whatsappTemplates.filter(t => t.status === 'APPROVED').length > 0 ? (
+                                                        <div className="space-y-2">
+                                                            {whatsappTemplates.filter(t => t.status === 'APPROVED').slice(0, 3).map((template, index) => (
+                                                                <div key={index} className="flex items-center justify-between">
+                                                                    <span className="text-sm text-green-700 dark:text-green-300">{template.name}</span>
+                                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                                                        Approved
+                                                                    </span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="text-center py-2">
+                                                            <p className="text-sm text-green-700 dark:text-green-300">No custom templates approved yet</p>
+                                                            <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                                                                Submit templates for approval in Meta Business Manager
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Testing Information */}
+                                        <div className="mb-6">
+                                            <h5 className="font-medium text-gray-900 dark:text-white mb-4 flex items-center">
+                                                <svg className="h-5 w-5 text-orange-600 dark:text-orange-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                                </svg>
+                                                Testing Information
+                                            </h5>
+                                            <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg border border-orange-200 dark:border-orange-800">
+                                                <div className="space-y-3">
+                                                    <div>
+                                                        <h6 className="font-medium text-orange-800 dark:text-orange-200 mb-2">Test Phone Numbers</h6>
+                                                        {loadingWhatsappDetails ? (
+                                                            <div className="text-center py-2">
+                                                                <p className="text-sm text-orange-600 dark:text-orange-400">Loading test numbers...</p>
+                                                            </div>
+                                                        ) : whatsappRecipients.length > 0 ? (
+                                                            <div className="space-y-1">
+                                                                {whatsappRecipients.slice(0, 3).map((recipient, index) => (
+                                                                    <div key={index} className="flex items-center justify-between">
+                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phoneNumber}</span>
+                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">{recipient.type || 'Test Number'}</span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ) : (
+                                                            <div className="space-y-1">
+                                                                {/* Show actual phone numbers from WhatsApp config */}
+                                                                {whatsappDetails?.phoneNumbers?.map((phoneNumber: any, index: number) => (
+                                                                    <div key={index} className="flex items-center justify-between">
+                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{phoneNumber.display_phone_number}</span>
+                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">
+                                                                            {phoneNumber.is_test_number ? 'Meta Test Number' : 'Your Number'}
+                                                                        </span>
+                                                                    </div>
+                                                                )) || (
+                                                                    <>
+                                                                        <div className="flex items-center justify-between">
+                                                                            <span className="text-sm text-orange-700 dark:text-orange-300">{whatsappDetails?.displayPhoneNumber || 'Not available'}</span>
+                                                                            <span className="text-xs text-orange-600 dark:text-orange-400">WhatsApp Number</span>
+                                                                        </div>
+                                                                        {/* Show test numbers from recipients if available */}
+                                                                        {whatsappRecipients.length > 0 && (
+                                                                            <>
+                                                                                {whatsappRecipients.slice(0, 2).map((recipient: any, index: number) => (
+                                                                                    <div key={`recipient-${index}`} className="flex items-center justify-between">
+                                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phoneNumber}</span>
+                                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">Test Number</span>
+                                                                                    </div>
+                                                                                ))}
+                                                                            </>
+                                                                        )}
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="text-xs text-orange-600 dark:text-orange-400">
+                                                        💡 Use these numbers to test your WhatsApp campaigns before going live
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
 
                                 {/* Setup Guide */}
                                 {showWhatsAppGuide && (
