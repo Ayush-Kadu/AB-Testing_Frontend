@@ -5,6 +5,9 @@ import { ToastContainer, toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import TemplateCreator from "../WhatsApp/TemplateCreator";
+import TemplateManager from "../WhatsApp/TemplateManager";
+import PhoneNumberManager from "../WhatsApp/PhoneNumberManager";
 
 interface ChangePasswordForm {
     oldPassword: string;
@@ -46,6 +49,9 @@ const AccountSettingUI: React.FC = () => {
     const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
     const [whatsappRecipients, setWhatsappRecipients] = useState<any[]>([]);
     const [loadingWhatsappDetails, setLoadingWhatsappDetails] = useState(false);
+    const [showTemplateCreator, setShowTemplateCreator] = useState(false);
+    const [showTemplateManager, setShowTemplateManager] = useState(false);
+    const [showPhoneNumberManager, setShowPhoneNumberManager] = useState(false);
     const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
 
     useEffect(() => {
@@ -1597,6 +1603,59 @@ const AccountSettingUI: React.FC = () => {
                                                     </div>
                                                 </div>
                                             </div>
+                                        </div>
+
+                                        {/* Template & Phone Number Management */}
+                                        <div className="space-y-6 mt-6">
+                                            {/* Action Buttons */}
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => setShowTemplateCreator(!showTemplateCreator)}
+                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                                                >
+                                                    {showTemplateCreator ? 'Hide' : 'Create Template'}
+                                                </button>
+                                                <button
+                                                    onClick={() => setShowTemplateManager(!showTemplateManager)}
+                                                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+                                                >
+                                                    {showTemplateManager ? 'Hide' : 'Manage Templates'}
+                                                </button>
+                                                <button
+                                                    onClick={() => setShowPhoneNumberManager(!showPhoneNumberManager)}
+                                                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
+                                                >
+                                                    {showPhoneNumberManager ? 'Hide' : 'Add Phone Number'}
+                                                </button>
+                                            </div>
+
+                                            {/* Template Creator */}
+                                            {showTemplateCreator && (
+                                                <TemplateCreator
+                                                    onSuccess={() => {
+                                                        setShowTemplateCreator(false);
+                                                        fetchWhatsAppDetails();
+                                                    }}
+                                                    onClose={() => setShowTemplateCreator(false)}
+                                                />
+                                            )}
+
+                                            {/* Template Manager */}
+                                            {showTemplateManager && (
+                                                <TemplateManager
+                                                    onRefresh={() => fetchWhatsAppDetails()}
+                                                />
+                                            )}
+
+                                            {/* Phone Number Manager */}
+                                            {showPhoneNumberManager && (
+                                                <PhoneNumberManager
+                                                    onSuccess={() => {
+                                                        setShowPhoneNumberManager(false);
+                                                        fetchWhatsAppDetails();
+                                                    }}
+                                                />
+                                            )}
                                         </div>
                                     </>
                                 )}

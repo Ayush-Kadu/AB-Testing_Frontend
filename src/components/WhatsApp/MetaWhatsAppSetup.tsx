@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle, ExternalLink, Copy, Eye, EyeOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import apiCall from '../../utils/apiInterceptor';
 
 interface SetupStep {
@@ -18,6 +20,7 @@ interface MetaConfig {
 }
 
 const MetaWhatsAppSetup: React.FC = () => {
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [config, setConfig] = useState<MetaConfig>({
     appId: '',
@@ -28,6 +31,39 @@ const MetaWhatsAppSetup: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [checkingAccess, setCheckingAccess] = useState(true);
+
+  // Check if user can access guided setup
+  useEffect(() => {
+    const checkSetupAccess = async () => {
+      try {
+        console.log('🔍 Checking WhatsApp setup access...');
+        const response: any = await apiCall.get('/auth/whatsapp/setup-access');
+        console.log('🔍 Setup access response:', response);
+        
+        if (response.success === false && response.isConfigured) {
+          console.log('⚠️ WhatsApp already configured, redirecting to settings...');
+          toast.info('WhatsApp is already configured! Redirecting to settings page...', {
+            position: 'top-center',
+            autoClose: 3000,
+          });
+          // Delay navigation slightly to show the toast
+          setTimeout(() => {
+            navigate('/settings');
+          }, 500);
+        } else {
+          console.log('✅ User can access guided setup');
+          setCheckingAccess(false);
+        }
+      } catch (error) {
+        console.error('❌ Error checking setup access:', error);
+        // Allow access by default if check fails
+        setCheckingAccess(false);
+      }
+    };
+
+    checkSetupAccess();
+  }, [navigate]);
 
   // Debug logging for state changes
   useEffect(() => {
@@ -168,6 +204,18 @@ const MetaWhatsAppSetup: React.FC = () => {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
   };
+
+  // Show loading state while checking access
+  if (checkingAccess) {
+    return (
+      <div className="max-w-4xl mx-auto p-6 bg-white">
+        <div className="flex flex-col items-center justify-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+          <p className="text-gray-600">Checking WhatsApp configuration...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-6 bg-white">
