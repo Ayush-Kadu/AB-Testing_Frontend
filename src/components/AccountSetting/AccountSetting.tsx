@@ -46,6 +46,7 @@ const AccountSettingUI: React.FC = () => {
     const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
     const [whatsappRecipients, setWhatsappRecipients] = useState<any[]>([]);
     const [loadingWhatsappDetails, setLoadingWhatsappDetails] = useState(false);
+    const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
 
     useEffect(() => {
         setLoginType(user?.authProvider);
@@ -464,34 +465,42 @@ const AccountSettingUI: React.FC = () => {
         try {
             // Try to get WhatsApp details from backend first
             try {
-                const detailsResponse = await apiCall.get("/auth/whatsapp/config");
-                if (detailsResponse.data?.success && detailsResponse.data?.whatsappDetails) {
-                    const details = detailsResponse.data.whatsappDetails;
+                const detailsResponse: any = await apiCall.get("/auth/whatsapp/config");
+                console.log('🔍 WhatsApp Details Response:', detailsResponse);
+                if (detailsResponse.success && detailsResponse.whatsappDetails) {
+                    const details = detailsResponse.whatsappDetails;
+                    console.log('🔍 WhatsApp Details from backend:', details);
                     setWhatsappDetails({
                         phoneNumber: details.id,
-                        businessAccountId: whatsappConfig.businessAccountId,
+                        businessAccountId: details.businessAccountId || whatsappConfig.businessAccountId,
                         displayPhoneNumber: details.display_phone_number,
                         verifiedName: details.verified_name,
                         businessName: details.businessName || "Not available",
-                        testNumbers: details.testNumbers || [],
+                        testNumbers: details.testPhoneNumbers || [],
                         qualityRating: details.quality_rating,
                         status: details.status || "CONNECTED",
-                        phoneNumbers: [details]
+                        phoneNumbers: [details],
+                        defaultTemplates: details.defaultTemplates || [],
+                        approvedTemplates: details.approvedTemplates || [],
+                        setupDate: details.setupDate,
+                        lastUpdated: details.lastUpdated
                     });
+                } else {
+                    console.log('🔍 No WhatsApp details in response, trying user data...');
                 }
             } catch (detailsError) {
-                console.log('Could not fetch WhatsApp details from backend, trying user data...');
+                console.log('Could not fetch WhatsApp details from backend, trying user data...', detailsError);
             }
 
             // Fetch templates
             try {
-                const templatesResponse = await apiCall.get("/auth/whatsapp/templates-enhanced");
+                const templatesResponse: any = await apiCall.get("/auth/whatsapp/templates-enhanced");
                 console.log('📋 Templates Response:', templatesResponse);
-                if (templatesResponse.data?.success) {
-                    setWhatsappTemplates(templatesResponse.data.templates || []);
-                    console.log('📋 Templates set:', templatesResponse.data.templates);
+                if (templatesResponse.success) {
+                    setWhatsappTemplates(templatesResponse.templates || []);
+                    console.log('📋 Templates set:', templatesResponse.templates);
                 } else {
-                    console.log('📋 Templates failed:', templatesResponse.data?.message);
+                    console.log('📋 Templates failed:', templatesResponse.message);
                 }
             } catch (templatesError) {
                 console.error('📋 Templates error:', templatesError);
@@ -499,13 +508,13 @@ const AccountSettingUI: React.FC = () => {
 
             // Fetch recipients
             try {
-                const recipientsResponse = await apiCall.get("/auth/whatsapp/recipients");
+                const recipientsResponse: any = await apiCall.get("/auth/whatsapp/recipients");
                 console.log('📞 Recipients Response:', recipientsResponse);
-                if (recipientsResponse.data?.success) {
-                    setWhatsappRecipients(recipientsResponse.data.recipients || []);
-                    console.log('📞 Recipients set:', recipientsResponse.data.recipients);
+                if (recipientsResponse.success) {
+                    setWhatsappRecipients(recipientsResponse.recipients || []);
+                    console.log('📞 Recipients set:', recipientsResponse.recipients);
                 } else {
-                    console.log('📞 Recipients failed:', recipientsResponse.data?.message);
+                    console.log('📞 Recipients failed:', recipientsResponse.message);
                 }
             } catch (recipientsError) {
                 console.error('📞 Recipients error:', recipientsError);
@@ -550,6 +559,36 @@ const AccountSettingUI: React.FC = () => {
         }
     };
 
+    // Check if user can access guided setup
+    const checkWhatsAppSetupAccess = async () => {
+        try {
+            const response: any = await apiCall.get("/auth/whatsapp/setup-access");
+            if (response.data?.success === false && response.data?.isConfigured) {
+                // WhatsApp is already configured, redirect to settings
+                navigate('/settings');
+                return false;
+            }
+            return true;
+        } catch (error) {
+            console.error('Error checking WhatsApp setup access:', error);
+            return true; // Allow access by default if check fails
+        }
+    };
+
+    // Update WhatsApp data in database
+    const updateWhatsAppData = async (data: any) => {
+        try {
+            const response: any = await apiCall.put("/auth/whatsapp/update-data", data);
+            if (response.data?.success) {
+                console.log('✅ WhatsApp data updated successfully');
+                // Refresh the details after update
+                await fetchWhatsAppDetails();
+            }
+        } catch (error) {
+            console.error('❌ Error updating WhatsApp data:', error);
+        }
+    };
+
     // Fetch WhatsApp config on mount
     useEffect(() => {
         fetchWhatsAppConfig();
@@ -561,6 +600,11 @@ const AccountSettingUI: React.FC = () => {
             fetchWhatsAppDetails();
         }
     }, [isWhatsAppConfigured]);
+
+    // Toggle template expansion
+    const toggleTemplateExpansion = (templateId: string) => {
+        setExpandedTemplate(expandedTemplate === templateId ? null : templateId);
+    };
 
     const handleCancelClick = () => {
         setShowModal(true);
@@ -1256,11 +1300,103 @@ const AccountSettingUI: React.FC = () => {
                                                     ) : whatsappTemplates.length > 0 ? (
                                                         <div className="space-y-2">
                                                             {whatsappTemplates.slice(0, 3).map((template, index) => (
-                                                                <div key={index} className="flex items-center justify-between">
-                                                                    <span className="text-sm text-blue-700 dark:text-blue-300">{template.name}</span>
-                                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                        {template.status}
-                                                                    </span>
+                                                                <div key={index} className="border border-blue-200 dark:border-blue-700 rounded-lg p-3 bg-white dark:bg-gray-800">
+                                                                    <div 
+                                                                        className="flex items-center justify-between cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded p-2 -m-2"
+                                                                        onClick={() => toggleTemplateExpansion(template.id || template.name)}
+                                                                    >
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <span className="text-sm font-medium text-blue-700 dark:text-blue-300">{template.name}</span>
+                                                                            <span className="text-xs text-blue-600 dark:text-blue-400">({template.category})</span>
+                                                                        </div>
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                                                                {template.status}
+                                                                            </span>
+                                                                            <svg 
+                                                                                className={`w-4 h-4 text-blue-600 dark:text-blue-400 transition-transform ${expandedTemplate === (template.id || template.name) ? 'rotate-180' : ''}`}
+                                                                                fill="none" 
+                                                                                stroke="currentColor" 
+                                                                                viewBox="0 0 24 24"
+                                                                            >
+                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                                            </svg>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    {/* Expanded Template Details */}
+                                                                    {expandedTemplate === (template.id || template.name) && (
+                                                                        <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-700">
+                                                                            <div className="space-y-3">
+                                                                                {/* Template Info */}
+                                                                                <div className="grid grid-cols-2 gap-4 text-xs">
+                                                                                    <div>
+                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Language:</span>
+                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.language || 'en'}</span>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Category:</span>
+                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.category || 'N/A'}</span>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Sub Category:</span>
+                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.sub_category || 'N/A'}</span>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Format:</span>
+                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.parameter_format || 'N/A'}</span>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                {/* Template Components */}
+                                                                                {template.components && template.components.length > 0 && (
+                                                                                    <div>
+                                                                                        <h6 className="font-medium text-blue-800 dark:text-blue-200 mb-2">Template Components:</h6>
+                                                                                        <div className="space-y-2">
+                                                                                            {template.components.map((component: any, compIndex: number) => (
+                                                                                                <div key={compIndex} className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-700">
+                                                                                                    <div className="flex items-center justify-between mb-2">
+                                                                                                        <span className="text-xs font-medium text-blue-800 dark:text-blue-200 uppercase tracking-wide">
+                                                                                                            {component.type}
+                                                                                                        </span>
+                                                                                                        {component.format && (
+                                                                                                            <span className="text-xs text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-800 px-2 py-1 rounded">
+                                                                                                                {component.format}
+                                                                                                            </span>
+                                                                                                        )}
+                                                                                                    </div>
+                                                                                                    
+                                                                                                    {component.text && (
+                                                                                                        <div className="text-sm text-blue-700 dark:text-blue-300 whitespace-pre-wrap">
+                                                                                                            {component.text}
+                                                                                                        </div>
+                                                                                                    )}
+                                                                                                    
+                                                                                                    {component.buttons && component.buttons.length > 0 && (
+                                                                                                        <div className="mt-2">
+                                                                                                            <div className="text-xs font-medium text-blue-800 dark:text-blue-200 mb-1">Buttons:</div>
+                                                                                                            <div className="space-y-1">
+                                                                                                                {component.buttons.map((button: any, btnIndex: number) => (
+                                                                                                                    <div key={btnIndex} className="flex items-center space-x-2 text-xs">
+                                                                                                                        <span className="text-blue-600 dark:text-blue-400">•</span>
+                                                                                                                        <span className="text-blue-700 dark:text-blue-300">{button.text}</span>
+                                                                                                                        <span className="text-blue-600 dark:text-blue-400">({button.type})</span>
+                                                                                                                        {button.url && (
+                                                                                                                            <span className="text-blue-500 dark:text-blue-500">→ {button.url}</span>
+                                                                                                                        )}
+                                                                                                                    </div>
+                                                                                                                ))}
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                    )}
+                                                                                                </div>
+                                                                                            ))}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             ))}
                                                         </div>
@@ -1287,11 +1423,103 @@ const AccountSettingUI: React.FC = () => {
                                                     ) : whatsappTemplates.filter(t => t.status === 'APPROVED').length > 0 ? (
                                                         <div className="space-y-2">
                                                             {whatsappTemplates.filter(t => t.status === 'APPROVED').slice(0, 3).map((template, index) => (
-                                                                <div key={index} className="flex items-center justify-between">
-                                                                    <span className="text-sm text-green-700 dark:text-green-300">{template.name}</span>
-                                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                        Approved
-                                                                    </span>
+                                                                <div key={index} className="border border-green-200 dark:border-green-700 rounded-lg p-3 bg-white dark:bg-gray-800">
+                                                                    <div 
+                                                                        className="flex items-center justify-between cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/10 rounded p-2 -m-2"
+                                                                        onClick={() => toggleTemplateExpansion(template.id || template.name)}
+                                                                    >
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <span className="text-sm font-medium text-green-700 dark:text-green-300">{template.name}</span>
+                                                                            <span className="text-xs text-green-600 dark:text-green-400">({template.category})</span>
+                                                                        </div>
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                                                                Approved
+                                                                            </span>
+                                                                            <svg 
+                                                                                className={`w-4 h-4 text-green-600 dark:text-green-400 transition-transform ${expandedTemplate === (template.id || template.name) ? 'rotate-180' : ''}`}
+                                                                                fill="none" 
+                                                                                stroke="currentColor" 
+                                                                                viewBox="0 0 24 24"
+                                                                            >
+                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                                            </svg>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    {/* Expanded Template Details */}
+                                                                    {expandedTemplate === (template.id || template.name) && (
+                                                                        <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+                                                                            <div className="space-y-3">
+                                                                                {/* Template Info */}
+                                                                                <div className="grid grid-cols-2 gap-4 text-xs">
+                                                                                    <div>
+                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Language:</span>
+                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.language || 'en'}</span>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Category:</span>
+                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.category || 'N/A'}</span>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Sub Category:</span>
+                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.sub_category || 'N/A'}</span>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Format:</span>
+                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.parameter_format || 'N/A'}</span>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                {/* Template Components */}
+                                                                                {template.components && template.components.length > 0 && (
+                                                                                    <div>
+                                                                                        <h6 className="font-medium text-green-800 dark:text-green-200 mb-2">Template Components:</h6>
+                                                                                        <div className="space-y-2">
+                                                                                            {template.components.map((component: any, compIndex: number) => (
+                                                                                                <div key={compIndex} className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-700">
+                                                                                                    <div className="flex items-center justify-between mb-2">
+                                                                                                        <span className="text-xs font-medium text-green-800 dark:text-green-200 uppercase tracking-wide">
+                                                                                                            {component.type}
+                                                                                                        </span>
+                                                                                                        {component.format && (
+                                                                            <span className="text-xs text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-800 px-2 py-1 rounded">
+                                                                                {component.format}
+                                                                            </span>
+                                                                                                        )}
+                                                                                                    </div>
+                                                                                                    
+                                                                                                    {component.text && (
+                                                                                                        <div className="text-sm text-green-700 dark:text-green-300 whitespace-pre-wrap">
+                                                                                                            {component.text}
+                                                                                                        </div>
+                                                                                                    )}
+                                                                                                    
+                                                                                                    {component.buttons && component.buttons.length > 0 && (
+                                                                                                        <div className="mt-2">
+                                                                                                            <div className="text-xs font-medium text-green-800 dark:text-green-200 mb-1">Buttons:</div>
+                                                                                                            <div className="space-y-1">
+                                                                                                                {component.buttons.map((button: any, btnIndex: number) => (
+                                                                                                                    <div key={btnIndex} className="flex items-center space-x-2 text-xs">
+                                                                                                                        <span className="text-green-600 dark:text-green-400">•</span>
+                                                                                                                        <span className="text-green-700 dark:text-green-300">{button.text}</span>
+                                                                                                                        <span className="text-green-600 dark:text-green-400">({button.type})</span>
+                                                                                                                        {button.url && (
+                                                                                                                            <span className="text-green-500 dark:text-green-500">→ {button.url}</span>
+                                                                                                                        )}
+                                                                                                                    </div>
+                                                                                                                ))}
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                    )}
+                                                                                                </div>
+                                                                                            ))}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             ))}
                                                         </div>
@@ -1327,8 +1555,8 @@ const AccountSettingUI: React.FC = () => {
                                                             <div className="space-y-1">
                                                                 {whatsappRecipients.slice(0, 3).map((recipient, index) => (
                                                                     <div key={index} className="flex items-center justify-between">
-                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phoneNumber}</span>
-                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">{recipient.type || 'Test Number'}</span>
+                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phone_number}</span>
+                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">{recipient.name || 'Test Number'}</span>
                                                                     </div>
                                                                 ))}
                                                             </div>
@@ -1353,8 +1581,8 @@ const AccountSettingUI: React.FC = () => {
                                                                             <>
                                                                                 {whatsappRecipients.slice(0, 2).map((recipient: any, index: number) => (
                                                                                     <div key={`recipient-${index}`} className="flex items-center justify-between">
-                                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phoneNumber}</span>
-                                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">Test Number</span>
+                                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phone_number}</span>
+                                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">{recipient.name || 'Test Number'}</span>
                                                                                     </div>
                                                                                 ))}
                                                                             </>
