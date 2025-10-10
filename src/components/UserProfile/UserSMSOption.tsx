@@ -37,11 +37,15 @@ import apiCall from "../../utils/apiInterceptor";
 type SMSPlatform = "twilio" | "msg91" | "custom";
 
 interface SMSCredentialForm {
-  accountSID?: string; // for Twilio
-  authToken?: string; // for Twilio
-  senderId?: string; // for MSG91 or custom
-  apiKey?: string; // for MSG91 or custom
-  baseUrl?: string; // for custom
+  accountSID?: string;
+  authToken?: string;
+  senderId?: string; // optional, used for phone number
+  messagingServiceSid?: string; // optional, used for messaging service
+  senderType?: "messagingService" | "phoneNumber"; // added
+  apiKey?: string;
+  baseUrl?: string;
+  testTo?: string;
+  testMessage?: string;
 }
 
 interface CredentialItem {
@@ -91,7 +95,7 @@ const SMSPlatformSelector: React.FC = () => {
     try {
       const res = await apiCall.get(`/userProfile/sms-credentials/${currentUser._id}`);
       setCredentialList(res.data || []);
-     } catch (error) {
+    } catch (error) {
       console.error("Error fetching SMS credentials:", error);
     }
   };
@@ -166,6 +170,29 @@ const SMSPlatformSelector: React.FC = () => {
     }
   };
 
+  const handleSendTestSms = async () => {
+    if (!credentials.testTo || !credentials.testMessage) {
+      alert("Please enter recipient number and message.");
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      const payload = {
+        to: credentials.testTo,
+        message: credentials.testMessage,
+      };
+
+      const res = await apiCall.post("/userProfile/twilio-test-sms", payload);
+      alert(res?.data?.message || "Test SMS sent successfully!");
+    } catch (error: any) {
+      console.error("Test SMS error:", error);
+      alert(error.response?.message || error.message || "Failed to send test SMS.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <Box sx={{ width: "100%", p: 4 }}>
       {/* Add Button */}
@@ -180,6 +207,44 @@ const SMSPlatformSelector: React.FC = () => {
           New SMS Credential
         </Button>
       </Box>
+      {/* --- Test SMS Section --- */}
+      <Divider sx={{ my: 2 }} />
+      <Typography variant="subtitle1" gutterBottom>
+        Test SMS
+      </Typography>
+      <Grid container spacing={2}>
+        <Grid item xs={12} md={6}>
+          <TextField
+            label="Recipient Number"
+            fullWidth
+            margin="normal"
+            value={credentials.testTo || ""}
+            onChange={(e) => handleChange("testTo", e.target.value)}
+            placeholder="+911234567890"
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <TextField
+            label="Test Message"
+            fullWidth
+            margin="normal"
+            value={credentials.testMessage || ""}
+            onChange={(e) => handleChange("testMessage", e.target.value)}
+            placeholder="Your test message"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Button
+            variant="contained"
+            color="info"
+            onClick={handleSendTestSms}
+            sx={{ borderRadius: 2 }}
+            disabled={isSaving || !credentials.testTo || !credentials.testMessage}
+          >
+            Send Test SMS
+          </Button>
+        </Grid>
+      </Grid>
 
       {/* Modal */}
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} fullWidth maxWidth="md">
@@ -231,15 +296,46 @@ const SMSPlatformSelector: React.FC = () => {
                   onChange={(e) => handleChange("authToken", e.target.value)}
                 />
               </Grid>
+
               <Grid item xs={12} md={6}>
-                <TextField
-                  label="Sender ID"
-                  fullWidth
-                  margin="normal"
-                  value={credentials.senderId || ""}
-                  onChange={(e) => handleChange("senderId", e.target.value)}
-                />
+                <FormControl fullWidth margin="normal">
+                  <InputLabel id="sender-type-label">Sender Type</InputLabel>
+                  <Select
+                    labelId="sender-type-label"
+                    value={credentials.senderType || "phoneNumber"}
+                    label="Sender Type"
+                    onChange={(e) =>
+                      handleChange("senderType", e.target.value as "messagingService" | "phoneNumber")
+                    }
+                  >
+                    <MenuItem value="messagingService">Messaging Service SID</MenuItem>
+                    <MenuItem value="phoneNumber">Phone Number</MenuItem>
+                  </Select>
+                </FormControl>
               </Grid>
+
+              {credentials.senderType === "messagingService" ? (
+                <Grid item xs={12} md={6}>
+                  <TextField
+                    label="Messaging Service SID"
+                    fullWidth
+                    margin="normal"
+                    value={credentials.messagingServiceSid || ""}
+                    onChange={(e) => handleChange("messagingServiceSid", e.target.value)}
+                  />
+                </Grid>
+              ) : (
+                <Grid item xs={12} md={6}>
+                  <TextField
+                    label="Phone Number (with country code)"
+                    fullWidth
+                    margin="normal"
+                    placeholder="+911234567890"
+                    value={credentials.senderId || ""}
+                    onChange={(e) => handleChange("senderId", e.target.value)}
+                  />
+                </Grid>
+              )}
             </Grid>
           )}
 
@@ -326,7 +422,7 @@ const SMSPlatformSelector: React.FC = () => {
             {credentialList.map((item) => (
               <TableRow key={item._id}>
                 <TableCell>{item.platform}</TableCell>
-                <TableCell>{item.credentials.senderId || "-"}</TableCell>
+                <TableCell>{item.credentials.senderId || item.credentials.messagingServiceSid || "-"}</TableCell>
                 <TableCell>
                   <Switch
                     checked={item.active}
