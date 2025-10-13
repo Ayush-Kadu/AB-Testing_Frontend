@@ -23,17 +23,17 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
+    IconButton,
+    Menu,
+    CircularProgress,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add"; // add this import
-
-import Me from "../../services/authServices";
-import apiCall from "../../utils/apiInterceptor";
-import { IconButton, Menu } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import CircularProgress from "@mui/material/CircularProgress";
 
+import Me from "../../services/authServices";
+import apiCall from "../../utils/apiInterceptor";
 
 type Platform = "sendGrid" | "custom";
 
@@ -58,57 +58,22 @@ const EmailPlatformSelector: React.FC = () => {
     const [platform, setPlatform] = useState<Platform>("sendGrid");
     const [credentials, setCredentials] = useState<CredentialForm>({});
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [isSaving, setIsSaving] = useState<boolean>(false);
+    const [isSaving, setIsSaving] = useState(false);
     const [formOpen, setFormOpen] = useState(false);
-    const [isActive, setIsActive] = useState(true); // default active
+    const [isActive, setIsActive] = useState(true);
 
     const [senderEmailError, setSenderEmailError] = useState(false);
     const [currentUser, setCurrentUser] = useState<any>(null);
     const [credentialList, setCredentialList] = useState<CredentialItem[]>([]);
-    // Inside your component:
+
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
-        const [testEmail, setTestEmail] = useState("");
+    const [testEmail, setTestEmail] = useState("");
     const [testEmailError, setTestEmailError] = useState(false);
     const [isSendingTest, setIsSendingTest] = useState(false);
 
-    // ...existing functions
-
-    const handleSendTestEmail = async () => {
-        if (!validateEmail(testEmail)) {
-            setTestEmailError(true);
-            return;
-        }
-        setTestEmailError(false);
-        setIsSendingTest(true);
-
-        try {
-            // Call backend API for sending test email
-            // Assuming your API is /userProfile/sendgrid-test-email
-            await apiCall.post("/userProfile/sendgrid-test-email", {
-                to: testEmail,
-            });
-
-            alert("Test email sent successfully!");
-        } catch (error: any) {
-            console.error("Error sending test email:", error);
-            alert(error?.response?.data?.message || "Failed to send test email.");
-        } finally {
-            setIsSendingTest(false);
-        }
-    };
-
-    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, id: string) => {
-        setAnchorEl(event.currentTarget);
-        setSelectedId(id);
-    };
-
-    const handleMenuClose = () => {
-        setAnchorEl(null);
-        setSelectedId(null);
-    };
-
+    // Fetch current user
     useEffect(() => {
         async function fetchUser() {
             const user: any = await Me();
@@ -117,6 +82,7 @@ const EmailPlatformSelector: React.FC = () => {
         fetchUser();
     }, []);
 
+    // Fetch credentials once user is loaded
     useEffect(() => {
         if (currentUser?._id) fetchCredentials();
     }, [currentUser]);
@@ -139,6 +105,12 @@ const EmailPlatformSelector: React.FC = () => {
 
     const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
+    const handleAdd = () => {
+        setPlatform("sendGrid");
+        setCredentials({});
+        setEditingId(null);
+        setFormOpen(true);
+    };
 
     const handleEdit = (item: CredentialItem) => {
         setPlatform(item.platform);
@@ -147,14 +119,6 @@ const EmailPlatformSelector: React.FC = () => {
         setFormOpen(true);
     };
 
-    const handleAdd = () => {
-        setPlatform("sendGrid");
-        setCredentials({});
-        setEditingId(null);
-        setFormOpen(true);
-    };
-
-    // Save or Update
     const handleSave = async () => {
         if (platform === "sendGrid" && senderEmailError) {
             alert("Please fix Sender Email before saving.");
@@ -163,12 +127,7 @@ const EmailPlatformSelector: React.FC = () => {
 
         setIsSaving(true);
         try {
-            const payload = {
-                platform,
-                credentials,
-                active: isActive, // Set newly added/updated credential as active
-            };
-
+            const payload = { platform, credentials, active: isActive };
             if (editingId) {
                 await apiCall.put(`/userProfile/email-credentials/${editingId}`, payload);
                 alert("Credential updated successfully!");
@@ -176,11 +135,10 @@ const EmailPlatformSelector: React.FC = () => {
                 await apiCall.post("/userProfile/email-credentials", payload);
                 alert("Credential added successfully!");
             }
-
             setCredentials({});
             setEditingId(null);
             setFormOpen(false);
-            fetchCredentials(); // refresh list
+            fetchCredentials();
         } catch (error: any) {
             console.error("Error saving credentials:", error);
             alert(error.message || "Failed to save credentials.");
@@ -189,7 +147,6 @@ const EmailPlatformSelector: React.FC = () => {
         }
     };
 
-    // Toggle Active
     const handleToggleActive = async (id: string, currentState: boolean) => {
         try {
             await apiCall.patch(`/userProfile/email-credentials/${id}`, { active: !currentState });
@@ -199,10 +156,8 @@ const EmailPlatformSelector: React.FC = () => {
         }
     };
 
-    // Delete
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this credential?")) return;
-
         try {
             await apiCall.delete(`/userProfile/email-credentials/${id}`);
             alert("Credential deleted successfully!");
@@ -213,8 +168,34 @@ const EmailPlatformSelector: React.FC = () => {
         }
     };
 
+    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, id: string) => {
+        setAnchorEl(event.currentTarget);
+        setSelectedId(id);
+    };
 
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+        setSelectedId(null);
+    };
 
+    const handleSendTestEmail = async () => {
+        if (!validateEmail(testEmail)) {
+            setTestEmailError(true);
+            return;
+        }
+        setTestEmailError(false);
+        setIsSendingTest(true);
+
+        try {
+            await apiCall.post("/userProfile/sendgrid-test-email", { to: testEmail });
+            alert("Test email sent successfully!");
+        } catch (error: any) {
+            console.error("Error sending test email:", error);
+            alert(error?.response?.data?.message || "Failed to send test email.");
+        } finally {
+            setIsSendingTest(false);
+        }
+    };
 
     return (
         <Box sx={{ width: "100%", p: 4 }}>
@@ -225,20 +206,14 @@ const EmailPlatformSelector: React.FC = () => {
                     color="secondary"
                     startIcon={<AddIcon />}
                     onClick={handleAdd}
-                    sx={{
-                        borderRadius: 2,
-                        textTransform: "none",
-                        px: 3,
-                        py: 1,
-                        fontWeight: 600,
-                        boxShadow: 3,
-                    }}
+                    sx={{ borderRadius: 2, textTransform: "none", px: 3, py: 1, fontWeight: 600, boxShadow: 3 }}
                 >
                     New Email Credential
                 </Button>
             </Box>
 
-<Divider sx={{ my: 2 }} />
+            {/* Test Email Section */}
+            <Divider sx={{ my: 2 }} />
             <Typography variant="h6" gutterBottom>
                 Send Test Email
             </Typography>
@@ -266,10 +241,35 @@ const EmailPlatformSelector: React.FC = () => {
                 </Grid>
             </Grid>
 
-            {/* Modal for Add/Edit Form */}
+            {/* Modal for Add/Edit */}
             <Dialog open={formOpen} onClose={() => setFormOpen(false)} fullWidth maxWidth="md">
                 <DialogTitle>{editingId ? "Edit Email Credential" : "Add Email Credential"}</DialogTitle>
                 <DialogContent>
+
+                    {/* User Guide */}
+                    <Box sx={{ mb: 3 }}>
+                        <Typography variant="subtitle1" gutterBottom>
+                            User Guide:
+                        </Typography>
+                        {platform === "sendGrid" && (
+                            <Typography variant="body2" color="textSecondary" component="div">
+                                1. Log in to your SendGrid account.<br/>
+                                2. Copy your API Key from the SendGrid dashboard.<br/>
+                                3. Enter your verified sender email.<br/>
+                                4. Activate the credential to use in email campaigns.<br/>
+                            </Typography>
+                        )}
+                        {platform === "custom" && (
+                            <Typography variant="body2" color="textSecondary" component="div">
+                                1. Provide the SMTP Host and Port of your mail server.<br/>
+                                2. Enter your SMTP Username and Password.<br/>
+                                3. Test the credentials using the "Send Test Email" section.<br/>
+                                4. Activate the credential to use in email campaigns.<br/>
+                            </Typography>
+                        )}
+                    </Box>
+
+                    {/* Platform Selection */}
                     <Box display="flex" alignItems="center" gap={2} sx={{ mb: 2, mt: 1 }}>
                         <FormControl sx={{ flex: 1 }}>
                             <InputLabel id="platform-label">Platform</InputLabel>
@@ -279,7 +279,7 @@ const EmailPlatformSelector: React.FC = () => {
                                 label="Platform"
                                 onChange={(e: SelectChangeEvent) => setPlatform(e.target.value as Platform)}
                             >
-                                <MenuItem value="sendGrid">sendGrid</MenuItem>
+                                <MenuItem value="sendGrid">SendGrid</MenuItem>
                                 <MenuItem value="custom">Custom (SMTP)</MenuItem>
                             </Select>
                         </FormControl>
@@ -294,6 +294,7 @@ const EmailPlatformSelector: React.FC = () => {
                         </Button>
                     </Box>
 
+                    {/* Form Fields */}
                     {platform === "sendGrid" && (
                         <Grid container spacing={2}>
                             <Grid item xs={12} md={6}>
@@ -303,6 +304,7 @@ const EmailPlatformSelector: React.FC = () => {
                                     margin="normal"
                                     value={credentials.apiKey || ""}
                                     onChange={(e) => handleChange("apiKey", e.target.value)}
+                                    helperText="Your SendGrid API key. Get it from SendGrid dashboard."
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -313,7 +315,7 @@ const EmailPlatformSelector: React.FC = () => {
                                     value={credentials.senderEmail || ""}
                                     onChange={(e) => handleChange("senderEmail", e.target.value)}
                                     error={senderEmailError}
-                                    helperText={senderEmailError ? "Invalid email address" : ""}
+                                    helperText={senderEmailError ? "Invalid email address" : "Verified sender email in SendGrid."}
                                 />
                             </Grid>
                         </Grid>
@@ -328,6 +330,7 @@ const EmailPlatformSelector: React.FC = () => {
                                     margin="normal"
                                     value={credentials.smtpHost || ""}
                                     onChange={(e) => handleChange("smtpHost", e.target.value)}
+                                    helperText="SMTP server host (e.g., smtp.gmail.com)"
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -337,6 +340,7 @@ const EmailPlatformSelector: React.FC = () => {
                                     margin="normal"
                                     value={credentials.smtpPort || ""}
                                     onChange={(e) => handleChange("smtpPort", e.target.value)}
+                                    helperText="SMTP server port (e.g., 587)"
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -346,6 +350,7 @@ const EmailPlatformSelector: React.FC = () => {
                                     margin="normal"
                                     value={credentials.smtpUser || ""}
                                     onChange={(e) => handleChange("smtpUser", e.target.value)}
+                                    helperText="Username for your SMTP server"
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -356,10 +361,12 @@ const EmailPlatformSelector: React.FC = () => {
                                     margin="normal"
                                     value={credentials.smtpPassword || ""}
                                     onChange={(e) => handleChange("smtpPassword", e.target.value)}
+                                    helperText="Password for your SMTP server"
                                 />
                             </Grid>
                         </Grid>
                     )}
+
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setFormOpen(false)}>Cancel</Button>
@@ -374,9 +381,8 @@ const EmailPlatformSelector: React.FC = () => {
                 </DialogActions>
             </Dialog>
 
+            {/* Saved Credentials Table */}
             <Divider sx={{ my: 2 }} />
-
-            {/* Listing */}
             <Typography variant="h6" gutterBottom>
                 Saved Email Credentials
             </Typography>
@@ -406,15 +412,10 @@ const EmailPlatformSelector: React.FC = () => {
                                     />
                                 </TableCell>
                                 <TableCell>
-                                    <IconButton
-                                        aria-controls={selectedId === item._id ? "action-menu" : undefined}
-                                        aria-haspopup="true"
-                                        onClick={(e) => handleMenuOpen(e, item._id)}
-                                    >
+                                    <IconButton onClick={(e) => handleMenuOpen(e, item._id)}>
                                         <MoreVertIcon />
                                     </IconButton>
                                     <Menu
-                                        id="action-menu"
                                         anchorEl={anchorEl}
                                         open={selectedId === item._id && Boolean(anchorEl)}
                                         onClose={handleMenuClose}
@@ -442,7 +443,6 @@ const EmailPlatformSelector: React.FC = () => {
                     </TableBody>
                 </Table>
             </TableContainer>
-
         </Box>
     );
 };
