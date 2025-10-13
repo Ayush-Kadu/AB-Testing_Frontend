@@ -6,6 +6,9 @@ import { setUser } from "../../slices/userSlice";
 import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
+import { Switch } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
+
 
 const baseURL = 'https://urlptapi.technians.in'
 
@@ -42,10 +45,29 @@ const Websites = () => {
         setMainScript(formTrackingScriptUrl)
     };
 
+    // State for push notification toggle per website
+    interface PushSettings {
+        enabled: boolean;
+        message: string;
+    }
+
+    const [askPush, setAskPush] = useState<Record<string, PushSettings>>({});
+
     useEffect(() => {
         if (user) {
             setWebsites(user.websites || []);
-            scriptData()
+
+            // Initialize push toggle state from user data
+            const initialPush: Record<string, PushSettings> = {};
+            user.websites?.forEach((w: any) => {
+                initialPush[w._id] = {
+                    enabled: w.pushEnabled || false,
+                    message: w.pushMessage || "Subscribe for latest updates"
+                };
+            });
+
+            setAskPush(initialPush);
+            scriptData();
         }
     }, [user]);
 
@@ -114,7 +136,56 @@ const Websites = () => {
             setNewWebsiteError(error?.response?.data?.message || "Failed to add website");
         }
     };
-    ;
+
+    // Save push notification choice to backend
+    const [consentModalOpen, setConsentModalOpen] = useState(false);
+    const [consentMessage, setConsentMessage] = useState("");
+    const [currentWebsiteId, setCurrentWebsiteId] = useState<string | null>(null);
+
+
+    // Initialize push state for all websites
+    useEffect(() => {
+        if (user?.websites) {
+            const initialPush: Record<string, PushSettings> = Object.fromEntries(
+                user.websites.map(website => [
+                    website._id,
+                    {
+                        enabled: website.pushEnabled || false,
+                        message: website.pushMessage || "Subscribe for latest updates"
+                    }
+                ])
+            );
+            setAskPush(initialPush);
+        }
+    }, [user]);
+
+
+    // Save consent message for current website
+    const handleSaveConsent = async () => {
+        if (!currentWebsiteId) return;
+
+        try {
+            await apiCall.put(`/auth/websites/push`, {
+                websiteId: currentWebsiteId,
+                pushEnabled: true,
+                message: consentMessage
+            });
+
+            setAskPush(prev => ({
+                ...prev,
+                [currentWebsiteId]: {
+                    ...prev[currentWebsiteId],
+                    message: consentMessage,
+                    enabled: true
+                }
+            }));
+        } catch (error) {
+            console.error(error);
+        }
+
+        setConsentModalOpen(false);
+        setCurrentWebsiteId(null);
+    };
 
     return (
         <div>
@@ -132,6 +203,9 @@ const Websites = () => {
                                 Active
                             </TableCell>
                             <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
+                                Push Notifications
+                            </TableCell>
+                            <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
                                 Actions
                             </TableCell>
                         </TableRow>
@@ -143,6 +217,76 @@ const Websites = () => {
                                 <TableCell component="th" scope="row">{row.website}</TableCell>
                                 <TableCell align="right">{row.isPrimary ? "Yes" : "No"}</TableCell>
                                 <TableCell align="right">{row.isActive ? "Yes" : "No"}</TableCell>
+                                <TableCell align="right">
+                                    {row.isActive && (
+                                        <Switch
+                                            checked={askPush[row._id]?.enabled || false}
+                                            onChange={async (e) => {
+                                                const newValue = e.target.checked;
+
+                                                // Update local state immediately
+                                                setAskPush(prev => ({
+                                                    ...prev,
+                                                    [row._id]: {
+                                                        ...prev[row._id],
+                                                        enabled: newValue,
+                                                    }
+                                                }));
+
+                                                if (newValue) {
+                                                    // If turned ON → open consent modal
+                                                    setCurrentWebsiteId(row._id);
+                                                    setConsentMessage(askPush[row._id]?.message || "Subscribe for latest updates");
+                                                    setConsentModalOpen(true);
+                                                } else {
+                                                    // If turned OFF → disable immediately
+                                                    try {
+                                                        await apiCall.put(`/auth/websites/push`, {
+                                                            websiteId: row._id,
+                                                            pushEnabled: false,
+                                                        });
+
+                                                        // Optionally clear message
+                                                        setAskPush(prev => ({
+                                                            ...prev,
+                                                            [row._id]: {
+                                                                ...prev[row._id],
+                                                                enabled: false,
+                                                                message: "",
+                                                            }
+                                                        }));
+                                                    } catch (error) {
+                                                        console.error("Failed to disable push notification:", error);
+                                                    }
+                                                }
+                                            }}
+                                            color="primary"
+                                            inputProps={{ 'aria-label': 'Push Notification Toggle' }}
+                                        />
+                                    )}
+                                </TableCell>
+
+
+                                <Dialog open={consentModalOpen} onClose={() => setConsentModalOpen(false)}>
+                                    <DialogTitle>Visitor Push Consent</DialogTitle>
+                                    <DialogContent>
+                                        <TextField
+                                            fullWidth
+                                            label="Message to show your visitors"
+                                            value={consentMessage}
+                                            onChange={(e) => setConsentMessage(e.target.value)}
+                                            helperText="This message will be shown to visitors to ask them for push notifications"
+                                            margin="normal"
+                                        />
+                                    </DialogContent>
+
+                                    <DialogActions>
+                                        <Button onClick={() => setConsentModalOpen(false)}>Cancel</Button>
+                                        <Button variant="contained" onClick={handleSaveConsent}>Save</Button>
+                                    </DialogActions>
+                                </Dialog>
+
+
                                 <TableCell align="right">
                                     <IconButton onClick={(event) => handleMenuOpen(event, row)}>
                                         <MoreVertIcon />
