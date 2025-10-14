@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
-import { Phone, CheckCircle, Clock, Send } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Phone, CheckCircle, Clock, Send, Trash2, RefreshCw } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiCall from '../../utils/apiInterceptor';
 
 interface PhoneNumberManagerProps {
     onSuccess?: () => void;
+}
+
+interface PhoneNumberInfo {
+    id: string;
+    display_phone_number: string;
+    verified_name: string;
+    code_verification_status: string;
+    quality_rating: string;
+    status: string;
 }
 
 const PhoneNumberManager: React.FC<PhoneNumberManagerProps> = ({ onSuccess }) => {
@@ -16,6 +25,9 @@ const PhoneNumberManager: React.FC<PhoneNumberManagerProps> = ({ onSuccess }) =>
     const [verificationCode, setVerificationCode] = useState('');
     const [step, setStep] = useState<'add' | 'verify'>('add');
     const [verificationMethod, setVerificationMethod] = useState<'SMS' | 'VOICE'>('SMS');
+    const [existingPhoneNumbers, setExistingPhoneNumbers] = useState<PhoneNumberInfo[]>([]);
+    const [loadingList, setLoadingList] = useState(true);
+    const [deleting, setDeleting] = useState<string | null>(null);
 
     const countryCodes = [
         { code: '+1', country: 'United States/Canada' },
@@ -33,6 +45,47 @@ const PhoneNumberManager: React.FC<PhoneNumberManagerProps> = ({ onSuccess }) =>
         { code: '+971', country: 'UAE' },
         { code: '+966', country: 'Saudi Arabia' }
     ];
+
+    // Fetch existing phone numbers
+    const fetchPhoneNumbers = async () => {
+        setLoadingList(true);
+        try {
+            const response: any = await apiCall.get('/auth/whatsapp/phone-numbers/list');
+            if (response.success) {
+                setExistingPhoneNumbers(response.phoneNumbers || []);
+            }
+        } catch (error: any) {
+            console.error('Error fetching phone numbers:', error);
+        } finally {
+            setLoadingList(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchPhoneNumbers();
+    }, []);
+
+    // Delete phone number
+    const handleDeletePhoneNumber = async (phoneNumberId: string, displayNumber: string) => {
+        if (!confirm(`Are you sure you want to delete the phone number ${displayNumber}?`)) {
+            return;
+        }
+
+        setDeleting(phoneNumberId);
+        try {
+            const response: any = await apiCall.delete(`/auth/whatsapp/phone-numbers/${phoneNumberId}`);
+            if (response.success) {
+                toast.success('Phone number deleted successfully');
+                fetchPhoneNumbers();
+                if (onSuccess) onSuccess();
+            }
+        } catch (error: any) {
+            const errorMsg = error.response?.data?.error || error.response?.data?.message || 'Failed to delete phone number';
+            toast.error(`Failed to delete: ${errorMsg}`);
+        } finally {
+            setDeleting(null);
+        }
+    };
 
     const handleAddPhoneNumber = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -59,7 +112,9 @@ const PhoneNumberManager: React.FC<PhoneNumberManagerProps> = ({ onSuccess }) =>
                 await requestVerificationCode(response.data.id);
             }
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Failed to add phone number');
+            console.error('❌ Error adding phone number:', error.response?.data);
+            const errorMsg = error.response?.data?.details?.message || error.response?.data?.error || error.response?.data?.message || 'Failed to add phone number';
+            toast.error(`Failed to add phone number: ${errorMsg}`);
         } finally {
             setLoading(false);
         }
@@ -127,14 +182,109 @@ const PhoneNumberManager: React.FC<PhoneNumberManagerProps> = ({ onSuccess }) =>
         requestVerificationCode();
     };
 
+    const getStatusBadge = (status: string) => {
+        switch (status) {
+            case 'CONNECTED':
+                return (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Connected
+                    </span>
+                );
+            case 'PENDING':
+                return (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
+                        <Clock className="w-3 h-3 mr-1" />
+                        Pending
+                    </span>
+                );
+            default:
+                return (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400">
+                        {status}
+                    </span>
+                );
+        }
+    };
+
     return (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-            <div className="flex items-center gap-3 mb-6">
-                <Phone className="w-6 h-6 text-blue-600" />
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                    Add Phone Number
-                </h3>
+            <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                    <Phone className="w-6 h-6 text-blue-600" />
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                        Phone Number Management
+                    </h3>
+                </div>
+                <button
+                    onClick={fetchPhoneNumbers}
+                    disabled={loadingList}
+                    className="flex items-center gap-2 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                    <RefreshCw className={`w-4 h-4 ${loadingList ? 'animate-spin' : ''}`} />
+                    Refresh
+                </button>
             </div>
+
+            {/* Existing Phone Numbers */}
+            {existingPhoneNumbers.length > 0 && (
+                <div className="mb-6">
+                    <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                        Your Phone Numbers ({existingPhoneNumbers.length})
+                    </h4>
+                    <div className="space-y-2">
+                        {existingPhoneNumbers.map((phone) => (
+                            <div
+                                key={phone.id}
+                                className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md transition-shadow"
+                            >
+                                <div className="flex-1">
+                                    <div className="flex items-center gap-3 mb-1">
+                                        <span className="font-medium text-gray-900 dark:text-white">
+                                            {phone.display_phone_number}
+                                        </span>
+                                        {getStatusBadge(phone.status)}
+                                    </div>
+                                    <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-400">
+                                        <span>{phone.verified_name}</span>
+                                        {phone.quality_rating && (
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                                Quality: {phone.quality_rating}
+                                            </span>
+                                        )}
+                                        {phone.code_verification_status && (
+                                            <span>Verification: {phone.code_verification_status}</span>
+                                        )}
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={() => handleDeletePhoneNumber(phone.id, phone.display_phone_number)}
+                                    disabled={deleting === phone.id}
+                                    className="ml-4 p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg disabled:opacity-50"
+                                    title="Delete phone number"
+                                >
+                                    {deleting === phone.id ? (
+                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
+                                    ) : (
+                                        <Trash2 className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                        <p className="text-sm text-yellow-800 dark:text-yellow-300">
+                            <strong>Note:</strong> If you've reached your phone number limit, delete an unused number before adding a new one.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            <hr className="my-6 border-gray-200 dark:border-gray-700" />
+
+            <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                Add New Phone Number
+            </h4>
 
             {step === 'add' ? (
                 <form onSubmit={handleAddPhoneNumber} className="space-y-4">

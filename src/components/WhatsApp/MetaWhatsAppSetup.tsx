@@ -179,11 +179,11 @@ const MetaWhatsAppSetup: React.FC = () => {
         localStorage.setItem('whatsapp-setup-data', JSON.stringify(setupData));
         console.log('💾 FRONTEND: Setup data stored for auto-fill:', setupData);
         
-        // Redirect to settings page after successful setup
-        setTimeout(() => {
-          console.log('🔄 FRONTEND: Redirecting to settings page...');
-          window.location.href = '/settings?from=whatsapp-setup';
-        }, 2000); // 2 second delay to show success message
+        // Show success toast notification
+        toast.success('🎉 WhatsApp connected successfully! You can now configure it in Settings.', {
+          position: 'top-center',
+          autoClose: 5000,
+        });
       } else {
         console.log('❌ FRONTEND: Setup failed:', message);
         setError(message || 'Setup failed. Please check your credentials.');
