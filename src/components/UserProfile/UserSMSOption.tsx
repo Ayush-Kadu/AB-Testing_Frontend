@@ -37,11 +37,15 @@ import apiCall from "../../utils/apiInterceptor";
 type SMSPlatform = "twilio" | "msg91" | "custom";
 
 interface SMSCredentialForm {
-  accountSID?: string; // for Twilio
-  authToken?: string; // for Twilio
-  senderId?: string; // for MSG91 or custom
-  apiKey?: string; // for MSG91 or custom
-  baseUrl?: string; // for custom
+  accountSID?: string;
+  authToken?: string;
+  senderId?: string; // optional, used for phone number
+  messagingServiceSid?: string; // optional, used for messaging service
+  senderType?: "messagingService" | "phoneNumber";
+  apiKey?: string;
+  baseUrl?: string;
+  testTo?: string;
+  testMessage?: string;
 }
 
 interface CredentialItem {
@@ -91,7 +95,7 @@ const SMSPlatformSelector: React.FC = () => {
     try {
       const res = await apiCall.get(`/userProfile/sms-credentials/${currentUser._id}`);
       setCredentialList(res.data || []);
-     } catch (error) {
+    } catch (error) {
       console.error("Error fetching SMS credentials:", error);
     }
   };
@@ -119,12 +123,7 @@ const SMSPlatformSelector: React.FC = () => {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const payload = {
-        platform,
-        credentials,
-        active: isActive,
-      };
-
+      const payload = { platform, credentials, active: isActive };
       if (editingId) {
         await apiCall.put(`/userProfile/sms-credentials/${editingId}`, payload);
         alert("SMS Credential updated successfully!");
@@ -132,7 +131,6 @@ const SMSPlatformSelector: React.FC = () => {
         await apiCall.post("/userProfile/sms-credentials", payload);
         alert("SMS Credential added successfully!");
       }
-
       setFormOpen(false);
       setEditingId(null);
       setCredentials({});
@@ -166,6 +164,95 @@ const SMSPlatformSelector: React.FC = () => {
     }
   };
 
+  const handleSendTestSms = async () => {
+    if (!credentials.testTo || !credentials.testMessage) {
+      alert("Please enter recipient number and message.");
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      const payload = { to: credentials.testTo, message: credentials.testMessage };
+      const res = await apiCall.post("/userProfile/twilio-test-sms", payload);
+      alert(res?.data?.message || "Test SMS sent successfully!");
+    } catch (error: any) {
+      console.error("Test SMS error:", error);
+      alert(error.response?.message || error.message || "Failed to send test SMS.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const renderUserGuide = () => {
+    switch (platform) {
+      case "twilio":
+        return (
+          <Box mb={2}>
+            <Typography variant="subtitle2" gutterBottom>
+              Step-by-Step Guide for Twilio:
+            </Typography>
+            <Typography variant="caption" display="block">
+              1. Sign in to your Twilio console.
+            </Typography>
+            <Typography variant="caption" display="block">
+              2. Copy your <b>Account SID</b> and <b>Auth Token</b>.
+            </Typography>
+            <Typography variant="caption" display="block">
+              3. Choose <b>Sender Type</b>: Phone Number or Messaging Service SID.
+            </Typography>
+            <Typography variant="caption" display="block">
+              4. If using Messaging Service SID, copy the SID from Twilio console.
+            </Typography>
+            <Typography variant="caption" display="block">
+              5. For Phone Number, enter your Twilio number with country code (e.g., +911234567890).
+            </Typography>
+          </Box>
+        );
+      case "msg91":
+        return (
+          <Box mb={2}>
+            <Typography variant="subtitle2" gutterBottom>
+              Step-by-Step Guide for MSG91:
+            </Typography>
+            <Typography variant="caption" display="block">
+              1. Log in to your MSG91 account.
+            </Typography>
+            <Typography variant="caption" display="block">
+              2. Copy your <b>API Key</b>.
+            </Typography>
+            <Typography variant="caption" display="block">
+              3. Enter your approved <b>Sender ID</b>.
+            </Typography>
+            <Typography variant="caption" display="block">
+              4. Activate the credential to use it in campaigns.
+            </Typography>
+          </Box>
+        );
+      case "custom":
+        return (
+          <Box mb={2}>
+            <Typography variant="subtitle2" gutterBottom>
+              Step-by-Step Guide for Custom SMS API:
+            </Typography>
+            <Typography variant="caption" display="block">
+              1. Provide the Base URL of your custom SMS API.
+            </Typography>
+            <Typography variant="caption" display="block">
+              2. Enter the API Key for authentication.
+            </Typography>
+            <Typography variant="caption" display="block">
+              3. Provide the Sender ID used in your system.
+            </Typography>
+            <Typography variant="caption" display="block">
+              4. Test your credentials using the Test SMS section.
+            </Typography>
+          </Box>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <Box sx={{ width: "100%", p: 4 }}>
       {/* Add Button */}
@@ -181,10 +268,52 @@ const SMSPlatformSelector: React.FC = () => {
         </Button>
       </Box>
 
+      {/* Test SMS Section */}
+      <Divider sx={{ my: 2 }} />
+      <Typography variant="subtitle1" gutterBottom>
+        Test SMS
+      </Typography>
+      <Grid container spacing={2}>
+        <Grid item xs={12} md={6}>
+          <TextField
+            label="Recipient Number"
+            fullWidth
+            margin="normal"
+            value={credentials.testTo || ""}
+            onChange={(e) => handleChange("testTo", e.target.value)}
+            placeholder="+911234567890"
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <TextField
+            label="Test Message"
+            fullWidth
+            margin="normal"
+            value={credentials.testMessage || ""}
+            onChange={(e) => handleChange("testMessage", e.target.value)}
+            placeholder="Your test message"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Button
+            variant="contained"
+            color="info"
+            onClick={handleSendTestSms}
+            sx={{ borderRadius: 2 }}
+            disabled={isSaving || !credentials.testTo || !credentials.testMessage}
+          >
+            Send Test SMS
+          </Button>
+        </Grid>
+      </Grid>
+
       {/* Modal */}
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} fullWidth maxWidth="md">
         <DialogTitle>{editingId ? "Edit SMS Credential" : "Add SMS Credential"}</DialogTitle>
         <DialogContent>
+          {/* User Guide */}
+          {renderUserGuide()}
+
           <Box display="flex" alignItems="center" gap={2} sx={{ mb: 2, mt: 1 }}>
             <FormControl sx={{ flex: 1 }}>
               <InputLabel id="platform-label">Platform</InputLabel>
@@ -210,7 +339,7 @@ const SMSPlatformSelector: React.FC = () => {
             </Button>
           </Box>
 
-          {/* Platform Specific Fields */}
+          {/* Platform Fields */}
           {platform === "twilio" && (
             <Grid container spacing={2}>
               <Grid item xs={12} md={6}>
@@ -221,6 +350,9 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.accountSID || ""}
                   onChange={(e) => handleChange("accountSID", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Find your Account SID in Twilio console.
+                </Typography>
               </Grid>
               <Grid item xs={12} md={6}>
                 <TextField
@@ -230,16 +362,59 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.authToken || ""}
                   onChange={(e) => handleChange("authToken", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Your Auth Token is available in Twilio dashboard.
+                </Typography>
               </Grid>
+
               <Grid item xs={12} md={6}>
-                <TextField
-                  label="Sender ID"
-                  fullWidth
-                  margin="normal"
-                  value={credentials.senderId || ""}
-                  onChange={(e) => handleChange("senderId", e.target.value)}
-                />
+                <FormControl fullWidth margin="normal">
+                  <InputLabel id="sender-type-label">Sender Type</InputLabel>
+                  <Select
+                    labelId="sender-type-label"
+                    value={credentials.senderType || "phoneNumber"}
+                    label="Sender Type"
+                    onChange={(e) =>
+                      handleChange("senderType", e.target.value as "messagingService" | "phoneNumber")
+                    }
+                  >
+                    <MenuItem value="messagingService">Messaging Service SID</MenuItem>
+                    <MenuItem value="phoneNumber">Phone Number</MenuItem>
+                  </Select>
+                </FormControl>
+                <Typography variant="caption" color="textSecondary">
+                  Choose Messaging Service SID or Phone Number as sender type.
+                </Typography>
               </Grid>
+
+              {credentials.senderType === "messagingService" ? (
+                <Grid item xs={12} md={6}>
+                  <TextField
+                    label="Messaging Service SID"
+                    fullWidth
+                    margin="normal"
+                    value={credentials.messagingServiceSid || ""}
+                    onChange={(e) => handleChange("messagingServiceSid", e.target.value)}
+                  />
+                  <Typography variant="caption" color="textSecondary">
+                    Enter Messaging Service SID from Twilio console.
+                  </Typography>
+                </Grid>
+              ) : (
+                <Grid item xs={12} md={6}>
+                  <TextField
+                    label="Phone Number (with country code)"
+                    fullWidth
+                    margin="normal"
+                    placeholder="+911234567890"
+                    value={credentials.senderId || ""}
+                    onChange={(e) => handleChange("senderId", e.target.value)}
+                  />
+                  <Typography variant="caption" color="textSecondary">
+                    Example: +911234567890
+                  </Typography>
+                </Grid>
+              )}
             </Grid>
           )}
 
@@ -253,6 +428,9 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.apiKey || ""}
                   onChange={(e) => handleChange("apiKey", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Copy API Key from MSG91 dashboard.
+                </Typography>
               </Grid>
               <Grid item xs={12} md={6}>
                 <TextField
@@ -262,6 +440,9 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.senderId || ""}
                   onChange={(e) => handleChange("senderId", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Enter your approved Sender ID from MSG91.
+                </Typography>
               </Grid>
             </Grid>
           )}
@@ -276,6 +457,9 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.baseUrl || ""}
                   onChange={(e) => handleChange("baseUrl", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Enter endpoint URL of your custom SMS API.
+                </Typography>
               </Grid>
               <Grid item xs={12} md={6}>
                 <TextField
@@ -285,6 +469,9 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.apiKey || ""}
                   onChange={(e) => handleChange("apiKey", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Enter API Key for authentication.
+                </Typography>
               </Grid>
               <Grid item xs={12} md={6}>
                 <TextField
@@ -294,6 +481,9 @@ const SMSPlatformSelector: React.FC = () => {
                   value={credentials.senderId || ""}
                   onChange={(e) => handleChange("senderId", e.target.value)}
                 />
+                <Typography variant="caption" color="textSecondary">
+                  Enter Sender ID used in your system.
+                </Typography>
               </Grid>
             </Grid>
           )}
@@ -326,12 +516,9 @@ const SMSPlatformSelector: React.FC = () => {
             {credentialList.map((item) => (
               <TableRow key={item._id}>
                 <TableCell>{item.platform}</TableCell>
-                <TableCell>{item.credentials.senderId || "-"}</TableCell>
+                <TableCell>{item.credentials.senderId || item.credentials.messagingServiceSid || "-"}</TableCell>
                 <TableCell>
-                  <Switch
-                    checked={item.active}
-                    onChange={() => handleToggleActive(item._id, item.active)}
-                  />
+                  <Switch checked={item.active} onChange={() => handleToggleActive(item._id, item.active)} />
                 </TableCell>
                 <TableCell>
                   <IconButton onClick={(e) => handleMenuOpen(e, item._id)}>

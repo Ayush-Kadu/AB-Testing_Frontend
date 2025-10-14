@@ -324,7 +324,7 @@ const VisitorsTable = () => {
     const [uniqueVisitors, setUniqueVisitors] = useState<boolean>(false);
 
     const { subscription, status, startDate, endDate } = useSubscription();
-    
+
     console.log("subscription", subscription, status, startDate, endDate);
 
     return (
