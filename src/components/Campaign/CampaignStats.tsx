@@ -996,9 +996,9 @@ const CampaignInsights: React.FC = () => {
             <h2 className="text-xl font-bold text-gray-900 mb-4">Recent WhatsApp Activities</h2>
             <div className="text-center py-8">
               <p className="text-gray-500">No WhatsApp activities found yet.</p>
-            </div>
-          </div>
-        )}
+             </div>
+           </div>
+         )}
       </>
     );
   };

@@ -208,9 +208,9 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 ? generateSMSScript(template, user)
                 : template?.subCategory === 'WhatsApp'
                     ? generateSMSScript(template, user) // Use SMS script structure for WhatsApp
-                    : template?.subCategory === 'Email'
-                        ? generateMailScript(template, user)
-                        : '';
+                : template?.subCategory === 'Email'
+                    ? generateMailScript(template, user)
+                    : '';
 
         return {
             getData: () => ({
@@ -425,15 +425,15 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                 ) : (
                                     // Show user's message for SMS
                                     body?.length ? body.map((node, index) => (
-                                        <div key={index} className="bg-blue-500 text-white px-3 py-1.5 rounded-xl self-end max-w-[85%] break-words">
-                                            {node.children.map((child: any, i: number) => {
-                                                let content = <>{child.text}</>;
-                                                if (child.bold) content = <strong key={i}>{content}</strong>;
-                                                if (child.italic) content = <em key={i}>{content}</em>;
-                                                if (child.underline) content = <u key={i}>{content}</u>;
-                                                return <React.Fragment key={i}>{content}</React.Fragment>;
-                                            })}
-                                        </div>
+                                    <div key={index} className="bg-blue-500 text-white px-3 py-1.5 rounded-xl self-end max-w-[85%] break-words">
+                                        {node.children.map((child: any, i: number) => {
+                                            let content = <>{child.text}</>;
+                                            if (child.bold) content = <strong key={i}>{content}</strong>;
+                                            if (child.italic) content = <em key={i}>{content}</em>;
+                                            if (child.underline) content = <u key={i}>{content}</u>;
+                                            return <React.Fragment key={i}>{content}</React.Fragment>;
+                                        })}
+                                    </div>
                                     )) : <p className="text-gray-500 italic text-center">No message to preview.</p>
                                 )}
                             </div>
