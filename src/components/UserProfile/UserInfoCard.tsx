@@ -15,6 +15,7 @@ import Websites from "./Websites";
 import CookieConsent from "./ConsentScript";
 import EmailPlatformSelector from "./UserMailOption";
 import SMSPlatformSelector from "./UserSMSOption";
+import PushNotificationForm from "./PushNotificationTesting";
 
 const UserInfoCard: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
@@ -305,6 +306,19 @@ const UserInfoCard: React.FC = () => {
       </div>
       <CookieConsent />
       <Websites />
+      <>
+
+{user ? (
+  user.websites?.length ? (
+    <PushNotificationForm websites={user.websites} />
+  ) : (
+    <p>No websites found for this account.</p>
+  )
+) : (
+  <p>Loading user data...</p>
+)}
+
+</>
       <EmailPlatformSelector />
       <SMSPlatformSelector />
     </>
