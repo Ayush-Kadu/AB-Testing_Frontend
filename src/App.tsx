@@ -64,6 +64,7 @@ import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 import FormTracking from "./pages/FormTracking/FormTracking";
 import PlanHistory from "./pages/PlanHistory/PlanHistory";
 import WhatsAppSetup from "./pages/WhatsAppSetup";
+import WhatsAppCallback from "./components/WhatsApp/WhatsAppCallback";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
 
@@ -197,6 +198,7 @@ export default function App() {
           <Route index path="/invoice" element={<Auth><InvoiceTable /></Auth>} />
           <Route index path="/form-tracking" element={<Auth><FormTracking /></Auth>} />
           <Route index path="/whatsapp-setup" element={<Auth><WhatsAppSetup /></Auth>} />
+          <Route path="/whatsapp/callback" element={<WhatsAppCallback />} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
