@@ -21,7 +21,7 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isSDKLoaded, setIsSDKLoaded] = useState(false);
 
-  // Load Facebook SDK
+  // Load Facebook SDK exactly as per setup.txt
   useEffect(() => {
     const loadFacebookSDK = () => {
       if (window.FB) {
@@ -29,7 +29,7 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
         return;
       }
 
-      // Initialize Facebook SDK exactly as Meta provides
+      // Initialize Facebook SDK exactly as Meta provides in setup.txt
       window.fbAsyncInit = () => {
         window.FB.init({
           appId: '756959090659170',
@@ -69,6 +69,72 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
     loadFacebookSDK();
   }, [onError]);
 
+  // Set up message listener for Embedded Signup events (as per setup.txt)
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Only accept messages from Facebook domains
+      if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") {
+        return;
+      }
+      
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'WA_EMBEDDED_SIGNUP') {
+          // if user finishes the Embedded Signup flow
+          if (data.event === 'FINISH') {
+            const {phone_number_id, waba_id} = data.data;
+            console.log("Phone number ID ", phone_number_id, " WhatsApp business account ID ", waba_id);
+            
+            // Send the data to backend for processing
+            handleSignupSuccess({ phone_number_id, waba_id });
+          } else if (data.event === 'CANCEL') {
+            const {current_step} = data.data;
+            console.warn("Cancel at ", current_step);
+            toast.error('WhatsApp signup was cancelled');
+            onError?.('Signup was cancelled');
+          } else if (data.event === 'ERROR') {
+            const {error_message} = data.data;
+            console.error("error ", error_message);
+            toast.error(error_message || 'WhatsApp signup failed');
+            onError?.(error_message || 'WhatsApp signup failed');
+          }
+        }
+      } catch {
+        console.log('Non JSON Responses', event.data);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [onError]);
+
+  // Facebook login callback as per setup.txt
+  const fbLoginCallback = (response: any) => {
+    if (response.authResponse) {
+      const code = response.authResponse.code;
+      console.log('Facebook login successful, code received:', code);
+      
+      // Send the code to backend for processing
+      handleSignupSuccess({ code });
+    } else {
+      console.log('Facebook login cancelled or failed');
+      toast.error('WhatsApp signup was cancelled');
+      onError?.('Signup was cancelled');
+    }
+    setIsLoading(false);
+  };
+
+  // Launch WhatsApp signup as per setup.txt
+  const launchWhatsAppSignup = () => {
+    // Launch Facebook login with Embedded Signup configuration
+    window.FB.login(fbLoginCallback, {
+      config_id: '835533898820237', // configuration ID from setup.txt
+      response_type: 'code', // must be set to 'code' for System User access token
+      override_default_response_type: true, // when true, any response types passed in the "response_type" will take precedence over the default types
+      extras: {"version":"v3"}
+    });
+  };
+
   const handleEmbeddedSignup = async () => {
     if (!isSDKLoaded) {
       toast.error('Facebook SDK is not loaded yet. Please wait...');
@@ -76,57 +142,48 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
     }
 
     setIsLoading(true);
-
     try {
-      // Use Meta's hosted embedded signup page directly
-      const metaEmbeddedSignupUrl = 'https://business.facebook.com/messaging/whatsapp/onboard/';
-      const params = new URLSearchParams({
-        app_id: '756959090659170',
-        config_id: '835533898820237',
-        extras: JSON.stringify({
-          sessionInfoVersion: '3',
-          version: 'v3'
-        })
-      });
-
-      const fullSignupUrl = `${metaEmbeddedSignupUrl}?${params.toString()}`;
-
-      // Open Meta's embedded signup in a popup
-      const width = 600;
-      const height = 800;
-      const left = (window.screen.width - width) / 2;
-      const top = (window.screen.height - height) / 2;
-      
-      const popup = window.open(
-        fullSignupUrl,
-        'WhatsApp Signup',
-        `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-      );
-      
-      if (!popup) {
-        toast.error('Please allow popups for this site');
-        setIsLoading(false);
-        return;
-      }
-
-      // Monitor popup for completion
-      const checkPopup = setInterval(() => {
-        if (popup.closed) {
-          clearInterval(checkPopup);
-          setIsLoading(false);
-          
-          // Check if signup was successful by fetching status
-          setTimeout(() => {
-            checkSignupStatus();
-          }, 2000);
-        }
-      }, 1000);
-
+      // Use the Facebook SDK embedded signup flow
+      launchWhatsAppSignup();
     } catch (error: any) {
       console.error('Embedded signup error:', error);
       toast.error(error.message || 'Failed to start WhatsApp signup');
       onError?.(error.message || 'Failed to start WhatsApp signup');
       setIsLoading(false);
+    }
+  };
+
+  const handleSignupSuccess = async (data: any) => {
+    try {
+      console.log('Processing signup success with data:', data);
+      
+      // Send the data to backend for processing
+      const response = await fetch('/api/auth/whatsapp/multi-tenant/callback', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      
+      if (result.success) {
+        toast.success('WhatsApp connected successfully!');
+        onSuccess?.(result);
+      } else {
+        throw new Error(result.message || 'Failed to complete WhatsApp setup');
+      }
+
+    } catch (error: any) {
+      console.error('Signup success handling error:', error);
+      toast.error(error.message || 'Failed to complete WhatsApp setup');
+      onError?.(error.message || 'Failed to complete WhatsApp setup');
     }
   };
 
