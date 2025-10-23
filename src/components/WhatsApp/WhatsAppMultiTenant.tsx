@@ -12,9 +12,14 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
 
   // Fetch WhatsApp status
   const fetchWhatsAppStatus = async () => {
+    const apiUrl = '/api/auth/whatsapp/multi-tenant/status';
+    console.log('🔍 DEBUG: Fetching WhatsApp status from:', apiUrl);
+    
     try {
       setLoading(true);
-      const response = await fetch('/api/auth/whatsapp/multi-tenant/status', {
+      console.log('📡 DEBUG: Making API call to:', apiUrl);
+      
+      const response = await fetch(apiUrl, {
         method: 'GET',
         credentials: 'include',
         headers: {
@@ -22,15 +27,25 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
         },
       });
 
+      console.log('📡 DEBUG: API Response status:', response.status);
+      console.log('📡 DEBUG: API Response headers:', Object.fromEntries(response.headers.entries()));
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('📡 DEBUG: API Response data:', data);
+      
       setWhatsappStatus(data);
       onStatusChange?.(data);
     } catch (error: any) {
-      console.error('Error fetching WhatsApp status:', error);
+      console.error('❌ DEBUG: Error fetching WhatsApp status:', error);
+      console.error('❌ DEBUG: Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
       // Don't show error toast on initial load
       if (whatsappStatus !== null) {
         toast.error('Failed to fetch WhatsApp status');
@@ -57,9 +72,14 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
   };
 
   const handleDisconnect = async () => {
+    const apiUrl = '/api/auth/whatsapp/multi-tenant/disconnect';
+    console.log('🔍 DEBUG: Disconnecting WhatsApp from:', apiUrl);
+    
     try {
       setLoading(true);
-      const response = await fetch('/api/auth/whatsapp/multi-tenant/disconnect', {
+      console.log('📡 DEBUG: Making DELETE API call to:', apiUrl);
+      
+      const response = await fetch(apiUrl, {
         method: 'DELETE',
         credentials: 'include',
         headers: {
@@ -67,11 +87,15 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
         },
       });
 
+      console.log('📡 DEBUG: Disconnect API Response status:', response.status);
+      console.log('📡 DEBUG: Disconnect API Response headers:', Object.fromEntries(response.headers.entries()));
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('📡 DEBUG: Disconnect API Response data:', data);
       
       if (data.success) {
         toast.success('WhatsApp disconnected successfully');
@@ -80,7 +104,12 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
         throw new Error(data.message || 'Failed to disconnect WhatsApp');
       }
     } catch (error: any) {
-      console.error('Error disconnecting WhatsApp:', error);
+      console.error('❌ DEBUG: Error disconnecting WhatsApp:', error);
+      console.error('❌ DEBUG: Disconnect error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
       toast.error(error.message || 'Failed to disconnect WhatsApp');
     } finally {
       setLoading(false);

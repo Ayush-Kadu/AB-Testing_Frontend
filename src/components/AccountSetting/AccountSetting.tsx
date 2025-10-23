@@ -8,6 +8,7 @@ import { RootState } from "../../store/store";
 import TemplateCreator from "../WhatsApp/TemplateCreator";
 import TemplateManager from "../WhatsApp/TemplateManager";
 import PhoneNumberManager from "../WhatsApp/PhoneNumberManager";
+import WhatsAppMultiTenant from "../WhatsApp/WhatsAppMultiTenant";
 
 interface ChangePasswordForm {
     oldPassword: string;
@@ -2044,211 +2045,14 @@ const AccountSettingUI: React.FC = () => {
 
                     {/* Multi-Tenant WhatsApp Configuration - col-span-12 */}
                     <div className="col-span-12">
-                        <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark flex justify-between items-center">
-                                <div>
-                                    <h3 className="font-medium text-lg text-black dark:text-white">Multi-Tenant WhatsApp (SaaS)</h3>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Connect your WhatsApp Business number in just one click</p>
-                                </div>
-                                {isMultiTenantConfigured && (
-                                    <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-                                        <svg className="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                        </svg>
-                                        Connected
-                                    </span>
-                                )}
-                            </div>
-                            <div className="p-7">
-                                {!isMultiTenantConfigured ? (
-                                    /* Setup Required State */
-                                    <>
-                                        {/* Info Banner */}
-                                        <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                            <div className="flex items-start">
-                                                <svg className="h-6 w-6 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                </svg>
-                                                <div className="flex-1">
-                                                    <h4 className="text-sm font-medium text-green-800 dark:text-green-200">Super Easy Setup</h4>
-                                                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                        No technical knowledge required! Just click "Connect WhatsApp" and follow the simple steps.
-                                                        <button onClick={() => setShowMultiTenantGuide(!showMultiTenantGuide)} className="underline ml-1 font-medium hover:text-green-900">
-                                                            {showMultiTenantGuide ? "Hide" : "View"} how it works
-                                                        </button>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* How it works guide */}
-                                        {showMultiTenantGuide && (
-                                            <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                                                <h4 className="font-medium text-black dark:text-white mb-3">How Multi-Tenant WhatsApp Works:</h4>
-                                                <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                                    <li>Click "Connect WhatsApp" button below</li>
-                                                    <li>A popup will open with Meta's secure signup process</li>
-                                                    <li>Log in with your Facebook account (personal account is fine)</li>
-                                                    <li>Enter your business phone number</li>
-                                                    <li>Verify your phone number with SMS/Voice code</li>
-                                                    <li>Your phone number is automatically added to our WhatsApp Business Account</li>
-                                                    <li>Start sending messages immediately! 🚀</li>
-                                                </ol>
-                                                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                                                    <p className="text-xs text-blue-800 dark:text-blue-300">
-                                                        <strong>Benefits:</strong> No Meta Developer account needed, no technical setup, 
-                                                        instant configuration, and our team manages all the technical details for you!
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Connect Button */}
-                                        <div className="text-center">
-                                            <button
-                                                onClick={handleEmbeddedSignup}
-                                                disabled={embeddedSignupLoading}
-                                                className="inline-flex items-center justify-center px-8 py-4 bg-[#1877F2] text-white font-medium rounded-lg hover:bg-[#166FE5] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl"
-                                                style={{
-                                                    fontFamily: 'Helvetica, Arial, sans-serif',
-                                                    fontSize: '14px',
-                                                    fontWeight: 'bold',
-                                                    textAlign: 'center',
-                                                    textDecoration: 'none',
-                                                    display: 'inline-block',
-                                                    cursor: 'pointer',
-                                                    border: 'none',
-                                                    borderRadius: '6px',
-                                                    padding: '12px 24px',
-                                                    minWidth: '200px'
-                                                }}
-                                            >
-                                                {embeddedSignupLoading ? (
-                                                    <>
-                                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
-                                                        <span>Opening WhatsApp Setup...</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        {/* Official Facebook Logo - Properly Centered */}
-                                                        <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" style={{ alignSelf: 'center' }}>
-                                                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                                                        </svg>
-                                                        <span className="flex items-center">Continue with Facebook</span>
-                                                    </>
-                                                )}
-                                            </button>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-                                                By connecting, you agree to Meta's WhatsApp Business Terms
-                                            </p>
-                                        </div>
-                                    </>
-                                ) : (
-                                    /* Connected State */
-                                    <>
-                                        {/* Success Status */}
-                                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                            <div className="flex items-start">
-                                                <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                </svg>
-                                                <div className="flex-1">
-                                                    <h4 className="text-sm font-medium text-green-800 dark:text-green-200">WhatsApp Successfully Connected</h4>
-                                                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                        Your WhatsApp Business number is connected and ready to send messages.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* WhatsApp Details */}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center mb-3">
-                                                    <svg className="h-5 w-5 text-green-600 dark:text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                                    </svg>
-                                                    <h5 className="font-medium text-gray-900 dark:text-white">Phone Number</h5>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Display Number:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.displayNumber || "Not available"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Verified Name:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.verifiedName || "Not available"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
-                                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                            {multiTenantWhatsApp?.status || "CONNECTED"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center mb-3">
-                                                    <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                    <h5 className="font-medium text-gray-900 dark:text-white">Connection Info</h5>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Phone Number ID:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
-                                                            {multiTenantWhatsApp?.phoneNumberId || "Not available"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Quality Rating:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.qualityRating || "Not rated"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Connected:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.setupDate ? new Date(multiTenantWhatsApp.setupDate).toLocaleDateString() : "Unknown"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Action Buttons */}
-                                        <div className="flex gap-3">
-                                            <button
-                                                onClick={fetchMultiTenantWhatsApp}
-                                                disabled={multiTenantLoading}
-                                                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                                </svg>
-                                                {multiTenantLoading ? "Refreshing..." : "Refresh Status"}
-                                            </button>
-                                            <button
-                                                onClick={handleMultiTenantDisconnect}
-                                                disabled={multiTenantLoading}
-                                                className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                                </svg>
-                                                {multiTenantLoading ? "Disconnecting..." : "Disconnect"}
-                                            </button>
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
+                        <WhatsAppMultiTenant 
+                            onStatusChange={(status) => {
+                                console.log('WhatsApp status:', status);
+                                // Update local state if needed
+                                setIsMultiTenantConfigured(status?.isConfigured || false);
+                                setMultiTenantWhatsApp(status?.whatsapp || null);
+                            }}
+                        />
                     </div>
 
                     {/* Third-Party WhatsApp Integrations - col-span-12 */}
