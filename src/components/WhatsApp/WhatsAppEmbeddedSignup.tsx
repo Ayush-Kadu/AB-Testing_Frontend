@@ -90,8 +90,11 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
             
             // Send the data to backend for processing - this is the primary flow
             if (!isProcessing) {
+              console.log('✅ EMBEDDED SIGNUP: Setting processing flag to true');
               setIsProcessing(true);
               handleSignupSuccess({ phone_number_id, waba_id });
+            } else {
+              console.log('⏭️ EMBEDDED SIGNUP: Skipping - already processing');
             }
           } else if (data.event === 'CANCEL') {
             const {current_step} = data.data;
@@ -126,10 +129,12 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
       // Only process if we haven't already processed the embedded signup
       if (!isProcessing) {
         console.log('🔄 DEBUG: Processing Facebook SDK flow as fallback');
+        console.log('🔄 DEBUG: Setting processing flag to true for SDK flow');
         setIsProcessing(true);
         handleSignupSuccess({ code });
       } else {
         console.log('⏭️ DEBUG: Skipping Facebook SDK flow - already processing embedded signup');
+        console.log('⏭️ DEBUG: Current processing state:', isProcessing);
       }
     } else {
       console.log('❌ DEBUG: Facebook login cancelled or failed');
@@ -200,13 +205,35 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
     console.log('🔍 DEBUG: Current processing state:', isProcessing);
     console.log('🔍 DEBUG: Current loading state:', isLoading);
     
+    // Double-check processing state to prevent duplicate calls
+    if (isProcessing) {
+      console.log('⚠️ DEBUG: Already processing - skipping duplicate call');
+      return;
+    }
+    
+    console.log('✅ DEBUG: Setting processing flag to true');
+    setIsProcessing(true);
+    
     try {
       console.log('📡 DEBUG: Making POST API call to: /auth/whatsapp/multi-tenant/callback');
       console.log('📡 DEBUG: Request body:', JSON.stringify(data, null, 2));
       console.log('📡 DEBUG: Request timestamp:', new Date().toISOString());
       
-      // Send the data to backend for processing using apiCall
-      const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data);
+      // First, let's test if the backend is reachable
+      console.log('🔍 DEBUG: Testing backend connectivity...');
+      try {
+        const healthCheck = await apiCall.get('/auth/whatsapp/test');
+        console.log('✅ DEBUG: Backend health check successful:', healthCheck);
+      } catch (healthError) {
+        console.error('❌ DEBUG: Backend health check failed:', healthError);
+        throw new Error('Backend server is not reachable');
+      }
+      
+      // Send the data to backend for processing using apiCall with timeout
+      console.log('📡 DEBUG: Making callback API call with 30 second timeout...');
+      const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data, {
+        timeout: 30000 // 30 second timeout
+      });
       
       console.log('📡 DEBUG: ===== API RESPONSE RECEIVED =====');
       console.log('📡 DEBUG: Response status: SUCCESS');
