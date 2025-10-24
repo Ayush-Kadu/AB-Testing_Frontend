@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import apiCall from '../../utils/apiInterceptor';
 
 // Facebook SDK types
 declare global {
@@ -164,32 +165,16 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   };
 
   const handleSignupSuccess = async (data: any) => {
-    const apiUrl = '/api/auth/whatsapp/multi-tenant/callback';
     console.log('🔍 DEBUG: Processing signup success with data:', data);
-    console.log('🔍 DEBUG: Sending data to backend:', apiUrl);
+    console.log('🔍 DEBUG: Sending data to backend via apiCall');
     
     try {
-      console.log('📡 DEBUG: Making POST API call to:', apiUrl);
+      console.log('📡 DEBUG: Making POST API call to: /auth/whatsapp/multi-tenant/callback');
       console.log('📡 DEBUG: Request body:', JSON.stringify(data, null, 2));
       
-      // Send the data to backend for processing
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-
-      console.log('📡 DEBUG: Callback API Response status:', response.status);
-      console.log('📡 DEBUG: Callback API Response headers:', Object.fromEntries(response.headers.entries()));
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
+      // Send the data to backend for processing using apiCall
+      const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data);
+      
       console.log('📡 DEBUG: Callback API Response data:', result);
       
       if (result.success) {
@@ -205,7 +190,8 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
       console.error('❌ DEBUG: Error details:', {
         message: error.message,
         stack: error.stack,
-        name: error.name
+        name: error.name,
+        response: error.response?.data
       });
       toast.error(error.message || 'Failed to complete WhatsApp setup');
       onError?.(error.message || 'Failed to complete WhatsApp setup');
