@@ -135,6 +135,17 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
       if (response.success) {
         toast.success('System User Token is valid and working!');
         console.log('✅ DEBUG: Token info:', response.tokenInfo);
+        
+        // Check business account access
+        if (response.tokenInfo.businessAccountTest) {
+          if (response.tokenInfo.businessAccountTest.success) {
+            console.log('✅ DEBUG: Business Account access successful:', response.tokenInfo.businessAccountTest.data);
+            toast.success('Business Account access confirmed!');
+          } else {
+            console.error('❌ DEBUG: Business Account access failed:', response.tokenInfo.businessAccountTest.error);
+            toast.error('Business Account access failed - check permissions');
+          }
+        }
       } else {
         toast.error(`System User Token issue: ${response.message}`);
         console.error('❌ DEBUG: Token error:', response.error);
@@ -143,6 +154,35 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
     } catch (error: any) {
       console.error('❌ DEBUG: Error checking system token:', error);
       toast.error('Failed to check system token');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleViewLogs = async () => {
+    setLoading(true);
+    try {
+      console.log('📋 DEBUG: Fetching Multi-Tenant WhatsApp logs...');
+      const response = await apiCall.get('/auth/whatsapp/multi-tenant/logs?lines=50&level=all');
+      console.log('📋 DEBUG: Logs response:', response);
+      
+      if (response.success) {
+        console.log('📋 DEBUG: Recent logs:', response.logs);
+        toast.success(`Retrieved ${response.totalLines} log entries - check console for details`);
+        
+        // Display logs in console
+        console.log('📋 ===== MULTI-TENANT WHATSAPP LOGS =====');
+        response.logs.forEach((log, index) => {
+          console.log(`${index + 1}. ${log}`);
+        });
+        console.log('📋 ===== END OF LOGS =====');
+      } else {
+        toast.error('Failed to retrieve logs');
+      }
+      
+    } catch (error: any) {
+      console.error('❌ DEBUG: Error fetching logs:', error);
+      toast.error('Failed to fetch logs');
     } finally {
       setLoading(false);
     }
@@ -452,6 +492,13 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
           className="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           {loading ? 'Checking...' : 'Check System Token'}
+        </button>
+        <button
+          onClick={handleViewLogs}
+          disabled={loading}
+          className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          {loading ? 'Loading...' : 'View Logs'}
         </button>
       </div>
 
