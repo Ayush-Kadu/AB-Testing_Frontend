@@ -61,6 +61,52 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
     }
   };
 
+  const handleRefreshPhoneDetails = async () => {
+    if (!whatsappData?.phoneNumberId) {
+      toast.error('Phone number ID not available');
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      console.log('🔄 DEBUG: Refreshing phone details for:', whatsappData.phoneNumberId);
+      const response = await apiCall.post(`/auth/whatsapp/multi-tenant/refresh-phone/${whatsappData.phoneNumberId}`);
+      console.log('✅ DEBUG: Phone details refresh response:', response);
+      
+      toast.success('Phone details refreshed successfully');
+      await onRefresh?.(); // Refresh the main status
+    } catch (error: any) {
+      console.error('❌ DEBUG: Error refreshing phone details:', error);
+      toast.error('Failed to refresh phone details');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTestPhoneDetails = async () => {
+    if (!whatsappData?.phoneNumberId) {
+      toast.error('Phone number ID not available');
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      console.log('🧪 DEBUG: Testing phone details API for:', whatsappData.phoneNumberId);
+      const response = await apiCall.get(`/auth/whatsapp/multi-tenant/test-phone/${whatsappData.phoneNumberId}`);
+      console.log('🧪 DEBUG: Test results:', response);
+      
+      // Show detailed results in console and toast
+      toast.success('Phone API test completed - check console for details');
+      console.log('📊 DEBUG: Full test results:', response.results);
+      
+    } catch (error: any) {
+      console.error('❌ DEBUG: Error testing phone details:', error);
+      toast.error('Failed to test phone details API');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleDisconnect = async () => {
     if (window.confirm('Are you sure you want to disconnect WhatsApp? This will remove all configuration.')) {
       try {
@@ -344,6 +390,20 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
           className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           Add Phone Number
+        </button>
+        <button
+          onClick={handleRefreshPhoneDetails}
+          disabled={loading}
+          className="bg-yellow-600 hover:bg-yellow-700 disabled:bg-yellow-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          {loading ? 'Refreshing...' : 'Refresh Phone Details'}
+        </button>
+        <button
+          onClick={handleTestPhoneDetails}
+          disabled={loading}
+          className="bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          {loading ? 'Testing...' : 'Test Phone API'}
         </button>
       </div>
 
