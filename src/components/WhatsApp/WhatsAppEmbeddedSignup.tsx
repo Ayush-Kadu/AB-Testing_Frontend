@@ -126,16 +126,9 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
       console.log('✅ DEBUG: Facebook login successful, code received:', code);
       console.log('🔍 DEBUG: Full authResponse:', response.authResponse);
       
-      // Only process if we haven't already processed the embedded signup
-      if (!isProcessing) {
-        console.log('🔄 DEBUG: Processing Facebook SDK flow as fallback');
-        console.log('🔄 DEBUG: Setting processing flag to true for SDK flow');
-        setIsProcessing(true);
-        handleSignupSuccess({ code });
-      } else {
-        console.log('⏭️ DEBUG: Skipping Facebook SDK flow - already processing embedded signup');
-        console.log('⏭️ DEBUG: Current processing state:', isProcessing);
-      }
+      // DISABLE Facebook SDK flow - we only want embedded signup
+      console.log('⏭️ DEBUG: SKIPPING Facebook SDK flow - using embedded signup only');
+      console.log('⏭️ DEBUG: Embedded signup is the primary flow');
     } else {
       console.log('❌ DEBUG: Facebook login cancelled or failed');
       console.log('❌ DEBUG: Response details:', response);
@@ -198,83 +191,41 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   };
 
   const handleSignupSuccess = async (data: any) => {
-    console.log('🎯 DEBUG: ===== SIGNUP SUCCESS HANDLER START =====');
-    console.log('🔍 DEBUG: Processing signup success with data:', data);
-    console.log('🔍 DEBUG: Data type:', typeof data);
-    console.log('🔍 DEBUG: Data keys:', Object.keys(data));
-    console.log('🔍 DEBUG: Current processing state:', isProcessing);
-    console.log('🔍 DEBUG: Current loading state:', isLoading);
+    console.log('🎯 DEBUG: ===== EMBEDDED SIGNUP SUCCESS =====');
+    console.log('🔍 DEBUG: Data received:', data);
     
-    // Double-check processing state to prevent duplicate calls
+    // Simple processing flag check
     if (isProcessing) {
-      console.log('⚠️ DEBUG: Already processing - skipping duplicate call');
+      console.log('⚠️ DEBUG: Already processing - skipping');
       return;
     }
     
-    console.log('✅ DEBUG: Setting processing flag to true');
     setIsProcessing(true);
+    console.log('✅ DEBUG: Processing embedded signup data...');
     
     try {
-      console.log('📡 DEBUG: Making POST API call to: /auth/whatsapp/multi-tenant/callback');
-      console.log('📡 DEBUG: Request body:', JSON.stringify(data, null, 2));
-      console.log('📡 DEBUG: Request timestamp:', new Date().toISOString());
+      // Simple API call without health check
+      console.log('📡 DEBUG: Sending to backend...');
+      const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data);
       
-      // First, let's test if the backend is reachable
-      console.log('🔍 DEBUG: Testing backend connectivity...');
-      try {
-        const healthCheck = await apiCall.get('/auth/whatsapp/test');
-        console.log('✅ DEBUG: Backend health check successful:', healthCheck);
-      } catch (healthError) {
-        console.error('❌ DEBUG: Backend health check failed:', healthError);
-        throw new Error('Backend server is not reachable');
-      }
-      
-      // Send the data to backend for processing using apiCall with timeout
-      console.log('📡 DEBUG: Making callback API call with 30 second timeout...');
-      const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data, {
-        timeout: 30000 // 30 second timeout
-      });
-      
-      console.log('📡 DEBUG: ===== API RESPONSE RECEIVED =====');
-      console.log('📡 DEBUG: Response status: SUCCESS');
-      console.log('📡 DEBUG: Response data:', result);
-      console.log('📡 DEBUG: Response timestamp:', new Date().toISOString());
+      console.log('✅ DEBUG: Backend response:', result);
       
       if (result.success) {
-        console.log('✅ DEBUG: ===== WHATSAPP CONNECTION SUCCESSFUL =====');
-        console.log('✅ DEBUG: Success message:', result.message);
-        console.log('✅ DEBUG: WhatsApp data:', result.whatsapp);
+        console.log('🎉 DEBUG: WhatsApp connected successfully!');
         toast.success('WhatsApp connected successfully!');
         onSuccess?.(result);
       } else {
-        console.error('❌ DEBUG: Backend returned success: false');
-        console.error('❌ DEBUG: Error message:', result.message);
-        throw new Error(result.message || 'Failed to complete WhatsApp setup');
+        throw new Error(result.message || 'WhatsApp setup failed');
       }
 
     } catch (error: any) {
-      console.error('❌ DEBUG: ===== SIGNUP SUCCESS HANDLER ERROR =====');
-      console.error('❌ DEBUG: Error type:', error.constructor.name);
-      console.error('❌ DEBUG: Error message:', error.message);
-      console.error('❌ DEBUG: Error stack:', error.stack);
-      console.error('❌ DEBUG: Error name:', error.name);
-      console.error('❌ DEBUG: Error response:', error.response?.data);
-      console.error('❌ DEBUG: Error status:', error.response?.status);
-      console.error('❌ DEBUG: Error headers:', error.response?.headers);
-      console.error('❌ DEBUG: Full error object:', error);
-      
-      toast.error(error.message || 'Failed to complete WhatsApp setup');
-      onError?.(error.message || 'Failed to complete WhatsApp setup');
+      console.error('❌ DEBUG: Error:', error.message);
+      toast.error(error.message || 'WhatsApp setup failed');
+      onError?.(error.message || 'WhatsApp setup failed');
     } finally {
-      console.log('🔄 DEBUG: ===== CLEANUP PHASE =====');
-      console.log('🔄 DEBUG: Resetting processing flag from:', isProcessing, 'to false');
-      console.log('🔄 DEBUG: Resetting loading flag from:', isLoading, 'to false');
-      
-      // Reset processing flag
       setIsProcessing(false);
       setIsLoading(false);
-      
-      console.log('✅ DEBUG: ===== SIGNUP SUCCESS HANDLER COMPLETE =====');
+      console.log('✅ DEBUG: Cleanup complete');
     }
   };
 
