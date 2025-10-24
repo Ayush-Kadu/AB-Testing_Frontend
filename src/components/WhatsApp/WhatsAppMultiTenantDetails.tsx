@@ -99,9 +99,50 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
       toast.success('Phone API test completed - check console for details');
       console.log('📊 DEBUG: Full test results:', response.results);
       
+      // Log each test result with error details
+      Object.keys(response.results).forEach((testKey, index) => {
+        const test = response.results[testKey];
+        console.log(`🧪 DEBUG: Test ${index + 1} (${test.fields}):`, {
+          success: test.success,
+          error: test.error
+        });
+        
+        if (!test.success && test.error) {
+          console.error(`❌ DEBUG: Test ${index + 1} Error Details:`, {
+            message: test.error.error?.message,
+            type: test.error.error?.type,
+            code: test.error.error?.code,
+            error_subcode: test.error.error?.error_subcode
+          });
+        }
+      });
+      
     } catch (error: any) {
       console.error('❌ DEBUG: Error testing phone details:', error);
       toast.error('Failed to test phone details API');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCheckSystemToken = async () => {
+    setLoading(true);
+    try {
+      console.log('🔍 DEBUG: Checking System User Token...');
+      const response = await apiCall.get('/auth/whatsapp/multi-tenant/check-token');
+      console.log('🔍 DEBUG: System Token check result:', response);
+      
+      if (response.success) {
+        toast.success('System User Token is valid and working!');
+        console.log('✅ DEBUG: Token info:', response.tokenInfo);
+      } else {
+        toast.error(`System User Token issue: ${response.message}`);
+        console.error('❌ DEBUG: Token error:', response.error);
+      }
+      
+    } catch (error: any) {
+      console.error('❌ DEBUG: Error checking system token:', error);
+      toast.error('Failed to check system token');
     } finally {
       setLoading(false);
     }
@@ -404,6 +445,13 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
           className="bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           {loading ? 'Testing...' : 'Test Phone API'}
+        </button>
+        <button
+          onClick={handleCheckSystemToken}
+          disabled={loading}
+          className="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          {loading ? 'Checking...' : 'Check System Token'}
         </button>
       </div>
 
