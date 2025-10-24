@@ -638,16 +638,8 @@ const AccountSettingUI: React.FC = () => {
         }
     }, [isWhatsAppConfigured]);
 
-    // Fetch multi-tenant WhatsApp status on mount
-    useEffect(() => {
-        fetchMultiTenantWhatsApp();
-    }, []);
-
-    // Fetch WATI and Twilio configurations on mount
-    useEffect(() => {
-        fetchWatiConfig();
-        fetchTwilioConfig();
-    }, []);
+    // Note: Multi-tenant WhatsApp is now handled by WhatsAppMultiTenant component
+    // WATI and Twilio configurations are handled by their respective components
 
     // Toggle template expansion
     const toggleTemplateExpansion = (templateId: string) => {

@@ -21,6 +21,7 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSDKLoaded, setIsSDKLoaded] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false); // Prevent duplicate API calls
 
   // Load Facebook SDK exactly as per setup.txt
   useEffect(() => {
@@ -85,18 +86,21 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
           // if user finishes the Embedded Signup flow
           if (data.event === 'FINISH') {
             const {phone_number_id, waba_id} = data.data;
-            console.log("Phone number ID ", phone_number_id, " WhatsApp business account ID ", waba_id);
+            console.log("✅ EMBEDDED SIGNUP: Phone number ID ", phone_number_id, " WhatsApp business account ID ", waba_id);
             
-            // Send the data to backend for processing
-            handleSignupSuccess({ phone_number_id, waba_id });
+            // Send the data to backend for processing - this is the primary flow
+            if (!isProcessing) {
+              setIsProcessing(true);
+              handleSignupSuccess({ phone_number_id, waba_id });
+            }
           } else if (data.event === 'CANCEL') {
             const {current_step} = data.data;
-            console.warn("Cancel at ", current_step);
+            console.warn("❌ EMBEDDED SIGNUP: Cancel at ", current_step);
             toast.error('WhatsApp signup was cancelled');
             onError?.('Signup was cancelled');
           } else if (data.event === 'ERROR') {
             const {error_message} = data.data;
-            console.error("error ", error_message);
+            console.error("❌ EMBEDDED SIGNUP: error ", error_message);
             toast.error(error_message || 'WhatsApp signup failed');
             onError?.(error_message || 'WhatsApp signup failed');
           }
@@ -119,8 +123,14 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
       console.log('✅ DEBUG: Facebook login successful, code received:', code);
       console.log('🔍 DEBUG: Full authResponse:', response.authResponse);
       
-      // Send the code to backend for processing
-      handleSignupSuccess({ code });
+      // Only process if we haven't already processed the embedded signup
+      if (!isProcessing) {
+        console.log('🔄 DEBUG: Processing Facebook SDK flow as fallback');
+        setIsProcessing(true);
+        handleSignupSuccess({ code });
+      } else {
+        console.log('⏭️ DEBUG: Skipping Facebook SDK flow - already processing embedded signup');
+      }
     } else {
       console.log('❌ DEBUG: Facebook login cancelled or failed');
       console.log('❌ DEBUG: Response details:', response);
@@ -147,17 +157,35 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   };
 
   const handleEmbeddedSignup = async () => {
+    console.log('🚀 DEBUG: Starting embedded signup process');
+    console.log('🔍 DEBUG: SDK loaded:', isSDKLoaded);
+    console.log('🔍 DEBUG: Currently processing:', isProcessing);
+    
     if (!isSDKLoaded) {
+      console.error('❌ DEBUG: Facebook SDK not loaded yet');
       toast.error('Facebook SDK is not loaded yet. Please wait...');
       return;
     }
 
+    if (isProcessing) {
+      console.warn('⚠️ DEBUG: Already processing a signup request');
+      return;
+    }
+
     setIsLoading(true);
+    console.log('🔄 DEBUG: Loading state set to true');
+    
     try {
       // Use the Facebook SDK embedded signup flow
+      console.log('📡 DEBUG: Launching WhatsApp signup with Facebook SDK');
       launchWhatsAppSignup();
     } catch (error: any) {
-      console.error('Embedded signup error:', error);
+      console.error('❌ DEBUG: Embedded signup error:', error);
+      console.error('❌ DEBUG: Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
       toast.error(error.message || 'Failed to start WhatsApp signup');
       onError?.(error.message || 'Failed to start WhatsApp signup');
       setIsLoading(false);
@@ -165,60 +193,64 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   };
 
   const handleSignupSuccess = async (data: any) => {
+    console.log('🎯 DEBUG: ===== SIGNUP SUCCESS HANDLER START =====');
     console.log('🔍 DEBUG: Processing signup success with data:', data);
-    console.log('🔍 DEBUG: Sending data to backend via apiCall');
+    console.log('🔍 DEBUG: Data type:', typeof data);
+    console.log('🔍 DEBUG: Data keys:', Object.keys(data));
+    console.log('🔍 DEBUG: Current processing state:', isProcessing);
+    console.log('🔍 DEBUG: Current loading state:', isLoading);
     
     try {
       console.log('📡 DEBUG: Making POST API call to: /auth/whatsapp/multi-tenant/callback');
       console.log('📡 DEBUG: Request body:', JSON.stringify(data, null, 2));
+      console.log('📡 DEBUG: Request timestamp:', new Date().toISOString());
       
       // Send the data to backend for processing using apiCall
       const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data);
       
-      console.log('📡 DEBUG: Callback API Response data:', result);
+      console.log('📡 DEBUG: ===== API RESPONSE RECEIVED =====');
+      console.log('📡 DEBUG: Response status: SUCCESS');
+      console.log('📡 DEBUG: Response data:', result);
+      console.log('📡 DEBUG: Response timestamp:', new Date().toISOString());
       
       if (result.success) {
-        console.log('✅ DEBUG: WhatsApp connected successfully!');
+        console.log('✅ DEBUG: ===== WHATSAPP CONNECTION SUCCESSFUL =====');
+        console.log('✅ DEBUG: Success message:', result.message);
+        console.log('✅ DEBUG: WhatsApp data:', result.whatsapp);
         toast.success('WhatsApp connected successfully!');
         onSuccess?.(result);
       } else {
+        console.error('❌ DEBUG: Backend returned success: false');
+        console.error('❌ DEBUG: Error message:', result.message);
         throw new Error(result.message || 'Failed to complete WhatsApp setup');
       }
 
     } catch (error: any) {
-      console.error('❌ DEBUG: Signup success handling error:', error);
-      console.error('❌ DEBUG: Error details:', {
-        message: error.message,
-        stack: error.stack,
-        name: error.name,
-        response: error.response?.data
-      });
+      console.error('❌ DEBUG: ===== SIGNUP SUCCESS HANDLER ERROR =====');
+      console.error('❌ DEBUG: Error type:', error.constructor.name);
+      console.error('❌ DEBUG: Error message:', error.message);
+      console.error('❌ DEBUG: Error stack:', error.stack);
+      console.error('❌ DEBUG: Error name:', error.name);
+      console.error('❌ DEBUG: Error response:', error.response?.data);
+      console.error('❌ DEBUG: Error status:', error.response?.status);
+      console.error('❌ DEBUG: Error headers:', error.response?.headers);
+      console.error('❌ DEBUG: Full error object:', error);
+      
       toast.error(error.message || 'Failed to complete WhatsApp setup');
       onError?.(error.message || 'Failed to complete WhatsApp setup');
+    } finally {
+      console.log('🔄 DEBUG: ===== CLEANUP PHASE =====');
+      console.log('🔄 DEBUG: Resetting processing flag from:', isProcessing, 'to false');
+      console.log('🔄 DEBUG: Resetting loading flag from:', isLoading, 'to false');
+      
+      // Reset processing flag
+      setIsProcessing(false);
+      setIsLoading(false);
+      
+      console.log('✅ DEBUG: ===== SIGNUP SUCCESS HANDLER COMPLETE =====');
     }
   };
 
-  const checkSignupStatus = async () => {
-    try {
-      const response = await fetch('/api/auth/whatsapp/multi-tenant/status', {
-        method: 'GET',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.isConfigured) {
-          toast.success('WhatsApp connected successfully!');
-          onSuccess?.(data);
-        }
-      }
-    } catch (error) {
-      console.error('Error checking signup status:', error);
-    }
-  };
 
 
   return (
