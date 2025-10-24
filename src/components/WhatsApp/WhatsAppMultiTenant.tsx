@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import WhatsAppEmbeddedSignup from './WhatsAppEmbeddedSignup';
 import WhatsAppTemplateManager from './WhatsAppTemplateManager';
+import WhatsAppMultiTenantDetails from './WhatsAppMultiTenantDetails';
 import apiCall from '../../utils/apiInterceptor';
 
 interface WhatsAppMultiTenantProps {
@@ -129,51 +130,11 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       <h3 className="text-lg font-semibold mb-4">Multi-Tenant WhatsApp (SaaS)</h3>
       
       {whatsappStatus?.isConfigured ? (
-        <div className="connected-state">
-          <div className="flex items-center mb-4">
-            <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-            <span className="text-green-600 font-medium">WhatsApp Connected</span>
-          </div>
-          
-          <div className="bg-gray-50 p-4 rounded-lg mb-4">
-            <h4 className="font-medium mb-2">Connection Details:</h4>
-            <div className="space-y-1 text-sm">
-              <p><strong>Phone Number ID:</strong> {whatsappStatus.whatsapp?.phoneNumberId}</p>
-              <p><strong>WABA ID:</strong> {whatsappStatus.whatsapp?.wabaId}</p>
-              <p><strong>Status:</strong> {whatsappStatus.whatsapp?.status}</p>
-              <p><strong>Connected Date:</strong> {whatsappStatus.whatsapp?.setupDate ? new Date(whatsappStatus.whatsapp.setupDate).toLocaleDateString() : 'N/A'}</p>
-              {whatsappStatus.whatsapp?.displayNumber && (
-                <p><strong>Display Number:</strong> {whatsappStatus.whatsapp.displayNumber}</p>
-              )}
-              {whatsappStatus.whatsapp?.verifiedName && (
-                <p><strong>Verified Name:</strong> {whatsappStatus.whatsapp.verifiedName}</p>
-              )}
-              {whatsappStatus.whatsapp?.qualityRating && (
-                <p><strong>Quality Rating:</strong> {whatsappStatus.whatsapp.qualityRating}</p>
-              )}
-            </div>
-          </div>
-          
-          <div className="flex space-x-4">
-            <button
-              onClick={handleDisconnect}
-              disabled={loading}
-              className="bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-200"
-            >
-              {loading ? 'Disconnecting...' : 'Disconnect WhatsApp'}
-            </button>
-          </div>
-          
-          {/* Template Manager */}
-          <div className="mt-6">
-            <WhatsAppTemplateManager
-              phoneNumberId={whatsappStatus.whatsapp?.phoneNumberId}
-              onTemplatesUpdate={(templates) => {
-                console.log('📋 DEBUG: Templates updated:', templates);
-              }}
-            />
-          </div>
-        </div>
+        <WhatsAppMultiTenantDetails
+          whatsappData={whatsappStatus.whatsapp}
+          onRefresh={fetchWhatsAppStatus}
+          onDisconnect={handleDisconnect}
+        />
       ) : (
         <div className="not-connected-state">
           <div className="flex items-center mb-4">
