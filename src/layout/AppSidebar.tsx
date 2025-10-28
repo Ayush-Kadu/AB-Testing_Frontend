@@ -12,7 +12,6 @@ import { GoRepoTemplate } from "react-icons/go";
 import { SiConvertio } from "react-icons/si";
 import { IoMdContact } from "react-icons/io";
 import { ImProfile } from "react-icons/im";
-import { IoFilterSharp } from "react-icons/io5";
 import { FaFileInvoice } from "react-icons/fa6";
 import { BiDollar } from "react-icons/bi";
 import { IoChevronDown, IoChevronForward } from "react-icons/io5";
