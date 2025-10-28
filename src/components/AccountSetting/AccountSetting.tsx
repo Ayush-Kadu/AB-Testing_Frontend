@@ -8,2764 +8,3812 @@ import { RootState } from "../../store/store";
 import TemplateCreator from "../WhatsApp/TemplateCreator";
 import TemplateManager from "../WhatsApp/TemplateManager";
 import PhoneNumberManager from "../WhatsApp/PhoneNumberManager";
+import PushNotificationForm from "../UserProfile/PushNotificationTesting";
 
 interface ChangePasswordForm {
-    oldPassword: string;
-    newPassword: string;
-    confirmPassword: string;
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
 
 interface WhatsAppConfig {
-    phoneNumberId: string;
-    accessToken: string;
-    businessAccountId?: string;
+  phoneNumberId: string;
+  accessToken: string;
+  businessAccountId?: string;
 }
 
 const AccountSettingUI: React.FC = () => {
-    const [loading, setLoading] = useState(false);
-    const [activePlan, setActivePlan] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [activePlan, setActivePlan] = useState<any>(null);
 
-    // Debug effect to log activePlan changes
+  // Debug effect to log activePlan changes
 
-    const [showModal, setShowModal] = useState(false);
-    const [deleteModal, setDeleteModal] = useState(false);
-    const [cancellationReason, setCancellationReason] = useState("");
-    const [selectedReason, setSelectedReason] = useState("");
-    const navigate = useNavigate();
-    const user = useSelector((state: RootState) => state.user.user);
-    const [loginType, setLoginType] = useState(user?.authProvider);
-    
-    // WhatsApp Configuration State
-    const [whatsappConfig, setWhatsappConfig] = useState<WhatsAppConfig>({
-        phoneNumberId: "",
-        accessToken: "",
-        businessAccountId: ""
-    });
-    const [isWhatsAppConfigured, setIsWhatsAppConfigured] = useState(false);
-    const [whatsappLoading, setWhatsappLoading] = useState(false);
-    const [showWhatsAppGuide, setShowWhatsAppGuide] = useState(false);
-    const [isGeneratingToken, setIsGeneratingToken] = useState(false);
-    const [whatsappDetails, setWhatsappDetails] = useState<any>(null);
-    const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
-    const [whatsappRecipients, setWhatsappRecipients] = useState<any[]>([]);
-    const [loadingWhatsappDetails, setLoadingWhatsappDetails] = useState(false);
-    const [showTemplateCreator, setShowTemplateCreator] = useState(false);
-    const [showTemplateManager, setShowTemplateManager] = useState(false);
-    const [showPhoneNumberManager, setShowPhoneNumberManager] = useState(false);
-    const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [selectedReason, setSelectedReason] = useState("");
+  const navigate = useNavigate();
+  const user = useSelector((state: RootState) => state.user.user);
+  const [loginType, setLoginType] = useState(user?.authProvider);
 
-    // Multi-Tenant WhatsApp State
-    const [multiTenantWhatsApp, setMultiTenantWhatsApp] = useState<any>(null);
-    const [isMultiTenantConfigured, setIsMultiTenantConfigured] = useState(false);
-    const [multiTenantLoading, setMultiTenantLoading] = useState(false);
-    const [embeddedSignupLoading, setEmbeddedSignupLoading] = useState(false);
-    const [showMultiTenantGuide, setShowMultiTenantGuide] = useState(false);
+  // WhatsApp Configuration State
+  const [whatsappConfig, setWhatsappConfig] = useState<WhatsAppConfig>({
+    phoneNumberId: "",
+    accessToken: "",
+    businessAccountId: "",
+  });
+  const [isWhatsAppConfigured, setIsWhatsAppConfigured] = useState(false);
+  const [whatsappLoading, setWhatsappLoading] = useState(false);
+  const [showWhatsAppGuide, setShowWhatsAppGuide] = useState(false);
+  const [isGeneratingToken, setIsGeneratingToken] = useState(false);
+  const [whatsappDetails, setWhatsappDetails] = useState<any>(null);
+  const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
+  const [whatsappRecipients, setWhatsappRecipients] = useState<any[]>([]);
+  const [loadingWhatsappDetails, setLoadingWhatsappDetails] = useState(false);
+  const [showTemplateCreator, setShowTemplateCreator] = useState(false);
+  const [showTemplateManager, setShowTemplateManager] = useState(false);
+  const [showPhoneNumberManager, setShowPhoneNumberManager] = useState(false);
+  const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
 
-    // Third-Party WhatsApp Integrations State
-    const [selectedIntegration, setSelectedIntegration] = useState<string | null>(null);
-    
-    // WATI WhatsApp State
-    const [watiConfig, setWatiConfig] = useState({
-        apiKey: "",
-        instanceId: "",
-        baseUrl: "https://live-server-100100.wati.io"
-    });
-    const [isWatiConfigured, setIsWatiConfigured] = useState(false);
-    const [watiLoading, setWatiLoading] = useState(false);
-    const [showWatiGuide, setShowWatiGuide] = useState(false);
+  // Multi-Tenant WhatsApp State
+  const [multiTenantWhatsApp, setMultiTenantWhatsApp] = useState<any>(null);
+  const [isMultiTenantConfigured, setIsMultiTenantConfigured] = useState(false);
+  const [multiTenantLoading, setMultiTenantLoading] = useState(false);
+  const [embeddedSignupLoading, setEmbeddedSignupLoading] = useState(false);
+  const [showMultiTenantGuide, setShowMultiTenantGuide] = useState(false);
 
-    // Twilio WhatsApp State
-    const [twilioConfig, setTwilioConfig] = useState({
-        accountSid: "",
-        authToken: "",
-        fromNumber: ""
-    });
-    const [isTwilioConfigured, setIsTwilioConfigured] = useState(false);
-    const [twilioLoading, setTwilioLoading] = useState(false);
-    const [showTwilioGuide, setShowTwilioGuide] = useState(false);
+  // Third-Party WhatsApp Integrations State
+  const [selectedIntegration, setSelectedIntegration] = useState<string | null>(
+    null
+  );
 
-    useEffect(() => {
-        setLoginType(user?.authProvider);
-        console.log("User authProvider:", user?.authProvider);
-        //     console.log("Active plan changed:", activePlan);
-    }, [activePlan]);
+  // WATI WhatsApp State
+  const [watiConfig, setWatiConfig] = useState({
+    apiKey: "",
+    instanceId: "",
+    baseUrl: "https://live-server-100100.wati.io",
+  });
+  const [isWatiConfigured, setIsWatiConfigured] = useState(false);
+  const [watiLoading, setWatiLoading] = useState(false);
+  const [showWatiGuide, setShowWatiGuide] = useState(false);
 
-    const {
-        register,
-        handleSubmit,
-        watch,
-        reset,
-        formState: { errors },
-    } = useForm<ChangePasswordForm>();
+  // Twilio WhatsApp State
+  const [twilioConfig, setTwilioConfig] = useState({
+    accountSid: "",
+    authToken: "",
+    fromNumber: "",
+  });
+  const [isTwilioConfigured, setIsTwilioConfigured] = useState(false);
+  const [twilioLoading, setTwilioLoading] = useState(false);
+  const [showTwilioGuide, setShowTwilioGuide] = useState(false);
 
-    const newPassword = watch("newPassword");
+  useEffect(() => {
+    setLoginType(user?.authProvider);
+    console.log("User authProvider:", user?.authProvider);
+    //     console.log("Active plan changed:", activePlan);
+  }, [activePlan]);
 
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<ChangePasswordForm>();
 
-    // Function to refresh subscription data
-    const refreshSubscriptionData = async () => {
-        try {
-            const subscriptions: any = await apiCall.get("/subscription/user-subscription");
-            console.log("Refreshed subscriptions:", subscriptions);
+  const newPassword = watch("newPassword");
 
-            if (Array.isArray(subscriptions) && subscriptions.length > 0) {
-                const activeSubscription = subscriptions.find((sub: any) => sub.status === "active");
+  // Function to refresh subscription data
+  const refreshSubscriptionData = async () => {
+    try {
+      const subscriptions: any = await apiCall.get(
+        "/subscription/user-subscription"
+      );
+      console.log("Refreshed subscriptions:", subscriptions);
 
-                if (activeSubscription) {
-                    if (activeSubscription.cancelledAt) {
-                        const formattedPlan = {
-                            subCriptionType: activeSubscription.subCriptionType,
-                            price: activeSubscription.price,
-                            duration: activeSubscription.duration,
-                            packageDetails: {
-                                noOfCampaign: activeSubscription.remainCampaign || 0,
-                                noOfVisitors: activeSubscription.remainVisitors || 0,
-                            },
-                            status: "active",
-                            cancelledAt: activeSubscription.cancelledAt,
-                            endDate: activeSubscription.endDate,
-                            userCancellationReason: activeSubscription.userCancellationReason,
-                            isCancelled: true
-                        };
-                        setActivePlan(formattedPlan);
-                    } else {
-                        const formattedPlan = {
-                            subCriptionType: activeSubscription.subCriptionType,
-                            price: activeSubscription.price,
-                            duration: activeSubscription.duration,
-                            packageDetails: {
-                                noOfCampaign: activeSubscription.remainCampaign || 0,
-                                noOfVisitors: activeSubscription.remainVisitors || 0,
-                            },
-                            status: "active",
-                            endDate: activeSubscription.endDate,
-                            startDate: activeSubscription.startDate
-                        };
-                        setActivePlan(formattedPlan);
-                    }
-                } else {
-                    const freePlan = {
-                        subCriptionType: "Free",
-                        price: 0,
-                        duration: "monthly",
-                        packageDetails: {
-                            noOfCampaign: 1,
-                            noOfVisitors: 1000,
-                        },
-                        status: "active",
-                        isFreePlan: true
-                    };
-                    setActivePlan(freePlan);
-                }
-            } else {
-                const freePlan = {
-                    subCriptionType: "Free",
-                    price: 0,
-                    duration: "monthly",
-                    packageDetails: {
-                        noOfCampaign: 1,
-                        noOfVisitors: 1000,
-                    },
-                    status: "active",
-                    isFreePlan: true
-                };
-                setActivePlan(freePlan);
-            }
-        } catch (error) {
-            console.error("Error refreshing subscription data:", error);
+      if (Array.isArray(subscriptions) && subscriptions.length > 0) {
+        const activeSubscription = subscriptions.find(
+          (sub: any) => sub.status === "active"
+        );
+
+        if (activeSubscription) {
+          if (activeSubscription.cancelledAt) {
+            const formattedPlan = {
+              subCriptionType: activeSubscription.subCriptionType,
+              price: activeSubscription.price,
+              duration: activeSubscription.duration,
+              packageDetails: {
+                noOfCampaign: activeSubscription.remainCampaign || 0,
+                noOfVisitors: activeSubscription.remainVisitors || 0,
+              },
+              status: "active",
+              cancelledAt: activeSubscription.cancelledAt,
+              endDate: activeSubscription.endDate,
+              userCancellationReason: activeSubscription.userCancellationReason,
+              isCancelled: true,
+            };
+            setActivePlan(formattedPlan);
+          } else {
+            const formattedPlan = {
+              subCriptionType: activeSubscription.subCriptionType,
+              price: activeSubscription.price,
+              duration: activeSubscription.duration,
+              packageDetails: {
+                noOfCampaign: activeSubscription.remainCampaign || 0,
+                noOfVisitors: activeSubscription.remainVisitors || 0,
+              },
+              status: "active",
+              endDate: activeSubscription.endDate,
+              startDate: activeSubscription.startDate,
+            };
+            setActivePlan(formattedPlan);
+          }
+        } else {
+          const freePlan = {
+            subCriptionType: "Free",
+            price: 0,
+            duration: "monthly",
+            packageDetails: {
+              noOfCampaign: 1,
+              noOfVisitors: 1000,
+            },
+            status: "active",
+            isFreePlan: true,
+          };
+          setActivePlan(freePlan);
         }
-    };
-
-    useEffect(() => {
-        const checkSubscriptionStatus = async () => {
-            try {
-                // Fetch user subscriptions from the subscription API
-                const subscriptions: any = await apiCall.get("/subscription/user-subscription");
-                console.log("All subscriptions:", subscriptions);
-
-                if (Array.isArray(subscriptions) && subscriptions.length > 0) {
-                    // Find the active subscription
-                    const activeSubscription = subscriptions.find((sub: any) => sub.status === "active");
-
-                    if (activeSubscription) {
-                        console.log("Setting active plan:", activeSubscription);
-
-                        // Check if subscription is cancelled but still active (graceful cancellation)
-                        if (activeSubscription.cancelledAt) {
-                            const formattedPlan = {
-                                subCriptionType: activeSubscription.subCriptionType,
-                                price: activeSubscription.price,
-                                duration: activeSubscription.duration,
-                                packageDetails: {
-                                    noOfCampaign: activeSubscription.remainCampaign || 0,
-                                    noOfVisitors: activeSubscription.remainVisitors || 0,
-                                },
-                                status: "active", // Still active until end date
-                                cancelledAt: activeSubscription.cancelledAt,
-                                endDate: activeSubscription.endDate,
-                                userCancellationReason: activeSubscription.userCancellationReason,
-                                isCancelled: true
-                            };
-                            setActivePlan(formattedPlan);
-                        } else {
-                            // Normal active subscription
-                            const formattedPlan = {
-                                subCriptionType: activeSubscription.subCriptionType,
-                                price: activeSubscription.price,
-                                duration: activeSubscription.duration,
-                                packageDetails: {
-                                    noOfCampaign: activeSubscription.remainCampaign || 0,
-                                    noOfVisitors: activeSubscription.remainVisitors || 0,
-                                },
-                                status: "active",
-                                endDate: activeSubscription.endDate,
-                                startDate: activeSubscription.startDate
-                            };
-                            setActivePlan(formattedPlan);
-                        }
-                    } else {
-                        // No active subscription - set free plan for new users
-                        console.log("No active subscription found, setting free plan");
-                        const freePlan = {
-                            subCriptionType: "Free",
-                            price: 0,
-                            duration: "monthly",
-                            packageDetails: {
-                                noOfCampaign: 1,
-                                noOfVisitors: 1000,
-                            },
-                            status: "active",
-                            isFreePlan: true
-                        };
-                        setActivePlan(freePlan);
-                    }
-                } else {
-                    // No subscriptions at all - set free plan for new users
-                    console.log("No subscriptions found, setting free plan");
-                    const freePlan = {
-                        subCriptionType: "Free",
-                        price: 0,
-                        duration: "monthly",
-                        packageDetails: {
-                            noOfCampaign: 1,
-                            noOfVisitors: 1000,
-                        },
-                        status: "active",
-                        isFreePlan: true
-                    };
-                    setActivePlan(freePlan);
-                }
-            } catch (error) {
-                console.error("Error checking subscription status:", error);
-                // Set free plan as fallback
-                const freePlan = {
-                    subCriptionType: "Free",
-                    price: 0,
-                    duration: "monthly",
-                    packageDetails: {
-                        noOfCampaign: 1,
-                        noOfVisitors: 1000,
-                    },
-                    status: "active",
-                    isFreePlan: true
-                };
-                setActivePlan(freePlan);
-            }
+      } else {
+        const freePlan = {
+          subCriptionType: "Free",
+          price: 0,
+          duration: "monthly",
+          packageDetails: {
+            noOfCampaign: 1,
+            noOfVisitors: 1000,
+          },
+          status: "active",
+          isFreePlan: true,
         };
-
-        checkSubscriptionStatus();
-    }, []);
-
-
-    const processSubscriptionCancellation = async () => {
-        try {
-            setLoading(true);
-            console.log("Starting subscription cancellation process...");
-            const response: any = await apiCall.post(`/subscription/cancel`, {
-                userCancellationReason: cancellationReason || selectedReason
-            });
-            console.log("Cancel Response:", response);
-
-            if (response.success) {
-                if (response.gracefulCancellation) {
-                    // Graceful cancellation - services continue until end date
-                    toast.success(response.message);
-
-                    // Refresh subscription data to get the updated cancellation status
-                    await refreshSubscriptionData();
-                } else if (response.redirectToPricing) {
-                    // Free plan limits exhausted - redirect to pricing
-                    toast.error(response.message);
-
-                    // Clear the active plan since subscription is cancelled
-                    console.log("Free plan limits exhausted, clearing activePlan and redirecting to pricing");
-                    setActivePlan(null);
-
-                    // Redirect to pricing after showing the error message
-                    setTimeout(() => {
-                        navigate('/pricing');
-                    }, 2000);
-                } else {
-                    // Successfully switched to free plan (legacy flow)
-                    toast.success(response.message);
-
-                    // Update the active plan to show free plan
-                    const formattedPlan = {
-                        subCriptionType: response.freePlan.name,
-                        price: 0,
-                        duration: "monthly",
-                        packageDetails: {
-                            noOfCampaign: response.freePlan.noOfCampaign,
-                            noOfVisitors: response.freePlan.noOfVisitors,
-                        },
-                        status: "active",
-                    };
-
-                    setActivePlan(formattedPlan);
-
-                    // Refresh the page to update subscription context
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1500);
-                }
-            } else {
-                toast.error(response.message || "Failed to cancel subscription");
-            }
-        } catch (error: any) {
-            console.error("Error canceling subscription:", error);
-            toast.error(error.response?.data?.message || "Error canceling subscription");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const onSubmit = async (data: ChangePasswordForm) => {
-        try {
-            setLoading(true);
-            const response: any = await apiCall.post("/auth/change-password", {
-                oldPassword: data.oldPassword,
-                newPassword: data.newPassword,
-            });
-
-            toast.success(response.message);
-            reset();
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Something went wrong");
-        } finally {
-            setLoading(false);
-            setLoginType(user?.authProvider); // Update loginType after password change
-        }
-    };
-
-    // Fetch WhatsApp Configuration
-    const fetchWhatsAppConfig = async () => {
-        try {
-            const response: any = await apiCall.get("/auth/whatsapp/config");
-            if (response.success && response.config.isConfigured) {
-                setWhatsappConfig({
-                    phoneNumberId: response.config.phoneNumberId || "",
-                    accessToken: "", // Don't store access token in frontend
-                    businessAccountId: response.config.businessAccountId || ""
-                });
-                setIsWhatsAppConfigured(true);
-                
-                // Also fetch detailed WhatsApp information
-                await fetchWhatsAppDetails();
-            }
-        } catch (error: any) {
-            console.error("Error fetching WhatsApp config:", error);
-        }
-    };
-
-    // Check for auto-fill from WhatsApp setup
-    useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const fromSetup = urlParams.get('from') === 'whatsapp-setup';
-        
-        if (fromSetup) {
-            // Auto-fill from setup data stored in localStorage or sessionStorage
-            const setupData = localStorage.getItem('whatsapp-setup-data');
-            if (setupData) {
-                try {
-                    const data = JSON.parse(setupData);
-                    console.log('🔄 ACCOUNT_SETTING: Auto-filling from setup data:', data);
-                    
-                    setWhatsappConfig({
-                        phoneNumberId: data.phoneNumbers?.[0]?.id || "",
-                        accessToken: data.accessToken || "", // Show the access token from setup
-                        businessAccountId: data.businessAccountId || ""
-                    });
-                    
-                    // Mark as configured if we have the required data
-                    if (data.phoneNumbers?.[0]?.id && data.businessAccountId) {
-                        setIsWhatsAppConfigured(true);
-                        toast.success("WhatsApp configuration loaded from setup!");
-                    }
-                    
-                    // Clean up the stored data
-                    localStorage.removeItem('whatsapp-setup-data');
-                } catch (error) {
-                    console.error("Error parsing setup data:", error);
-                }
-            }
-        }
-    }, []);
-
-    // Save WhatsApp Configuration
-    const handleWhatsAppConfigSave = async () => {
-        try {
-            if (!whatsappConfig.phoneNumberId || !whatsappConfig.accessToken) {
-                toast.error("Phone Number ID and Access Token are required");
-                return;
-            }
-
-            setWhatsappLoading(true);
-            const response: any = await apiCall.post("/auth/whatsapp/configure", whatsappConfig);
-            
-            if (response.success) {
-                toast.success("WhatsApp configured successfully!");
-                setIsWhatsAppConfigured(true);
-                
-                // Store the WhatsApp details from the response
-                if (response.whatsappDetails) {
-                    setWhatsappDetails({
-                        phoneNumber: response.whatsappDetails.id,
-                        businessAccountId: whatsappConfig.businessAccountId,
-                        displayPhoneNumber: response.whatsappDetails.display_phone_number,
-                        verifiedName: response.whatsappDetails.verified_name,
-                        businessName: response.whatsappDetails.businessName || "Not available",
-                        testNumbers: response.whatsappDetails.testNumbers || [],
-                        qualityRating: response.whatsappDetails.quality_rating,
-                        status: response.whatsappDetails.status || "CONNECTED",
-                        phoneNumbers: [response.whatsappDetails]
-                    });
-                }
-                
-                // Clear access token from local state for security
-                setWhatsappConfig(prev => ({ ...prev, accessToken: "" }));
-                await fetchWhatsAppConfig();
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to configure WhatsApp");
-        } finally {
-            setWhatsappLoading(false);
-        }
-    };
-
-    // Remove WhatsApp Configuration
-    const handleWhatsAppConfigRemove = async () => {
-        try {
-            setWhatsappLoading(true);
-            const response: any = await apiCall.delete("/auth/whatsapp/config");
-            
-            if (response.success) {
-                toast.success("WhatsApp configuration removed");
-                setWhatsappConfig({
-                    phoneNumberId: "",
-                    accessToken: "",
-                    businessAccountId: ""
-                });
-                setIsWhatsAppConfigured(false);
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to remove configuration");
-        } finally {
-            setWhatsappLoading(false);
-        }
-    };
-
-    // Generate new access token
-    const handleGenerateToken = async () => {
-        try {
-            setIsGeneratingToken(true);
-            const response: any = await apiCall.post("/auth/whatsapp/generate-token");
-            
-            if (response.success) {
-                toast.success("New access token generated successfully!");
-                setWhatsappConfig(prev => ({
-                    ...prev,
-                    accessToken: response.data.accessToken
-                }));
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to generate access token");
-        } finally {
-            setIsGeneratingToken(false);
-        }
-    };
-
-    // Fetch WhatsApp configuration details
-    const fetchWhatsAppDetails = async () => {
-        if (!isWhatsAppConfigured) return;
-        
-        setLoadingWhatsappDetails(true);
-        try {
-            // Try to get WhatsApp details from backend first
-            try {
-                const detailsResponse: any = await apiCall.get("/auth/whatsapp/config");
-                console.log('🔍 WhatsApp Details Response:', detailsResponse);
-                if (detailsResponse.success && detailsResponse.whatsappDetails) {
-                    const details = detailsResponse.whatsappDetails;
-                    console.log('🔍 WhatsApp Details from backend:', details);
-                    setWhatsappDetails({
-                        phoneNumber: details.id,
-                        businessAccountId: details.businessAccountId || whatsappConfig.businessAccountId,
-                        displayPhoneNumber: details.display_phone_number,
-                        verifiedName: details.verified_name,
-                        businessName: details.businessName || "Not available",
-                        testNumbers: details.testPhoneNumbers || [],
-                        qualityRating: details.quality_rating,
-                        status: details.status || "CONNECTED",
-                        phoneNumbers: [details],
-                        defaultTemplates: details.defaultTemplates || [],
-                        approvedTemplates: details.approvedTemplates || [],
-                        setupDate: details.setupDate,
-                        lastUpdated: details.lastUpdated
-                    });
-                } else {
-                    console.log('🔍 No WhatsApp details in response, trying user data...');
-                }
-            } catch (detailsError) {
-                console.log('Could not fetch WhatsApp details from backend, trying user data...', detailsError);
-            }
-
-            // Fetch templates
-            try {
-                const templatesResponse: any = await apiCall.get("/auth/whatsapp/templates-enhanced");
-                console.log('📋 Templates Response:', templatesResponse);
-                if (templatesResponse.success) {
-                    setWhatsappTemplates(templatesResponse.templates || []);
-                    console.log('📋 Templates set:', templatesResponse.templates);
-                } else {
-                    console.log('📋 Templates failed:', templatesResponse.message);
-                }
-            } catch (templatesError) {
-                console.error('📋 Templates error:', templatesError);
-            }
-
-            // Fetch recipients
-            try {
-                const recipientsResponse: any = await apiCall.get("/auth/whatsapp/recipients");
-                console.log('📞 Recipients Response:', recipientsResponse);
-                if (recipientsResponse.success) {
-                    setWhatsappRecipients(recipientsResponse.recipients || []);
-                    console.log('📞 Recipients set:', recipientsResponse.recipients);
-                } else {
-                    console.log('📞 Recipients failed:', recipientsResponse.message);
-                }
-            } catch (recipientsError) {
-                console.error('📞 Recipients error:', recipientsError);
-            }
-
-            // Fallback: Set basic details from user's WhatsApp config if backend didn't provide details
-            if (!whatsappDetails) {
-                const userData = user as any;
-                if (userData?.whatsappConfig) {
-                    const phoneNumbers = userData.whatsappConfig.phoneNumbers || [];
-                    const firstPhone = phoneNumbers[0] || {};
-                    
-                    setWhatsappDetails({
-                        phoneNumber: firstPhone.id,
-                        businessAccountId: userData.whatsappConfig.businessAccountId,
-                        displayPhoneNumber: firstPhone.display_phone_number,
-                        verifiedName: firstPhone.verified_name,
-                        businessName: userData.whatsappConfig.businessName,
-                        testNumbers: userData.whatsappConfig.testNumbers || [],
-                        qualityRating: firstPhone.quality_rating,
-                        status: firstPhone.status,
-                        phoneNumbers: phoneNumbers
-                    });
-                } else if (userData?.whatsapp) {
-                    // Fallback to old structure
-                    setWhatsappDetails({
-                        phoneNumber: userData.whatsapp.phoneNumberId,
-                        businessAccountId: userData.whatsapp.businessAccountId,
-                        displayPhoneNumber: userData.whatsapp.displayPhoneNumber,
-                        verifiedName: userData.whatsapp.verifiedName,
-                        businessName: userData.whatsapp.businessName,
-                        testNumbers: userData.whatsapp.testNumbers || [],
-                        qualityRating: userData.whatsapp.qualityRating,
-                        status: userData.whatsapp.status
-                    });
-                }
-            }
-        } catch (error) {
-            console.error('Error fetching WhatsApp details:', error);
-        } finally {
-            setLoadingWhatsappDetails(false);
-        }
-    };
-
-    // Check if user can access guided setup
-    const checkWhatsAppSetupAccess = async () => {
-        try {
-            const response: any = await apiCall.get("/auth/whatsapp/setup-access");
-            if (response.data?.success === false && response.data?.isConfigured) {
-                // WhatsApp is already configured, redirect to settings
-                navigate('/settings');
-                return false;
-            }
-            return true;
-        } catch (error) {
-            console.error('Error checking WhatsApp setup access:', error);
-            return true; // Allow access by default if check fails
-        }
-    };
-
-    // Update WhatsApp data in database
-    const updateWhatsAppData = async (data: any) => {
-        try {
-            const response: any = await apiCall.put("/auth/whatsapp/update-data", data);
-            if (response.data?.success) {
-                console.log('✅ WhatsApp data updated successfully');
-                // Refresh the details after update
-                await fetchWhatsAppDetails();
-            }
-        } catch (error) {
-            console.error('❌ Error updating WhatsApp data:', error);
-        }
-    };
-
-    // Fetch WhatsApp config on mount
-    useEffect(() => {
-        fetchWhatsAppConfig();
-    }, []);
-
-    // Fetch WhatsApp details when configured
-    useEffect(() => {
-        if (isWhatsAppConfigured) {
-            fetchWhatsAppDetails();
-        }
-    }, [isWhatsAppConfigured]);
-
-    // Fetch multi-tenant WhatsApp status on mount
-    useEffect(() => {
-        fetchMultiTenantWhatsApp();
-    }, []);
-
-    // Fetch WATI and Twilio configurations on mount
-    useEffect(() => {
-        fetchWatiConfig();
-        fetchTwilioConfig();
-    }, []);
-
-    // Toggle template expansion
-    const toggleTemplateExpansion = (templateId: string) => {
-        setExpandedTemplate(expandedTemplate === templateId ? null : templateId);
-    };
-
-    // Multi-Tenant WhatsApp Functions
-    const fetchMultiTenantWhatsApp = async () => {
-        try {
-            setMultiTenantLoading(true);
-            const response: any = await apiCall.get('/auth/whatsapp/multi-tenant/status');
-            
-            if (response.success) {
-                setMultiTenantWhatsApp(response.whatsapp);
-                setIsMultiTenantConfigured(response.isConfigured);
-            }
-        } catch (error: any) {
-            console.error('Error fetching multi-tenant WhatsApp status:', error);
-        } finally {
-            setMultiTenantLoading(false);
-        }
-    };
-
-    const handleEmbeddedSignup = async () => {
-        try {
-            setEmbeddedSignupLoading(true);
-            
-            // Get signup URL from backend
-            const response: any = await apiCall.get('/auth/whatsapp/multi-tenant/signup-link');
-            
-            if (!response.success) {
-                toast.error(response.message || 'Failed to generate signup link');
-                return;
-            }
-            
-            const { signupUrl } = response;
-            
-            // Open Meta's Embedded Signup in popup
-            const width = 600;
-            const height = 800;
-            const left = (window.screen.width - width) / 2;
-            const top = (window.screen.height - height) / 2;
-            
-            const popup = window.open(
-                signupUrl,
-                'WhatsApp Signup',
-                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-            );
-            
-            if (!popup) {
-                toast.error('Please allow popups for this site');
-                return;
-            }
-            
-            // Monitor popup for completion
-            const checkPopup = setInterval(() => {
-                if (popup.closed) {
-                    clearInterval(checkPopup);
-                    setEmbeddedSignupLoading(false);
-                    
-                    // Check URL parameters for success/error
-                    const urlParams = new URLSearchParams(window.location.search);
-                    
-                    if (urlParams.get('whatsapp_success') === 'true') {
-                        toast.success('🎉 WhatsApp connected successfully!');
-                        fetchMultiTenantWhatsApp(); // Refresh config
-                        
-                        // Clean URL
-                        window.history.replaceState({}, '', '/settings');
-                    } else if (urlParams.get('whatsapp_error')) {
-                        toast.error(`Failed: ${urlParams.get('whatsapp_error')}`);
-                        
-                        // Clean URL
-                        window.history.replaceState({}, '', '/settings');
-                    }
-                }
-            }, 500);
-            
-        } catch (error: any) {
-            console.error('Embedded signup error:', error);
-            toast.error(error.response?.data?.message || 'Failed to start WhatsApp signup');
-        } finally {
-            setEmbeddedSignupLoading(false);
-        }
-    };
-
-    const handleMultiTenantDisconnect = async () => {
-        try {
-            setMultiTenantLoading(true);
-            const response: any = await apiCall.delete('/auth/whatsapp/multi-tenant/disconnect');
-            
-            if (response.success) {
-                toast.success('WhatsApp disconnected successfully');
-                setMultiTenantWhatsApp(null);
-                setIsMultiTenantConfigured(false);
-            } else {
-                toast.error(response.message || 'Failed to disconnect WhatsApp');
-            }
-        } catch (error: any) {
-            console.error('Disconnect error:', error);
-            toast.error(error.response?.data?.message || 'Failed to disconnect WhatsApp');
-        } finally {
-            setMultiTenantLoading(false);
-        }
-    };
-
-    // WATI WhatsApp Functions
-    const fetchWatiConfig = async () => {
-        try {
-            setWatiLoading(true);
-            const response: any = await apiCall.get('/auth/whatsapp/wati/config');
-            
-            if (response.success && response.config.isConfigured) {
-                setWatiConfig({
-                    apiKey: response.config.apiKey || "",
-                    instanceId: response.config.instanceId || "",
-                    baseUrl: response.config.baseUrl || "https://live-server-100100.wati.io"
-                });
-                setIsWatiConfigured(true);
-            }
-        } catch (error: any) {
-            console.error('Error fetching WATI config:', error);
-        } finally {
-            setWatiLoading(false);
-        }
-    };
-
-    const handleWatiConfigSave = async () => {
-        try {
-            if (!watiConfig.apiKey || !watiConfig.instanceId) {
-                toast.error("API Key and Instance ID are required");
-                return;
-            }
-
-            setWatiLoading(true);
-            const response: any = await apiCall.post("/auth/whatsapp/wati/configure", watiConfig);
-            
-            if (response.success) {
-                toast.success("WATI WhatsApp configured successfully!");
-                setIsWatiConfigured(true);
-                await fetchWatiConfig();
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to configure WATI WhatsApp");
-        } finally {
-            setWatiLoading(false);
-        }
-    };
-
-    const handleWatiConfigRemove = async () => {
-        try {
-            setWatiLoading(true);
-            const response: any = await apiCall.delete("/auth/whatsapp/wati/config");
-            
-            if (response.success) {
-                toast.success("WATI WhatsApp configuration removed");
-                setWatiConfig({
-                    apiKey: "",
-                    instanceId: "",
-                    baseUrl: "https://live-server-100100.wati.io"
-                });
-                setIsWatiConfigured(false);
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to remove WATI configuration");
-        } finally {
-            setWatiLoading(false);
-        }
-    };
-
-    // Twilio WhatsApp Functions
-    const fetchTwilioConfig = async () => {
-        try {
-            setTwilioLoading(true);
-            const response: any = await apiCall.get('/auth/whatsapp/twilio/config');
-            
-            if (response.success && response.config.isConfigured) {
-                setTwilioConfig({
-                    accountSid: response.config.accountSid || "",
-                    authToken: "", // Don't store auth token in frontend
-                    fromNumber: response.config.fromNumber || ""
-                });
-                setIsTwilioConfigured(true);
-            }
-        } catch (error: any) {
-            console.error('Error fetching Twilio config:', error);
-        } finally {
-            setTwilioLoading(false);
-        }
-    };
-
-    const handleTwilioConfigSave = async () => {
-        try {
-            if (!twilioConfig.accountSid || !twilioConfig.authToken || !twilioConfig.fromNumber) {
-                toast.error("Account SID, Auth Token, and From Number are required");
-                return;
-            }
-
-            setTwilioLoading(true);
-            const response: any = await apiCall.post("/auth/whatsapp/twilio/configure", twilioConfig);
-            
-            if (response.success) {
-                toast.success("Twilio WhatsApp configured successfully!");
-                setIsTwilioConfigured(true);
-                
-                // Clear auth token from local state for security
-                setTwilioConfig(prev => ({ ...prev, authToken: "" }));
-                await fetchTwilioConfig();
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to configure Twilio WhatsApp");
-        } finally {
-            setTwilioLoading(false);
-        }
-    };
-
-    const handleTwilioConfigRemove = async () => {
-        try {
-            setTwilioLoading(true);
-            const response: any = await apiCall.delete("/auth/whatsapp/twilio/config");
-            
-            if (response.success) {
-                toast.success("Twilio WhatsApp configuration removed");
-                setTwilioConfig({
-                    accountSid: "",
-                    authToken: "",
-                    fromNumber: ""
-                });
-                setIsTwilioConfigured(false);
-            }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to remove Twilio configuration");
-        } finally {
-            setTwilioLoading(false);
-        }
-    };
-
-    const handleCancelClick = () => {
-        setShowModal(true);
-    };
-
-    const confirmCancelSubscription = async () => {
-        setShowModal(false);
-        await processSubscriptionCancellation();
-        // Reset form
-        setCancellationReason("");
-        setSelectedReason("");
-    };
-
-    const handleDeleteAccount = async () => {
-        try {
-            const response: any = await apiCall.post(`/auth/delete-account`);
-            if (response.success) {
-                toast.success("Account deleted successfully");
-                localStorage.clear()
-                navigate("/")
-            }
-        } catch (error: any) {
-            toast.error(error.response.data.message);
-        }
+        setActivePlan(freePlan);
+      }
+    } catch (error) {
+      console.error("Error refreshing subscription data:", error);
     }
+  };
 
-    const handleDeleteClick = () => {
-        setDeleteModal(true);
-    };
+  useEffect(() => {
+    const checkSubscriptionStatus = async () => {
+      try {
+        // Fetch user subscriptions from the subscription API
+        const subscriptions: any = await apiCall.get(
+          "/subscription/user-subscription"
+        );
+        console.log("All subscriptions:", subscriptions);
 
-    const confirmDeleteAccount = async () => {
-        setDeleteModal(false);
-        await handleDeleteAccount();
-    };
+        if (Array.isArray(subscriptions) && subscriptions.length > 0) {
+          // Find the active subscription
+          const activeSubscription = subscriptions.find(
+            (sub: any) => sub.status === "active"
+          );
 
-    const handleUpgradeClick = () => {
-        // Navigate to pricing page with upgrade context
-        navigate("/pricing?action=upgrade", {
-            state: {
-                isUpgrade: true,
-                currentPlan: activePlan?.subCriptionType,
-                currentPrice: activePlan?.price
+          if (activeSubscription) {
+            console.log("Setting active plan:", activeSubscription);
+
+            // Check if subscription is cancelled but still active (graceful cancellation)
+            if (activeSubscription.cancelledAt) {
+              const formattedPlan = {
+                subCriptionType: activeSubscription.subCriptionType,
+                price: activeSubscription.price,
+                duration: activeSubscription.duration,
+                packageDetails: {
+                  noOfCampaign: activeSubscription.remainCampaign || 0,
+                  noOfVisitors: activeSubscription.remainVisitors || 0,
+                },
+                status: "active", // Still active until end date
+                cancelledAt: activeSubscription.cancelledAt,
+                endDate: activeSubscription.endDate,
+                userCancellationReason:
+                  activeSubscription.userCancellationReason,
+                isCancelled: true,
+              };
+              setActivePlan(formattedPlan);
+            } else {
+              // Normal active subscription
+              const formattedPlan = {
+                subCriptionType: activeSubscription.subCriptionType,
+                price: activeSubscription.price,
+                duration: activeSubscription.duration,
+                packageDetails: {
+                  noOfCampaign: activeSubscription.remainCampaign || 0,
+                  noOfVisitors: activeSubscription.remainVisitors || 0,
+                },
+                status: "active",
+                endDate: activeSubscription.endDate,
+                startDate: activeSubscription.startDate,
+              };
+              setActivePlan(formattedPlan);
             }
-        });
+          } else {
+            // No active subscription - set free plan for new users
+            console.log("No active subscription found, setting free plan");
+            const freePlan = {
+              subCriptionType: "Free",
+              price: 0,
+              duration: "monthly",
+              packageDetails: {
+                noOfCampaign: 1,
+                noOfVisitors: 1000,
+              },
+              status: "active",
+              isFreePlan: true,
+            };
+            setActivePlan(freePlan);
+          }
+        } else {
+          // No subscriptions at all - set free plan for new users
+          console.log("No subscriptions found, setting free plan");
+          const freePlan = {
+            subCriptionType: "Free",
+            price: 0,
+            duration: "monthly",
+            packageDetails: {
+              noOfCampaign: 1,
+              noOfVisitors: 1000,
+            },
+            status: "active",
+            isFreePlan: true,
+          };
+          setActivePlan(freePlan);
+        }
+      } catch (error) {
+        console.error("Error checking subscription status:", error);
+        // Set free plan as fallback
+        const freePlan = {
+          subCriptionType: "Free",
+          price: 0,
+          duration: "monthly",
+          packageDetails: {
+            noOfCampaign: 1,
+            noOfVisitors: 1000,
+          },
+          status: "active",
+          isFreePlan: true,
+        };
+        setActivePlan(freePlan);
+      }
     };
 
-    // const downloadInvoice = (subscriptionId: any) => {
-    //     console.log('subscriptionId: ', subscriptionId);
-    //     const link = document.createElement("a");
-    //     link.href = `https://urlptapi.technians.in/api/subscription/download-invoice/${subscriptionId}`;
-    //     link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
-    //     document.body.appendChild(link);
-    //     link.click();
-    //     document.body.removeChild(link);
-    // };
+    checkSubscriptionStatus();
+  }, []);
 
-    return (
-        <>
-            <ToastContainer />
-            <div className="mx-auto max-w-270">
-                {/* Grid layout */}
-                <div className="grid grid-cols-12 gap-8">
-                    {/* Change Password */}
-                    <div className="col-span-12 md:col-span-6">
-                        <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-                            <div className="p-7">
-                                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                                    <h3 className="font-bold text-black dark:text-white text-center text-xl">
-                                        Change Password
-                                    </h3>
-                                </div>
-                                <form onSubmit={handleSubmit(onSubmit)}>
-                                    {/* Current Password */}
-                                    {(loginType === 'form' || loginType === 'form+google')
-                                        ? (<div className="mb-5.5">
-                                            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                                                Current Password
-                                            </label>
-                                            <input
-                                                className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                type="password"
-                                                placeholder="Enter your current password"
-                                                {...register("oldPassword", { required: "Current password is required" })}
-                                            />
-                                            {errors.oldPassword && <p className="text-red-500 text-sm">{errors.oldPassword.message}</p>}
-                                        </div>
-                                        )
-                                        : <>
-                                            <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">
-                                                You currently use Google to sign in. Add a password if you’d like to log in with email as well.
-                                            </p></>}
-                                    {/* New Password */}
-                                    <div className="mb-4.5 mt-4">
-                                        <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                                            New Password
-                                        </label>
-                                        <input
-                                            type="password"
-                                            placeholder="Enter your passcode"
-                                            className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            {...register("newPassword", {
-                                                required: "New password is required",
-                                                minLength: { value: 6, message: "Password must be at least 6 characters" },
-                                            })}
-                                        />
-                                        {errors.newPassword && <p className="text-red-500 text-sm">{errors.newPassword.message}</p>}
-                                    </div>
+  const processSubscriptionCancellation = async () => {
+    try {
+      setLoading(true);
+      console.log("Starting subscription cancellation process...");
+      const response: any = await apiCall.post(`/subscription/cancel`, {
+        userCancellationReason: cancellationReason || selectedReason,
+      });
+      console.log("Cancel Response:", response);
 
-                                    {/* Confirm Password */}
-                                    <div className="mb-5.5">
-                                        <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                                            Confirm Password
-                                        </label>
-                                        <input
-                                            type="password"
-                                            placeholder="Re-enter password"
-                                            className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            {...register("confirmPassword", {
-                                                required: "Confirm password is required",
-                                                validate: (value) => value === newPassword || "Passwords must match",
-                                            })}
-                                        />
-                                        {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword.message}</p>}
-                                    </div>
+      if (response.success) {
+        if (response.gracefulCancellation) {
+          // Graceful cancellation - services continue until end date
+          toast.success(response.message);
 
-                                    {/* Buttons */}
-                                    <div className="flex justify-end gap-4.5">
-                                        <button
-                                            type="button"
-                                            className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
-                                            onClick={() => reset()}
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            type="submit"
-                                            className="flex justify-center rounded bg-blue-600 px-6 py-2 font-medium text-white hover:bg-blue-700"
-                                            disabled={loading}
-                                        >
-                                            {loading ? "Updating..." : "Update"}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+          // Refresh subscription data to get the updated cancellation status
+          await refreshSubscriptionData();
+        } else if (response.redirectToPricing) {
+          // Free plan limits exhausted - redirect to pricing
+          toast.error(response.message);
 
-                    {/* Subscription Details - Only show for non-template-manager users */}
-                    {user?.role !== 'template_manager' && (
-                        <div className="col-span-12 md:col-span-6">
-                            <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
-                                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                                    <h3 className="font-medium text-lg text-black dark:text-white">Subscription Details</h3>
-                                </div>
-                                <div className="p-7">
-                                    <div className="mb-6">
-                                        <div className="flex items-center justify-between mb-2">
-                                            <span className="text-sm font-medium text-black dark:text-white">Current Plan</span>
-                                            <span className={`inline-flex items-center justify-center rounded-full py-1 px-3 text-sm font-medium 
-                                ${activePlan?.status === "active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                                                {activePlan?.status === "active" ? "Active" : "No Plan"}
-                                            </span>
-                                        </div>
-                                        <h4 className="text-xl font-semibold text-black dark:text-white">
-                                            {activePlan?.subCriptionType || "No Active Plan"}
-                                        </h4>
-                                        <p className="text-sm text-body mt-1">
-                                            {activePlan ?
-                                                activePlan.isFreePlan ?
-                                                    "Free plan - No billing" :
-                                                    `$ ${activePlan.price} ${activePlan.duration} billed`
-                                                : "No active subscription"}
-                                        </p>
-                                    </div>
+          // Clear the active plan since subscription is cancelled
+          console.log(
+            "Free plan limits exhausted, clearing activePlan and redirecting to pricing"
+          );
+          setActivePlan(null);
 
-                                    {activePlan?.status === "active" && (
-                                        <>
-                                            {!activePlan?.isFreePlan && (
-                                                <>
-                                                    <div className="flex justify-between mb-2">
-                                                        <h5 className="text-sm font-medium text-black dark:text-white">
-                                                            {activePlan?.isCancelled ? "Billing Start Date" : "Billing Start Date"}
-                                                        </h5>
-                                                        <span className="text-sm text-body">
-                                                            {activePlan?.isCancelled ? "N/A" :
-                                                                activePlan?.startDate ? new Date(activePlan.startDate).toDateString() : "N/A"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between mb-2">
-                                                        <h5 className="text-sm font-medium text-black dark:text-white">
-                                                            {activePlan?.isCancelled ? "Access Until" : "Next Billing Date"}
-                                                        </h5>
-                                                        <span className="text-sm text-body">
-                                                            {activePlan?.isCancelled ?
-                                                                (activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "N/A") :
-                                                                (activePlan?.endDate && activePlan.endDate !== 'Never' ? new Date(activePlan.endDate).toDateString() : "You are on free plan")}
-                                                        </span>
-                                                    </div>
-                                                </>
-                                            )}
+          // Redirect to pricing after showing the error message
+          setTimeout(() => {
+            navigate("/pricing");
+          }, 2000);
+        } else {
+          // Successfully switched to free plan (legacy flow)
+          toast.success(response.message);
 
-                                            {activePlan?.isCancelled && (
-                                                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                                                    <div className="flex items-center mb-2">
-                                                        <svg className="w-4 h-4 text-yellow-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <span className="text-sm font-medium text-yellow-800">Subscription Cancelled</span>
-                                                    </div>
-                                                    <p className="text-xs text-yellow-700">
-                                                        Your subscription has been cancelled. You will retain access to all features until {activePlan?.endDate ? new Date(activePlan.endDate).toDateString() : "the end of your billing period"}.
-                                                        {activePlan?.remainingDays && activePlan.remainingDays > 0 && (
-                                                            <span className="block mt-1 font-medium">
-                                                                {activePlan.remainingDays} days remaining
-                                                            </span>
-                                                        )}
-                                                    </p>
+          // Update the active plan to show free plan
+          const formattedPlan = {
+            subCriptionType: response.freePlan.name,
+            price: 0,
+            duration: "monthly",
+            packageDetails: {
+              noOfCampaign: response.freePlan.noOfCampaign,
+              noOfVisitors: response.freePlan.noOfVisitors,
+            },
+            status: "active",
+          };
 
-                                                    {/* Display Cancellation Reason */}
-                                                    {activePlan?.userCancellationReason && (
-                                                        <div className="mt-3 pt-3 border-t border-yellow-300">
-                                                            <div className="flex items-start">
-                                                                <svg className="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                                                                </svg>
-                                                                <div>
-                                                                    <p className="text-xs font-medium text-yellow-800">Cancellation Reason:</p>
-                                                                    <p className="text-xs text-yellow-700 mt-1 italic">
-                                                                        "{activePlan.userCancellationReason}"
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
+          setActivePlan(formattedPlan);
 
-                                            {/* Display Upgrade Information */}
-                                            {activePlan?.isUpgraded && activePlan?.upgradeDetails && (
-                                                <div className="mt-3 pt-3 border-t border-green-300">
-                                                    <div className="flex items-start">
-                                                        <svg className="w-4 h-4 text-green-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <div className="flex-1">
-                                                            <p className="text-xs font-medium text-green-800">Recently Upgraded:</p>
-                                                            <p className="text-xs text-green-700 mt-1">
-                                                                From {activePlan.upgradeDetails.fromPackage.name} to {activePlan.upgradeDetails.toPackage.name}
-                                                            </p>
-                                                            <p className="text-xs text-green-600 mt-1">
-                                                                Upgrade cost: ${activePlan.upgradeDetails.calculation.upgradeCost}
-                                                            </p>
-                                                            <p className="text-xs text-green-600 mt-1">
-                                                                New billing cycle: {activePlan.upgradeDetails.calculation.totalNewDays} days
-                                                            </p>
+          // Refresh the page to update subscription context
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        }
+      } else {
+        toast.error(response.message || "Failed to cancel subscription");
+      }
+    } catch (error: any) {
+      console.error("Error canceling subscription:", error);
+      toast.error(
+        error.response?.data?.message || "Error canceling subscription"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                                                            {/* Detailed Upgrade Calculation */}
-                                                            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                                                                <h4 className="text-xs font-semibold text-green-800 mb-2">Upgrade Calculation Details:</h4>
-                                                                <div className="space-y-1 text-xs text-green-700">
-                                                                    <div className="flex justify-between">
-                                                                        <span>Previous Plan Used:</span>
-                                                                        <span>{activePlan.upgradeDetails.fromPackage.daysUsed} days</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span>Remaining Days:</span>
-                                                                        <span>{activePlan.upgradeDetails.fromPackage.remainingDays} days</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span>Amount Left:</span>
-                                                                        <span>${activePlan.upgradeDetails.fromPackage.amountLeft.toFixed(2)}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span>New Plan Per Day:</span>
-                                                                        <span>${activePlan.upgradeDetails.toPackage.perDayCost.toFixed(2)}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span>Days Covered by Upgrade:</span>
-                                                                        <span>{activePlan.upgradeDetails.calculation.daysCoveredByUpgrade} days</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between font-semibold border-t border-green-300 pt-1">
-                                                                        <span>New Billing Cycle:</span>
-                                                                        <span>{activePlan.upgradeDetails.calculation.totalNewDays} days (30 + {activePlan.upgradeDetails.calculation.daysCoveredByUpgrade})</span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
+  const onSubmit = async (data: ChangePasswordForm) => {
+    try {
+      setLoading(true);
+      const response: any = await apiCall.post("/auth/change-password", {
+        oldPassword: data.oldPassword,
+        newPassword: data.newPassword,
+      });
 
-                                    {activePlan ? (
-                                        <>
-                                            <div className="flex justify-between mb-2">
-                                                <h5 className="text-sm font-medium text-black dark:text-white">No Of Campaign</h5>
-                                                <span className="text-sm text-body">
-                                                    {activePlan.packageDetails?.noOfCampaign ?? "N/A"}
-                                                </span>
-                                            </div>
+      toast.success(response.message);
+      reset();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+      setLoginType(user?.authProvider); // Update loginType after password change
+    }
+  };
 
-                                            <div className="flex justify-between mb-2">
-                                                <h5 className="text-sm font-medium text-black dark:text-white">No Of Visitors</h5>
-                                                <span className="text-sm text-body">
-                                                    {activePlan.packageDetails?.noOfVisitors ?? "N/A"}
-                                                </span>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-                                            <p className="text-sm text-red-700">
-                                                Your subscription has been cancelled. Free plan limits are exhausted. Please purchase a new plan to continue using the service.
-                                            </p>
-                                        </div>
-                                    )}
+  // Fetch WhatsApp Configuration
+  const fetchWhatsAppConfig = async () => {
+    try {
+      const response: any = await apiCall.get("/auth/whatsapp/config");
+      if (response.success && response.config.isConfigured) {
+        setWhatsappConfig({
+          phoneNumberId: response.config.phoneNumberId || "",
+          accessToken: "", // Don't store access token in frontend
+          businessAccountId: response.config.businessAccountId || "",
+        });
+        setIsWhatsAppConfigured(true);
 
-                                    <div className="flex flex-col gap-2">
-                                        {activePlan?.status === "active" && !activePlan?.isCancelled && !activePlan?.isFreePlan && activePlan?.price > 0 ? (
-                                            <>
-                                                <button
-                                                    onClick={handleUpgradeClick}
-                                                    className="inline-flex items-center justify-center rounded bg-green-600 py-2 px-6 font-medium text-white hover:bg-green-700"
-                                                >
-                                                    Upgrade Plan
-                                                </button>
-                                                <button
-                                                    onClick={() => {
-                                                        // Navigate to pricing page with downgrade context
-                                                        const navigationState = {
-                                                            isDowngrade: true,
-                                                            currentPlan: activePlan?.subCriptionType,
-                                                            currentPrice: activePlan?.price
-                                                        };
-                                                        console.log("=== ACCOUNT SETTING NAVIGATION ===");
-                                                        console.log("activePlan:", activePlan);
-                                                        console.log("activePlan?.subCriptionType:", activePlan?.subCriptionType);
-                                                        console.log("activePlan?.price:", activePlan?.price);
-                                                        console.log("navigationState:", navigationState);
-                                                        console.log("=== END ACCOUNT SETTING NAVIGATION ===");
-                                                        navigate('/pricing?action=downgrade', { state: navigationState });
-                                                    }}
-                                                    className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                                >
-                                                    Downgrade Plan
-                                                </button>
-                                                <button
-                                                    onClick={handleCancelClick}
-                                                    disabled={loading}
-                                                    className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    {loading ? "Cancelling..." : "Cancel Subscription"}
-                                                </button>
-                                            </>
-                                        ) : activePlan?.isFreePlan ? (
-                                            <button
-                                                onClick={() => navigate("/pricing")}
-                                                className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                            >
-                                                Upgrade to Premium
-                                            </button>
-                                        ) : (
-                                            <button
-                                                onClick={() => navigate("/pricing")}
-                                                className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
-                                            >
-                                                Purchase Plan
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+        // Also fetch detailed WhatsApp information
+        await fetchWhatsAppDetails();
+      }
+    } catch (error: any) {
+      console.error("Error fetching WhatsApp config:", error);
+    }
+  };
 
-                    {/* Plan History Section - Only show for non-template-manager users */}
-                    {user?.role !== 'template_manager' && (
-                        <div className="col-span-12 md:col-span-6">
-                            <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
-                                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                                    <h3 className="font-medium text-lg text-black dark:text-white">Plan History</h3>
-                                </div>
-                                <div className="p-7">
-                                    <div className="text-center py-6">
-                                        <div className="mb-4">
-                                            <svg className="mx-auto h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                        </div>
-                                        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">View Your Plan History</h3>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                                            See all your subscription plans, upgrades, cancellations, and detailed information in one place.
-                                        </p>
-                                        <button
-                                            onClick={() => navigate("/plan-history")}
-                                            className="w-full inline-flex items-center justify-center rounded bg-blue-600 py-3 px-6 font-medium text-white hover:bg-blue-700 transition-colors"
-                                        >
-                                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                                            </svg>
-                                            Check Plan History
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+  // Check for auto-fill from WhatsApp setup
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const fromSetup = urlParams.get("from") === "whatsapp-setup";
 
-                    {/* Beautiful Cancellation Reason Modal */}
-                    {showModal && (
-                        <div className="fixed inset-0 flex items-start justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30 z-[999999] pt-24 pb-8">
-                            <div className="bg-white dark:bg-boxdark p-8 rounded-xl shadow-2xl max-w-lg w-full mx-4 border border-gray-200 dark:border-gray-700 max-h-[calc(100vh-10rem)] overflow-y-auto mt-8 relative">
-                                {/* Close Button */}
-                                <button
-                                    onClick={() => {
-                                        setShowModal(false);
-                                        setCancellationReason("");
-                                        setSelectedReason("");
-                                    }}
-                                    className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
-                                    aria-label="Close modal"
-                                >
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
+    if (fromSetup) {
+      // Auto-fill from setup data stored in localStorage or sessionStorage
+      const setupData = localStorage.getItem("whatsapp-setup-data");
+      if (setupData) {
+        try {
+          const data = JSON.parse(setupData);
+          console.log(
+            "🔄 ACCOUNT_SETTING: Auto-filling from setup data:",
+            data
+          );
 
-                                {/* Header */}
-                                <div className="text-center mb-6">
-                                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/20 mb-4">
-                                        <svg className="h-6 w-6 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Cancel Subscription</h3>
-                                    <p className="text-sm text-gray-600 dark:text-gray-300">
-                                        We're sorry to see you go! Help us improve by telling us why you're cancelling.
-                                    </p>
-                                </div>
+          setWhatsappConfig({
+            phoneNumberId: data.phoneNumbers?.[0]?.id || "",
+            accessToken: data.accessToken || "", // Show the access token from setup
+            businessAccountId: data.businessAccountId || "",
+          });
 
-                                {/* Cancellation Reason Selection */}
-                                <div className="mb-6">
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                        Why are you cancelling? (Optional)
-                                    </label>
-                                    <div className="space-y-2">
-                                        {[
-                                            "Too expensive",
-                                            "Found a better alternative",
-                                            "Not using the service enough",
-                                            "Technical issues",
-                                            "Missing features I need",
-                                            "Poor customer support",
-                                            "Just testing the service",
-                                            "Other"
-                                        ].map((reason) => (
-                                            <label key={reason} className="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
-                                                <input
-                                                    type="radio"
-                                                    name="cancellationReason"
-                                                    value={reason}
-                                                    checked={selectedReason === reason}
-                                                    onChange={(e) => setSelectedReason(e.target.value)}
-                                                    className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 dark:border-gray-600"
-                                                />
-                                                <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">{reason}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
+          // Mark as configured if we have the required data
+          if (data.phoneNumbers?.[0]?.id && data.businessAccountId) {
+            setIsWhatsAppConfigured(true);
+            toast.success("WhatsApp configuration loaded from setup!");
+          }
 
-                                {/* Additional Comments */}
-                                <div className="mb-6">
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        Additional comments (Optional)
-                                    </label>
-                                    <textarea
-                                        value={cancellationReason}
-                                        onChange={(e) => setCancellationReason(e.target.value)}
-                                        placeholder="Tell us more about your experience..."
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white resize-none"
-                                        rows={3}
-                                    />
-                                </div>
+          // Clean up the stored data
+          localStorage.removeItem("whatsapp-setup-data");
+        } catch (error) {
+          console.error("Error parsing setup data:", error);
+        }
+      }
+    }
+  }, []);
 
-                                {/* Important Notice */}
-                                <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                                    <div className="flex items-start">
-                                        <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                                        </svg>
-                                        <div>
-                                            <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Important Notice</h4>
-                                            <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                                                Your subscription will remain active until the end of your current billing period. You'll retain access to all features until then.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+  // Save WhatsApp Configuration
+  const handleWhatsAppConfigSave = async () => {
+    try {
+      if (!whatsappConfig.phoneNumberId || !whatsappConfig.accessToken) {
+        toast.error("Phone Number ID and Access Token are required");
+        return;
+      }
 
-                                {/* Action Buttons */}
-                                <div className="flex flex-col space-y-3">
-                                    <button
-                                        onClick={confirmCancelSubscription}
-                                        disabled={loading}
-                                        className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
-                                    >
-                                        {loading ? "Cancelling..." : "Yes, Cancel Subscription"}
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setShowModal(false);
-                                            navigate('/pricing');
-                                        }}
-                                        className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium"
-                                    >
-                                        Change Plan Instead
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setShowModal(false);
-                                            setCancellationReason("");
-                                            setSelectedReason("");
-                                        }}
-                                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors font-medium"
-                                    >
-                                        No, Keep Current Plan
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+      setWhatsappLoading(true);
+      const response: any = await apiCall.post(
+        "/auth/whatsapp/configure",
+        whatsappConfig
+      );
 
-                    {/* WhatsApp Configuration - col-span-12 */}
-                    <div className="col-span-12">
-                        <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark flex justify-between items-center">
-                                <div>
-                                    <h3 className="font-medium text-lg text-black dark:text-white">WhatsApp Business API Configuration</h3>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Configure WhatsApp to send campaign messages</p>
-                                </div>
-                                <div className="flex space-x-2">
-                                    <button
-                                        onClick={() => navigate('/whatsapp-setup')}
-                                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-                                    >
-                                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                        </svg>
-                                        Guided Setup
-                                    </button>
-                                </div>
-                                {isWhatsAppConfigured && (
-                                    <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-                                        <svg className="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                        </svg>
-                                        Configured
-                                    </span>
-                                )}
-                            </div>
-                            <div className="p-7">
-                                {!isWhatsAppConfigured ? (
-                                    /* Setup Required State */
-                                    <>
-                                        {/* Info Banner */}
-                                        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                                            <div className="flex items-start">
-                                                <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                                                </svg>
-                                                <div className="flex-1">
-                                                    <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">Setup Required</h4>
-                                                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                                                        You need a Meta WhatsApp Business Account to use this feature. 
-                                                        <button onClick={() => setShowWhatsAppGuide(!showWhatsAppGuide)} className="underline ml-1 font-medium hover:text-blue-900">
-                                                            {showWhatsAppGuide ? "Hide" : "View"} setup guide
-                                                        </button>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </>
-                                ) : (
-                                    /* Configured State - Show Detailed Information */
-                                    <>
-                                        {/* Success Status */}
-                                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                            <div className="flex items-start">
-                                                <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                </svg>
-                                                <div className="flex-1">
-                                                    <h4 className="text-sm font-medium text-green-800 dark:text-green-200">WhatsApp Successfully Configured</h4>
-                                                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                        Your WhatsApp Business API is connected and ready to send campaign messages.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
+      if (response.success) {
+        toast.success("WhatsApp configured successfully!");
+        setIsWhatsAppConfigured(true);
 
-                                        {/* WhatsApp Details Grid */}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                            {/* Phone Number Details */}
-                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center mb-3">
-                                                    <svg className="h-5 w-5 text-green-600 dark:text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                                    </svg>
-                                                    <h5 className="font-medium text-gray-900 dark:text-white">Phone Number</h5>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Display Number:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {loadingWhatsappDetails ? "Loading..." : (whatsappDetails?.displayPhoneNumber || "Not available")}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Verified Name:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {loadingWhatsappDetails ? "Loading..." : (whatsappDetails?.verifiedName || "Not available")}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
-                                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                            </svg>
-                                                            Connected
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
+        // Store the WhatsApp details from the response
+        if (response.whatsappDetails) {
+          setWhatsappDetails({
+            phoneNumber: response.whatsappDetails.id,
+            businessAccountId: whatsappConfig.businessAccountId,
+            displayPhoneNumber: response.whatsappDetails.display_phone_number,
+            verifiedName: response.whatsappDetails.verified_name,
+            businessName:
+              response.whatsappDetails.businessName || "Not available",
+            testNumbers: response.whatsappDetails.testNumbers || [],
+            qualityRating: response.whatsappDetails.quality_rating,
+            status: response.whatsappDetails.status || "CONNECTED",
+            phoneNumbers: [response.whatsappDetails],
+          });
+        }
 
-                                            {/* Business Details */}
-                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center mb-3">
-                                                    <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                                    </svg>
-                                                    <h5 className="font-medium text-gray-900 dark:text-white">Business Account</h5>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Business Name:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {loadingWhatsappDetails ? "Loading..." : (whatsappDetails?.businessName || "Not available")}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Account ID:</span>
-                                                        <span className="text-sm font-mono text-gray-900 dark:text-white">
-                                                            {loadingWhatsappDetails ? "Loading..." : whatsappConfig.businessAccountId || "Not configured"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Phone Number ID:</span>
-                                                        <span className="text-sm font-mono text-gray-900 dark:text-white">
-                                                            {loadingWhatsappDetails ? "Loading..." : whatsappConfig.phoneNumberId || "Not configured"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+        // Clear access token from local state for security
+        setWhatsappConfig((prev) => ({ ...prev, accessToken: "" }));
+        await fetchWhatsAppConfig();
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to configure WhatsApp"
+      );
+    } finally {
+      setWhatsappLoading(false);
+    }
+  };
 
-                                        {/* Templates Section */}
-                                        <div className="mb-6">
-                                            <div className="flex items-center justify-between mb-4">
-                                                <h5 className="font-medium text-gray-900 dark:text-white flex items-center">
-                                                    <svg className="h-5 w-5 text-purple-600 dark:text-purple-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                    </svg>
-                                                    Message Templates
-                                                </h5>
-                                                <button 
-                                                    onClick={fetchWhatsAppDetails}
-                                                    disabled={loadingWhatsappDetails}
-                                                    className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                >
-                                                    {loadingWhatsappDetails ? "Refreshing..." : "Refresh Templates"}
-                                                </button>
-                                            </div>
-                                            
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                {/* Default Templates */}
-                                                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
-                                                    <h6 className="font-medium text-blue-800 dark:text-blue-200 mb-2">Default Templates</h6>
-                                                    {loadingWhatsappDetails ? (
-                                                        <div className="text-center py-2">
-                                                            <p className="text-sm text-blue-600 dark:text-blue-400">Loading templates...</p>
-                                                        </div>
-                                                    ) : whatsappTemplates.length > 0 ? (
-                                                        <div className="space-y-2">
-                                                            {whatsappTemplates.slice(0, 3).map((template, index) => (
-                                                                <div key={index} className="border border-blue-200 dark:border-blue-700 rounded-lg p-3 bg-white dark:bg-gray-800">
-                                                                    <div 
-                                                                        className="flex items-center justify-between cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded p-2 -m-2"
-                                                                        onClick={() => toggleTemplateExpansion(template.id || template.name)}
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <span className="text-sm font-medium text-blue-700 dark:text-blue-300">{template.name}</span>
-                                                                            <span className="text-xs text-blue-600 dark:text-blue-400">({template.category})</span>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                                {template.status}
-                                                                            </span>
-                                                                            <svg 
-                                                                                className={`w-4 h-4 text-blue-600 dark:text-blue-400 transition-transform ${expandedTemplate === (template.id || template.name) ? 'rotate-180' : ''}`}
-                                                                                fill="none" 
-                                                                                stroke="currentColor" 
-                                                                                viewBox="0 0 24 24"
-                                                                            >
-                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                                            </svg>
-                                                                        </div>
-                                                                    </div>
-                                                                    
-                                                                    {/* Expanded Template Details */}
-                                                                    {expandedTemplate === (template.id || template.name) && (
-                                                                        <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-700">
-                                                                            <div className="space-y-3">
-                                                                                {/* Template Info */}
-                                                                                <div className="grid grid-cols-2 gap-4 text-xs">
-                                                                                    <div>
-                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Language:</span>
-                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.language || 'en'}</span>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Category:</span>
-                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.category || 'N/A'}</span>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Sub Category:</span>
-                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.sub_category || 'N/A'}</span>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <span className="font-medium text-blue-800 dark:text-blue-200">Format:</span>
-                                                                                        <span className="ml-2 text-blue-700 dark:text-blue-300">{template.parameter_format || 'N/A'}</span>
-                                                                                    </div>
-                                                                                </div>
+  // Remove WhatsApp Configuration
+  const handleWhatsAppConfigRemove = async () => {
+    try {
+      setWhatsappLoading(true);
+      const response: any = await apiCall.delete("/auth/whatsapp/config");
 
-                                                                                {/* Template Components */}
-                                                                                {template.components && template.components.length > 0 && (
-                                                                                    <div>
-                                                                                        <h6 className="font-medium text-blue-800 dark:text-blue-200 mb-2">Template Components:</h6>
-                                                                                        <div className="space-y-2">
-                                                                                            {template.components.map((component: any, compIndex: number) => (
-                                                                                                <div key={compIndex} className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-700">
-                                                                                                    <div className="flex items-center justify-between mb-2">
-                                                                                                        <span className="text-xs font-medium text-blue-800 dark:text-blue-200 uppercase tracking-wide">
-                                                                                                            {component.type}
-                                                                                                        </span>
-                                                                                                        {component.format && (
-                                                                                                            <span className="text-xs text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-800 px-2 py-1 rounded">
-                                                                                                                {component.format}
-                                                                                                            </span>
-                                                                                                        )}
-                                                                                                    </div>
-                                                                                                    
-                                                                                                    {component.text && (
-                                                                                                        <div className="text-sm text-blue-700 dark:text-blue-300 whitespace-pre-wrap">
-                                                                                                            {component.text}
-                                                                                                        </div>
-                                                                                                    )}
-                                                                                                    
-                                                                                                    {component.buttons && component.buttons.length > 0 && (
-                                                                                                        <div className="mt-2">
-                                                                                                            <div className="text-xs font-medium text-blue-800 dark:text-blue-200 mb-1">Buttons:</div>
-                                                                                                            <div className="space-y-1">
-                                                                                                                {component.buttons.map((button: any, btnIndex: number) => (
-                                                                                                                    <div key={btnIndex} className="flex items-center space-x-2 text-xs">
-                                                                                                                        <span className="text-blue-600 dark:text-blue-400">•</span>
-                                                                                                                        <span className="text-blue-700 dark:text-blue-300">{button.text}</span>
-                                                                                                                        <span className="text-blue-600 dark:text-blue-400">({button.type})</span>
-                                                                                                                        {button.url && (
-                                                                                                                            <span className="text-blue-500 dark:text-blue-500">→ {button.url}</span>
-                                                                                                                        )}
-                                                                                                                    </div>
-                                                                                                                ))}
-                                                                                                            </div>
-                                                                                                        </div>
-                                                                                                    )}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                )}
-                                                                            </div>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ) : (
-                                                        <div className="space-y-2">
-                                                            <div className="flex items-center justify-between">
-                                                                <span className="text-sm text-blue-700 dark:text-blue-300">hello_world</span>
-                                                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                    Available
-                                                                </span>
-                                                            </div>
-                                                            <p className="text-xs text-blue-600 dark:text-blue-400">Simple greeting template for testing</p>
-                                                        </div>
-                                                    )}
-                                                </div>
+      if (response.success) {
+        toast.success("WhatsApp configuration removed");
+        setWhatsappConfig({
+          phoneNumberId: "",
+          accessToken: "",
+          businessAccountId: "",
+        });
+        setIsWhatsAppConfigured(false);
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to remove configuration"
+      );
+    } finally {
+      setWhatsappLoading(false);
+    }
+  };
 
-                                                {/* Approved Templates */}
-                                                <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
-                                                    <h6 className="font-medium text-green-800 dark:text-green-200 mb-2">Approved Templates</h6>
-                                                    {loadingWhatsappDetails ? (
-                                                        <div className="text-center py-2">
-                                                            <p className="text-sm text-green-600 dark:text-green-400">Loading templates...</p>
-                                                        </div>
-                                                    ) : whatsappTemplates.filter(t => t.status === 'APPROVED').length > 0 ? (
-                                                        <div className="space-y-2">
-                                                            {whatsappTemplates.filter(t => t.status === 'APPROVED').slice(0, 3).map((template, index) => (
-                                                                <div key={index} className="border border-green-200 dark:border-green-700 rounded-lg p-3 bg-white dark:bg-gray-800">
-                                                                    <div 
-                                                                        className="flex items-center justify-between cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/10 rounded p-2 -m-2"
-                                                                        onClick={() => toggleTemplateExpansion(template.id || template.name)}
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <span className="text-sm font-medium text-green-700 dark:text-green-300">{template.name}</span>
-                                                                            <span className="text-xs text-green-600 dark:text-green-400">({template.category})</span>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                                Approved
-                                                                            </span>
-                                                                            <svg 
-                                                                                className={`w-4 h-4 text-green-600 dark:text-green-400 transition-transform ${expandedTemplate === (template.id || template.name) ? 'rotate-180' : ''}`}
-                                                                                fill="none" 
-                                                                                stroke="currentColor" 
-                                                                                viewBox="0 0 24 24"
-                                                                            >
-                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                                            </svg>
-                                                                        </div>
-                                                                    </div>
-                                                                    
-                                                                    {/* Expanded Template Details */}
-                                                                    {expandedTemplate === (template.id || template.name) && (
-                                                                        <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
-                                                                            <div className="space-y-3">
-                                                                                {/* Template Info */}
-                                                                                <div className="grid grid-cols-2 gap-4 text-xs">
-                                                                                    <div>
-                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Language:</span>
-                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.language || 'en'}</span>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Category:</span>
-                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.category || 'N/A'}</span>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Sub Category:</span>
-                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.sub_category || 'N/A'}</span>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <span className="font-medium text-green-800 dark:text-green-200">Format:</span>
-                                                                                        <span className="ml-2 text-green-700 dark:text-green-300">{template.parameter_format || 'N/A'}</span>
-                                                                                    </div>
-                                                                                </div>
+  // Generate new access token
+  const handleGenerateToken = async () => {
+    try {
+      setIsGeneratingToken(true);
+      const response: any = await apiCall.post("/auth/whatsapp/generate-token");
 
-                                                                                {/* Template Components */}
-                                                                                {template.components && template.components.length > 0 && (
-                                                                                    <div>
-                                                                                        <h6 className="font-medium text-green-800 dark:text-green-200 mb-2">Template Components:</h6>
-                                                                                        <div className="space-y-2">
-                                                                                            {template.components.map((component: any, compIndex: number) => (
-                                                                                                <div key={compIndex} className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-700">
-                                                                                                    <div className="flex items-center justify-between mb-2">
-                                                                                                        <span className="text-xs font-medium text-green-800 dark:text-green-200 uppercase tracking-wide">
-                                                                                                            {component.type}
-                                                                                                        </span>
-                                                                                                        {component.format && (
-                                                                            <span className="text-xs text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-800 px-2 py-1 rounded">
-                                                                                {component.format}
-                                                                            </span>
-                                                                                                        )}
-                                                                                                    </div>
-                                                                                                    
-                                                                                                    {component.text && (
-                                                                                                        <div className="text-sm text-green-700 dark:text-green-300 whitespace-pre-wrap">
-                                                                                                            {component.text}
-                                                                                                        </div>
-                                                                                                    )}
-                                                                                                    
-                                                                                                    {component.buttons && component.buttons.length > 0 && (
-                                                                                                        <div className="mt-2">
-                                                                                                            <div className="text-xs font-medium text-green-800 dark:text-green-200 mb-1">Buttons:</div>
-                                                                                                            <div className="space-y-1">
-                                                                                                                {component.buttons.map((button: any, btnIndex: number) => (
-                                                                                                                    <div key={btnIndex} className="flex items-center space-x-2 text-xs">
-                                                                                                                        <span className="text-green-600 dark:text-green-400">•</span>
-                                                                                                                        <span className="text-green-700 dark:text-green-300">{button.text}</span>
-                                                                                                                        <span className="text-green-600 dark:text-green-400">({button.type})</span>
-                                                                                                                        {button.url && (
-                                                                                                                            <span className="text-green-500 dark:text-green-500">→ {button.url}</span>
-                                                                                                                        )}
-                                                                                                                    </div>
-                                                                                                                ))}
-                                                                                                            </div>
-                                                                                                        </div>
-                                                                                                    )}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                )}
-                                                                            </div>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ) : (
-                                                        <div className="text-center py-2">
-                                                            <p className="text-sm text-green-700 dark:text-green-300">No custom templates approved yet</p>
-                                                            <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                                                                Submit templates for approval in Meta Business Manager
-                                                            </p>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
+      if (response.success) {
+        toast.success("New access token generated successfully!");
+        setWhatsappConfig((prev) => ({
+          ...prev,
+          accessToken: response.data.accessToken,
+        }));
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to generate access token"
+      );
+    } finally {
+      setIsGeneratingToken(false);
+    }
+  };
 
-                                        {/* Testing Information */}
-                                        <div className="mb-6">
-                                            <h5 className="font-medium text-gray-900 dark:text-white mb-4 flex items-center">
-                                                <svg className="h-5 w-5 text-orange-600 dark:text-orange-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                                                </svg>
-                                                Testing Information
-                                            </h5>
-                                            <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg border border-orange-200 dark:border-orange-800">
-                                                <div className="space-y-3">
-                                                    <div>
-                                                        <h6 className="font-medium text-orange-800 dark:text-orange-200 mb-2">Test Phone Numbers</h6>
-                                                        {loadingWhatsappDetails ? (
-                                                            <div className="text-center py-2">
-                                                                <p className="text-sm text-orange-600 dark:text-orange-400">Loading test numbers...</p>
-                                                            </div>
-                                                        ) : whatsappRecipients.length > 0 ? (
-                                                            <div className="space-y-1">
-                                                                {whatsappRecipients.slice(0, 3).map((recipient, index) => (
-                                                                    <div key={index} className="flex items-center justify-between">
-                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phone_number}</span>
-                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">{recipient.name || 'Test Number'}</span>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        ) : (
-                                                            <div className="space-y-1">
-                                                                {/* Show actual phone numbers from WhatsApp config */}
-                                                                {whatsappDetails?.phoneNumbers?.map((phoneNumber: any, index: number) => (
-                                                                    <div key={index} className="flex items-center justify-between">
-                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{phoneNumber.display_phone_number}</span>
-                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">
-                                                                            {phoneNumber.is_test_number ? 'Meta Test Number' : 'Your Number'}
-                                                                        </span>
-                                                                    </div>
-                                                                )) || (
-                                                                    <>
-                                                                        <div className="flex items-center justify-between">
-                                                                            <span className="text-sm text-orange-700 dark:text-orange-300">{whatsappDetails?.displayPhoneNumber || 'Not available'}</span>
-                                                                            <span className="text-xs text-orange-600 dark:text-orange-400">WhatsApp Number</span>
-                                                                        </div>
-                                                                        {/* Show test numbers from recipients if available */}
-                                                                        {whatsappRecipients.length > 0 && (
-                                                                            <>
-                                                                                {whatsappRecipients.slice(0, 2).map((recipient: any, index: number) => (
-                                                                                    <div key={`recipient-${index}`} className="flex items-center justify-between">
-                                                                                        <span className="text-sm text-orange-700 dark:text-orange-300">{recipient.phone_number}</span>
-                                                                                        <span className="text-xs text-orange-600 dark:text-orange-400">{recipient.name || 'Test Number'}</span>
-                                                                                    </div>
-                                                                                ))}
-                                                                            </>
-                                                                        )}
-                                                                    </>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="text-xs text-orange-600 dark:text-orange-400">
-                                                        💡 Use these numbers to test your WhatsApp campaigns before going live
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+  // Fetch WhatsApp configuration details
+  const fetchWhatsAppDetails = async () => {
+    if (!isWhatsAppConfigured) return;
 
-                                        {/* Template & Phone Number Management */}
-                                        <div className="space-y-6 mt-6">
-                                            {/* Action Buttons */}
-                                            <div className="flex gap-3">
-                                                <button
-                                                    onClick={() => setShowTemplateCreator(!showTemplateCreator)}
-                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
-                                                >
-                                                    {showTemplateCreator ? 'Hide' : 'Create Template'}
-                                                </button>
-                                                <button
-                                                    onClick={() => setShowTemplateManager(!showTemplateManager)}
-                                                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
-                                                >
-                                                    {showTemplateManager ? 'Hide' : 'Manage Templates'}
-                                                </button>
-                                                <button
-                                                    onClick={() => setShowPhoneNumberManager(!showPhoneNumberManager)}
-                                                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
-                                                >
-                                                    {showPhoneNumberManager ? 'Hide' : 'Add Phone Number'}
-                                                </button>
-                                            </div>
+    setLoadingWhatsappDetails(true);
+    try {
+      // Try to get WhatsApp details from backend first
+      try {
+        const detailsResponse: any = await apiCall.get("/auth/whatsapp/config");
+        console.log("🔍 WhatsApp Details Response:", detailsResponse);
+        if (detailsResponse.success && detailsResponse.whatsappDetails) {
+          const details = detailsResponse.whatsappDetails;
+          console.log("🔍 WhatsApp Details from backend:", details);
+          setWhatsappDetails({
+            phoneNumber: details.id,
+            businessAccountId:
+              details.businessAccountId || whatsappConfig.businessAccountId,
+            displayPhoneNumber: details.display_phone_number,
+            verifiedName: details.verified_name,
+            businessName: details.businessName || "Not available",
+            testNumbers: details.testPhoneNumbers || [],
+            qualityRating: details.quality_rating,
+            status: details.status || "CONNECTED",
+            phoneNumbers: [details],
+            defaultTemplates: details.defaultTemplates || [],
+            approvedTemplates: details.approvedTemplates || [],
+            setupDate: details.setupDate,
+            lastUpdated: details.lastUpdated,
+          });
+        } else {
+          console.log(
+            "🔍 No WhatsApp details in response, trying user data..."
+          );
+        }
+      } catch (detailsError) {
+        console.log(
+          "Could not fetch WhatsApp details from backend, trying user data...",
+          detailsError
+        );
+      }
 
-                                            {/* Template Creator */}
-                                            {showTemplateCreator && (
-                                                <TemplateCreator
-                                                    onSuccess={() => {
-                                                        setShowTemplateCreator(false);
-                                                        fetchWhatsAppDetails();
-                                                    }}
-                                                    onClose={() => setShowTemplateCreator(false)}
-                                                />
-                                            )}
+      // Fetch templates
+      try {
+        const templatesResponse: any = await apiCall.get(
+          "/auth/whatsapp/templates-enhanced"
+        );
+        console.log("📋 Templates Response:", templatesResponse);
+        if (templatesResponse.success) {
+          setWhatsappTemplates(templatesResponse.templates || []);
+          console.log("📋 Templates set:", templatesResponse.templates);
+        } else {
+          console.log("📋 Templates failed:", templatesResponse.message);
+        }
+      } catch (templatesError) {
+        console.error("📋 Templates error:", templatesError);
+      }
 
-                                            {/* Template Manager */}
-                                            {showTemplateManager && (
-                                                <TemplateManager
-                                                    onRefresh={() => fetchWhatsAppDetails()}
-                                                />
-                                            )}
+      // Fetch recipients
+      try {
+        const recipientsResponse: any = await apiCall.get(
+          "/auth/whatsapp/recipients"
+        );
+        console.log("📞 Recipients Response:", recipientsResponse);
+        if (recipientsResponse.success) {
+          setWhatsappRecipients(recipientsResponse.recipients || []);
+          console.log("📞 Recipients set:", recipientsResponse.recipients);
+        } else {
+          console.log("📞 Recipients failed:", recipientsResponse.message);
+        }
+      } catch (recipientsError) {
+        console.error("📞 Recipients error:", recipientsError);
+      }
 
-                                            {/* Phone Number Manager */}
-                                            {showPhoneNumberManager && (
-                                                <PhoneNumberManager
-                                                    onSuccess={() => {
-                                                        setShowPhoneNumberManager(false);
-                                                        fetchWhatsAppDetails();
-                                                    }}
-                                                />
-                                            )}
-                                        </div>
-                                    </>
-                                )}
+      // Fallback: Set basic details from user's WhatsApp config if backend didn't provide details
+      if (!whatsappDetails) {
+        const userData = user as any;
+        if (userData?.whatsappConfig) {
+          const phoneNumbers = userData.whatsappConfig.phoneNumbers || [];
+          const firstPhone = phoneNumbers[0] || {};
 
-                                {/* Setup Guide */}
-                                {showWhatsAppGuide && (
-                                    <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                                        <h4 className="font-medium text-black dark:text-white mb-3">How to Get Your WhatsApp Credentials:</h4>
-                                        <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                            <li>Go to <a href="https://developers.facebook.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Meta for Developers</a></li>
-                                            <li>Create or select your WhatsApp Business App</li>
-                                            <li>Navigate to WhatsApp → Getting Started</li>
-                                            <li>Find your <strong>Phone Number ID</strong> in the "From" field</li>
-                                            <li>Generate a permanent <strong>Access Token</strong> under "Temporary access token"</li>
-                                            <li>(Optional) Find your <strong>Business Account ID</strong> (WABA ID) in Settings</li>
-                                        </ol>
-                                    </div>
-                                )}
+          setWhatsappDetails({
+            phoneNumber: firstPhone.id,
+            businessAccountId: userData.whatsappConfig.businessAccountId,
+            displayPhoneNumber: firstPhone.display_phone_number,
+            verifiedName: firstPhone.verified_name,
+            businessName: userData.whatsappConfig.businessName,
+            testNumbers: userData.whatsappConfig.testNumbers || [],
+            qualityRating: firstPhone.quality_rating,
+            status: firstPhone.status,
+            phoneNumbers: phoneNumbers,
+          });
+        } else if (userData?.whatsapp) {
+          // Fallback to old structure
+          setWhatsappDetails({
+            phoneNumber: userData.whatsapp.phoneNumberId,
+            businessAccountId: userData.whatsapp.businessAccountId,
+            displayPhoneNumber: userData.whatsapp.displayPhoneNumber,
+            verifiedName: userData.whatsapp.verifiedName,
+            businessName: userData.whatsapp.businessName,
+            testNumbers: userData.whatsapp.testNumbers || [],
+            qualityRating: userData.whatsapp.qualityRating,
+            status: userData.whatsapp.status,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching WhatsApp details:", error);
+    } finally {
+      setLoadingWhatsappDetails(false);
+    }
+  };
 
-                                {/* Configuration Form */}
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                            Phone Number ID <span className="text-red-500">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            placeholder="Enter your WhatsApp Phone Number ID"
-                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            value={whatsappConfig.phoneNumberId}
-                                            onChange={(e) => setWhatsappConfig({ ...whatsappConfig, phoneNumberId: e.target.value })}
-                                            disabled={isWhatsAppConfigured}
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">Example: 123456789012345</p>
-                                    </div>
+  // Check if user can access guided setup
+  const checkWhatsAppSetupAccess = async () => {
+    try {
+      const response: any = await apiCall.get("/auth/whatsapp/setup-access");
+      if (response.data?.success === false && response.data?.isConfigured) {
+        // WhatsApp is already configured, redirect to settings
+        navigate("/settings");
+        return false;
+      }
+      return true;
+    } catch (error) {
+      console.error("Error checking WhatsApp setup access:", error);
+      return true; // Allow access by default if check fails
+    }
+  };
 
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                            Access Token <span className="text-red-500">*</span>
-                                        </label>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="password"
-                                                placeholder={whatsappConfig.accessToken ? "Token is configured" : "Generate a new access token"}
-                                                className="flex-1 rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                value={whatsappConfig.accessToken}
-                                                onChange={(e) => setWhatsappConfig({ ...whatsappConfig, accessToken: e.target.value })}
-                                                disabled={isWhatsAppConfigured}
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={handleGenerateToken}
-                                                disabled={isGeneratingToken || isWhatsAppConfigured}
-                                                className="px-4 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-                                            >
-                                                {isGeneratingToken ? "Generating..." : "Generate Token"}
-                                            </button>
-                                        </div>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            {whatsappConfig.accessToken 
-                                                ? "Access token is configured and ready to use" 
-                                                : "Click 'Generate Token' to create a new access token from Meta"
-                                            }
-                                        </p>
-                                    </div>
+  // Update WhatsApp data in database
+  const updateWhatsAppData = async (data: any) => {
+    try {
+      const response: any = await apiCall.put(
+        "/auth/whatsapp/update-data",
+        data
+      );
+      if (response.data?.success) {
+        console.log("✅ WhatsApp data updated successfully");
+        // Refresh the details after update
+        await fetchWhatsAppDetails();
+      }
+    } catch (error) {
+      console.error("❌ Error updating WhatsApp data:", error);
+    }
+  };
 
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                            Business Account ID (Optional)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            placeholder="Enter your WhatsApp Business Account ID"
-                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                            value={whatsappConfig.businessAccountId}
-                                            onChange={(e) => setWhatsappConfig({ ...whatsappConfig, businessAccountId: e.target.value })}
-                                            disabled={isWhatsAppConfigured}
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">Your WABA ID for advanced features</p>
-                                    </div>
-                                </div>
+  // Fetch WhatsApp config on mount
+  useEffect(() => {
+    fetchWhatsAppConfig();
+  }, []);
 
-                                {/* Action Buttons */}
-                                <div className="flex gap-3 mt-6">
-                                    {!isWhatsAppConfigured ? (
-                                        <button
-                                            onClick={handleWhatsAppConfigSave}
-                                            disabled={whatsappLoading}
-                                            className="inline-flex items-center justify-center rounded-md bg-green-600 px-6 py-3 text-center font-medium text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            {whatsappLoading ? "Configuring..." : "Save Configuration"}
-                                        </button>
-                                    ) : (
-                                        <>
-                                            <button
-                                                onClick={() => setIsWhatsAppConfigured(false)}
-                                                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
-                                            >
-                                                Update Configuration
-                                            </button>
-                                            <button
-                                                onClick={handleWhatsAppConfigRemove}
-                                                disabled={whatsappLoading}
-                                                className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                {whatsappLoading ? "Removing..." : "Remove Configuration"}
-                                            </button>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+  // Fetch WhatsApp details when configured
+  useEffect(() => {
+    if (isWhatsAppConfigured) {
+      fetchWhatsAppDetails();
+    }
+  }, [isWhatsAppConfigured]);
 
-                    {/* Multi-Tenant WhatsApp Configuration - col-span-12 */}
-                    <div className="col-span-12">
-                        <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark flex justify-between items-center">
-                                <div>
-                                    <h3 className="font-medium text-lg text-black dark:text-white">Multi-Tenant WhatsApp (SaaS)</h3>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Connect your WhatsApp Business number in just one click</p>
-                                </div>
-                                {isMultiTenantConfigured && (
-                                    <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-                                        <svg className="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                        </svg>
-                                        Connected
-                                    </span>
-                                )}
-                            </div>
-                            <div className="p-7">
-                                {!isMultiTenantConfigured ? (
-                                    /* Setup Required State */
-                                    <>
-                                        {/* Info Banner */}
-                                        <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                            <div className="flex items-start">
-                                                <svg className="h-6 w-6 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                </svg>
-                                                <div className="flex-1">
-                                                    <h4 className="text-sm font-medium text-green-800 dark:text-green-200">Super Easy Setup</h4>
-                                                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                        No technical knowledge required! Just click "Connect WhatsApp" and follow the simple steps.
-                                                        <button onClick={() => setShowMultiTenantGuide(!showMultiTenantGuide)} className="underline ml-1 font-medium hover:text-green-900">
-                                                            {showMultiTenantGuide ? "Hide" : "View"} how it works
-                                                        </button>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
+  // Fetch multi-tenant WhatsApp status on mount
+  useEffect(() => {
+    fetchMultiTenantWhatsApp();
+  }, []);
 
-                                        {/* How it works guide */}
-                                        {showMultiTenantGuide && (
-                                            <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                                                <h4 className="font-medium text-black dark:text-white mb-3">How Multi-Tenant WhatsApp Works:</h4>
-                                                <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                                    <li>Click "Connect WhatsApp" button below</li>
-                                                    <li>A popup will open with Meta's secure signup process</li>
-                                                    <li>Log in with your Facebook account (personal account is fine)</li>
-                                                    <li>Enter your business phone number</li>
-                                                    <li>Verify your phone number with SMS/Voice code</li>
-                                                    <li>Your phone number is automatically added to our WhatsApp Business Account</li>
-                                                    <li>Start sending messages immediately! 🚀</li>
-                                                </ol>
-                                                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                                                    <p className="text-xs text-blue-800 dark:text-blue-300">
-                                                        <strong>Benefits:</strong> No Meta Developer account needed, no technical setup, 
-                                                        instant configuration, and our team manages all the technical details for you!
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )}
+  // Fetch WATI and Twilio configurations on mount
+  useEffect(() => {
+    fetchWatiConfig();
+    fetchTwilioConfig();
+  }, []);
 
-                                        {/* Connect Button */}
-                                        <div className="text-center">
-                                            <button
-                                                onClick={handleEmbeddedSignup}
-                                                disabled={embeddedSignupLoading}
-                                                className="inline-flex items-center justify-center px-8 py-4 bg-[#1877F2] text-white font-medium rounded-lg hover:bg-[#166FE5] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl"
-                                                style={{
-                                                    fontFamily: 'Helvetica, Arial, sans-serif',
-                                                    fontSize: '14px',
-                                                    fontWeight: 'bold',
-                                                    textAlign: 'center',
-                                                    textDecoration: 'none',
-                                                    display: 'inline-block',
-                                                    cursor: 'pointer',
-                                                    border: 'none',
-                                                    borderRadius: '6px',
-                                                    padding: '12px 24px',
-                                                    minWidth: '200px'
-                                                }}
-                                            >
-                                                {embeddedSignupLoading ? (
-                                                    <>
-                                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
-                                                        <span>Opening WhatsApp Setup...</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        {/* Official Facebook Logo - Properly Centered */}
-                                                        <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" style={{ alignSelf: 'center' }}>
-                                                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                                                        </svg>
-                                                        <span className="flex items-center">Continue with Facebook</span>
-                                                    </>
-                                                )}
-                                            </button>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-                                                By connecting, you agree to Meta's WhatsApp Business Terms
-                                            </p>
-                                        </div>
-                                    </>
-                                ) : (
-                                    /* Connected State */
-                                    <>
-                                        {/* Success Status */}
-                                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                            <div className="flex items-start">
-                                                <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                </svg>
-                                                <div className="flex-1">
-                                                    <h4 className="text-sm font-medium text-green-800 dark:text-green-200">WhatsApp Successfully Connected</h4>
-                                                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                        Your WhatsApp Business number is connected and ready to send messages.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
+  // Toggle template expansion
+  const toggleTemplateExpansion = (templateId: string) => {
+    setExpandedTemplate(expandedTemplate === templateId ? null : templateId);
+  };
 
-                                        {/* WhatsApp Details */}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center mb-3">
-                                                    <svg className="h-5 w-5 text-green-600 dark:text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                                    </svg>
-                                                    <h5 className="font-medium text-gray-900 dark:text-white">Phone Number</h5>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Display Number:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.displayNumber || "Not available"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Verified Name:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.verifiedName || "Not available"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
-                                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                            {multiTenantWhatsApp?.status || "CONNECTED"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
+  // Multi-Tenant WhatsApp Functions
+  const fetchMultiTenantWhatsApp = async () => {
+    try {
+      setMultiTenantLoading(true);
+      const response: any = await apiCall.get(
+        "/auth/whatsapp/multi-tenant/status"
+      );
 
-                                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center mb-3">
-                                                    <svg className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                    <h5 className="font-medium text-gray-900 dark:text-white">Connection Info</h5>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Phone Number ID:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
-                                                            {multiTenantWhatsApp?.phoneNumberId || "Not available"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Quality Rating:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.qualityRating || "Not rated"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex justify-between">
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">Connected:</span>
-                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                            {multiTenantWhatsApp?.setupDate ? new Date(multiTenantWhatsApp.setupDate).toLocaleDateString() : "Unknown"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+      if (response.success) {
+        setMultiTenantWhatsApp(response.whatsapp);
+        setIsMultiTenantConfigured(response.isConfigured);
+      }
+    } catch (error: any) {
+      console.error("Error fetching multi-tenant WhatsApp status:", error);
+    } finally {
+      setMultiTenantLoading(false);
+    }
+  };
 
-                                        {/* Action Buttons */}
-                                        <div className="flex gap-3">
-                                            <button
-                                                onClick={fetchMultiTenantWhatsApp}
-                                                disabled={multiTenantLoading}
-                                                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                                </svg>
-                                                {multiTenantLoading ? "Refreshing..." : "Refresh Status"}
-                                            </button>
-                                            <button
-                                                onClick={handleMultiTenantDisconnect}
-                                                disabled={multiTenantLoading}
-                                                className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                                </svg>
-                                                {multiTenantLoading ? "Disconnecting..." : "Disconnect"}
-                                            </button>
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+  const handleEmbeddedSignup = async () => {
+    try {
+      setEmbeddedSignupLoading(true);
 
-                    {/* Third-Party WhatsApp Integrations - col-span-12 */}
-                    <div className="col-span-12">
-                        <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                                <h3 className="font-medium text-lg text-black dark:text-white">Third-Party WhatsApp Integrations</h3>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Connect with popular WhatsApp service providers for advanced messaging features</p>
-                            </div>
-                            <div className="p-7">
-                                {/* Integration Options Grid */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                                    {/* WATI Integration Card */}
-                                    <div 
-                                        className={`relative p-6 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:shadow-lg ${
-                                            selectedIntegration === 'wati' 
-                                                ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' 
-                                                : 'border-gray-200 dark:border-gray-700 hover:border-purple-300 dark:hover:border-purple-600'
-                                        }`}
-                                        onClick={() => setSelectedIntegration(selectedIntegration === 'wati' ? null : 'wati')}
-                                    >
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="flex items-center">
-                                                <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mr-4">
-                                                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
-                                                    </svg>
-                                                </div>
-                                                <div>
-                                                    <h4 className="font-semibold text-gray-900 dark:text-white">WATI WhatsApp</h4>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">Advanced messaging platform</p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center space-x-2">
-                                                {isWatiConfigured && (
-                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                        <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        Connected
-                                                    </span>
-                                                )}
-                                                <svg 
-                                                    className={`w-5 h-5 text-gray-400 transition-transform ${selectedIntegration === 'wati' ? 'rotate-180' : ''}`}
-                                                    fill="none" 
-                                                    stroke="currentColor" 
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </div>
+      // Get signup URL from backend
+      const response: any = await apiCall.get(
+        "/auth/whatsapp/multi-tenant/signup-link"
+      );
 
-                                    {/* Twilio Integration Card */}
-                                    <div 
-                                        className={`relative p-6 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:shadow-lg ${
-                                            selectedIntegration === 'twilio' 
-                                                ? 'border-red-500 bg-red-50 dark:bg-red-900/20' 
-                                                : 'border-gray-200 dark:border-gray-700 hover:border-red-300 dark:hover:border-red-600'
-                                        }`}
-                                        onClick={() => setSelectedIntegration(selectedIntegration === 'twilio' ? null : 'twilio')}
-                                    >
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="flex items-center">
-                                                <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center mr-4">
-                                                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 8.16c-.169 1.858-.896 3.46-2.127 4.637-.98.93-2.148 1.538-3.441 1.538-.169 0-.338-.008-.507-.023-.169.015-.338.023-.507.023-1.293 0-2.461-.608-3.441-1.538-1.231-1.177-1.958-2.779-2.127-4.637-.015-.169-.023-.338-.023-.507s.008-.338.023-.507c.169-1.858.896-3.46 2.127-4.637.98-.93 2.148-1.538 3.441-1.538.169 0 .338.008.507.023.169-.015.338-.023.507-.023 1.293 0 2.461.608 3.441 1.538 1.231 1.177 1.958 2.779 2.127 4.637.015.169.023.338.023.507s-.008.338-.023.507z"/>
-                                                    </svg>
-                                                </div>
-                                                <div>
-                                                    <h4 className="font-semibold text-gray-900 dark:text-white">Twilio WhatsApp</h4>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">Enterprise messaging platform</p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center space-x-2">
-                                                {isTwilioConfigured && (
-                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                        <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        Connected
-                                                    </span>
-                                                )}
-                                                <svg 
-                                                    className={`w-5 h-5 text-gray-400 transition-transform ${selectedIntegration === 'twilio' ? 'rotate-180' : ''}`}
-                                                    fill="none" 
-                                                    stroke="currentColor" 
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+      if (!response.success) {
+        toast.error(response.message || "Failed to generate signup link");
+        return;
+      }
 
-                                {/* WATI Configuration Panel */}
-                                {selectedIntegration === 'wati' && (
-                                    <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                                        <div className="flex items-center mb-6">
-                                            <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mr-3">
-                                                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
-                                                </svg>
-                                            </div>
-                                            <h4 className="text-lg font-semibold text-gray-900 dark:text-white">WATI WhatsApp Configuration</h4>
-                                        </div>
+      const { signupUrl } = response;
 
-                                        {!isWatiConfigured ? (
-                                            /* WATI Setup Form */
-                                            <>
-                                                {/* Info Banner */}
-                                                <div className="mb-6 p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
-                                                    <div className="flex items-start">
-                                                        <svg className="h-5 w-5 text-purple-600 dark:text-purple-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <div className="flex-1">
-                                                            <h5 className="text-sm font-medium text-purple-800 dark:text-purple-200">WATI WhatsApp Setup</h5>
-                                                            <p className="text-xs text-purple-700 dark:text-purple-300 mt-1">
-                                                                Connect your WATI WhatsApp Business account for advanced messaging features.
-                                                                <button onClick={() => setShowWatiGuide(!showWatiGuide)} className="underline ml-1 font-medium hover:text-purple-900">
-                                                                    {showWatiGuide ? "Hide" : "View"} setup guide
-                                                                </button>
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+      // Open Meta's Embedded Signup in popup
+      const width = 600;
+      const height = 800;
+      const left = (window.screen.width - width) / 2;
+      const top = (window.screen.height - height) / 2;
 
-                                                {/* Setup Guide */}
-                                                {showWatiGuide && (
-                                                    <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                                                        <h5 className="font-medium text-black dark:text-white mb-3">How to Get Your WATI Credentials:</h5>
-                                                        <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                                            <li>Go to <a href="https://app.wati.io/" target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:underline">WATI Dashboard</a></li>
-                                                            <li>Sign up or log in to your WATI account</li>
-                                                            <li>Navigate to Settings → API Configuration</li>
-                                                            <li>Copy your <strong>API Key</strong> and <strong>Instance ID</strong></li>
-                                                            <li>Note your <strong>Base URL</strong> (usually provided by WATI)</li>
-                                                        </ol>
-                                                        <div className="mt-4 p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
-                                                            <p className="text-xs text-purple-800 dark:text-purple-300">
-                                                                <strong>Benefits:</strong> Advanced messaging features, template management, 
-                                                                analytics, and easy integration with WATI's platform.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                )}
+      const popup = window.open(
+        signupUrl,
+        "WhatsApp Signup",
+        `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      );
 
-                                                {/* Configuration Form */}
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                                            API Key <span className="text-red-500">*</span>
-                                                        </label>
-                                                        <input
-                                                            type="password"
-                                                            placeholder="Enter your WATI API Key"
-                                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                            value={watiConfig.apiKey}
-                                                            onChange={(e) => setWatiConfig({ ...watiConfig, apiKey: e.target.value })}
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                                            Instance ID <span className="text-red-500">*</span>
-                                                        </label>
-                                                        <input
-                                                            type="text"
-                                                            placeholder="Enter your WATI Instance ID"
-                                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                            value={watiConfig.instanceId}
-                                                            onChange={(e) => setWatiConfig({ ...watiConfig, instanceId: e.target.value })}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="mt-4">
-                                                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                                        Base URL
-                                                    </label>
-                                                    <input
-                                                        type="url"
-                                                        placeholder="https://live-server-100100.wati.io"
-                                                        className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                        value={watiConfig.baseUrl}
-                                                        onChange={(e) => setWatiConfig({ ...watiConfig, baseUrl: e.target.value })}
-                                                    />
-                                                </div>
+      if (!popup) {
+        toast.error("Please allow popups for this site");
+        return;
+      }
 
-                                                {/* Action Buttons */}
-                                                <div className="flex gap-3 mt-6">
-                                                    <button
-                                                        onClick={handleWatiConfigSave}
-                                                        disabled={watiLoading}
-                                                        className="inline-flex items-center justify-center rounded-md bg-purple-600 px-6 py-3 text-center font-medium text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        {watiLoading ? "Configuring..." : "Save WATI Configuration"}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setSelectedIntegration(null)}
-                                                        className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                </div>
-                                            </>
-                                        ) : (
-                                            /* WATI Configured State */
-                                            <>
-                                                {/* Success Status */}
-                                                <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                                    <div className="flex items-start">
-                                                        <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <div className="flex-1">
-                                                            <h5 className="text-sm font-medium text-green-800 dark:text-green-200">WATI WhatsApp Successfully Connected</h5>
-                                                            <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                                Your WATI WhatsApp Business account is connected and ready to send messages.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+      // Monitor popup for completion
+      const checkPopup = setInterval(() => {
+        if (popup.closed) {
+          clearInterval(checkPopup);
+          setEmbeddedSignupLoading(false);
 
-                                                {/* WATI Details */}
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                        <h6 className="font-medium text-gray-900 dark:text-white mb-3">Configuration Details</h6>
-                                                        <div className="space-y-2">
-                                                            <div className="flex justify-between">
-                                                                <span className="text-sm text-gray-600 dark:text-gray-400">Instance ID:</span>
-                                                                <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
-                                                                    {watiConfig.instanceId || "Not available"}
-                                                                </span>
-                                                            </div>
-                                                            <div className="flex justify-between">
-                                                                <span className="text-sm text-gray-600 dark:text-gray-400">Base URL:</span>
-                                                                <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                                    {watiConfig.baseUrl || "Not available"}
-                                                                </span>
-                                                            </div>
-                                                            <div className="flex justify-between">
-                                                                <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
-                                                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                    Connected
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+          // Check URL parameters for success/error
+          const urlParams = new URLSearchParams(window.location.search);
 
-                                                {/* Action Buttons */}
-                                                <div className="flex gap-3">
-                                                    <button
-                                                        onClick={() => setIsWatiConfigured(false)}
-                                                        className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
-                                                    >
-                                                        Update Configuration
-                                                    </button>
-                                                    <button
-                                                        onClick={handleWatiConfigRemove}
-                                                        disabled={watiLoading}
-                                                        className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        {watiLoading ? "Removing..." : "Remove Configuration"}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setSelectedIntegration(null)}
-                                                        className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
-                                                    >
-                                                        Close
-                                                    </button>
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
-                                )}
+          if (urlParams.get("whatsapp_success") === "true") {
+            toast.success("🎉 WhatsApp connected successfully!");
+            fetchMultiTenantWhatsApp(); // Refresh config
 
-                                {/* Twilio Configuration Panel */}
-                                {selectedIntegration === 'twilio' && (
-                                    <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                                        <div className="flex items-center mb-6">
-                                            <div className="w-8 h-8 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center mr-3">
-                                                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 8.16c-.169 1.858-.896 3.46-2.127 4.637-.98.93-2.148 1.538-3.441 1.538-.169 0-.338-.008-.507-.023-.169.015-.338.023-.507.023-1.293 0-2.461-.608-3.441-1.538-1.231-1.177-1.958-2.779-2.127-4.637-.015-.169-.023-.338-.023-.507s.008-.338.023-.507c.169-1.858.896-3.46 2.127-4.637.98-.93 2.148-1.538 3.441-1.538.169 0 .338.008.507.023.169-.015.338-.023.507-.023 1.293 0 2.461.608 3.441 1.538 1.231 1.177 1.958 2.779 2.127 4.637.015.169.023.338.023.507s-.008.338-.023.507z"/>
-                                                </svg>
-                                            </div>
-                                            <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Twilio WhatsApp Configuration</h4>
-                                        </div>
+            // Clean URL
+            window.history.replaceState({}, "", "/settings");
+          } else if (urlParams.get("whatsapp_error")) {
+            toast.error(`Failed: ${urlParams.get("whatsapp_error")}`);
 
-                                        {!isTwilioConfigured ? (
-                                            /* Twilio Setup Form */
-                                            <>
-                                                {/* Info Banner */}
-                                                <div className="mb-6 p-4 bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                                                    <div className="flex items-start">
-                                                        <svg className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <div className="flex-1">
-                                                            <h5 className="text-sm font-medium text-red-800 dark:text-red-200">Twilio WhatsApp Setup</h5>
-                                                            <p className="text-xs text-red-700 dark:text-red-300 mt-1">
-                                                                Connect your Twilio WhatsApp Business account for reliable messaging infrastructure.
-                                                                <button onClick={() => setShowTwilioGuide(!showTwilioGuide)} className="underline ml-1 font-medium hover:text-red-900">
-                                                                    {showTwilioGuide ? "Hide" : "View"} setup guide
-                                                                </button>
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+            // Clean URL
+            window.history.replaceState({}, "", "/settings");
+          }
+        }
+      }, 500);
+    } catch (error: any) {
+      console.error("Embedded signup error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to start WhatsApp signup"
+      );
+    } finally {
+      setEmbeddedSignupLoading(false);
+    }
+  };
 
-                                                {/* Setup Guide */}
-                                                {showTwilioGuide && (
-                                                    <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                                                        <h5 className="font-medium text-black dark:text-white mb-3">How to Get Your Twilio Credentials:</h5>
-                                                        <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                                            <li>Go to <a href="https://console.twilio.com/" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Twilio Console</a></li>
-                                                            <li>Sign up or log in to your Twilio account</li>
-                                                            <li>Navigate to Account → API Keys & Tokens</li>
-                                                            <li>Copy your <strong>Account SID</strong> and <strong>Auth Token</strong></li>
-                                                            <li>Get your WhatsApp <strong>From Number</strong> from Messaging → Senders</li>
-                                                        </ol>
-                                                        <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                                                            <p className="text-xs text-red-800 dark:text-red-300">
-                                                                <strong>Benefits:</strong> Enterprise-grade reliability, global reach, 
-                                                                advanced features, and 24/7 support from Twilio.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                )}
+  const handleMultiTenantDisconnect = async () => {
+    try {
+      setMultiTenantLoading(true);
+      const response: any = await apiCall.delete(
+        "/auth/whatsapp/multi-tenant/disconnect"
+      );
 
-                                                {/* Configuration Form */}
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                                            Account SID <span className="text-red-500">*</span>
-                                                        </label>
-                                                        <input
-                                                            type="text"
-                                                            placeholder="Enter your Twilio Account SID"
-                                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                            value={twilioConfig.accountSid}
-                                                            onChange={(e) => setTwilioConfig({ ...twilioConfig, accountSid: e.target.value })}
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                                            Auth Token <span className="text-red-500">*</span>
-                                                        </label>
-                                                        <input
-                                                            type="password"
-                                                            placeholder="Enter your Twilio Auth Token"
-                                                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                            value={twilioConfig.authToken}
-                                                            onChange={(e) => setTwilioConfig({ ...twilioConfig, authToken: e.target.value })}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="mt-4">
-                                                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
-                                                        From Number <span className="text-red-500">*</span>
-                                                    </label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="whatsapp:+1234567890"
-                                                        className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
-                                                        value={twilioConfig.fromNumber}
-                                                        onChange={(e) => setTwilioConfig({ ...twilioConfig, fromNumber: e.target.value })}
-                                                    />
-                                                </div>
+      if (response.success) {
+        toast.success("WhatsApp disconnected successfully");
+        setMultiTenantWhatsApp(null);
+        setIsMultiTenantConfigured(false);
+      } else {
+        toast.error(response.message || "Failed to disconnect WhatsApp");
+      }
+    } catch (error: any) {
+      console.error("Disconnect error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to disconnect WhatsApp"
+      );
+    } finally {
+      setMultiTenantLoading(false);
+    }
+  };
 
-                                                {/* Action Buttons */}
-                                                <div className="flex gap-3 mt-6">
-                                                    <button
-                                                        onClick={handleTwilioConfigSave}
-                                                        disabled={twilioLoading}
-                                                        className="inline-flex items-center justify-center rounded-md bg-red-600 px-6 py-3 text-center font-medium text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        {twilioLoading ? "Configuring..." : "Save Twilio Configuration"}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setSelectedIntegration(null)}
-                                                        className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                </div>
-                                            </>
-                                        ) : (
-                                            /* Twilio Configured State */
-                                            <>
-                                                {/* Success Status */}
-                                                <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                                                    <div className="flex items-start">
-                                                        <svg className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <div className="flex-1">
-                                                            <h5 className="text-sm font-medium text-green-800 dark:text-green-200">Twilio WhatsApp Successfully Connected</h5>
-                                                            <p className="text-xs text-green-700 dark:text-green-300 mt-1">
-                                                                Your Twilio WhatsApp Business account is connected and ready to send messages.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+  // WATI WhatsApp Functions
+  const fetchWatiConfig = async () => {
+    try {
+      setWatiLoading(true);
+      const response: any = await apiCall.get("/auth/whatsapp/wati/config");
 
-                                                {/* Twilio Details */}
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                        <h6 className="font-medium text-gray-900 dark:text-white mb-3">Configuration Details</h6>
-                                                        <div className="space-y-2">
-                                                            <div className="flex justify-between">
-                                                                <span className="text-sm text-gray-600 dark:text-gray-400">Account SID:</span>
-                                                                <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
-                                                                    {twilioConfig.accountSid || "Not available"}
-                                                                </span>
-                                                            </div>
-                                                            <div className="flex justify-between">
-                                                                <span className="text-sm text-gray-600 dark:text-gray-400">From Number:</span>
-                                                                <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                                                    {twilioConfig.fromNumber || "Not available"}
-                                                                </span>
-                                                            </div>
-                                                            <div className="flex justify-between">
-                                                                <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
-                                                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                                                                    Connected
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+      if (response.success && response.config.isConfigured) {
+        setWatiConfig({
+          apiKey: response.config.apiKey || "",
+          instanceId: response.config.instanceId || "",
+          baseUrl:
+            response.config.baseUrl || "https://live-server-100100.wati.io",
+        });
+        setIsWatiConfigured(true);
+      }
+    } catch (error: any) {
+      console.error("Error fetching WATI config:", error);
+    } finally {
+      setWatiLoading(false);
+    }
+  };
 
-                                                {/* Action Buttons */}
-                                                <div className="flex gap-3">
-                                                    <button
-                                                        onClick={() => setIsTwilioConfigured(false)}
-                                                        className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
-                                                    >
-                                                        Update Configuration
-                                                    </button>
-                                                    <button
-                                                        onClick={handleTwilioConfigRemove}
-                                                        disabled={twilioLoading}
-                                                        className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        {twilioLoading ? "Removing..." : "Remove Configuration"}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setSelectedIntegration(null)}
-                                                        className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
-                                                    >
-                                                        Close
-                                                    </button>
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+  const handleWatiConfigSave = async () => {
+    try {
+      if (!watiConfig.apiKey || !watiConfig.instanceId) {
+        toast.error("API Key and Instance ID are required");
+        return;
+      }
 
-                    {/* Delete Account - col-span-12 */}
-                    <div className="col-span-12">
-                        <div className="w-full rounded-sm border border-red-600 bg-white shadow-default dark:border-red-500 dark:bg-boxdark">
-                            <div className="border-b border-red-600 px-7 py-4 dark:border-red-500">
-                                <h3 className="font-medium text-lg text-black dark:text-white">Delete Account</h3>
-                            </div>
-                            <div className="p-7 bg-white dark:bg-boxdark">
-                                <p className="mb-4">
-                                    Once your account is deleted, all of its resources and data will be
-                                    permanently deleted. Before deleting your account, please download any
-                                    data or information that you wish to retain
-                                </p>
-                                <button
-                                    onClick={handleDeleteClick}
-                                    className="inline-flex items-center justify-center rounded-md bg-red-600 px-10 py-3 text-center font-medium text-white hover:bg-red-700">
-                                    Delete Account
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+      setWatiLoading(true);
+      const response: any = await apiCall.post(
+        "/auth/whatsapp/wati/configure",
+        watiConfig
+      );
 
-                    {deleteModal && (
-                        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30">
-                            <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg">
-                                <h3 className="text-lg font-medium text-black dark:text-white">Delete Account</h3>
-                                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
-                                    Are you sure you want to delete your account?
-                                </p>
-                                <div className="flex justify-end mt-4">
-                                    <button
-                                        onClick={() => setDeleteModal(false)}
-                                        className="mr-2 px-4 py-2 border rounded text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
-                                    >
-                                        No, Keep It
-                                    </button>
-                                    <button
-                                        onClick={confirmDeleteAccount}
-                                        className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-                                    >
-                                        Yes, Delete
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+      if (response.success) {
+        toast.success("WATI WhatsApp configured successfully!");
+        setIsWatiConfigured(true);
+        await fetchWatiConfig();
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to configure WATI WhatsApp"
+      );
+    } finally {
+      setWatiLoading(false);
+    }
+  };
 
+  const handleWatiConfigRemove = async () => {
+    try {
+      setWatiLoading(true);
+      const response: any = await apiCall.delete("/auth/whatsapp/wati/config");
 
+      if (response.success) {
+        toast.success("WATI WhatsApp configuration removed");
+        setWatiConfig({
+          apiKey: "",
+          instanceId: "",
+          baseUrl: "https://live-server-100100.wati.io",
+        });
+        setIsWatiConfigured(false);
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to remove WATI configuration"
+      );
+    } finally {
+      setWatiLoading(false);
+    }
+  };
+
+  // Twilio WhatsApp Functions
+  const fetchTwilioConfig = async () => {
+    try {
+      setTwilioLoading(true);
+      const response: any = await apiCall.get("/auth/whatsapp/twilio/config");
+
+      if (response.success && response.config.isConfigured) {
+        setTwilioConfig({
+          accountSid: response.config.accountSid || "",
+          authToken: "", // Don't store auth token in frontend
+          fromNumber: response.config.fromNumber || "",
+        });
+        setIsTwilioConfigured(true);
+      }
+    } catch (error: any) {
+      console.error("Error fetching Twilio config:", error);
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleTwilioConfigSave = async () => {
+    try {
+      if (
+        !twilioConfig.accountSid ||
+        !twilioConfig.authToken ||
+        !twilioConfig.fromNumber
+      ) {
+        toast.error("Account SID, Auth Token, and From Number are required");
+        return;
+      }
+
+      setTwilioLoading(true);
+      const response: any = await apiCall.post(
+        "/auth/whatsapp/twilio/configure",
+        twilioConfig
+      );
+
+      if (response.success) {
+        toast.success("Twilio WhatsApp configured successfully!");
+        setIsTwilioConfigured(true);
+
+        // Clear auth token from local state for security
+        setTwilioConfig((prev) => ({ ...prev, authToken: "" }));
+        await fetchTwilioConfig();
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to configure Twilio WhatsApp"
+      );
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleTwilioConfigRemove = async () => {
+    try {
+      setTwilioLoading(true);
+      const response: any = await apiCall.delete(
+        "/auth/whatsapp/twilio/config"
+      );
+
+      if (response.success) {
+        toast.success("Twilio WhatsApp configuration removed");
+        setTwilioConfig({
+          accountSid: "",
+          authToken: "",
+          fromNumber: "",
+        });
+        setIsTwilioConfigured(false);
+      }
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to remove Twilio configuration"
+      );
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleCancelClick = () => {
+    setShowModal(true);
+  };
+
+  const confirmCancelSubscription = async () => {
+    setShowModal(false);
+    await processSubscriptionCancellation();
+    // Reset form
+    setCancellationReason("");
+    setSelectedReason("");
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      const response: any = await apiCall.post(`/auth/delete-account`);
+      if (response.success) {
+        toast.success("Account deleted successfully");
+        localStorage.clear();
+        navigate("/");
+      }
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
+  };
+
+  const handleDeleteClick = () => {
+    setDeleteModal(true);
+  };
+
+  const confirmDeleteAccount = async () => {
+    setDeleteModal(false);
+    await handleDeleteAccount();
+  };
+
+  const handleUpgradeClick = () => {
+    // Navigate to pricing page with upgrade context
+    navigate("/pricing?action=upgrade", {
+      state: {
+        isUpgrade: true,
+        currentPlan: activePlan?.subCriptionType,
+        currentPrice: activePlan?.price,
+      },
+    });
+  };
+
+  // const downloadInvoice = (subscriptionId: any) => {
+  //     console.log('subscriptionId: ', subscriptionId);
+  //     const link = document.createElement("a");
+  //     link.href = `https://urlptapi.technians.in/api/subscription/download-invoice/${subscriptionId}`;
+  //     link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+  // };
+
+  return (
+    <>
+      <ToastContainer />
+      <div className="mx-auto max-w-270">
+        {/* Grid layout */}
+        <div className="grid grid-cols-12 gap-8">
+          {/* Change Password */}
+          <div className="col-span-12 md:col-span-6">
+            <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+              <div className="p-7">
+                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                  <h3 className="font-bold text-black dark:text-white text-center text-xl">
+                    Change Password
+                  </h3>
                 </div>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  {/* Current Password */}
+                  {loginType === "form" || loginType === "form+google" ? (
+                    <div className="mb-5.5">
+                      <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                        Current Password
+                      </label>
+                      <input
+                        className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                        type="password"
+                        placeholder="Enter your current password"
+                        {...register("oldPassword", {
+                          required: "Current password is required",
+                        })}
+                      />
+                      {errors.oldPassword && (
+                        <p className="text-red-500 text-sm">
+                          {errors.oldPassword.message}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">
+                        You currently use Google to sign in. Add a password if
+                        you’d like to log in with email as well.
+                      </p>
+                    </>
+                  )}
+                  {/* New Password */}
+                  <div className="mb-4.5 mt-4">
+                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                      New Password
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="Enter your passcode"
+                      className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                      {...register("newPassword", {
+                        required: "New password is required",
+                        minLength: {
+                          value: 6,
+                          message: "Password must be at least 6 characters",
+                        },
+                      })}
+                    />
+                    {errors.newPassword && (
+                      <p className="text-red-500 text-sm">
+                        {errors.newPassword.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Confirm Password */}
+                  <div className="mb-5.5">
+                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                      Confirm Password
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="Re-enter password"
+                      className="w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                      {...register("confirmPassword", {
+                        required: "Confirm password is required",
+                        validate: (value) =>
+                          value === newPassword || "Passwords must match",
+                      })}
+                    />
+                    {errors.confirmPassword && (
+                      <p className="text-red-500 text-sm">
+                        {errors.confirmPassword.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Buttons */}
+                  <div className="flex justify-end gap-4.5">
+                    <button
+                      type="button"
+                      className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
+                      onClick={() => reset()}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex justify-center rounded bg-blue-600 px-6 py-2 font-medium text-white hover:bg-blue-700"
+                      disabled={loading}
+                    >
+                      {loading ? "Updating..." : "Update"}
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
+          </div>
 
-        </>
-    );
+          {/* Subscription Details - Only show for non-template-manager users */}
+          {user?.role !== "template_manager" && (
+            <div className="col-span-12 md:col-span-6">
+              <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
+                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                  <h3 className="font-medium text-lg text-black dark:text-white">
+                    Subscription Details
+                  </h3>
+                </div>
+                <div className="p-7">
+                  <div className="mb-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-black dark:text-white">
+                        Current Plan
+                      </span>
+                      <span
+                        className={`inline-flex items-center justify-center rounded-full py-1 px-3 text-sm font-medium 
+                                ${
+                                  activePlan?.status === "active"
+                                    ? "bg-green-100 text-green-800"
+                                    : "bg-red-100 text-red-800"
+                                }`}
+                      >
+                        {activePlan?.status === "active" ? "Active" : "No Plan"}
+                      </span>
+                    </div>
+                    <h4 className="text-xl font-semibold text-black dark:text-white">
+                      {activePlan?.subCriptionType || "No Active Plan"}
+                    </h4>
+                    <p className="text-sm text-body mt-1">
+                      {activePlan
+                        ? activePlan.isFreePlan
+                          ? "Free plan - No billing"
+                          : `$ ${activePlan.price} ${activePlan.duration} billed`
+                        : "No active subscription"}
+                    </p>
+                  </div>
 
+                  {activePlan?.status === "active" && (
+                    <>
+                      {!activePlan?.isFreePlan && (
+                        <>
+                          <div className="flex justify-between mb-2">
+                            <h5 className="text-sm font-medium text-black dark:text-white">
+                              {activePlan?.isCancelled
+                                ? "Billing Start Date"
+                                : "Billing Start Date"}
+                            </h5>
+                            <span className="text-sm text-body">
+                              {activePlan?.isCancelled
+                                ? "N/A"
+                                : activePlan?.startDate
+                                ? new Date(activePlan.startDate).toDateString()
+                                : "N/A"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between mb-2">
+                            <h5 className="text-sm font-medium text-black dark:text-white">
+                              {activePlan?.isCancelled
+                                ? "Access Until"
+                                : "Next Billing Date"}
+                            </h5>
+                            <span className="text-sm text-body">
+                              {activePlan?.isCancelled
+                                ? activePlan?.endDate
+                                  ? new Date(activePlan.endDate).toDateString()
+                                  : "N/A"
+                                : activePlan?.endDate &&
+                                  activePlan.endDate !== "Never"
+                                ? new Date(activePlan.endDate).toDateString()
+                                : "You are on free plan"}
+                            </span>
+                          </div>
+                        </>
+                      )}
+
+                      {activePlan?.isCancelled && (
+                        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                          <div className="flex items-center mb-2">
+                            <svg
+                              className="w-4 h-4 text-yellow-600 mr-2"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <span className="text-sm font-medium text-yellow-800">
+                              Subscription Cancelled
+                            </span>
+                          </div>
+                          <p className="text-xs text-yellow-700">
+                            Your subscription has been cancelled. You will
+                            retain access to all features until{" "}
+                            {activePlan?.endDate
+                              ? new Date(activePlan.endDate).toDateString()
+                              : "the end of your billing period"}
+                            .
+                            {activePlan?.remainingDays &&
+                              activePlan.remainingDays > 0 && (
+                                <span className="block mt-1 font-medium">
+                                  {activePlan.remainingDays} days remaining
+                                </span>
+                              )}
+                          </p>
+
+                          {/* Display Cancellation Reason */}
+                          {activePlan?.userCancellationReason && (
+                            <div className="mt-3 pt-3 border-t border-yellow-300">
+                              <div className="flex items-start">
+                                <svg
+                                  className="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                                <div>
+                                  <p className="text-xs font-medium text-yellow-800">
+                                    Cancellation Reason:
+                                  </p>
+                                  <p className="text-xs text-yellow-700 mt-1 italic">
+                                    "{activePlan.userCancellationReason}"
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Display Upgrade Information */}
+                      {activePlan?.isUpgraded && activePlan?.upgradeDetails && (
+                        <div className="mt-3 pt-3 border-t border-green-300">
+                          <div className="flex items-start">
+                            <svg
+                              className="w-4 h-4 text-green-600 mr-2 mt-0.5 flex-shrink-0"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <div className="flex-1">
+                              <p className="text-xs font-medium text-green-800">
+                                Recently Upgraded:
+                              </p>
+                              <p className="text-xs text-green-700 mt-1">
+                                From{" "}
+                                {activePlan.upgradeDetails.fromPackage.name} to{" "}
+                                {activePlan.upgradeDetails.toPackage.name}
+                              </p>
+                              <p className="text-xs text-green-600 mt-1">
+                                Upgrade cost: $
+                                {
+                                  activePlan.upgradeDetails.calculation
+                                    .upgradeCost
+                                }
+                              </p>
+                              <p className="text-xs text-green-600 mt-1">
+                                New billing cycle:{" "}
+                                {
+                                  activePlan.upgradeDetails.calculation
+                                    .totalNewDays
+                                }{" "}
+                                days
+                              </p>
+
+                              {/* Detailed Upgrade Calculation */}
+                              <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <h4 className="text-xs font-semibold text-green-800 mb-2">
+                                  Upgrade Calculation Details:
+                                </h4>
+                                <div className="space-y-1 text-xs text-green-700">
+                                  <div className="flex justify-between">
+                                    <span>Previous Plan Used:</span>
+                                    <span>
+                                      {
+                                        activePlan.upgradeDetails.fromPackage
+                                          .daysUsed
+                                      }{" "}
+                                      days
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Remaining Days:</span>
+                                    <span>
+                                      {
+                                        activePlan.upgradeDetails.fromPackage
+                                          .remainingDays
+                                      }{" "}
+                                      days
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Amount Left:</span>
+                                    <span>
+                                      $
+                                      {activePlan.upgradeDetails.fromPackage.amountLeft.toFixed(
+                                        2
+                                      )}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>New Plan Per Day:</span>
+                                    <span>
+                                      $
+                                      {activePlan.upgradeDetails.toPackage.perDayCost.toFixed(
+                                        2
+                                      )}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Days Covered by Upgrade:</span>
+                                    <span>
+                                      {
+                                        activePlan.upgradeDetails.calculation
+                                          .daysCoveredByUpgrade
+                                      }{" "}
+                                      days
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between font-semibold border-t border-green-300 pt-1">
+                                    <span>New Billing Cycle:</span>
+                                    <span>
+                                      {
+                                        activePlan.upgradeDetails.calculation
+                                          .totalNewDays
+                                      }{" "}
+                                      days (30 +{" "}
+                                      {
+                                        activePlan.upgradeDetails.calculation
+                                          .daysCoveredByUpgrade
+                                      }
+                                      )
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {activePlan ? (
+                    <>
+                      <div className="flex justify-between mb-2">
+                        <h5 className="text-sm font-medium text-black dark:text-white">
+                          No Of Campaign
+                        </h5>
+                        <span className="text-sm text-body">
+                          {activePlan.packageDetails?.noOfCampaign ?? "N/A"}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between mb-2">
+                        <h5 className="text-sm font-medium text-black dark:text-white">
+                          No Of Visitors
+                        </h5>
+                        <span className="text-sm text-body">
+                          {activePlan.packageDetails?.noOfVisitors ?? "N/A"}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                      <p className="text-sm text-red-700">
+                        Your subscription has been cancelled. Free plan limits
+                        are exhausted. Please purchase a new plan to continue
+                        using the service.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-2">
+                    {activePlan?.status === "active" &&
+                    !activePlan?.isCancelled &&
+                    !activePlan?.isFreePlan &&
+                    activePlan?.price > 0 ? (
+                      <>
+                        <button
+                          onClick={handleUpgradeClick}
+                          className="inline-flex items-center justify-center rounded bg-green-600 py-2 px-6 font-medium text-white hover:bg-green-700"
+                        >
+                          Upgrade Plan
+                        </button>
+                        <button
+                          onClick={() => {
+                            // Navigate to pricing page with downgrade context
+                            const navigationState = {
+                              isDowngrade: true,
+                              currentPlan: activePlan?.subCriptionType,
+                              currentPrice: activePlan?.price,
+                            };
+                            console.log("=== ACCOUNT SETTING NAVIGATION ===");
+                            console.log("activePlan:", activePlan);
+                            console.log(
+                              "activePlan?.subCriptionType:",
+                              activePlan?.subCriptionType
+                            );
+                            console.log(
+                              "activePlan?.price:",
+                              activePlan?.price
+                            );
+                            console.log("navigationState:", navigationState);
+                            console.log(
+                              "=== END ACCOUNT SETTING NAVIGATION ==="
+                            );
+                            navigate("/pricing?action=downgrade", {
+                              state: navigationState,
+                            });
+                          }}
+                          className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                        >
+                          Downgrade Plan
+                        </button>
+                        <button
+                          onClick={handleCancelClick}
+                          disabled={loading}
+                          className="inline-flex items-center justify-center rounded border border-stroke py-2 px-6 font-medium text-black hover:text-danger hover:border-danger dark:border-strokedark dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {loading ? "Cancelling..." : "Cancel Subscription"}
+                        </button>
+                      </>
+                    ) : activePlan?.isFreePlan ? (
+                      <button
+                        onClick={() => navigate("/pricing")}
+                        className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                      >
+                        Upgrade to Premium
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => navigate("/pricing")}
+                        className="inline-flex items-center justify-center rounded bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700"
+                      >
+                        Purchase Plan
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Plan History Section - Only show for non-template-manager users */}
+          {user?.role !== "template_manager" && (
+            <div className="col-span-12 md:col-span-6">
+              <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark mb-8">
+                <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                  <h3 className="font-medium text-lg text-black dark:text-white">
+                    Plan History
+                  </h3>
+                </div>
+                <div className="p-7">
+                  <div className="text-center py-6">
+                    <div className="mb-4">
+                      <svg
+                        className="mx-auto h-12 w-12 text-blue-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                      View Your Plan History
+                    </h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                      See all your subscription plans, upgrades, cancellations,
+                      and detailed information in one place.
+                    </p>
+                    <button
+                      onClick={() => navigate("/plan-history")}
+                      className="w-full inline-flex items-center justify-center rounded bg-blue-600 py-3 px-6 font-medium text-white hover:bg-blue-700 transition-colors"
+                    >
+                      <svg
+                        className="w-5 h-5 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                        />
+                      </svg>
+                      Check Plan History
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Beautiful Cancellation Reason Modal */}
+          {showModal && (
+            <div className="fixed inset-0 flex items-start justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30 z-[999999] pt-24 pb-8">
+              <div className="bg-white dark:bg-boxdark p-8 rounded-xl shadow-2xl max-w-lg w-full mx-4 border border-gray-200 dark:border-gray-700 max-h-[calc(100vh-10rem)] overflow-y-auto mt-8 relative">
+                {/* Close Button */}
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    setCancellationReason("");
+                    setSelectedReason("");
+                  }}
+                  className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                  aria-label="Close modal"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+
+                {/* Header */}
+                <div className="text-center mb-6">
+                  <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/20 mb-4">
+                    <svg
+                      className="h-6 w-6 text-red-600 dark:text-red-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                      />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                    Cancel Subscription
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                    We're sorry to see you go! Help us improve by telling us why
+                    you're cancelling.
+                  </p>
+                </div>
+
+                {/* Cancellation Reason Selection */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    Why are you cancelling? (Optional)
+                  </label>
+                  <div className="space-y-2">
+                    {[
+                      "Too expensive",
+                      "Found a better alternative",
+                      "Not using the service enough",
+                      "Technical issues",
+                      "Missing features I need",
+                      "Poor customer support",
+                      "Just testing the service",
+                      "Other",
+                    ].map((reason) => (
+                      <label
+                        key={reason}
+                        className="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                      >
+                        <input
+                          type="radio"
+                          name="cancellationReason"
+                          value={reason}
+                          checked={selectedReason === reason}
+                          onChange={(e) => setSelectedReason(e.target.value)}
+                          className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 dark:border-gray-600"
+                        />
+                        <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                          {reason}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Additional Comments */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Additional comments (Optional)
+                  </label>
+                  <textarea
+                    value={cancellationReason}
+                    onChange={(e) => setCancellationReason(e.target.value)}
+                    placeholder="Tell us more about your experience..."
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white resize-none"
+                    rows={3}
+                  />
+                </div>
+
+                {/* Important Notice */}
+                <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <div className="flex items-start">
+                    <svg
+                      className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    <div>
+                      <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                        Important Notice
+                      </h4>
+                      <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                        Your subscription will remain active until the end of
+                        your current billing period. You'll retain access to all
+                        features until then.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-col space-y-3">
+                  <button
+                    onClick={confirmCancelSubscription}
+                    disabled={loading}
+                    className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                  >
+                    {loading ? "Cancelling..." : "Yes, Cancel Subscription"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      navigate("/pricing");
+                    }}
+                    className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium"
+                  >
+                    Change Plan Instead
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setCancellationReason("");
+                      setSelectedReason("");
+                    }}
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors font-medium"
+                  >
+                    No, Keep Current Plan
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ------------------------------------------------------- */}
+
+          <div className="col-span-12">
+            <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+              <div className="border-b border-stroke px-7 py-4 dark:border-strokedark items-center">
+                <div className="space-y-6">
+                  {/* <ComponentCard title="Basic Table 1"> */}
+                  {user ? (
+                    user.websites?.length ? (
+                      <PushNotificationForm websites={user.websites} />
+                    ) : (
+                      <p>No websites found for this account.</p>
+                    )
+                  ) : (
+                    <p>Loading user data...</p>
+                  )}
+                  {/* </ComponentCard> */}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* WhatsApp Configuration - col-span-12 */}
+          <div className="col-span-12">
+            <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+              <div className="border-b border-stroke px-7 py-4 dark:border-strokedark flex justify-between items-center">
+                <div>
+                  <h3 className="font-medium text-lg text-black dark:text-white">
+                    WhatsApp Business API Configuration
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Configure WhatsApp to send campaign messages
+                  </p>
+                </div>
+                <div className="flex space-x-2">
+                  <button
+                    onClick={() => navigate("/whatsapp-setup")}
+                    className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    <svg
+                      className="w-4 h-4 mr-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                      />
+                    </svg>
+                    Guided Setup
+                  </button>
+                </div>
+                {isWhatsAppConfigured && (
+                  <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
+                    <svg
+                      className="mr-1.5 h-4 w-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Configured
+                  </span>
+                )}
+              </div>
+              <div className="p-7">
+                {!isWhatsAppConfigured ? (
+                  /* Setup Required State */
+                  <>
+                    {/* Info Banner */}
+                    <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                      <div className="flex items-start">
+                        <svg
+                          className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                        <div className="flex-1">
+                          <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                            Setup Required
+                          </h4>
+                          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                            You need a Meta WhatsApp Business Account to use
+                            this feature.
+                            <button
+                              onClick={() =>
+                                setShowWhatsAppGuide(!showWhatsAppGuide)
+                              }
+                              className="underline ml-1 font-medium hover:text-blue-900"
+                            >
+                              {showWhatsAppGuide ? "Hide" : "View"} setup guide
+                            </button>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* Configured State - Show Detailed Information */
+                  <>
+                    {/* Success Status */}
+                    <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                      <div className="flex items-start">
+                        <svg
+                          className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                        <div className="flex-1">
+                          <h4 className="text-sm font-medium text-green-800 dark:text-green-200">
+                            WhatsApp Successfully Configured
+                          </h4>
+                          <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                            Your WhatsApp Business API is connected and ready to
+                            send campaign messages.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* WhatsApp Details Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                      {/* Phone Number Details */}
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center mb-3">
+                          <svg
+                            className="h-5 w-5 text-green-600 dark:text-green-400 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                            />
+                          </svg>
+                          <h5 className="font-medium text-gray-900 dark:text-white">
+                            Phone Number
+                          </h5>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Display Number:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {loadingWhatsappDetails
+                                ? "Loading..."
+                                : whatsappDetails?.displayPhoneNumber ||
+                                  "Not available"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Verified Name:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {loadingWhatsappDetails
+                                ? "Loading..."
+                                : whatsappDetails?.verifiedName ||
+                                  "Not available"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Status:
+                            </span>
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                              <svg
+                                className="w-3 h-3 mr-1"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                              Connected
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Business Details */}
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center mb-3">
+                          <svg
+                            className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                            />
+                          </svg>
+                          <h5 className="font-medium text-gray-900 dark:text-white">
+                            Business Account
+                          </h5>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Business Name:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {loadingWhatsappDetails
+                                ? "Loading..."
+                                : whatsappDetails?.businessName ||
+                                  "Not available"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Account ID:
+                            </span>
+                            <span className="text-sm font-mono text-gray-900 dark:text-white">
+                              {loadingWhatsappDetails
+                                ? "Loading..."
+                                : whatsappConfig.businessAccountId ||
+                                  "Not configured"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Phone Number ID:
+                            </span>
+                            <span className="text-sm font-mono text-gray-900 dark:text-white">
+                              {loadingWhatsappDetails
+                                ? "Loading..."
+                                : whatsappConfig.phoneNumberId ||
+                                  "Not configured"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Templates Section */}
+                    <div className="mb-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h5 className="font-medium text-gray-900 dark:text-white flex items-center">
+                          <svg
+                            className="h-5 w-5 text-purple-600 dark:text-purple-400 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                            />
+                          </svg>
+                          Message Templates
+                        </h5>
+                        <button
+                          onClick={fetchWhatsAppDetails}
+                          disabled={loadingWhatsappDetails}
+                          className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {loadingWhatsappDetails
+                            ? "Refreshing..."
+                            : "Refresh Templates"}
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Default Templates */}
+                        <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                          <h6 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+                            Default Templates
+                          </h6>
+                          {loadingWhatsappDetails ? (
+                            <div className="text-center py-2">
+                              <p className="text-sm text-blue-600 dark:text-blue-400">
+                                Loading templates...
+                              </p>
+                            </div>
+                          ) : whatsappTemplates.length > 0 ? (
+                            <div className="space-y-2">
+                              {whatsappTemplates
+                                .slice(0, 3)
+                                .map((template, index) => (
+                                  <div
+                                    key={index}
+                                    className="border border-blue-200 dark:border-blue-700 rounded-lg p-3 bg-white dark:bg-gray-800"
+                                  >
+                                    <div
+                                      className="flex items-center justify-between cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded p-2 -m-2"
+                                      onClick={() =>
+                                        toggleTemplateExpansion(
+                                          template.id || template.name
+                                        )
+                                      }
+                                    >
+                                      <div className="flex items-center space-x-2">
+                                        <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                                          {template.name}
+                                        </span>
+                                        <span className="text-xs text-blue-600 dark:text-blue-400">
+                                          ({template.category})
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                          {template.status}
+                                        </span>
+                                        <svg
+                                          className={`w-4 h-4 text-blue-600 dark:text-blue-400 transition-transform ${
+                                            expandedTemplate ===
+                                            (template.id || template.name)
+                                              ? "rotate-180"
+                                              : ""
+                                          }`}
+                                          fill="none"
+                                          stroke="currentColor"
+                                          viewBox="0 0 24 24"
+                                        >
+                                          <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M19 9l-7 7-7-7"
+                                          />
+                                        </svg>
+                                      </div>
+                                    </div>
+
+                                    {/* Expanded Template Details */}
+                                    {expandedTemplate ===
+                                      (template.id || template.name) && (
+                                      <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-700">
+                                        <div className="space-y-3">
+                                          {/* Template Info */}
+                                          <div className="grid grid-cols-2 gap-4 text-xs">
+                                            <div>
+                                              <span className="font-medium text-blue-800 dark:text-blue-200">
+                                                Language:
+                                              </span>
+                                              <span className="ml-2 text-blue-700 dark:text-blue-300">
+                                                {template.language || "en"}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="font-medium text-blue-800 dark:text-blue-200">
+                                                Category:
+                                              </span>
+                                              <span className="ml-2 text-blue-700 dark:text-blue-300">
+                                                {template.category || "N/A"}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="font-medium text-blue-800 dark:text-blue-200">
+                                                Sub Category:
+                                              </span>
+                                              <span className="ml-2 text-blue-700 dark:text-blue-300">
+                                                {template.sub_category || "N/A"}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="font-medium text-blue-800 dark:text-blue-200">
+                                                Format:
+                                              </span>
+                                              <span className="ml-2 text-blue-700 dark:text-blue-300">
+                                                {template.parameter_format ||
+                                                  "N/A"}
+                                              </span>
+                                            </div>
+                                          </div>
+
+                                          {/* Template Components */}
+                                          {template.components &&
+                                            template.components.length > 0 && (
+                                              <div>
+                                                <h6 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+                                                  Template Components:
+                                                </h6>
+                                                <div className="space-y-2">
+                                                  {template.components.map(
+                                                    (
+                                                      component: any,
+                                                      compIndex: number
+                                                    ) => (
+                                                      <div
+                                                        key={compIndex}
+                                                        className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-700"
+                                                      >
+                                                        <div className="flex items-center justify-between mb-2">
+                                                          <span className="text-xs font-medium text-blue-800 dark:text-blue-200 uppercase tracking-wide">
+                                                            {component.type}
+                                                          </span>
+                                                          {component.format && (
+                                                            <span className="text-xs text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-800 px-2 py-1 rounded">
+                                                              {component.format}
+                                                            </span>
+                                                          )}
+                                                        </div>
+
+                                                        {component.text && (
+                                                          <div className="text-sm text-blue-700 dark:text-blue-300 whitespace-pre-wrap">
+                                                            {component.text}
+                                                          </div>
+                                                        )}
+
+                                                        {component.buttons &&
+                                                          component.buttons
+                                                            .length > 0 && (
+                                                            <div className="mt-2">
+                                                              <div className="text-xs font-medium text-blue-800 dark:text-blue-200 mb-1">
+                                                                Buttons:
+                                                              </div>
+                                                              <div className="space-y-1">
+                                                                {component.buttons.map(
+                                                                  (
+                                                                    button: any,
+                                                                    btnIndex: number
+                                                                  ) => (
+                                                                    <div
+                                                                      key={
+                                                                        btnIndex
+                                                                      }
+                                                                      className="flex items-center space-x-2 text-xs"
+                                                                    >
+                                                                      <span className="text-blue-600 dark:text-blue-400">
+                                                                        •
+                                                                      </span>
+                                                                      <span className="text-blue-700 dark:text-blue-300">
+                                                                        {
+                                                                          button.text
+                                                                        }
+                                                                      </span>
+                                                                      <span className="text-blue-600 dark:text-blue-400">
+                                                                        (
+                                                                        {
+                                                                          button.type
+                                                                        }
+                                                                        )
+                                                                      </span>
+                                                                      {button.url && (
+                                                                        <span className="text-blue-500 dark:text-blue-500">
+                                                                          →{" "}
+                                                                          {
+                                                                            button.url
+                                                                          }
+                                                                        </span>
+                                                                      )}
+                                                                    </div>
+                                                                  )
+                                                                )}
+                                                              </div>
+                                                            </div>
+                                                          )}
+                                                      </div>
+                                                    )
+                                                  )}
+                                                </div>
+                                              </div>
+                                            )}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                            </div>
+                          ) : (
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm text-blue-700 dark:text-blue-300">
+                                  hello_world
+                                </span>
+                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                  Available
+                                </span>
+                              </div>
+                              <p className="text-xs text-blue-600 dark:text-blue-400">
+                                Simple greeting template for testing
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Approved Templates */}
+                        <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
+                          <h6 className="font-medium text-green-800 dark:text-green-200 mb-2">
+                            Approved Templates
+                          </h6>
+                          {loadingWhatsappDetails ? (
+                            <div className="text-center py-2">
+                              <p className="text-sm text-green-600 dark:text-green-400">
+                                Loading templates...
+                              </p>
+                            </div>
+                          ) : whatsappTemplates.filter(
+                              (t) => t.status === "APPROVED"
+                            ).length > 0 ? (
+                            <div className="space-y-2">
+                              {whatsappTemplates
+                                .filter((t) => t.status === "APPROVED")
+                                .slice(0, 3)
+                                .map((template, index) => (
+                                  <div
+                                    key={index}
+                                    className="border border-green-200 dark:border-green-700 rounded-lg p-3 bg-white dark:bg-gray-800"
+                                  >
+                                    <div
+                                      className="flex items-center justify-between cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/10 rounded p-2 -m-2"
+                                      onClick={() =>
+                                        toggleTemplateExpansion(
+                                          template.id || template.name
+                                        )
+                                      }
+                                    >
+                                      <div className="flex items-center space-x-2">
+                                        <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                                          {template.name}
+                                        </span>
+                                        <span className="text-xs text-green-600 dark:text-green-400">
+                                          ({template.category})
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                          Approved
+                                        </span>
+                                        <svg
+                                          className={`w-4 h-4 text-green-600 dark:text-green-400 transition-transform ${
+                                            expandedTemplate ===
+                                            (template.id || template.name)
+                                              ? "rotate-180"
+                                              : ""
+                                          }`}
+                                          fill="none"
+                                          stroke="currentColor"
+                                          viewBox="0 0 24 24"
+                                        >
+                                          <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M19 9l-7 7-7-7"
+                                          />
+                                        </svg>
+                                      </div>
+                                    </div>
+
+                                    {/* Expanded Template Details */}
+                                    {expandedTemplate ===
+                                      (template.id || template.name) && (
+                                      <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+                                        <div className="space-y-3">
+                                          {/* Template Info */}
+                                          <div className="grid grid-cols-2 gap-4 text-xs">
+                                            <div>
+                                              <span className="font-medium text-green-800 dark:text-green-200">
+                                                Language:
+                                              </span>
+                                              <span className="ml-2 text-green-700 dark:text-green-300">
+                                                {template.language || "en"}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="font-medium text-green-800 dark:text-green-200">
+                                                Category:
+                                              </span>
+                                              <span className="ml-2 text-green-700 dark:text-green-300">
+                                                {template.category || "N/A"}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="font-medium text-green-800 dark:text-green-200">
+                                                Sub Category:
+                                              </span>
+                                              <span className="ml-2 text-green-700 dark:text-green-300">
+                                                {template.sub_category || "N/A"}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="font-medium text-green-800 dark:text-green-200">
+                                                Format:
+                                              </span>
+                                              <span className="ml-2 text-green-700 dark:text-green-300">
+                                                {template.parameter_format ||
+                                                  "N/A"}
+                                              </span>
+                                            </div>
+                                          </div>
+
+                                          {/* Template Components */}
+                                          {template.components &&
+                                            template.components.length > 0 && (
+                                              <div>
+                                                <h6 className="font-medium text-green-800 dark:text-green-200 mb-2">
+                                                  Template Components:
+                                                </h6>
+                                                <div className="space-y-2">
+                                                  {template.components.map(
+                                                    (
+                                                      component: any,
+                                                      compIndex: number
+                                                    ) => (
+                                                      <div
+                                                        key={compIndex}
+                                                        className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-700"
+                                                      >
+                                                        <div className="flex items-center justify-between mb-2">
+                                                          <span className="text-xs font-medium text-green-800 dark:text-green-200 uppercase tracking-wide">
+                                                            {component.type}
+                                                          </span>
+                                                          {component.format && (
+                                                            <span className="text-xs text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-800 px-2 py-1 rounded">
+                                                              {component.format}
+                                                            </span>
+                                                          )}
+                                                        </div>
+
+                                                        {component.text && (
+                                                          <div className="text-sm text-green-700 dark:text-green-300 whitespace-pre-wrap">
+                                                            {component.text}
+                                                          </div>
+                                                        )}
+
+                                                        {component.buttons &&
+                                                          component.buttons
+                                                            .length > 0 && (
+                                                            <div className="mt-2">
+                                                              <div className="text-xs font-medium text-green-800 dark:text-green-200 mb-1">
+                                                                Buttons:
+                                                              </div>
+                                                              <div className="space-y-1">
+                                                                {component.buttons.map(
+                                                                  (
+                                                                    button: any,
+                                                                    btnIndex: number
+                                                                  ) => (
+                                                                    <div
+                                                                      key={
+                                                                        btnIndex
+                                                                      }
+                                                                      className="flex items-center space-x-2 text-xs"
+                                                                    >
+                                                                      <span className="text-green-600 dark:text-green-400">
+                                                                        •
+                                                                      </span>
+                                                                      <span className="text-green-700 dark:text-green-300">
+                                                                        {
+                                                                          button.text
+                                                                        }
+                                                                      </span>
+                                                                      <span className="text-green-600 dark:text-green-400">
+                                                                        (
+                                                                        {
+                                                                          button.type
+                                                                        }
+                                                                        )
+                                                                      </span>
+                                                                      {button.url && (
+                                                                        <span className="text-green-500 dark:text-green-500">
+                                                                          →{" "}
+                                                                          {
+                                                                            button.url
+                                                                          }
+                                                                        </span>
+                                                                      )}
+                                                                    </div>
+                                                                  )
+                                                                )}
+                                                              </div>
+                                                            </div>
+                                                          )}
+                                                      </div>
+                                                    )
+                                                  )}
+                                                </div>
+                                              </div>
+                                            )}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                            </div>
+                          ) : (
+                            <div className="text-center py-2">
+                              <p className="text-sm text-green-700 dark:text-green-300">
+                                No custom templates approved yet
+                              </p>
+                              <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                                Submit templates for approval in Meta Business
+                                Manager
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Testing Information */}
+                    <div className="mb-6">
+                      <h5 className="font-medium text-gray-900 dark:text-white mb-4 flex items-center">
+                        <svg
+                          className="h-5 w-5 text-orange-600 dark:text-orange-400 mr-2"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                          />
+                        </svg>
+                        Testing Information
+                      </h5>
+                      <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg border border-orange-200 dark:border-orange-800">
+                        <div className="space-y-3">
+                          <div>
+                            <h6 className="font-medium text-orange-800 dark:text-orange-200 mb-2">
+                              Test Phone Numbers
+                            </h6>
+                            {loadingWhatsappDetails ? (
+                              <div className="text-center py-2">
+                                <p className="text-sm text-orange-600 dark:text-orange-400">
+                                  Loading test numbers...
+                                </p>
+                              </div>
+                            ) : whatsappRecipients.length > 0 ? (
+                              <div className="space-y-1">
+                                {whatsappRecipients
+                                  .slice(0, 3)
+                                  .map((recipient, index) => (
+                                    <div
+                                      key={index}
+                                      className="flex items-center justify-between"
+                                    >
+                                      <span className="text-sm text-orange-700 dark:text-orange-300">
+                                        {recipient.phone_number}
+                                      </span>
+                                      <span className="text-xs text-orange-600 dark:text-orange-400">
+                                        {recipient.name || "Test Number"}
+                                      </span>
+                                    </div>
+                                  ))}
+                              </div>
+                            ) : (
+                              <div className="space-y-1">
+                                {/* Show actual phone numbers from WhatsApp config */}
+                                {whatsappDetails?.phoneNumbers?.map(
+                                  (phoneNumber: any, index: number) => (
+                                    <div
+                                      key={index}
+                                      className="flex items-center justify-between"
+                                    >
+                                      <span className="text-sm text-orange-700 dark:text-orange-300">
+                                        {phoneNumber.display_phone_number}
+                                      </span>
+                                      <span className="text-xs text-orange-600 dark:text-orange-400">
+                                        {phoneNumber.is_test_number
+                                          ? "Meta Test Number"
+                                          : "Your Number"}
+                                      </span>
+                                    </div>
+                                  )
+                                ) || (
+                                  <>
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-sm text-orange-700 dark:text-orange-300">
+                                        {whatsappDetails?.displayPhoneNumber ||
+                                          "Not available"}
+                                      </span>
+                                      <span className="text-xs text-orange-600 dark:text-orange-400">
+                                        WhatsApp Number
+                                      </span>
+                                    </div>
+                                    {/* Show test numbers from recipients if available */}
+                                    {whatsappRecipients.length > 0 && (
+                                      <>
+                                        {whatsappRecipients
+                                          .slice(0, 2)
+                                          .map(
+                                            (recipient: any, index: number) => (
+                                              <div
+                                                key={`recipient-${index}`}
+                                                className="flex items-center justify-between"
+                                              >
+                                                <span className="text-sm text-orange-700 dark:text-orange-300">
+                                                  {recipient.phone_number}
+                                                </span>
+                                                <span className="text-xs text-orange-600 dark:text-orange-400">
+                                                  {recipient.name ||
+                                                    "Test Number"}
+                                                </span>
+                                              </div>
+                                            )
+                                          )}
+                                      </>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-xs text-orange-600 dark:text-orange-400">
+                            💡 Use these numbers to test your WhatsApp campaigns
+                            before going live
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Template & Phone Number Management */}
+                    <div className="space-y-6 mt-6">
+                      {/* Action Buttons */}
+                      <div className="flex gap-3">
+                        <button
+                          onClick={() =>
+                            setShowTemplateCreator(!showTemplateCreator)
+                          }
+                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                        >
+                          {showTemplateCreator ? "Hide" : "Create Template"}
+                        </button>
+                        <button
+                          onClick={() =>
+                            setShowTemplateManager(!showTemplateManager)
+                          }
+                          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+                        >
+                          {showTemplateManager ? "Hide" : "Manage Templates"}
+                        </button>
+                        <button
+                          onClick={() =>
+                            setShowPhoneNumberManager(!showPhoneNumberManager)
+                          }
+                          className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
+                        >
+                          {showPhoneNumberManager ? "Hide" : "Add Phone Number"}
+                        </button>
+                      </div>
+
+                      {/* Template Creator */}
+                      {showTemplateCreator && (
+                        <TemplateCreator
+                          onSuccess={() => {
+                            setShowTemplateCreator(false);
+                            fetchWhatsAppDetails();
+                          }}
+                          onClose={() => setShowTemplateCreator(false)}
+                        />
+                      )}
+
+                      {/* Template Manager */}
+                      {showTemplateManager && (
+                        <TemplateManager
+                          onRefresh={() => fetchWhatsAppDetails()}
+                        />
+                      )}
+
+                      {/* Phone Number Manager */}
+                      {showPhoneNumberManager && (
+                        <PhoneNumberManager
+                          onSuccess={() => {
+                            setShowPhoneNumberManager(false);
+                            fetchWhatsAppDetails();
+                          }}
+                        />
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* Setup Guide */}
+                {showWhatsAppGuide && (
+                  <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                    <h4 className="font-medium text-black dark:text-white mb-3">
+                      How to Get Your WhatsApp Credentials:
+                    </h4>
+                    <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                      <li>
+                        Go to{" "}
+                        <a
+                          href="https://developers.facebook.com/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline"
+                        >
+                          Meta for Developers
+                        </a>
+                      </li>
+                      <li>Create or select your WhatsApp Business App</li>
+                      <li>Navigate to WhatsApp → Getting Started</li>
+                      <li>
+                        Find your <strong>Phone Number ID</strong> in the "From"
+                        field
+                      </li>
+                      <li>
+                        Generate a permanent <strong>Access Token</strong> under
+                        "Temporary access token"
+                      </li>
+                      <li>
+                        (Optional) Find your{" "}
+                        <strong>Business Account ID</strong> (WABA ID) in
+                        Settings
+                      </li>
+                    </ol>
+                  </div>
+                )}
+
+                {/* Configuration Form */}
+                <div className="space-y-4">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Phone Number ID <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter your WhatsApp Phone Number ID"
+                      className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                      value={whatsappConfig.phoneNumberId}
+                      onChange={(e) =>
+                        setWhatsappConfig({
+                          ...whatsappConfig,
+                          phoneNumberId: e.target.value,
+                        })
+                      }
+                      disabled={isWhatsAppConfigured}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Example: 123456789012345
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Access Token <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="password"
+                        placeholder={
+                          whatsappConfig.accessToken
+                            ? "Token is configured"
+                            : "Generate a new access token"
+                        }
+                        className="flex-1 rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                        value={whatsappConfig.accessToken}
+                        onChange={(e) =>
+                          setWhatsappConfig({
+                            ...whatsappConfig,
+                            accessToken: e.target.value,
+                          })
+                        }
+                        disabled={isWhatsAppConfigured}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleGenerateToken}
+                        disabled={isGeneratingToken || isWhatsAppConfigured}
+                        className="px-4 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {isGeneratingToken ? "Generating..." : "Generate Token"}
+                      </button>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {whatsappConfig.accessToken
+                        ? "Access token is configured and ready to use"
+                        : "Click 'Generate Token' to create a new access token from Meta"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Business Account ID (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter your WhatsApp Business Account ID"
+                      className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                      value={whatsappConfig.businessAccountId}
+                      onChange={(e) =>
+                        setWhatsappConfig({
+                          ...whatsappConfig,
+                          businessAccountId: e.target.value,
+                        })
+                      }
+                      disabled={isWhatsAppConfigured}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Your WABA ID for advanced features
+                    </p>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 mt-6">
+                  {!isWhatsAppConfigured ? (
+                    <button
+                      onClick={handleWhatsAppConfigSave}
+                      disabled={whatsappLoading}
+                      className="inline-flex items-center justify-center rounded-md bg-green-600 px-6 py-3 text-center font-medium text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {whatsappLoading
+                        ? "Configuring..."
+                        : "Save Configuration"}
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => setIsWhatsAppConfigured(false)}
+                        className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
+                      >
+                        Update Configuration
+                      </button>
+                      <button
+                        onClick={handleWhatsAppConfigRemove}
+                        disabled={whatsappLoading}
+                        className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {whatsappLoading
+                          ? "Removing..."
+                          : "Remove Configuration"}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Multi-Tenant WhatsApp Configuration - col-span-12 */}
+          <div className="col-span-12">
+            <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+              <div className="border-b border-stroke px-7 py-4 dark:border-strokedark flex justify-between items-center">
+                <div>
+                  <h3 className="font-medium text-lg text-black dark:text-white">
+                    Multi-Tenant WhatsApp (SaaS)
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Connect your WhatsApp Business number in just one click
+                  </p>
+                </div>
+                {isMultiTenantConfigured && (
+                  <span className="inline-flex items-center justify-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
+                    <svg
+                      className="mr-1.5 h-4 w-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Connected
+                  </span>
+                )}
+              </div>
+              <div className="p-7">
+                {!isMultiTenantConfigured ? (
+                  /* Setup Required State */
+                  <>
+                    {/* Info Banner */}
+                    <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                      <div className="flex items-start">
+                        <svg
+                          className="h-6 w-6 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                        <div className="flex-1">
+                          <h4 className="text-sm font-medium text-green-800 dark:text-green-200">
+                            Super Easy Setup
+                          </h4>
+                          <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                            No technical knowledge required! Just click "Connect
+                            WhatsApp" and follow the simple steps.
+                            <button
+                              onClick={() =>
+                                setShowMultiTenantGuide(!showMultiTenantGuide)
+                              }
+                              className="underline ml-1 font-medium hover:text-green-900"
+                            >
+                              {showMultiTenantGuide ? "Hide" : "View"} how it
+                              works
+                            </button>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* How it works guide */}
+                    {showMultiTenantGuide && (
+                      <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <h4 className="font-medium text-black dark:text-white mb-3">
+                          How Multi-Tenant WhatsApp Works:
+                        </h4>
+                        <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                          <li>Click "Connect WhatsApp" button below</li>
+                          <li>
+                            A popup will open with Meta's secure signup process
+                          </li>
+                          <li>
+                            Log in with your Facebook account (personal account
+                            is fine)
+                          </li>
+                          <li>Enter your business phone number</li>
+                          <li>Verify your phone number with SMS/Voice code</li>
+                          <li>
+                            Your phone number is automatically added to our
+                            WhatsApp Business Account
+                          </li>
+                          <li>Start sending messages immediately! 🚀</li>
+                        </ol>
+                        <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                          <p className="text-xs text-blue-800 dark:text-blue-300">
+                            <strong>Benefits:</strong> No Meta Developer account
+                            needed, no technical setup, instant configuration,
+                            and our team manages all the technical details for
+                            you!
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Connect Button */}
+                    <div className="text-center">
+                      <button
+                        onClick={handleEmbeddedSignup}
+                        disabled={embeddedSignupLoading}
+                        className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-green-600 to-blue-600 text-white font-medium rounded-lg hover:from-green-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl"
+                      >
+                        {embeddedSignupLoading ? (
+                          <>
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                            <span>Opening WhatsApp Setup...</span>
+                          </>
+                        ) : (
+                          <>
+                            <svg
+                              className="w-5 h-5 mr-3"
+                              fill="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
+                            </svg>
+                            <span>Connect WhatsApp Number</span>
+                          </>
+                        )}
+                      </button>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
+                        By connecting, you agree to Meta's WhatsApp Business
+                        Terms
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  /* Connected State */
+                  <>
+                    {/* Success Status */}
+                    <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                      <div className="flex items-start">
+                        <svg
+                          className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                        <div className="flex-1">
+                          <h4 className="text-sm font-medium text-green-800 dark:text-green-200">
+                            WhatsApp Successfully Connected
+                          </h4>
+                          <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                            Your WhatsApp Business number is connected and ready
+                            to send messages.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* WhatsApp Details */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center mb-3">
+                          <svg
+                            className="h-5 w-5 text-green-600 dark:text-green-400 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                            />
+                          </svg>
+                          <h5 className="font-medium text-gray-900 dark:text-white">
+                            Phone Number
+                          </h5>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Display Number:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {multiTenantWhatsApp?.displayNumber ||
+                                "Not available"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Verified Name:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {multiTenantWhatsApp?.verifiedName ||
+                                "Not available"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Status:
+                            </span>
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                              {multiTenantWhatsApp?.status || "CONNECTED"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center mb-3">
+                          <svg
+                            className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                          </svg>
+                          <h5 className="font-medium text-gray-900 dark:text-white">
+                            Connection Info
+                          </h5>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Phone Number ID:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
+                              {multiTenantWhatsApp?.phoneNumberId ||
+                                "Not available"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Quality Rating:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {multiTenantWhatsApp?.qualityRating ||
+                                "Not rated"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">
+                              Connected:
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {multiTenantWhatsApp?.setupDate
+                                ? new Date(
+                                    multiTenantWhatsApp.setupDate
+                                  ).toLocaleDateString()
+                                : "Unknown"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-3">
+                      <button
+                        onClick={fetchMultiTenantWhatsApp}
+                        disabled={multiTenantLoading}
+                        className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <svg
+                          className="w-4 h-4 mr-2"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                          />
+                        </svg>
+                        {multiTenantLoading
+                          ? "Refreshing..."
+                          : "Refresh Status"}
+                      </button>
+                      <button
+                        onClick={handleMultiTenantDisconnect}
+                        disabled={multiTenantLoading}
+                        className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <svg
+                          className="w-4 h-4 mr-2"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                          />
+                        </svg>
+                        {multiTenantLoading ? "Disconnecting..." : "Disconnect"}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Third-Party WhatsApp Integrations - col-span-12 */}
+          <div className="col-span-12">
+            <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+              <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                <h3 className="font-medium text-lg text-black dark:text-white">
+                  Third-Party WhatsApp Integrations
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  Connect with popular WhatsApp service providers for advanced
+                  messaging features
+                </p>
+              </div>
+              <div className="p-7">
+                {/* Integration Options Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                  {/* WATI Integration Card */}
+                  <div
+                    className={`relative p-6 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:shadow-lg ${
+                      selectedIntegration === "wati"
+                        ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
+                        : "border-gray-200 dark:border-gray-700 hover:border-purple-300 dark:hover:border-purple-600"
+                    }`}
+                    onClick={() =>
+                      setSelectedIntegration(
+                        selectedIntegration === "wati" ? null : "wati"
+                      )
+                    }
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center">
+                        <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mr-4">
+                          <svg
+                            className="w-6 h-6 text-white"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900 dark:text-white">
+                            WATI WhatsApp
+                          </h4>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Advanced messaging platform
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        {isWatiConfigured && (
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                            <svg
+                              className="w-3 h-3 mr-1"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            Connected
+                          </span>
+                        )}
+                        <svg
+                          className={`w-5 h-5 text-gray-400 transition-transform ${
+                            selectedIntegration === "wati" ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Twilio Integration Card */}
+                  <div
+                    className={`relative p-6 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:shadow-lg ${
+                      selectedIntegration === "twilio"
+                        ? "border-red-500 bg-red-50 dark:bg-red-900/20"
+                        : "border-gray-200 dark:border-gray-700 hover:border-red-300 dark:hover:border-red-600"
+                    }`}
+                    onClick={() =>
+                      setSelectedIntegration(
+                        selectedIntegration === "twilio" ? null : "twilio"
+                      )
+                    }
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center">
+                        <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center mr-4">
+                          <svg
+                            className="w-6 h-6 text-white"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 8.16c-.169 1.858-.896 3.46-2.127 4.637-.98.93-2.148 1.538-3.441 1.538-.169 0-.338-.008-.507-.023-.169.015-.338.023-.507.023-1.293 0-2.461-.608-3.441-1.538-1.231-1.177-1.958-2.779-2.127-4.637-.015-.169-.023-.338-.023-.507s.008-.338.023-.507c.169-1.858.896-3.46 2.127-4.637.98-.93 2.148-1.538 3.441-1.538.169 0 .338.008.507.023.169-.015.338-.023.507-.023 1.293 0 2.461.608 3.441 1.538 1.231 1.177 1.958 2.779 2.127 4.637.015.169.023.338.023.507s-.008.338-.023.507z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900 dark:text-white">
+                            Twilio WhatsApp
+                          </h4>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Enterprise messaging platform
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        {isTwilioConfigured && (
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                            <svg
+                              className="w-3 h-3 mr-1"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            Connected
+                          </span>
+                        )}
+                        <svg
+                          className={`w-5 h-5 text-gray-400 transition-transform ${
+                            selectedIntegration === "twilio" ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* WATI Configuration Panel */}
+                {selectedIntegration === "wati" && (
+                  <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                    <div className="flex items-center mb-6">
+                      <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mr-3">
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
+                        </svg>
+                      </div>
+                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        WATI WhatsApp Configuration
+                      </h4>
+                    </div>
+
+                    {!isWatiConfigured ? (
+                      /* WATI Setup Form */
+                      <>
+                        {/* Info Banner */}
+                        <div className="mb-6 p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
+                          <div className="flex items-start">
+                            <svg
+                              className="h-5 w-5 text-purple-600 dark:text-purple-400 mt-0.5 mr-3 flex-shrink-0"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <div className="flex-1">
+                              <h5 className="text-sm font-medium text-purple-800 dark:text-purple-200">
+                                WATI WhatsApp Setup
+                              </h5>
+                              <p className="text-xs text-purple-700 dark:text-purple-300 mt-1">
+                                Connect your WATI WhatsApp Business account for
+                                advanced messaging features.
+                                <button
+                                  onClick={() =>
+                                    setShowWatiGuide(!showWatiGuide)
+                                  }
+                                  className="underline ml-1 font-medium hover:text-purple-900"
+                                >
+                                  {showWatiGuide ? "Hide" : "View"} setup guide
+                                </button>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Setup Guide */}
+                        {showWatiGuide && (
+                          <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <h5 className="font-medium text-black dark:text-white mb-3">
+                              How to Get Your WATI Credentials:
+                            </h5>
+                            <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                              <li>
+                                Go to{" "}
+                                <a
+                                  href="https://app.wati.io/"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-purple-600 hover:underline"
+                                >
+                                  WATI Dashboard
+                                </a>
+                              </li>
+                              <li>Sign up or log in to your WATI account</li>
+                              <li>Navigate to Settings → API Configuration</li>
+                              <li>
+                                Copy your <strong>API Key</strong> and{" "}
+                                <strong>Instance ID</strong>
+                              </li>
+                              <li>
+                                Note your <strong>Base URL</strong> (usually
+                                provided by WATI)
+                              </li>
+                            </ol>
+                            <div className="mt-4 p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
+                              <p className="text-xs text-purple-800 dark:text-purple-300">
+                                <strong>Benefits:</strong> Advanced messaging
+                                features, template management, analytics, and
+                                easy integration with WATI's platform.
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Configuration Form */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                              API Key <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="password"
+                              placeholder="Enter your WATI API Key"
+                              className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                              value={watiConfig.apiKey}
+                              onChange={(e) =>
+                                setWatiConfig({
+                                  ...watiConfig,
+                                  apiKey: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                              Instance ID{" "}
+                              <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="Enter your WATI Instance ID"
+                              className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                              value={watiConfig.instanceId}
+                              onChange={(e) =>
+                                setWatiConfig({
+                                  ...watiConfig,
+                                  instanceId: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-4">
+                          <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                            Base URL
+                          </label>
+                          <input
+                            type="url"
+                            placeholder="https://live-server-100100.wati.io"
+                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                            value={watiConfig.baseUrl}
+                            onChange={(e) =>
+                              setWatiConfig({
+                                ...watiConfig,
+                                baseUrl: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-3 mt-6">
+                          <button
+                            onClick={handleWatiConfigSave}
+                            disabled={watiLoading}
+                            className="inline-flex items-center justify-center rounded-md bg-purple-600 px-6 py-3 text-center font-medium text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {watiLoading
+                              ? "Configuring..."
+                              : "Save WATI Configuration"}
+                          </button>
+                          <button
+                            onClick={() => setSelectedIntegration(null)}
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      /* WATI Configured State */
+                      <>
+                        {/* Success Status */}
+                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                          <div className="flex items-start">
+                            <svg
+                              className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <div className="flex-1">
+                              <h5 className="text-sm font-medium text-green-800 dark:text-green-200">
+                                WATI WhatsApp Successfully Connected
+                              </h5>
+                              <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                                Your WATI WhatsApp Business account is connected
+                                and ready to send messages.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* WATI Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <h6 className="font-medium text-gray-900 dark:text-white mb-3">
+                              Configuration Details
+                            </h6>
+                            <div className="space-y-2">
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  Instance ID:
+                                </span>
+                                <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
+                                  {watiConfig.instanceId || "Not available"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  Base URL:
+                                </span>
+                                <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                  {watiConfig.baseUrl || "Not available"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  Status:
+                                </span>
+                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                  Connected
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-3">
+                          <button
+                            onClick={() => setIsWatiConfigured(false)}
+                            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
+                          >
+                            Update Configuration
+                          </button>
+                          <button
+                            onClick={handleWatiConfigRemove}
+                            disabled={watiLoading}
+                            className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {watiLoading
+                              ? "Removing..."
+                              : "Remove Configuration"}
+                          </button>
+                          <button
+                            onClick={() => setSelectedIntegration(null)}
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Twilio Configuration Panel */}
+                {selectedIntegration === "twilio" && (
+                  <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                    <div className="flex items-center mb-6">
+                      <div className="w-8 h-8 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center mr-3">
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 8.16c-.169 1.858-.896 3.46-2.127 4.637-.98.93-2.148 1.538-3.441 1.538-.169 0-.338-.008-.507-.023-.169.015-.338.023-.507.023-1.293 0-2.461-.608-3.441-1.538-1.231-1.177-1.958-2.779-2.127-4.637-.015-.169-.023-.338-.023-.507s.008-.338.023-.507c.169-1.858.896-3.46 2.127-4.637.98-.93 2.148-1.538 3.441-1.538.169 0 .338.008.507.023.169-.015.338-.023.507-.023 1.293 0 2.461.608 3.441 1.538 1.231 1.177 1.958 2.779 2.127 4.637.015.169.023.338.023.507s-.008.338-.023.507z" />
+                        </svg>
+                      </div>
+                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        Twilio WhatsApp Configuration
+                      </h4>
+                    </div>
+
+                    {!isTwilioConfigured ? (
+                      /* Twilio Setup Form */
+                      <>
+                        {/* Info Banner */}
+                        <div className="mb-6 p-4 bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                          <div className="flex items-start">
+                            <svg
+                              className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 mr-3 flex-shrink-0"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <div className="flex-1">
+                              <h5 className="text-sm font-medium text-red-800 dark:text-red-200">
+                                Twilio WhatsApp Setup
+                              </h5>
+                              <p className="text-xs text-red-700 dark:text-red-300 mt-1">
+                                Connect your Twilio WhatsApp Business account
+                                for reliable messaging infrastructure.
+                                <button
+                                  onClick={() =>
+                                    setShowTwilioGuide(!showTwilioGuide)
+                                  }
+                                  className="underline ml-1 font-medium hover:text-red-900"
+                                >
+                                  {showTwilioGuide ? "Hide" : "View"} setup
+                                  guide
+                                </button>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Setup Guide */}
+                        {showTwilioGuide && (
+                          <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <h5 className="font-medium text-black dark:text-white mb-3">
+                              How to Get Your Twilio Credentials:
+                            </h5>
+                            <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                              <li>
+                                Go to{" "}
+                                <a
+                                  href="https://console.twilio.com/"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-red-600 hover:underline"
+                                >
+                                  Twilio Console
+                                </a>
+                              </li>
+                              <li>Sign up or log in to your Twilio account</li>
+                              <li>Navigate to Account → API Keys & Tokens</li>
+                              <li>
+                                Copy your <strong>Account SID</strong> and{" "}
+                                <strong>Auth Token</strong>
+                              </li>
+                              <li>
+                                Get your WhatsApp <strong>From Number</strong>{" "}
+                                from Messaging → Senders
+                              </li>
+                            </ol>
+                            <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                              <p className="text-xs text-red-800 dark:text-red-300">
+                                <strong>Benefits:</strong> Enterprise-grade
+                                reliability, global reach, advanced features,
+                                and 24/7 support from Twilio.
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Configuration Form */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                              Account SID{" "}
+                              <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="Enter your Twilio Account SID"
+                              className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                              value={twilioConfig.accountSid}
+                              onChange={(e) =>
+                                setTwilioConfig({
+                                  ...twilioConfig,
+                                  accountSid: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                              Auth Token <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="password"
+                              placeholder="Enter your Twilio Auth Token"
+                              className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                              value={twilioConfig.authToken}
+                              onChange={(e) =>
+                                setTwilioConfig({
+                                  ...twilioConfig,
+                                  authToken: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-4">
+                          <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                            From Number <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="whatsapp:+1234567890"
+                            className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                            value={twilioConfig.fromNumber}
+                            onChange={(e) =>
+                              setTwilioConfig({
+                                ...twilioConfig,
+                                fromNumber: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-3 mt-6">
+                          <button
+                            onClick={handleTwilioConfigSave}
+                            disabled={twilioLoading}
+                            className="inline-flex items-center justify-center rounded-md bg-red-600 px-6 py-3 text-center font-medium text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {twilioLoading
+                              ? "Configuring..."
+                              : "Save Twilio Configuration"}
+                          </button>
+                          <button
+                            onClick={() => setSelectedIntegration(null)}
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      /* Twilio Configured State */
+                      <>
+                        {/* Success Status */}
+                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                          <div className="flex items-start">
+                            <svg
+                              className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 mr-3 flex-shrink-0"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <div className="flex-1">
+                              <h5 className="text-sm font-medium text-green-800 dark:text-green-200">
+                                Twilio WhatsApp Successfully Connected
+                              </h5>
+                              <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                                Your Twilio WhatsApp Business account is
+                                connected and ready to send messages.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Twilio Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <h6 className="font-medium text-gray-900 dark:text-white mb-3">
+                              Configuration Details
+                            </h6>
+                            <div className="space-y-2">
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  Account SID:
+                                </span>
+                                <span className="text-sm font-medium text-gray-900 dark:text-white font-mono">
+                                  {twilioConfig.accountSid || "Not available"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  From Number:
+                                </span>
+                                <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                  {twilioConfig.fromNumber || "Not available"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  Status:
+                                </span>
+                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                  Connected
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-3">
+                          <button
+                            onClick={() => setIsTwilioConfigured(false)}
+                            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700"
+                          >
+                            Update Configuration
+                          </button>
+                          <button
+                            onClick={handleTwilioConfigRemove}
+                            disabled={twilioLoading}
+                            className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {twilioLoading
+                              ? "Removing..."
+                              : "Remove Configuration"}
+                          </button>
+                          <button
+                            onClick={() => setSelectedIntegration(null)}
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Delete Account - col-span-12 */}
+          <div className="col-span-12">
+            <div className="w-full rounded-sm border border-red-600 bg-white shadow-default dark:border-red-500 dark:bg-boxdark">
+              <div className="border-b border-red-600 px-7 py-4 dark:border-red-500">
+                <h3 className="font-medium text-lg text-black dark:text-white">
+                  Delete Account
+                </h3>
+              </div>
+              <div className="p-7 bg-white dark:bg-boxdark">
+                <p className="mb-4">
+                  Once your account is deleted, all of its resources and data
+                  will be permanently deleted. Before deleting your account,
+                  please download any data or information that you wish to
+                  retain
+                </p>
+                <button
+                  onClick={handleDeleteClick}
+                  className="inline-flex items-center justify-center rounded-md bg-red-600 px-10 py-3 text-center font-medium text-white hover:bg-red-700"
+                >
+                  Delete Account
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {deleteModal && (
+            <div className="fixed inset-0 flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-gray-900/30">
+              <div className="bg-white dark:bg-boxdark p-6 rounded-lg shadow-lg">
+                <h3 className="text-lg font-medium text-black dark:text-white">
+                  Delete Account
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+                  Are you sure you want to delete your account?
+                </p>
+                <div className="flex justify-end mt-4">
+                  <button
+                    onClick={() => setDeleteModal(false)}
+                    className="mr-2 px-4 py-2 border rounded text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    No, Keep It
+                  </button>
+                  <button
+                    onClick={confirmDeleteAccount}
+                    className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                  >
+                    Yes, Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default AccountSettingUI;
+

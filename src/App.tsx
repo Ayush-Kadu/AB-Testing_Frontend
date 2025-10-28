@@ -64,9 +64,9 @@ import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 import FormTracking from "./pages/FormTracking/FormTracking";
 import PlanHistory from "./pages/PlanHistory/PlanHistory";
 import WhatsAppSetup from "./pages/WhatsAppSetup";
-import WhatsAppCallback from "./components/WhatsApp/WhatsAppCallback";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
+import PushNotification from "./pages/pushNotification/pushNotification";
 
 
 export default function App() {
@@ -152,6 +152,7 @@ export default function App() {
           <Route index path="/dashboard" element={<Auth><Home /></Auth>} />
           <Route index path="/login-history" element={<Auth><LoginHistory /></Auth>} />
           <Route index path="/campaign" element={<Auth><Campaign /></Auth>} />
+          <Route index path="/push-notification" element={<Auth><PushNotification /></Auth>} />
           <Route index path="/campaign-design" element={<Auth><CampaignDesign /></Auth>} />
           <Route index path="/campaign-design/:id" element={<Auth><CampaignDesign /></Auth>} />
           <Route index path="/packages" element={<Auth><Packages /></Auth>} />
@@ -198,7 +199,6 @@ export default function App() {
           <Route index path="/invoice" element={<Auth><InvoiceTable /></Auth>} />
           <Route index path="/form-tracking" element={<Auth><FormTracking /></Auth>} />
           <Route index path="/whatsapp-setup" element={<Auth><WhatsAppSetup /></Auth>} />
-          <Route path="/whatsapp/callback" element={<WhatsAppCallback />} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
