@@ -9,7 +9,6 @@ import TemplateCreator from "../WhatsApp/TemplateCreator";
 import TemplateManager from "../WhatsApp/TemplateManager";
 import PhoneNumberManager from "../WhatsApp/PhoneNumberManager";
 import WhatsAppMultiTenant from "../WhatsApp/WhatsAppMultiTenant";
-import PushNotificationForm from "../UserProfile/PushNotificationTesting";
 
 interface ChangePasswordForm {
   oldPassword: string;
@@ -1694,28 +1693,7 @@ const AccountSettingUI: React.FC = () => {
             </div>
           )}
 
-          {/* ------------------------------------------------------- */}
-
-          <div className="col-span-12">
-            <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-              <div className="border-b border-stroke px-7 py-4 dark:border-strokedark items-center">
-                <div className="space-y-6">
-                  {/* <ComponentCard title="Basic Table 1"> */}
-                  {user ? (
-                    user.websites?.length ? (
-                      <PushNotificationForm websites={user.websites} />
-                    ) : (
-                      <p>No websites found for this account.</p>
-                    )
-                  ) : (
-                    <p>Loading user data...</p>
-                  )}
-                  {/* </ComponentCard> */}
-                </div>
-              </div>
-            </div>
-          </div>
-
+       
           {/* WhatsApp Configuration - col-span-12 */}
           <div className="col-span-12">
             <div className="w-full rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
