@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import apiCall from "../../utils/apiInterceptor";
+import { useMemo } from "react";
 
 import {
   Select,
@@ -7,6 +8,7 @@ import {
   InputLabel,
   FormControl,
   Checkbox,
+  TextField,
   ListItemText,
 } from "@mui/material";
 
@@ -41,6 +43,15 @@ interface PushNotificationFormProps {
   websites: Website[];
 }
 
+function useDebounce<T>(value: T, delay = 300): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debounced;
+}
+
 const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
   websites,
 }) => {
@@ -59,6 +70,14 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
   const [selectedVisitorIds, setSelectedVisitorIds] = useState<string[]>([]);
   const [visitorDropdownOpen, setVisitorDropdownOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [searchFilters, setSearchFilters] = useState({
+    id: "",
+    url: "",
+    country: "",
+    state: "",
+    city: "",
+  });
+  const debouncedFilters = useDebounce(searchFilters, 400);
 
   useEffect(() => {
     const fetchVisitorData = async () => {
@@ -74,6 +93,28 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
     };
     fetchVisitorData();
   }, []);
+
+  const filteredVisitors = useMemo(() => {
+    return visitorIdOptions.filter((visitor) => {
+      return (
+        visitor.visitorId
+          ?.toLowerCase()
+          .includes(debouncedFilters.id.toLowerCase()) &&
+        visitor.urlpt_url
+          ?.toLowerCase()
+          .includes(debouncedFilters.url.toLowerCase()) &&
+        visitor.country
+          ?.toLowerCase()
+          .includes(debouncedFilters.country.toLowerCase()) &&
+        visitor.state
+          ?.toLowerCase()
+          .includes(debouncedFilters.state.toLowerCase()) &&
+        visitor.city
+          ?.toLowerCase()
+          .includes(debouncedFilters.city.toLowerCase())
+      );
+    });
+  }, [visitorIdOptions, debouncedFilters]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,8 +179,6 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
     } finally {
       setLoading(false);
     }
-
-    // ...existing code...
   };
 
   return (
@@ -221,6 +260,7 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
             >
               Visitor IDs
             </InputLabel>
+
             <Select
               labelId="visitor-ids-label"
               multiple
@@ -232,16 +272,18 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
               open={visitorDropdownOpen}
               onOpen={() => setVisitorDropdownOpen(true)}
               onClose={() => setVisitorDropdownOpen(false)}
-              style={{ width:"100%" }}
+              style={{ width: "100%" }}
               MenuProps={{
                 PaperProps: {
                   style: {
-                    maxHeight: 400,
-                    minWidth: 500,
-                    width: 500,
+                    maxHeight: 500,
+                    minWidth: 900,
+                    width: 900,
                     borderRadius: 12,
                     boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
                     padding: 0,
+                    pointerEvents: "auto",
+                    zIndex: 9999,
                   },
                 },
               }}
@@ -258,15 +300,101 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
                   borderBottom: "1px solid #e5e7eb",
                 }}
               >
-                <span style={{ width: 40 }}>✔</span>
-                <span style={{ width: 80 }}>ID</span>
-                <span style={{ width: 120 }}>URL</span>
-                <span style={{ width: 60 }}>Country</span>
-                <span style={{ width: 60 }}>State</span>
-                <span style={{ width: 60 }}>City</span>
+                <span style={{ width: 40 }}>#</span>
+                <span style={{ width: 200 }}>ID</span>
+                <span style={{ width: 250 }}>URL</span>
+                <span style={{ width: 100 }}>Country</span>
+                <span style={{ width: 100 }}>State</span>
+                <span style={{ width: 100 }}>City</span>
               </MenuItem>
-              {/* Table rows */}
-              {visitorIdOptions.map((visitor) => (
+
+              {/* Search inputs */}
+              <MenuItem
+                disableRipple
+                sx={{
+                  background: "#f9fafb",
+                  display: "flex",
+                  gap: 2,
+                  borderBottom: "1px solid #e5e7eb",
+                  "&:hover": {
+                    background: "#f9fafb"
+                  }
+                }}
+                onClickCapture={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <span style={{ width: 40 }}></span>
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="ID"
+                  value={searchFilters.id}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSearchFilters({ ...searchFilters, id: e.target.value });
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  sx={{ width: 200 }}
+                />
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="URL"
+                  value={searchFilters.url}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSearchFilters({ ...searchFilters, url: e.target.value });
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  sx={{ width: 250 }}
+                />
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Country"
+                  value={searchFilters.country}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSearchFilters({ ...searchFilters, country: e.target.value });
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  sx={{ width: 100 }}
+                />
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="State"
+                  value={searchFilters.state}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSearchFilters({ ...searchFilters, state: e.target.value });
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  sx={{ width: 100 }}
+                />
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="City"
+                  value={searchFilters.city}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSearchFilters({ ...searchFilters, city: e.target.value });
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  sx={{ width: 100 }}
+                />
+              </MenuItem>
+
+              {/* ✅ Filtered rows — fixed */}
+              {filteredVisitors.map((visitor) => (
                 <MenuItem
                   key={visitor.visitorId}
                   value={visitor.visitorId}
@@ -275,8 +403,8 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
                     gap: 2,
                     alignItems: "center",
                     fontSize: "0.95rem",
-                    minWidth: 500,
-                    width: 500,
+                    minWidth: 700,
+                    width: "100%",
                     borderBottom: "1px solid #f3f4f6",
                     "&:hover": { background: "#f0f9ff" },
                   }}
@@ -287,7 +415,7 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
                   />
                   <span
                     style={{
-                      width: 80,
+                      width: 200,
                       overflow: "hidden",
                       textOverflow: "ellipsis",
                     }}
@@ -297,7 +425,7 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
                   </span>
                   <span
                     style={{
-                      width: 120,
+                      width: 250,
                       overflow: "hidden",
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",
@@ -306,11 +434,12 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
                   >
                     {visitor.urlpt_url}
                   </span>
-                  <span style={{ width: 60 }}>{visitor.country}</span>
-                  <span style={{ width: 60 }}>{visitor.state}</span>
-                  <span style={{ width: 60 }}>{visitor.city}</span>
+                  <span style={{ width: 100 }}>{visitor.country}</span>
+                  <span style={{ width: 100 }}>{visitor.state}</span>
+                  <span style={{ width: 100 }}>{visitor.city}</span>
                 </MenuItem>
               ))}
+
               {/* Close button */}
               <MenuItem
                 disableRipple
