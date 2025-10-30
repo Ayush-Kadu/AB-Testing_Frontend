@@ -81,7 +81,6 @@ const AppSidebar: React.FC = () => {
       "/template-builder",
       "/settings",
       "/plan-history",
-      "/push-notification",
     ];
 
     const isAdminRoute = adminOnlyPaths.includes(currentPath);
@@ -152,7 +151,7 @@ const AppSidebar: React.FC = () => {
     "/draft-templates",
     "/template-builder",
   ];
-  const campaignChildRoutes = ["/campaign", "/push-notification"];
+  const campaignChildRoutes = ["/campaign"];
 
   // for campaign auto-collapse
   useEffect(() => {
@@ -200,26 +199,13 @@ const AppSidebar: React.FC = () => {
       route: "/login-history",
     },
     // Only show Campaign for non-template-manager users
-    ...(!user?.role || user?.role !== "template_manager"
-      ? [
-          {
-            icon: <MdCampaign className="w-5 h-5" />,
-            label: "Campaign",
-            children: [
-               {
-                icon: <FaFileInvoice className="w-4 h-4" />,
-                label: "Campaign",
-                route: "/campaign", // use your actual route here
-              },
-              {
-                icon: <FaFileInvoice className="w-4 h-4" />,
-                label: "Push Notification",
-                route: "/push-notification", // use your actual route here
-              },
-            ],
-          },
-        ]
-      : []),
+
+        {
+      icon: <MdCampaign className="w-5 h-5" />,
+      label: "Campaign",
+      route: "/campaign",
+    },
+    
     // Only show Invoice for non-admin and non-template-manager users
     ...(!user?.role ||
     (user?.role !== "admin" && user?.role !== "template_manager")
@@ -718,3 +704,4 @@ const AppSidebar: React.FC = () => {
 };
 
 export default AppSidebar;
+
