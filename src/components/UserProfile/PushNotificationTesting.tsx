@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import apiCall from "../../utils/apiInterceptor";
-import { useMemo } from "react";
 
 import {
   Select,
@@ -11,6 +10,7 @@ import {
   TextField,
   ListItemText,
 } from "@mui/material";
+import { useLocation } from "react-router-dom";
 
 interface Website {
   _id: string;
@@ -55,7 +55,14 @@ function useDebounce<T>(value: T, delay = 300): T {
 const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
   websites,
 }) => {
-  const [selectedWebsiteId, setSelectedWebsiteId] = useState<string>("");
+
+
+  const location = useLocation();
+
+  //  const campaignId = location.state?.campaignId;
+  const website = location.state?.website;
+
+  const [selectedWebsiteId, setSelectedWebsiteId] = useState<string>(website);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [icon, setIcon] = useState("");
@@ -79,7 +86,10 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
   });
   const debouncedFilters = useDebounce(searchFilters, 400);
 
+
   useEffect(() => {
+    // setSelectedWebsiteId(website);
+
     const fetchVisitorData = async () => {
       const res = await apiCall.get("v2/visitors/getvisitor", {
         params: { limit: 10000 },
@@ -92,6 +102,8 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
       setVisitorIdOptions(Array.from(visitorMap.values()));
     };
     fetchVisitorData();
+
+
   }, []);
 
   const filteredVisitors = useMemo(() => {
@@ -173,8 +185,8 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
       console.error(err);
       setMessage(
         err?.response?.data?.message ||
-          err?.message ||
-          "Error sending notifications"
+        err?.message ||
+        "Error sending notifications"
       );
     } finally {
       setLoading(false);
@@ -187,7 +199,7 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
         <h2 className="text-3xl font-extrabold text-center text-green-700 dark:text-green-400 mb-2">
           Send Push Notification
         </h2>
-        <div className="space-y-2">
+        {/* <div className="space-y-2">
           <label className="block font-semibold text-gray-700 dark:text-gray-200">
             Select Website
           </label>
@@ -203,7 +215,7 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
               </option>
             ))}
           </select>
-        </div>
+        </div> */}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
@@ -481,9 +493,8 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
           </div>
           <button
             type="submit"
-            className={`bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-bold py-2 rounded-lg shadow transition-all duration-200 ${
-              loading ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-bold py-2 rounded-lg shadow transition-all duration-200 ${loading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
             disabled={loading}
           >
             {loading ? (
@@ -517,11 +528,10 @@ const PushNotificationForm: React.FC<PushNotificationFormProps> = ({
 
         {message && (
           <div
-            className={`mt-2 p-3 rounded-lg text-center font-semibold transition ${
-              message.includes("Success") || message.includes("processed")
-                ? "bg-green-100 text-green-800 border border-green-300"
-                : "bg-red-100 text-red-800 border border-red-300"
-            }`}
+            className={`mt-2 p-3 rounded-lg text-center font-semibold transition ${message.includes("Success") || message.includes("processed")
+              ? "bg-green-100 text-green-800 border border-green-300"
+              : "bg-red-100 text-red-800 border border-red-300"
+              }`}
           >
             {message}
           </div>

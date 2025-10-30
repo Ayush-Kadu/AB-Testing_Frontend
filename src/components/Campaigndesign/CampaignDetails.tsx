@@ -235,7 +235,7 @@ const CampaignDetails = () => {
       if (res.success) {
 
         if (selectedCategory === 'Send Action' && selectedSubCategory === 'Push Notification') {
-          navigate(`/push-notification`, { state: { campaignId: res.data?._id } });
+          navigate(`/push-notification`, { state: { campaignId: res.data?._id , website: selectedWebsite} });
         } else {
           navigate(`/campaign/triggers/${res.data?._id}`);
         }
