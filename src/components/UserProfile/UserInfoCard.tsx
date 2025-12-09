@@ -13,8 +13,6 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Websites from "./Websites";
 import CookieConsent from "./ConsentScript";
-import EmailPlatformSelector from "./UserMailOption";
-import SMSPlatformSelector from "./UserSMSOption";
 // import PushNotificationForm from "./PushNotificationTesting";
 
 const UserInfoCard: React.FC = () => {
@@ -318,10 +316,7 @@ const UserInfoCard: React.FC = () => {
   <p>Loading user data...</p>
 )}
 
-</> */}
-
-      <EmailPlatformSelector />
-      <SMSPlatformSelector />
+      </> */}
     </>
   );
 };

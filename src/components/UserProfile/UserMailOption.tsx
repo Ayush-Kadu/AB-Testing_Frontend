@@ -200,7 +200,7 @@ const EmailPlatformSelector: React.FC = () => {
     return (
         <Box sx={{ width: "100%", p: 4 }}>
             {/* Add Button */}
-            <Box display="flex" justifyContent="flex-end" sx={{ mb: 2 }}>
+            <Box display="flex" justifyContent="center" sx={{ mb: 2 }}>
                 <Button
                     variant="contained"
                     color="secondary"
@@ -397,49 +397,59 @@ const EmailPlatformSelector: React.FC = () => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {credentialList.map((item) => (
-                            <TableRow key={item._id}>
-                                <TableCell>{item.platform}</TableCell>
-                                <TableCell>
-                                    {item.platform === "sendGrid"
-                                        ? item.credentials.senderEmail
-                                        : item.credentials.smtpUser}
-                                </TableCell>
-                                <TableCell>
-                                    <Switch
-                                        checked={item.active}
-                                        onChange={() => handleToggleActive(item._id, item.active)}
-                                    />
-                                </TableCell>
-                                <TableCell>
-                                    <IconButton onClick={(e) => handleMenuOpen(e, item._id)}>
-                                        <MoreVertIcon />
-                                    </IconButton>
-                                    <Menu
-                                        anchorEl={anchorEl}
-                                        open={selectedId === item._id && Boolean(anchorEl)}
-                                        onClose={handleMenuClose}
-                                    >
-                                        <MenuItem
-                                            onClick={() => {
-                                                handleEdit(item);
-                                                handleMenuClose();
-                                            }}
-                                        >
-                                            <EditIcon fontSize="small" sx={{ mr: 1 }} /> Edit
-                                        </MenuItem>
-                                        <MenuItem
-                                            onClick={() => {
-                                                handleDelete(item._id);
-                                                handleMenuClose();
-                                            }}
-                                        >
-                                            <DeleteIcon fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
-                                        </MenuItem>
-                                    </Menu>
+                        {credentialList.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                                    <Typography variant="body2" color="text.secondary">
+                                        No credentials added
+                                    </Typography>
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        ) : (
+                            credentialList.map((item) => (
+                                <TableRow key={item._id}>
+                                    <TableCell>{item.platform}</TableCell>
+                                    <TableCell>
+                                        {item.platform === "sendGrid"
+                                            ? item.credentials.senderEmail
+                                            : item.credentials.smtpUser}
+                                    </TableCell>
+                                    <TableCell>
+                                        <Switch
+                                            checked={item.active}
+                                            onChange={() => handleToggleActive(item._id, item.active)}
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <IconButton onClick={(e) => handleMenuOpen(e, item._id)}>
+                                            <MoreVertIcon />
+                                        </IconButton>
+                                        <Menu
+                                            anchorEl={anchorEl}
+                                            open={selectedId === item._id && Boolean(anchorEl)}
+                                            onClose={handleMenuClose}
+                                        >
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleEdit(item);
+                                                    handleMenuClose();
+                                                }}
+                                            >
+                                                <EditIcon fontSize="small" sx={{ mr: 1 }} /> Edit
+                                            </MenuItem>
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleDelete(item._id);
+                                                    handleMenuClose();
+                                                }}
+                                            >
+                                                <DeleteIcon fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
+                                            </MenuItem>
+                                        </Menu>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
