@@ -108,6 +108,11 @@ const AccountSettingUI: React.FC = () => {
     null
   );
 
+  // Email & SMS Credentials Section State
+  const [selectedCredentialSection, setSelectedCredentialSection] = useState<
+    "email" | "sms" | null
+  >(null);
+
   // Direct WhatsApp State (for future use)
   const [isDirectWhatsAppConfigured, _setIsDirectWhatsAppConfigured] =
     useState(false);
@@ -2892,71 +2897,147 @@ const AccountSettingUI: React.FC = () => {
               <div className="p-7">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Email Credentials Section */}
-                  <div className="rounded-lg border border-stroke dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                    <div className="p-6 border-b border-stroke dark:border-gray-700">
-                      <div className="flex items-center">
-                        <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
-                          <svg
-                            className="w-6 h-6 text-white"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                            />
-                          </svg>
+                  <div
+                    className={`relative rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden ${
+                      selectedCredentialSection === "email"
+                        ? "border-blue-500"
+                        : "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 bg-gray-50 dark:bg-gray-800/50 self-start"
+                    }`}
+                  >
+                    <div
+                      className={`p-6 cursor-pointer ${
+                        selectedCredentialSection === "email"
+                          ? "bg-blue-50 dark:bg-blue-900/20"
+                          : ""
+                      }`}
+                      onClick={() =>
+                        setSelectedCredentialSection(
+                          selectedCredentialSection === "email" ? null : "email"
+                        )
+                      }
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center">
+                          <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                            <svg
+                              className="w-6 h-6 text-white"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                              />
+                            </svg>
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-lg text-gray-900 dark:text-white">
+                              Email Credentials
+                            </h4>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                              SendGrid, Custom SMTP
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-lg text-gray-900 dark:text-white">
-                            Email Credentials
-                          </h4>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            SendGrid, Custom SMTP
-                          </p>
-                        </div>
+                        <svg
+                          className={`w-5 h-5 text-gray-400 transition-transform ${
+                            selectedCredentialSection === "email"
+                              ? "rotate-180"
+                              : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
                       </div>
                     </div>
-                    <div className="p-6">
-                      <EmailPlatformSelector />
-                    </div>
+                    {selectedCredentialSection === "email" && (
+                      <div className="px-6 pb-6 border-t border-gray-200 dark:border-gray-700 pt-6 bg-white dark:bg-gray-900">
+                        <EmailPlatformSelector />
+                      </div>
+                    )}
                   </div>
 
                   {/* SMS Credentials Section */}
-                  <div className="rounded-lg border border-stroke dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                    <div className="p-6 border-b border-stroke dark:border-gray-700">
-                      <div className="flex items-center">
-                        <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center mr-3">
-                          <svg
-                            className="w-6 h-6 text-white"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                            />
-                          </svg>
+                  <div
+                    className={`relative rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden ${
+                      selectedCredentialSection === "sms"
+                        ? "border-green-500"
+                        : "border-gray-200 dark:border-gray-700 hover:border-green-300 dark:hover:border-green-600 bg-gray-50 dark:bg-gray-800/50 self-start"
+                    }`}
+                  >
+                    <div
+                      className={`p-6 cursor-pointer ${
+                        selectedCredentialSection === "sms"
+                          ? "bg-green-50 dark:bg-green-900/20"
+                          : ""
+                      }`}
+                      onClick={() =>
+                        setSelectedCredentialSection(
+                          selectedCredentialSection === "sms" ? null : "sms"
+                        )
+                      }
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center">
+                          <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center mr-3">
+                            <svg
+                              className="w-6 h-6 text-white"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                              />
+                            </svg>
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-lg text-gray-900 dark:text-white">
+                              SMS Credentials
+                            </h4>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                              Twilio, MSG91, Custom API
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-lg text-gray-900 dark:text-white">
-                            SMS Credentials
-                          </h4>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            Twilio, MSG91, Custom API
-                          </p>
-                        </div>
+                        <svg
+                          className={`w-5 h-5 text-gray-400 transition-transform ${
+                            selectedCredentialSection === "sms"
+                              ? "rotate-180"
+                              : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
                       </div>
                     </div>
-                    <div className="p-6">
-                      <SMSPlatformSelector />
-                    </div>
+                    {selectedCredentialSection === "sms" && (
+                      <div className="px-6 pb-6 border-t border-gray-200 dark:border-gray-700 pt-6 bg-white dark:bg-gray-900">
+                        <SMSPlatformSelector />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
