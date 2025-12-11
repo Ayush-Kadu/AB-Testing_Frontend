@@ -47,10 +47,10 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
       // Initialize Facebook SDK
       window.fbAsyncInit = () => {
         window.FB.init({
-          appId: '756959090659170',
+          appId: '756959090659170', // Meta App ID
           autoLogAppEvents: true,
           xfbml: true,
-          version: 'v24.0'
+          version: 'v24.0' // Using v24.0 as per Meta's latest recommendations
         });
       };
 
