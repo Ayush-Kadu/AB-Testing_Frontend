@@ -80,7 +80,9 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       // Only accept messages from Facebook domains
-      if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") {
+      if (event.origin !== "https://www.facebook.com" && 
+          event.origin !== "https://web.facebook.com" &&
+          event.origin !== "https://business.facebook.com") {
         return;
       }
       
@@ -89,13 +91,13 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           if (data.event === 'FINISH') {
             const {phone_number_id, waba_id} = data.data;
-            // Combine with code if available from FB.login
+            // Combine with code if available
             handleSignupSuccess({ 
               phone_number_id, 
               waba_id,
               code: pendingCode || undefined
             });
-            setPendingCode(null); // Clear after use
+            setPendingCode(null);
           } else if (data.event === 'CANCEL') {
             toast.error('WhatsApp signup was cancelled');
             onError?.('Signup was cancelled');
@@ -128,15 +130,26 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
     }
   }, [onError]);
 
-  // Launch WhatsApp signup
+  // Launch WhatsApp signup using FB.login with explicit popup mode
   const launchWhatsAppSignup = () => {
     if (!window.FB) {
       toast.error('Facebook SDK is not loaded yet. Please refresh the page.');
       return;
     }
     
+    // Check if popups are blocked by attempting to open a test popup
+    const testPopup = window.open('', '_blank', 'width=1,height=1');
+    if (!testPopup || testPopup.closed || typeof testPopup.closed === 'undefined') {
+      toast.error('Popups are blocked. Please allow popups for this site to complete WhatsApp signup.');
+      onError?.('Popup blocked. Please allow popups and try again.');
+      if (testPopup) testPopup.close();
+      return;
+    }
+    testPopup.close();
+    
     // Launch Facebook login with Embedded Signup configuration
-    // The callback will receive the code, and message event will receive phone_number_id and waba_id
+    // FB.login with config_id should automatically open in a popup window
+    // If popups are blocked, it may fall back to redirect mode (new page)
     window.FB.login(fbLoginCallback, {
       config_id: '835533898820237',
       response_type: 'code',

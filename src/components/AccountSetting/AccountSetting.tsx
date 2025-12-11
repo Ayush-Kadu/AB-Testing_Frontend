@@ -114,8 +114,7 @@ const AccountSettingUI: React.FC = () => {
   >(null);
 
   // Direct WhatsApp State (for future use)
-  const [isDirectWhatsAppConfigured, _setIsDirectWhatsAppConfigured] =
-    useState(false);
+  // Note: Using isWhatsAppConfigured instead of isDirectWhatsAppConfigured
   // const [isMultiTenantConfigured, setIsMultiTenantConfigured] = useState(false);
   // const [multiTenantLoading, setMultiTenantLoading] = useState(false);
   // const [showMultiTenantGuide, setShowMultiTenantGuide] = useState(false);
@@ -663,12 +662,59 @@ const AccountSettingUI: React.FC = () => {
     }
   }, [isWhatsAppConfigured]);
 
+  // Auto-expand configured section - keep it expanded when configured
+  useEffect(() => {
+    // If direct WhatsApp is configured, keep it expanded
+    if (isWhatsAppConfigured) {
+      setSelectedIntegration("direct-whatsapp");
+    }
+    // If multi-tenant WhatsApp is configured, keep it expanded
+    else if (isMultiTenantConfigured) {
+      setSelectedIntegration("multitenant-saas");
+    }
+  }, [isWhatsAppConfigured, isMultiTenantConfigured]);
+
   // Note: Multi-tenant WhatsApp is now handled by WhatsAppMultiTenant component
   // WATI and Twilio configurations are handled by their respective components
 
   // Toggle template expansion
   const toggleTemplateExpansion = (templateId: string) => {
     setExpandedTemplate(expandedTemplate === templateId ? null : templateId);
+  };
+
+  // Handle integration selection with validation
+  const handleIntegrationSelection = (integrationType: "direct-whatsapp" | "multitenant-saas") => {
+    // Prevent collapsing if the section is configured
+    if (selectedIntegration === integrationType) {
+      // Don't allow collapsing configured sections
+      if (
+        (integrationType === "direct-whatsapp" && isWhatsAppConfigured) ||
+        (integrationType === "multitenant-saas" && isMultiTenantConfigured)
+      ) {
+        return; // Keep it expanded
+      }
+      // Allow collapsing if not configured
+      setSelectedIntegration(null);
+      return;
+    }
+
+    // Check if the other integration is already configured
+    if (integrationType === "direct-whatsapp" && isMultiTenantConfigured) {
+      toast.warn(
+        "One-Tap WhatsApp Connect is already configured. Please remove the current configuration to access Advanced Meta WhatsApp API Setup."
+      );
+      return;
+    }
+
+    if (integrationType === "multitenant-saas" && isWhatsAppConfigured) {
+      toast.warn(
+        "Advanced Meta WhatsApp API Setup is already configured. Please remove the current configuration to access One-Tap WhatsApp Connect."
+      );
+      return;
+    }
+
+    // If no conflicts, allow selection
+    setSelectedIntegration(integrationType);
   };
 
   // Note: Multi-tenant WhatsApp functions (fetchMultiTenantWhatsApp, handleEmbeddedSignup, handleMultiTenantDisconnect)
@@ -1630,13 +1676,7 @@ const AccountSettingUI: React.FC = () => {
                         ? "border-green-500 bg-green-50 dark:bg-green-900/20"
                         : "border-gray-200 dark:border-gray-700 hover:border-green-300 dark:hover:border-green-600"
                     }`}
-                    onClick={() =>
-                      setSelectedIntegration(
-                        selectedIntegration === "direct-whatsapp"
-                          ? null
-                          : "direct-whatsapp"
-                      )
-                    }
+                    onClick={() => handleIntegrationSelection("direct-whatsapp")}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center">
@@ -1653,7 +1693,7 @@ const AccountSettingUI: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
-                        {isDirectWhatsAppConfigured && (
+                        {isWhatsAppConfigured && (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
                             <svg
                               className="w-3 h-3 mr-1"
@@ -1666,7 +1706,7 @@ const AccountSettingUI: React.FC = () => {
                                 clipRule="evenodd"
                               />
                             </svg>
-                            Connected
+                            Configured
                           </span>
                         )}
                         <svg
@@ -1697,13 +1737,7 @@ const AccountSettingUI: React.FC = () => {
                         ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
                         : "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
                     }`}
-                    onClick={() =>
-                      setSelectedIntegration(
-                        selectedIntegration === "multitenant-saas"
-                          ? null
-                          : "multitenant-saas"
-                      )
-                    }
+                    onClick={() => handleIntegrationSelection("multitenant-saas")}
                   >
                     {/* Recommended pill (only for multitenant card) */}
                     <div className="absolute top-0 right-1">
@@ -1752,7 +1786,7 @@ const AccountSettingUI: React.FC = () => {
                                 clipRule="evenodd"
                               />
                             </svg>
-                            Connected
+                            Configured
                           </span>
                         )}
                         <svg
@@ -2031,9 +2065,12 @@ const AccountSettingUI: React.FC = () => {
                                       Loading templates...
                                     </p>
                                   </div>
-                                ) : whatsappTemplates.length > 0 ? (
+                                ) : whatsappTemplates.filter(
+                                    (t) => t.status !== "APPROVED"
+                                  ).length > 0 ? (
                                   <div className="space-y-2">
                                     {whatsappTemplates
+                                      .filter((t) => t.status !== "APPROVED")
                                       .slice(0, 3)
                                       .map((template, index) => (
                                         <div
