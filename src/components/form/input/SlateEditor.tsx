@@ -108,10 +108,11 @@ const SlateEditor = forwardRef((props: SlateEditorProps, ref) => {
       <Editable
         renderElement={renderElement}
         renderLeaf={renderLeaf}
-        placeholder="Start typing here..."
+        placeholder={editorConfig?.readOnly ? "Template content (read-only)" : "Start typing here..."}
         spellCheck
-        autoFocus
-        className="border p-3 rounded shadow min-h-[200px]"
+        autoFocus={!editorConfig?.readOnly}
+        readOnly={editorConfig?.readOnly || false}
+        className={`border p-3 rounded shadow min-h-[200px] ${editorConfig?.readOnly ? 'bg-gray-50 cursor-not-allowed' : ''}`}
       />
     </Slate>
   );

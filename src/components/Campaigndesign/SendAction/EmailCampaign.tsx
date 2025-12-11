@@ -3,12 +3,9 @@ import SlateEditor from '../../form/input/SlateEditor';
 import { useSelector } from 'react-redux';
 import { generateMailScript, generateSMSScript } from '../CampaignUtils/campaignUtils';
 import { RootState } from '../../../store/store';
-import { Apps } from '@mui/icons-material';
 import apiCall from '../../../utils/apiInterceptor';
 
 import { FaSearch, FaEllipsisV, FaDesktop, FaMobileAlt, FaTh, FaCog } from "react-icons/fa";
-import { HiOutlineDotsVertical } from "react-icons/hi";
-import { IoArrowBackSharp } from "react-icons/io5";
 
 import { Menu, Search as LucideSearch } from 'lucide-react';
 
@@ -38,11 +35,11 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const [body, setBody] = useState([
         {
             type: 'paragraph',
-            children: [{ text: 'This is the initial value' }],
+            children: [{ text: '' }],
         },
     ]);
     const [status, setStatus] = useState(template?.status || 'Draft');
-    const [errors, setErrors] = useState<{ subject?: string; body?: string; appName?: string }>({});
+    const [errors] = useState<{ subject?: string; body?: string; appName?: string }>({});
     const [editorKey, setEditorKey] = useState(0);
     const [editorConfig, setEditorConfig] = useState<any>({ showToolBar: true });
 
@@ -54,6 +51,38 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
     const [selectedTemplate, setSelectedTemplate] = useState<string>('hello_world');
     const [templatesLoading, setTemplatesLoading] = useState<boolean>(false);
+    const [selectedTemplateData, setSelectedTemplateData] = useState<any>(null);
+
+    // Extract template content from components
+    const getTemplateContent = (template: any) => {
+        if (!template || !template.components) return null;
+        
+        // Find the BODY component
+        const bodyComponent = template.components.find((comp: any) => comp.type === 'BODY');
+        if (bodyComponent && bodyComponent.text) {
+            return bodyComponent.text;
+        }
+        
+        // If no BODY component, try to get text from any component
+        const textComponent = template.components.find((comp: any) => comp.text);
+        return textComponent?.text || null;
+    };
+
+    // Convert template text to editor format
+    const convertTemplateTextToBody = (text: string) => {
+        if (!text) return [{ type: 'paragraph', children: [{ text: '' }] }];
+        
+        // Split by newlines and create paragraphs
+        const lines = text.split('\n').filter(line => line.trim());
+        if (lines.length === 0) {
+            return [{ type: 'paragraph', children: [{ text: text }] }];
+        }
+        
+        return lines.map(line => ({
+            type: 'paragraph',
+            children: [{ text: line.trim() }]
+        }));
+    };
 
     const toggleEmailSelection = (emailId: string | number) => {
 
@@ -71,24 +100,162 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
     // Fetch WhatsApp custom templates
     const fetchWhatsAppTemplates = async () => {
-        if (template?.subCategory !== 'WhatsApp') return;
+        if (template?.subCategory !== 'WhatsApp') {
+            console.log('📱 Not a WhatsApp campaign, skipping template fetch');
+            return;
+        }
         
         setTemplatesLoading(true);
         try {
-            const response = await apiCall.get('/auth/whatsapp/templates');
-            if (response.data.success) {
-                setWhatsappTemplates(response.data.templates || []);
-                console.log('📱 WhatsApp Templates:', response.data.templates);
+            console.log('📱 Fetching WhatsApp templates from API...');
+            const response: any = await apiCall.get('/auth/whatsapp/templates-enhanced');
+            console.log('📱 WhatsApp Templates API Response:', response);
+            console.log('📱 Response success:', response.success);
+            console.log('📱 Templates array:', response.templates);
+            console.log('📱 Templates count:', response.templates?.length);
+            
+            if (response.success && Array.isArray(response.templates)) {
+                // Log all templates with their statuses for debugging
+                console.log('📱 All Templates with Status:', 
+                    response.templates.map((t: any) => ({ 
+                        name: t.name, 
+                        status: t.status,
+                        category: t.category 
+                    }))
+                );
+                
+                // Filter for approved templates (case-insensitive check)
+                const approvedTemplates = response.templates.filter(
+                    (t: any) => {
+                        const status = String(t.status || '').toUpperCase().trim();
+                        const isApproved = status === 'APPROVED';
+                        console.log(`📱 Template ${t.name}: status="${t.status}" -> normalized="${status}" -> approved=${isApproved}`);
+                        return isApproved;
+                    }
+                );
+                
+                console.log('📱 Filtered Approved Templates:', approvedTemplates);
+                console.log('📱 Approved Templates Count:', approvedTemplates.length);
+                
+                setWhatsappTemplates(approvedTemplates);
+                
+                // If we have approved templates and current selection is hello_world, 
+                // optionally set the first approved template as default
+                if (approvedTemplates.length > 0 && selectedTemplate === 'hello_world') {
+                    console.log('📱 Found approved templates, keeping hello_world as default');
+                } else if (approvedTemplates.length === 0) {
+                    console.log('📱 No approved templates found. User will use hello_world default.');
+                }
             } else {
-                console.log('📱 No custom templates found:', response.data.message);
+                console.warn('📱 API response issue:', {
+                    success: response.success,
+                    hasTemplates: !!response.templates,
+                    isArray: Array.isArray(response.templates),
+                    message: response.message
+                });
+                setWhatsappTemplates([]);
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('📱 Error fetching WhatsApp templates:', error);
+            console.error('📱 Error response:', error.response?.data);
+            console.error('📱 Error status:', error.response?.status);
+            console.error('📱 Error message:', error.message);
+            
+            // Check if it's a configuration error
+            if (error.response?.status === 400 || error.response?.data?.message?.includes('not configured')) {
+                console.warn('📱 WhatsApp not configured or incomplete configuration');
+            }
+            
+            setWhatsappTemplates([]);
         } finally {
             setTemplatesLoading(false);
         }
     };
 
+
+    // Fetch WhatsApp templates on mount and when template changes
+    useEffect(() => {
+        if (template?.subCategory === 'WhatsApp') {
+            console.log('📱 WhatsApp campaign detected, fetching templates...');
+            console.log('📱 Template subCategory:', template?.subCategory);
+            console.log('📱 Template ID:', template?._id);
+            // Small delay to ensure component is fully mounted
+            const timer = setTimeout(() => {
+                fetchWhatsAppTemplates();
+            }, 100);
+            return () => clearTimeout(timer);
+        } else {
+            // Clear templates if not WhatsApp campaign
+            setWhatsappTemplates([]);
+        }
+    }, [template?.subCategory, template?._id]);
+
+    // Set editor to read-only for WhatsApp campaigns
+    useEffect(() => {
+        if (template?.subCategory === 'WhatsApp') {
+            setEditorConfig((prev: any) => ({
+                ...prev,
+                readOnly: true,
+                showToolBar: false,
+            }));
+        } else if (template?.subCategory === 'SMS') {
+            setEditorConfig((prev: any) => ({
+                ...prev,
+                readOnly: false,
+                showToolBar: false,
+            }));
+        } else {
+            setEditorConfig((prev: any) => ({
+                ...prev,
+                readOnly: false,
+                showToolBar: true,
+            }));
+        }
+    }, [template?.subCategory]);
+
+    // Update body and template data when selected template changes
+    useEffect(() => {
+        if (template?.subCategory !== 'WhatsApp') return;
+
+        if (selectedTemplate === 'hello_world') {
+            // Default hello_world template
+            const helloWorldText = 'Hello World!';
+            const newBody = convertTemplateTextToBody(helloWorldText);
+            setBody(newBody);
+            setSelectedTemplateData({ name: 'hello_world', text: helloWorldText });
+            // Update editor directly using ref
+            if (editorRef.current) {
+                setTimeout(() => {
+                    editorRef.current?.setValue(newBody);
+                }, 50);
+            }
+            console.log('📱 Hello World template content loaded');
+        } else {
+            // Find the selected template from whatsappTemplates
+            const templateData = whatsappTemplates.find((t: any) => t.name === selectedTemplate);
+            if (templateData) {
+                const templateText = getTemplateContent(templateData);
+                if (templateText) {
+                    const newBody = convertTemplateTextToBody(templateText);
+                    setBody(newBody);
+                    setSelectedTemplateData({ ...templateData, text: templateText });
+                    // Update editor directly using ref
+                    if (editorRef.current) {
+                        setTimeout(() => {
+                            editorRef.current?.setValue(newBody);
+                        }, 50);
+                    }
+                    console.log('📱 Template content loaded:', templateText);
+                } else {
+                    console.warn('📱 No content found in template:', selectedTemplate);
+                    setSelectedTemplateData(templateData);
+                }
+            } else {
+                console.warn('📱 Template not found:', selectedTemplate);
+                setSelectedTemplateData(null);
+            }
+        }
+    }, [selectedTemplate, whatsappTemplates, template?.subCategory]);
 
     useEffect(() => {
         console.log('📱 EmailCampaign - Template received:', template);
@@ -97,11 +264,6 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
 
         if (template?._id) {
             setStatus(template?.status);
-        }
-
-        // Fetch WhatsApp templates if this is a WhatsApp campaign
-        if (template?.subCategory === 'WhatsApp') {
-            fetchWhatsAppTemplates();
         }
 
         // Handle elements for both Email and SMS campaigns
@@ -150,6 +312,7 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                 ...prev,
                 showToolBar: false,
                 maxChar: template?.subCategory === 'SMS' ? 160 : 4096, // SMS: 160, WhatsApp: 4096
+                readOnly: template?.subCategory === 'WhatsApp', // Make WhatsApp campaigns read-only
             }));
         }
     }, [template, appName]);
@@ -165,11 +328,22 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
     // Force re-render of SlateEditor when body changes
     useEffect(() => {
         console.log('📱 EmailCampaign - Body state changed:', body);
-        if (body && body.length > 0 && body[0]?.children?.[0]?.text !== 'This is the initial value') {
-            console.log('📱 EmailCampaign - Updating editor key to force re-render');
-            setEditorKey(prev => prev + 1);
+        if (body && body.length > 0) {
+            const hasContent = body.some((node: any) => 
+                node.children?.some((child: any) => child.text && child.text.trim())
+            );
+            if (hasContent) {
+                console.log('📱 EmailCampaign - Body has content, updating editor');
+                // Update editor key to force SlateEditor to remount with new initialValue
+                setEditorKey(prev => prev + 1);
+                // Also try to update editor directly if ref is available (as backup)
+                setTimeout(() => {
+                    if (editorRef.current) {
+                        editorRef.current.setValue(body);
+                    }
+                }, 100);
+            }
         }
-        setBody(editorRef.current?.getValue() || body);
     }, [body]);
 
     useEffect(() => {
@@ -258,35 +432,70 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     <select
                                         value={selectedTemplate}
                                         onChange={(e) => setSelectedTemplate(e.target.value)}
-                                        className="px-3 py-2 border border-green-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+                                        className="px-3 py-2 border border-green-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white flex-1"
                                         disabled={templatesLoading}
                                     >
                                         <option value="hello_world">Default: hello_world</option>
                                         {whatsappTemplates.map((template, index) => (
-                                            <option key={index} value={template.name}>
-                                                Custom: {template.name}
+                                            <option key={template.id || template.name || index} value={template.name}>
+                                                {template.name} {template.category ? `(${template.category})` : ''}
                                             </option>
                                         ))}
                                     </select>
                                     <button
                                         onClick={fetchWhatsAppTemplates}
                                         disabled={templatesLoading}
-                                        className="px-3 py-2 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-3 py-2 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                        title="Refresh to fetch your latest approved templates from Meta"
                                     >
-                                        {templatesLoading ? 'Loading...' : 'Refresh'}
+                                        {templatesLoading ? (
+                                            <>
+                                                <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                                Loading...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                                </svg>
+                                                Refresh
+                                            </>
+                                        )}
                                     </button>
                                 </div>
                                 
                                 {/* Template Status */}
-                                {whatsappTemplates.length === 0 && !templatesLoading && (
-                                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
-                                        ⚠️ No custom templates approved. Using default <code className="px-1 py-0.5 bg-yellow-100 rounded">hello_world</code> template.
+                                {templatesLoading ? (
+                                    <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-800">
+                                        🔄 Fetching your approved templates from Meta...
                                     </div>
-                                )}
-                                
-                                {whatsappTemplates.length > 0 && (
+                                ) : whatsappTemplates.length === 0 ? (
+                                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
+                                        ⚠️ No custom templates approved yet. Using default <code className="px-1 py-0.5 bg-yellow-100 rounded">hello_world</code> template.
+                                        <br />
+                                        <span className="text-yellow-700 mt-1 block">Click "Refresh" after creating and getting templates approved in Meta Business Manager.</span>
+                                    </div>
+                                ) : (
                                     <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-xs text-green-800">
-                                        ✅ Found {whatsappTemplates.length} approved custom template(s)!
+                                        ✅ Found {whatsappTemplates.length} approved custom template(s) available!
+                                        {whatsappTemplates.length > 0 && (
+                                            <div className="mt-1 text-green-700">
+                                                <strong>Available templates:</strong>{' '}
+                                                {whatsappTemplates.map((t, i) => (
+                                                    <span key={i}>
+                                                        {t.name}{i < whatsappTemplates.length - 1 ? ', ' : ''}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                        {selectedTemplate !== 'hello_world' && (
+                                            <span className="block mt-1 text-green-700">
+                                                Currently selected: <strong>{selectedTemplate}</strong>
+                                            </span>
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -358,9 +567,22 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                         {template?.subCategory === 'WhatsApp' ? 'Message (Reference Only)' : 'Body'} <span className="text-red-500">*</span>
                     </label>
                     {template?.subCategory === 'WhatsApp' && (
-                        <div className="mb-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
-                            ⚠️ This message is for your reference. WhatsApp will send the <strong>hello_world</strong> template instead.
-                        </div>
+                        <>
+                            {/* Show warning only when no custom templates are available */}
+                            {whatsappTemplates.length === 0 ? (
+                                <div className="mb-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
+                                    ⚠️ This message is for your reference. WhatsApp will send the <strong>{selectedTemplate}</strong> template instead.
+                                </div>
+                            ) : selectedTemplate === 'hello_world' ? (
+                                <div className="mb-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-800">
+                                    ℹ️ This message is for your reference. WhatsApp will send the <strong>{selectedTemplate}</strong> template. You can select a custom template from the dropdown above.
+                                </div>
+                            ) : (
+                                <div className="mb-2 p-2 bg-green-50 border border-green-200 rounded text-xs text-green-800">
+                                    ✅ WhatsApp will send your custom template: <strong>{selectedTemplate}</strong>
+                                </div>
+                            )}
+                        </>
                     )}
                     <div className="border rounded-md p-2 shadow-sm">
                         <SlateEditor
@@ -412,9 +634,19 @@ const EmailCampaignBuilder = forwardRef((props: any, contentRef: ForwardedRef<an
                                     // Show selected template message for WhatsApp
                                     <div className="space-y-2">
                                         <div className="bg-[#dcf8c6] text-black px-3 py-2 rounded-lg self-end max-w-[85%] break-words shadow-sm">
-                                            <p className="font-normal">
-                                                {selectedTemplate === 'hello_world' ? 'Hello World' : `Template: ${selectedTemplate}`}
-                                            </p>
+                                            {selectedTemplateData?.text ? (
+                                                <div className="space-y-1">
+                                                    {selectedTemplateData.text.split('\n').map((line: string, index: number) => (
+                                                        <p key={index} className="font-normal whitespace-pre-wrap">
+                                                            {line || '\u00A0'}
+                                                        </p>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="font-normal">
+                                                    {selectedTemplate === 'hello_world' ? 'Hello World!' : `Template: ${selectedTemplate}`}
+                                                </p>
+                                            )}
                                         </div>
                                         <div className="text-center">
                                             <p className="text-xs text-gray-500 italic px-2 py-1 bg-white/50 rounded inline-block">

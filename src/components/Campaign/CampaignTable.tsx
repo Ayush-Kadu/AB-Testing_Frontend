@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Box, IconButton, Menu, MenuItem, TextField, FormControl, InputLabel, Select, Grid, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
+import { Button, Box, IconButton, Menu, MenuItem, TextField, FormControl, InputLabel, Select, Grid } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -16,7 +16,6 @@ import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 import { useTheme } from "../../context/ThemeContext";
-import { filter } from "lodash";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "sentCount" | "failedCount" | "conversionCount" | "status" | "view";
@@ -61,7 +60,6 @@ const CampaignTable = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [campaignData, setCampaignData] = useState<Campaign[]>([]);
-    const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: null | HTMLElement }>({});
@@ -280,7 +278,6 @@ const CampaignTable = () => {
 
                 console.log(campaignsWithStats)
                 setCampaignData(campaignsWithStats);
-                setTotalRecords(response.totalCampaigns);
                 setTotalCampaignRecords(response.campaignSinceSubscription);
             }
         } catch (error) {
@@ -531,92 +528,6 @@ const CampaignTable = () => {
     // Campaign Preview Modal Component
     const CampaignPreviewModal = () => {
         if (!selectedCampaign) return null;
-
-        // Function to extract elements from HTML content
-        const extractElementsFromHTML = (htmlContent: string) => {
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = htmlContent;
-
-            const elements: any[] = [];
-
-            // Extract headings
-            tempDiv.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el, index) => {
-                const element = el as HTMLElement;
-                elements.push({
-                    type: 'heading',
-                    content: element.textContent || '',
-                    style: {
-                        color: element.style.color || '#ffffff',
-                        fontSize: element.style.fontSize || '24px',
-                        fontWeight: element.style.fontWeight || 'bold',
-                        textAlign: element.style.textAlign || 'center'
-                    }
-                });
-            });
-
-            // Extract text/paragraphs
-            tempDiv.querySelectorAll('p, div').forEach((el, index) => {
-                const element = el as HTMLElement;
-                if (element.textContent && element.textContent.trim() && !el.querySelector('h1, h2, h3, h4, h5, h6, button, a')) {
-                    elements.push({
-                        type: 'text',
-                        content: element.textContent.trim(),
-                        style: {
-                            color: element.style.color || '#ffffff',
-                            fontSize: element.style.fontSize || '16px',
-                            textAlign: element.style.textAlign || 'center'
-                        }
-                    });
-                }
-            });
-
-            // Extract buttons
-            tempDiv.querySelectorAll('button').forEach((el, index) => {
-                const element = el as HTMLButtonElement;
-                elements.push({
-                    type: 'button',
-                    content: element.textContent || '',
-                    style: {
-                        backgroundColor: element.style.backgroundColor || '#FACC15',
-                        color: element.style.color || '#4C1D95',
-                        fontSize: element.style.fontSize || '16px',
-                        fontWeight: element.style.fontWeight || '600',
-                        borderRadius: element.style.borderRadius || '25px'
-                    }
-                });
-            });
-
-            // Extract links
-            tempDiv.querySelectorAll('a').forEach((el, index) => {
-                const element = el as HTMLAnchorElement;
-                elements.push({
-                    type: 'link',
-                    content: element.textContent || '',
-                    style: {
-                        color: element.style.color || '#ffffff',
-                        fontSize: element.style.fontSize || '14px',
-                        textDecoration: element.style.textDecoration || 'underline'
-                    }
-                });
-            });
-
-            // Extract images
-            tempDiv.querySelectorAll('img').forEach((el, index) => {
-                const element = el as HTMLImageElement;
-                elements.push({
-                    type: 'image',
-                    src: element.src || '',
-                    alt: element.alt || '',
-                    style: {
-                        width: element.style.width || '100%',
-                        height: element.style.height || 'auto',
-                        borderRadius: element.style.borderRadius || '8px'
-                    }
-                });
-            });
-
-            return elements;
-        };
 
         // Function to render template elements as a visual preview
         const renderTemplateVisualPreview = (elements: any[]) => {
