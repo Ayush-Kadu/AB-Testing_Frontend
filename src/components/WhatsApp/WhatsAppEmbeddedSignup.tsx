@@ -21,17 +21,50 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
 }) => {
   // Handle signup success - combines code from FB.login and phone_number_id/waba_id from message event
   const handleSignupSuccess = useCallback(async (data: any) => {
+    console.log('🚀 [EMBEDDED_SIGNUP] Starting signup success handler');
+    console.log('📦 [EMBEDDED_SIGNUP] Received data:', {
+      hasCode: !!data.code,
+      codeLength: data.code?.length || 0,
+      phone_number_id: data.phone_number_id,
+      waba_id: data.waba_id,
+      timestamp: new Date().toISOString()
+    });
+    
     try {
       // data should contain: { code?, phone_number_id, waba_id }
+      console.log('📤 [EMBEDDED_SIGNUP] Sending callback request to backend...');
       const result: any = await apiCall.post('/auth/whatsapp/multi-tenant/callback', data);
       
+      console.log('📥 [EMBEDDED_SIGNUP] Backend response received:', {
+        success: result.success,
+        hasWhatsapp: !!result.whatsapp,
+        message: result.message,
+        timestamp: new Date().toISOString()
+      });
+      
       if (result.success) {
+        console.log('✅ [EMBEDDED_SIGNUP] Signup successful!', {
+          phoneNumberId: result.whatsapp?.phoneNumberId,
+          wabaId: result.whatsapp?.wabaId,
+          status: result.whatsapp?.status
+        });
         toast.success('WhatsApp connected successfully!');
         onSuccess?.(result);
       } else {
+        console.error('❌ [EMBEDDED_SIGNUP] Backend returned failure:', {
+          message: result.message,
+          error: result.error
+        });
         throw new Error(result.message || 'WhatsApp setup failed');
       }
     } catch (error: any) {
+      console.error('❌ [EMBEDDED_SIGNUP] Error in signup success handler:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        stack: error.stack,
+        timestamp: new Date().toISOString()
+      });
       toast.error(error.message || 'WhatsApp setup failed');
       onError?.(error.message || 'WhatsApp setup failed');
     }
@@ -40,32 +73,58 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   // Load Facebook SDK
   useEffect(() => {
     const loadFacebookSDK = () => {
+      console.log('📚 [EMBEDDED_SIGNUP] Loading Facebook SDK...');
+      
       if (window.FB) {
+        console.log('✅ [EMBEDDED_SIGNUP] Facebook SDK already loaded');
         return;
       }
 
       // Initialize Facebook SDK
       window.fbAsyncInit = () => {
+        console.log('🔧 [EMBEDDED_SIGNUP] Initializing Facebook SDK...', {
+          appId: '756959090659170',
+          version: 'v24.0',
+          timestamp: new Date().toISOString()
+        });
+        
         window.FB.init({
           appId: '756959090659170', // Meta App ID
           autoLogAppEvents: true,
           xfbml: true,
           version: 'v24.0' // Using v24.0 as per Meta's latest recommendations
         });
+        
+        console.log('✅ [EMBEDDED_SIGNUP] Facebook SDK initialized successfully');
       };
 
       // Load the JavaScript SDK asynchronously
       (function (d, s, id) {
         var js: HTMLScriptElement, fjs = d.getElementsByTagName(s)[0] as HTMLScriptElement;
-        if (d.getElementById(id)) return;
+        if (d.getElementById(id)) {
+          console.log('⚠️ [EMBEDDED_SIGNUP] Facebook SDK script already exists');
+          return;
+        }
+        
+        console.log('📥 [EMBEDDED_SIGNUP] Creating Facebook SDK script element...');
         js = d.createElement(s) as HTMLScriptElement; 
         js.id = id;
         js.src = "https://connect.facebook.net/en_US/sdk.js";
         js.async = true;
         js.defer = true;
         js.crossOrigin = "anonymous";
+        
+        js.onload = () => {
+          console.log('✅ [EMBEDDED_SIGNUP] Facebook SDK script loaded successfully');
+        };
+        
+        js.onerror = (error) => {
+          console.error('❌ [EMBEDDED_SIGNUP] Failed to load Facebook SDK script:', error);
+        };
+        
         if (fjs && fjs.parentNode) {
           fjs.parentNode.insertBefore(js, fjs);
+          console.log('📝 [EMBEDDED_SIGNUP] Facebook SDK script inserted into DOM');
         }
       }(document, 'script', 'facebook-jssdk'));
     };
@@ -79,18 +138,39 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
   // Set up message listener for Embedded Signup events
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      console.log('📨 [EMBEDDED_SIGNUP] Message event received:', {
+        origin: event.origin,
+        data: event.data,
+        timestamp: new Date().toISOString()
+      });
+      
       // Only accept messages from Facebook domains
       if (event.origin !== "https://www.facebook.com" && 
           event.origin !== "https://web.facebook.com" &&
           event.origin !== "https://business.facebook.com") {
+        console.log('⚠️ [EMBEDDED_SIGNUP] Message ignored - origin not from Facebook:', event.origin);
         return;
       }
       
       try {
         const data = JSON.parse(event.data);
+        console.log('📦 [EMBEDDED_SIGNUP] Parsed message data:', {
+          type: data.type,
+          event: data.event,
+          hasData: !!data.data,
+          timestamp: new Date().toISOString()
+        });
+        
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           if (data.event === 'FINISH') {
             const {phone_number_id, waba_id} = data.data;
+            console.log('✅ [EMBEDDED_SIGNUP] FINISH event received:', {
+              phone_number_id,
+              waba_id,
+              hasPendingCode: !!pendingCode,
+              timestamp: new Date().toISOString()
+            });
+            
             // Combine with code if available
             handleSignupSuccess({ 
               phone_number_id, 
@@ -99,66 +179,123 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
             });
             setPendingCode(null);
           } else if (data.event === 'CANCEL') {
+            console.log('❌ [EMBEDDED_SIGNUP] CANCEL event received');
             toast.error('WhatsApp signup was cancelled');
             onError?.('Signup was cancelled');
             setPendingCode(null);
           } else if (data.event === 'ERROR') {
             const {error_message} = data.data;
+            console.error('❌ [EMBEDDED_SIGNUP] ERROR event received:', {
+              error_message,
+              timestamp: new Date().toISOString()
+            });
             toast.error(error_message || 'WhatsApp signup failed');
             onError?.(error_message || 'WhatsApp signup failed');
             setPendingCode(null);
+          } else {
+            console.log('ℹ️ [EMBEDDED_SIGNUP] Unknown event type:', data.event);
           }
+        } else {
+          console.log('ℹ️ [EMBEDDED_SIGNUP] Message type not WA_EMBEDDED_SIGNUP:', data.type);
         }
-      } catch {
+      } catch (error) {
         // Ignore non-JSON messages
+        console.log('⚠️ [EMBEDDED_SIGNUP] Failed to parse message as JSON (this is normal for non-signup messages):', error);
       }
     };
 
+    console.log('👂 [EMBEDDED_SIGNUP] Setting up message event listener');
     window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+    return () => {
+      console.log('🔇 [EMBEDDED_SIGNUP] Removing message event listener');
+      window.removeEventListener('message', handleMessage);
+    };
   }, [handleSignupSuccess, onError, pendingCode]);
 
   // FB.login callback to capture the code
   const fbLoginCallback = useCallback((response: any) => {
+    console.log('🔐 [EMBEDDED_SIGNUP] FB.login callback received:', {
+      hasAuthResponse: !!response.authResponse,
+      hasCode: !!response.authResponse?.code,
+      codeLength: response.authResponse?.code?.length || 0,
+      hasError: !!response.error,
+      error: response.error,
+      timestamp: new Date().toISOString()
+    });
+    
     if (response.authResponse?.code) {
       // Store the code - will be sent along with phone_number_id and waba_id from message event
-      setPendingCode(response.authResponse.code);
-      console.log('✅ FB.login callback received code');
+      const code = response.authResponse.code;
+      console.log('✅ [EMBEDDED_SIGNUP] Storing authorization code:', {
+        codeLength: code.length,
+        codePreview: code.substring(0, 20) + '...',
+        timestamp: new Date().toISOString()
+      });
+      setPendingCode(code);
     } else if (response.error) {
+      console.error('❌ [EMBEDDED_SIGNUP] FB.login error:', {
+        error: response.error,
+        errorDescription: response.errorDescription,
+        timestamp: new Date().toISOString()
+      });
       toast.error(response.error || 'Facebook login failed');
       onError?.(response.error || 'Facebook login failed');
+    } else {
+      console.warn('⚠️ [EMBEDDED_SIGNUP] FB.login response has no code or error:', response);
     }
   }, [onError]);
 
   // Launch WhatsApp signup using FB.login with explicit popup mode
   const launchWhatsAppSignup = () => {
+    console.log('🚀 [EMBEDDED_SIGNUP] Launching WhatsApp signup...', {
+      hasFB: !!window.FB,
+      timestamp: new Date().toISOString()
+    });
+    
     if (!window.FB) {
+      console.error('❌ [EMBEDDED_SIGNUP] Facebook SDK not loaded');
       toast.error('Facebook SDK is not loaded yet. Please refresh the page.');
       return;
     }
     
     // Check if popups are blocked by attempting to open a test popup
+    console.log('🔍 [EMBEDDED_SIGNUP] Checking if popups are allowed...');
     const testPopup = window.open('', '_blank', 'width=1,height=1');
     if (!testPopup || testPopup.closed || typeof testPopup.closed === 'undefined') {
+      console.error('❌ [EMBEDDED_SIGNUP] Popups are blocked by browser');
       toast.error('Popups are blocked. Please allow popups for this site to complete WhatsApp signup.');
       onError?.('Popup blocked. Please allow popups and try again.');
       if (testPopup) testPopup.close();
       return;
     }
     testPopup.close();
+    console.log('✅ [EMBEDDED_SIGNUP] Popups are allowed');
     
     // Launch Facebook login with Embedded Signup configuration
     // FB.login with config_id should automatically open in a popup window
     // If popups are blocked, it may fall back to redirect mode (new page)
+    console.log('📞 [EMBEDDED_SIGNUP] Calling FB.login with config:', {
+      config_id: '835533898820237',
+      response_type: 'code',
+      override_default_response_type: true,
+      extras: {"version":"v3"},
+      timestamp: new Date().toISOString()
+    });
+    
     window.FB.login(fbLoginCallback, {
       config_id: '835533898820237',
       response_type: 'code',
       override_default_response_type: true,
       extras: {"version":"v3"}
     });
+    
+    console.log('✅ [EMBEDDED_SIGNUP] FB.login called successfully');
   };
 
   const handleEmbeddedSignup = () => {
+    console.log('👆 [EMBEDDED_SIGNUP] Button clicked - starting embedded signup flow', {
+      timestamp: new Date().toISOString()
+    });
     launchWhatsAppSignup();
   };
 
