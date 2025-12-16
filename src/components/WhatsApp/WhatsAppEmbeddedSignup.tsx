@@ -163,13 +163,29 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
         
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           if (data.event === 'FINISH') {
-            const {phone_number_id, waba_id} = data.data;
+            // Log the full data structure to see what Meta is sending
+            console.log('📦 [EMBEDDED_SIGNUP] Full FINISH event data:', JSON.stringify(data, null, 2));
+            console.log('📦 [EMBEDDED_SIGNUP] data.data object:', JSON.stringify(data.data, null, 2));
+            
+            const {phone_number_id, waba_id} = data.data || {};
             console.log('✅ [EMBEDDED_SIGNUP] FINISH event received:', {
-              phone_number_id,
-              waba_id,
+              phone_number_id: phone_number_id || 'MISSING',
+              waba_id: waba_id || 'MISSING',
               hasPendingCode: !!pendingCode,
+              dataKeys: data.data ? Object.keys(data.data) : [],
+              fullDataData: data.data,
               timestamp: new Date().toISOString()
             });
+            
+            // Check if phone_number_id is missing
+            if (!phone_number_id) {
+              console.error('❌ [EMBEDDED_SIGNUP] phone_number_id is missing from Meta message event!');
+              console.error('❌ [EMBEDDED_SIGNUP] Available fields in data.data:', data.data ? Object.keys(data.data) : 'data.data is null/undefined');
+              toast.error('Phone number ID not received from Meta. Please try again.');
+              onError?.('Phone number ID missing from signup response');
+              setPendingCode(null);
+              return;
+            }
             
             // Combine with code if available
             handleSignupSuccess({ 

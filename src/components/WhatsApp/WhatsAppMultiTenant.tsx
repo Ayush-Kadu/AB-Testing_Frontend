@@ -14,20 +14,37 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
   // Fetch WhatsApp status
   const fetchWhatsAppStatus = async () => {
     try {
+      console.log('🔄 [WHATSAPP_MULTI_TENANT] Fetching WhatsApp status...');
       const response = await apiCall.get('/auth/whatsapp/multi-tenant/status');
-      const data = response.data;
+      console.log('📥 [WHATSAPP_MULTI_TENANT] Status response:', response);
+      
+      // Handle different response structures
+      const data = response.data || response;
       
       const statusData = {
-        isConfigured: data.isConfigured,
-        whatsapp: data.whatsapp
+        isConfigured: data.isConfigured || data.success === true && !!data.whatsapp,
+        whatsapp: data.whatsapp || null
       };
+      
+      console.log('✅ [WHATSAPP_MULTI_TENANT] Status data processed:', statusData);
       
       setWhatsappStatus(statusData);
       onStatusChange?.(statusData);
     } catch (error: any) {
-      // Silently fail on initial load
-      if (whatsappStatus !== null) {
-        toast.error('Failed to fetch WhatsApp status');
+      console.error('❌ [WHATSAPP_MULTI_TENANT] Error fetching status:', error);
+      
+      // Check if it's a CORS error
+      if (error.message?.includes('CORS') || error.message?.includes('blocked')) {
+        console.error('🚫 [WHATSAPP_MULTI_TENANT] CORS error detected');
+        toast.error('CORS error: Unable to fetch WhatsApp status. Please check backend CORS configuration.');
+      } else if (error.response?.status === 401) {
+        console.error('🔒 [WHATSAPP_MULTI_TENANT] Authentication error');
+        toast.error('Authentication required. Please log in again.');
+      } else {
+        // Silently fail on initial load, show error on subsequent failures
+        if (whatsappStatus !== null) {
+          toast.error('Failed to fetch WhatsApp status');
+        }
       }
     }
   };
@@ -37,16 +54,26 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
   }, []);
 
   const handleSignupSuccess = (data: any) => {
+    console.log('✅ [WHATSAPP_MULTI_TENANT] Signup success received:', data);
     toast.success('WhatsApp connected successfully!');
+    
+    // Handle different response structures
+    const whatsappData = data.whatsapp || data.data?.whatsapp || data;
     
     const statusData = {
       isConfigured: true,
-      whatsapp: data.whatsapp
+      whatsapp: whatsappData
     };
+    
+    console.log('📦 [WHATSAPP_MULTI_TENANT] Setting status data:', statusData);
     
     setWhatsappStatus(statusData);
     onStatusChange?.(statusData);
-    fetchWhatsAppStatus();
+    
+    // Refresh status after a short delay to allow backend to save phone details
+    setTimeout(() => {
+      fetchWhatsAppStatus();
+    }, 2000);
   };
 
   const handleSignupError = (error: string) => {
