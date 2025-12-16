@@ -503,19 +503,20 @@ const WhatsAppMultiTenantDetails: React.FC<WhatsAppMultiTenantDetailsProps> = ({
       </div>
 
       {/* Bottom Action Buttons */}
-      <div className="flex justify-between items-center pt-4 border-t border-gray-200 dark:border-gray-700">
+      <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
         <button
           onClick={handleRefresh}
           disabled={loading}
-          className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-center font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? "Refreshing..." : "Update Configuration"}
         </button>
         <button
           onClick={handleDisconnect}
-          className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors"
+          disabled={loading}
+          className="inline-flex items-center justify-center rounded-md border border-red-600 px-6 py-3 text-center font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Remove Configuration
+          {loading ? "Removing..." : "Remove Configuration"}
         </button>
       </div>
     </div>

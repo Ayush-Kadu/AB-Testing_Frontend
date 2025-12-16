@@ -86,6 +86,8 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
         toast.success('WhatsApp disconnected successfully');
         // Refresh user data to get updated status (will show as disconnected)
         await refreshUserData();
+        // Explicitly notify parent that configuration is removed
+        onStatusChange?.({ isConfigured: false, whatsapp: null });
       } else {
         throw new Error(data.data?.message || 'Failed to disconnect WhatsApp');
       }

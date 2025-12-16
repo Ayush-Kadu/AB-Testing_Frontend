@@ -655,6 +655,14 @@ const AccountSettingUI: React.FC = () => {
     fetchWhatsAppConfig();
   }, []);
 
+  // Check initial multi-tenant WhatsApp configuration from user state
+  useEffect(() => {
+    const userData = user as any;
+    if (userData?.multiTenantWhatsApp?.isConfigured) {
+      setIsMultiTenantConfigured(true);
+    }
+  }, [user]);
+
   // Fetch WhatsApp details when configured
   useEffect(() => {
     if (isWhatsAppConfigured) {
@@ -664,12 +672,10 @@ const AccountSettingUI: React.FC = () => {
 
   // Auto-expand configured section - keep it expanded when configured
   useEffect(() => {
-    // If direct WhatsApp is configured, keep it expanded
+    // Priority: Advanced Meta WhatsApp API Setup first, then One-Tap WhatsApp Connect
     if (isWhatsAppConfigured) {
       setSelectedIntegration("direct-whatsapp");
-    }
-    // If multi-tenant WhatsApp is configured, keep it expanded
-    else if (isMultiTenantConfigured) {
+    } else if (isMultiTenantConfigured) {
       setSelectedIntegration("multitenant-saas");
     }
   }, [isWhatsAppConfigured, isMultiTenantConfigured]);
