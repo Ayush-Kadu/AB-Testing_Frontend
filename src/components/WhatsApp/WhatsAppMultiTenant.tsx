@@ -8,8 +8,39 @@ interface WhatsAppMultiTenantProps {
   onStatusChange?: (status: any) => void;
 }
 
+const WHATSAPP_STATUS_STORAGE_KEY = 'urlpt_whatsapp_multi_tenant_status';
+
 const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChange }) => {
   const [whatsappStatus, setWhatsappStatus] = useState<any>(null);
+
+  // Load status from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(WHATSAPP_STATUS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.isConfigured) {
+          console.log('📦 [WHATSAPP_MULTI_TENANT] Loaded status from localStorage:', parsed);
+          setWhatsappStatus(parsed);
+          onStatusChange?.(parsed);
+        }
+      }
+    } catch (error) {
+      console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Error loading from localStorage:', error);
+    }
+  }, []);
+
+  // Save status to localStorage whenever it changes
+  useEffect(() => {
+    if (whatsappStatus && whatsappStatus.isConfigured) {
+      try {
+        localStorage.setItem(WHATSAPP_STATUS_STORAGE_KEY, JSON.stringify(whatsappStatus));
+        console.log('💾 [WHATSAPP_MULTI_TENANT] Saved status to localStorage');
+      } catch (error) {
+        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Error saving to localStorage:', error);
+      }
+    }
+  }, [whatsappStatus]);
 
   // Fetch WhatsApp status
   const fetchWhatsAppStatus = async () => {
@@ -50,18 +81,33 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
     } catch (error: any) {
       console.error('❌ [WHATSAPP_MULTI_TENANT] Error fetching status:', error);
       
-      // Check if it's a CORS error
-      if (error.message?.includes('CORS') || error.message?.includes('blocked')) {
-        console.error('🚫 [WHATSAPP_MULTI_TENANT] CORS error detected');
-        toast.error('CORS error: Unable to fetch WhatsApp status. Please check backend CORS configuration.');
-      } else if (error.response?.status === 401) {
+      // If API fails, try to use cached data from localStorage
+      try {
+        const stored = localStorage.getItem(WHATSAPP_STATUS_STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && parsed.isConfigured) {
+            console.log('📦 [WHATSAPP_MULTI_TENANT] Using cached status from localStorage due to API error');
+            setWhatsappStatus(parsed);
+            onStatusChange?.(parsed);
+            // Don't show error if we have cached data
+            return;
+          }
+        }
+      } catch (storageError) {
+        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Error reading from localStorage:', storageError);
+      }
+      
+      // Only show error if we don't have cached data
+      if (error.response?.status === 401) {
         console.error('🔒 [WHATSAPP_MULTI_TENANT] Authentication error');
         toast.error('Authentication required. Please log in again.');
+      } else if (whatsappStatus === null) {
+        // Silently fail on initial load if no cached data
+        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Initial load failed, no cached data available');
       } else {
-        // Silently fail on initial load, show error on subsequent failures
-        if (whatsappStatus !== null) {
-          toast.error('Failed to fetch WhatsApp status');
-        }
+        // Show error on subsequent failures (user-initiated refresh)
+        toast.error('Failed to fetch WhatsApp status. Using cached data.');
       }
     }
   };
@@ -97,28 +143,10 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
     setWhatsappStatus(statusData);
     onStatusChange?.(statusData);
     
-    // Refresh status multiple times to get phone details (background job takes ~1-2 seconds)
-    // Try at 2s, 4s, and 6s to catch the phone details update
-    setTimeout(() => {
-      console.log('🔄 [WHATSAPP_MULTI_TENANT] First refresh attempt (2s delay)...');
-      fetchWhatsAppStatus().catch(err => {
-        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] First refresh failed (CORS/timeout), will retry...');
-      });
-    }, 2000);
-    
-    setTimeout(() => {
-      console.log('🔄 [WHATSAPP_MULTI_TENANT] Second refresh attempt (4s delay)...');
-      fetchWhatsAppStatus().catch(err => {
-        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Second refresh failed (CORS/timeout), will retry...');
-      });
-    }, 4000);
-    
-    setTimeout(() => {
-      console.log('🔄 [WHATSAPP_MULTI_TENANT] Third refresh attempt (6s delay)...');
-      fetchWhatsAppStatus().catch(err => {
-        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Third refresh failed (CORS/timeout). Phone details may not be available due to CORS issue.');
-      });
-    }, 6000);
+    // No need to refresh - phone details are already included in the signup response
+    // The backend now waits up to 2 seconds for the background job to complete
+    // and includes phone details in the initial response if available
+    console.log('✅ [WHATSAPP_MULTI_TENANT] Signup complete, phone details included in response');
   };
 
   const handleSignupError = (error: string) => {
@@ -131,7 +159,10 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       
       if (data.data?.success) {
         toast.success('WhatsApp disconnected successfully');
-        fetchWhatsAppStatus();
+        // Clear localStorage and reset status
+        localStorage.removeItem(WHATSAPP_STATUS_STORAGE_KEY);
+        setWhatsappStatus(null);
+        onStatusChange?.({ isConfigured: false, whatsapp: null });
       } else {
         throw new Error(data.data?.message || 'Failed to disconnect WhatsApp');
       }
