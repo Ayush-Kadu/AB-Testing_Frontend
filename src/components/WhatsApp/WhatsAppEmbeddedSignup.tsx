@@ -134,6 +134,8 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
 
   // Store the code from FB.login callback to combine with message event data
   const [pendingCode, setPendingCode] = useState<string | null>(null);
+  // Use ref to ensure code is available even if state hasn't updated yet
+  const pendingCodeRef = React.useRef<string | null>(null);
 
   // Set up message listener for Embedded Signup events
   useEffect(() => {
@@ -184,21 +186,36 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
               toast.error('Phone number ID not received from Meta. Please try again.');
               onError?.('Phone number ID missing from signup response');
               setPendingCode(null);
+              pendingCodeRef.current = null;
               return;
             }
             
             // Combine with code if available
+            // IMPORTANT: Use ref first (immediate), then state (may be delayed due to React batching)
+            const codeToSend = pendingCodeRef.current || pendingCode;
+            console.log('📤 [EMBEDDED_SIGNUP] Preparing callback data:', {
+              phone_number_id,
+              waba_id,
+              hasPendingCodeState: !!pendingCode,
+              hasPendingCodeRef: !!pendingCodeRef.current,
+              codeLength: codeToSend?.length || 0,
+              codePreview: codeToSend ? codeToSend.substring(0, 20) + '...' : 'none',
+              timestamp: new Date().toISOString()
+            });
+            
             handleSignupSuccess({ 
               phone_number_id, 
               waba_id,
-              code: pendingCode || undefined
+              code: codeToSend || undefined  // Explicitly pass code or undefined
             });
             setPendingCode(null);
+            pendingCodeRef.current = null;
           } else if (data.event === 'CANCEL') {
             console.log('❌ [EMBEDDED_SIGNUP] CANCEL event received');
             toast.error('WhatsApp signup was cancelled');
             onError?.('Signup was cancelled');
             setPendingCode(null);
+            pendingCodeRef.current = null;
           } else if (data.event === 'ERROR') {
             const {error_message} = data.data;
             console.error('❌ [EMBEDDED_SIGNUP] ERROR event received:', {
@@ -208,6 +225,7 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
             toast.error(error_message || 'WhatsApp signup failed');
             onError?.(error_message || 'WhatsApp signup failed');
             setPendingCode(null);
+            pendingCodeRef.current = null;
           } else {
             console.log('ℹ️ [EMBEDDED_SIGNUP] Unknown event type:', data.event);
           }
@@ -247,7 +265,9 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
         codePreview: code.substring(0, 20) + '...',
         timestamp: new Date().toISOString()
       });
+      // Store in both state and ref for immediate access
       setPendingCode(code);
+      pendingCodeRef.current = code;
     } else if (response.error) {
       console.error('❌ [EMBEDDED_SIGNUP] FB.login error:', {
         error: response.error,
