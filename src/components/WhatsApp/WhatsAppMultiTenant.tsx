@@ -19,14 +19,31 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       console.log('📥 [WHATSAPP_MULTI_TENANT] Status response:', response);
       
       // Handle different response structures
+      // Backend returns: { success: true, whatsapp: { phoneNumberId, wabaId, displayNumber, verifiedName, ... }, isConfigured: true }
       const data = response.data || response;
       
+      console.log('📥 [WHATSAPP_MULTI_TENANT] Raw response data:', {
+        hasData: !!data,
+        hasWhatsapp: !!data.whatsapp,
+        isConfigured: data.isConfigured,
+        success: data.success,
+        whatsappKeys: data.whatsapp ? Object.keys(data.whatsapp) : [],
+        displayNumber: data.whatsapp?.displayNumber,
+        verifiedName: data.whatsapp?.verifiedName
+      });
+      
       const statusData = {
-        isConfigured: data.isConfigured || data.success === true && !!data.whatsapp,
+        isConfigured: data.isConfigured || (data.success === true && !!data.whatsapp),
         whatsapp: data.whatsapp || null
       };
       
-      console.log('✅ [WHATSAPP_MULTI_TENANT] Status data processed:', statusData);
+      console.log('✅ [WHATSAPP_MULTI_TENANT] Status data processed:', {
+        isConfigured: statusData.isConfigured,
+        hasWhatsapp: !!statusData.whatsapp,
+        displayNumber: statusData.whatsapp?.displayNumber,
+        verifiedName: statusData.whatsapp?.verifiedName,
+        phoneNumberId: statusData.whatsapp?.phoneNumberId
+      });
       
       setWhatsappStatus(statusData);
       onStatusChange?.(statusData);
@@ -58,7 +75,17 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
     toast.success('WhatsApp connected successfully!');
     
     // Handle different response structures
+    // Backend returns: { success: true, whatsapp: { phoneNumberId, wabaId, displayNumber, verifiedName, ... } }
     const whatsappData = data.whatsapp || data.data?.whatsapp || data;
+    
+    console.log('📦 [WHATSAPP_MULTI_TENANT] Extracted whatsapp data:', {
+      hasWhatsapp: !!whatsappData,
+      phoneNumberId: whatsappData?.phoneNumberId,
+      displayNumber: whatsappData?.displayNumber,
+      verifiedName: whatsappData?.verifiedName,
+      status: whatsappData?.status,
+      allKeys: whatsappData ? Object.keys(whatsappData) : []
+    });
     
     const statusData = {
       isConfigured: true,
