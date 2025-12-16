@@ -80,19 +80,21 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
 
   const handleDisconnect = async () => {
     try {
-      const data = await apiCall.delete('/auth/whatsapp/multi-tenant/disconnect');
+      const response = await apiCall.delete('/auth/whatsapp/multi-tenant/disconnect');
       
-      if (data.data?.success) {
+      if (response?.success) {
         toast.success('WhatsApp disconnected successfully');
         // Refresh user data to get updated status (will show as disconnected)
         await refreshUserData();
         // Explicitly notify parent that configuration is removed
         onStatusChange?.({ isConfigured: false, whatsapp: null });
       } else {
-        throw new Error(data.data?.message || 'Failed to disconnect WhatsApp');
+        throw new Error(response?.message || 'Failed to disconnect WhatsApp');
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to disconnect WhatsApp');
+      console.error('❌ [WHATSAPP_MULTI_TENANT] Disconnect error:', error);
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to disconnect WhatsApp';
+      toast.error(errorMessage);
     }
   };
 

@@ -71,6 +71,7 @@ const AppSidebar: React.FC = () => {
       "/user",
       "/adminsetting",
       "/u-profile",
+      "/waba-accounts",
     ];
 
     const templateManagerAllowedPaths = [
@@ -271,6 +272,16 @@ const AppSidebar: React.FC = () => {
             icon: <ImProfile className="w-5 h-5" />,
             label: "User Profile",
             route: "/u-profile",
+          },
+          {
+            icon: <History className="w-5 h-5" />,
+            label: "Plan History",
+            route: "/plan-history",
+          },
+          {
+            icon: <FaUsers className="w-5 h-5" />,
+            label: "WABA Accounts",
+            route: "/waba-accounts",
           },
         ]
       : []),

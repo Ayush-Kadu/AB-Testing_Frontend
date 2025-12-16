@@ -63,6 +63,7 @@ import DraftTemplatesPage from "./pages/Templates/DraftTemplatesTable";
 import TemplateBuilderPage from "./pages/Templates/TemplateBuilderPage";
 import FormTracking from "./pages/FormTracking/FormTracking";
 import PlanHistory from "./pages/PlanHistory/PlanHistory";
+import WabaAccounts from "./pages/WabaAccounts/WabaAccounts";
 import WhatsAppSetup from "./pages/WhatsAppSetup";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
@@ -160,6 +161,7 @@ export default function App() {
           <Route index path="/visitors" element={<Auth><VisitorTable /></Auth>} />
           <Route index path="/settings" element={<Auth><AccountSettingPage /></Auth>} />
           <Route index path="/plan-history" element={<Auth><PlanHistory /></Auth>} />
+          <Route index path="/waba-accounts" element={<Auth><WabaAccounts /></Auth>} />
           <Route index path="/pricing" element={<Auth><PricingPage /></Auth>} />
           <Route index path="/pricing/checkout" element={<Auth><CheckoutForm /></Auth>} />
           <Route index path="/create-campaign" element={<Auth><DesignCampaign /></Auth>} />
