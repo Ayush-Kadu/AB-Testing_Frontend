@@ -74,9 +74,10 @@ const Login: React.FC = () => {
         navigate('/dashboard');
       }
     } catch (error: any) {
-      toast.error(error.response.data.message);
-      setErrorMessage(error.response.data.message);
-      if (error.status === 403) {
+      const errorMessage = error.response?.data?.message || error.message || 'Login failed. Please try again.';
+      toast.error(errorMessage);
+      setErrorMessage(errorMessage);
+      if (error.response?.status === 403 || error.status === 403) {
         setShowErrorModal(true);
       }
     } finally {

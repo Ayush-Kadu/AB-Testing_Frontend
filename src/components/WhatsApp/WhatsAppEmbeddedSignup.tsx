@@ -139,7 +139,7 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
 
   // Set up message listener for Embedded Signup events
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
+    const handleMessage = async (event: MessageEvent) => {
       console.log('📨 [EMBEDDED_SIGNUP] Message event received:', {
         origin: event.origin,
         data: event.data,
@@ -190,16 +190,53 @@ const WhatsAppEmbeddedSignup: React.FC<WhatsAppEmbeddedSignupProps> = ({
               return;
             }
             
-            // Combine with code if available
-            // IMPORTANT: Use ref first (immediate), then state (may be delayed due to React batching)
-            const codeToSend = pendingCodeRef.current || pendingCode;
+            // Wait for code if not available yet (FB.login callback may arrive after FINISH event)
+            // Maximum wait time: 3 seconds (increased from 2 to handle slower responses)
+            let codeToSend = pendingCodeRef.current || pendingCode;
+            const maxWaitTime = 3000; // 3 seconds
+            const checkInterval = 50; // Check every 50ms for faster detection
+            let waitedTime = 0;
+            
+            console.log('⏳ [EMBEDDED_SIGNUP] Checking for authorization code...', {
+              hasPendingCodeState: !!pendingCode,
+              hasPendingCodeRef: !!pendingCodeRef.current,
+              timestamp: new Date().toISOString()
+            });
+            
+            // Wait for code if not immediately available
+            // Use ref primarily since it updates synchronously
+            while (!codeToSend && waitedTime < maxWaitTime) {
+              await new Promise(resolve => setTimeout(resolve, checkInterval));
+              waitedTime += checkInterval;
+              // Always check ref first (synchronous update), then state (may be delayed)
+              codeToSend = pendingCodeRef.current || pendingCode;
+              
+              if (codeToSend) {
+                console.log('✅ [EMBEDDED_SIGNUP] Code received after waiting:', {
+                  waitedTime,
+                  codeLength: codeToSend.length,
+                  codeSource: pendingCodeRef.current ? 'ref' : 'state',
+                  timestamp: new Date().toISOString()
+                });
+                break;
+              }
+            }
+            
+            if (!codeToSend && waitedTime >= maxWaitTime) {
+              console.warn('⚠️ [EMBEDDED_SIGNUP] Code not received within timeout, proceeding without code', {
+                waitedTime,
+                maxWaitTime,
+                timestamp: new Date().toISOString()
+              });
+            }
+            
             console.log('📤 [EMBEDDED_SIGNUP] Preparing callback data:', {
               phone_number_id,
               waba_id,
-              hasPendingCodeState: !!pendingCode,
-              hasPendingCodeRef: !!pendingCodeRef.current,
+              hasCode: !!codeToSend,
               codeLength: codeToSend?.length || 0,
               codePreview: codeToSend ? codeToSend.substring(0, 20) + '...' : 'none',
+              waitedTime,
               timestamp: new Date().toISOString()
             });
             
