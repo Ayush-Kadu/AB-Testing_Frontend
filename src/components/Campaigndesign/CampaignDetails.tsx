@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useSelector, useDispatch } from 'react-redux';
+import { RootState } from '../../store/store';
+import { setUser } from '../../slices/userSlice';
 import apiCall from '../../utils/apiInterceptor';
 import { useNavigate, useParams } from 'react-router';
 import { ToastContainer, toast } from 'react-toastify';
@@ -74,56 +77,64 @@ const CampaignDetails = () => {
   const [websites, setWebsites] = useState<any[]>([]);
   const [selectedWebsite, setSelectedWebsite] = useState<string>("");
   
-  // State to track WhatsApp configuration status
-  const [isWhatsAppConfigured, setIsWhatsAppConfigured] = useState<boolean | null>(null);
-  const [checkingWhatsApp, setCheckingWhatsApp] = useState<boolean>(false);
+  const dispatch = useDispatch();
+  // Get user from Redux (already loaded from /auth/me)
+  const user = useSelector((state: RootState) => state.user.user);
 
-  // Check if WhatsApp is configured (either direct or multi-tenant)
-  const checkWhatsAppConfiguration = async (): Promise<boolean> => {
+  // Refresh user data to ensure we have the latest WhatsApp configuration
+  const refreshUserData = async () => {
     try {
-      // Check direct WhatsApp configuration
-      const directWhatsAppResponse: any = await apiCall.get('/auth/whatsapp/config');
-      console.log('📱 Direct WhatsApp config response:', directWhatsAppResponse);
-      
-      // Check multiple possible response structures
-      if (
-        (directWhatsAppResponse.success && directWhatsAppResponse.config?.isConfigured) ||
-        (directWhatsAppResponse.data?.isConfigured) ||
-        (directWhatsAppResponse.isConfigured)
-      ) {
-        console.log('✅ Direct WhatsApp is configured');
-        return true;
+      const response: any = await Me();
+      if (response?.user || response?.data?.user) {
+        const userData = response?.user || response?.data?.user;
+        dispatch(setUser(userData));
+        console.log('✅ [CAMPAIGN_DETAILS] User data refreshed, WhatsApp config:', {
+          whatsappConfig: userData?.whatsappConfig?.isConfigured,
+          whatsapp: userData?.whatsapp?.isConfigured,
+          multiTenantWhatsApp: userData?.multiTenantWhatsApp?.isConfigured
+        });
       }
-
-      // Check multi-tenant WhatsApp configuration
-      try {
-        const multiTenantResponse: any = await apiCall.get('/auth/whatsapp/multi-tenant/status');
-        console.log('📱 Multi-tenant WhatsApp config response:', multiTenantResponse);
-        
-        // Check multiple possible response structures
-        if (
-          multiTenantResponse?.data?.isConfigured ||
-          multiTenantResponse?.isConfigured ||
-          (multiTenantResponse?.success && multiTenantResponse?.data?.whatsapp)
-        ) {
-          console.log('✅ Multi-tenant WhatsApp is configured');
-          return true;
-        }
-      } catch (multiTenantError: any) {
-        // If multi-tenant endpoint doesn't exist or returns 404, that's okay
-        // Only log if it's not a 404
-        if (multiTenantError.response?.status !== 404) {
-          console.log('⚠️ Multi-tenant WhatsApp check failed:', multiTenantError);
-        }
-      }
-
-      console.log('❌ WhatsApp is not configured');
-      return false;
-    } catch (error: any) {
-      console.error('Error checking WhatsApp configuration:', error);
-      return false;
+    } catch (error) {
+      console.error('❌ [CAMPAIGN_DETAILS] Error refreshing user data:', error);
     }
   };
+
+  // Check if WhatsApp is configured by reading directly from user object
+  // This is simpler and more reliable than making API calls
+  const checkWhatsAppConfiguration = (): boolean => {
+    const userAny = user as any; // Type assertion for WhatsApp fields
+    
+    // Check direct WhatsApp configuration (whatsappConfig or whatsapp field)
+    if (userAny?.whatsappConfig?.isConfigured || userAny?.whatsapp?.isConfigured) {
+      console.log('✅ Direct WhatsApp is configured');
+      return true;
+    }
+
+    // Check multi-tenant WhatsApp configuration (One-Tap Connect)
+    if (userAny?.multiTenantWhatsApp?.isConfigured) {
+      console.log('✅ Multi-tenant WhatsApp (One-Tap Connect) is configured');
+      return true;
+    }
+
+    console.log('❌ WhatsApp is not configured', {
+      hasUser: !!user,
+      whatsappConfig: userAny?.whatsappConfig,
+      whatsapp: userAny?.whatsapp,
+      multiTenantWhatsApp: userAny?.multiTenantWhatsApp
+    });
+    return false;
+  };
+
+  // Calculate WhatsApp configuration status from user object
+  const isWhatsAppConfigured = user ? checkWhatsAppConfiguration() : null;
+
+  // Refresh user data when WhatsApp subcategory is selected to ensure latest config
+  useEffect(() => {
+    if (selectedSubCategory === 'WhatsApp' && user) {
+      console.log('🔄 [CAMPAIGN_DETAILS] WhatsApp selected, refreshing user data to check config...');
+      refreshUserData();
+    }
+  }, [selectedSubCategory]);
 
   const getUserDataAndCampaigns = async () => {
     try {
@@ -201,29 +212,8 @@ const CampaignDetails = () => {
     getUserDataAndCampaigns();
   }, []);
 
-  // Check WhatsApp configuration on mount
-  useEffect(() => {
-    const checkConfig = async () => {
-      setCheckingWhatsApp(true);
-      const isConfigured = await checkWhatsAppConfiguration();
-      setIsWhatsAppConfigured(isConfigured);
-      setCheckingWhatsApp(false);
-    };
-    checkConfig();
-  }, []);
-
-  // Re-check WhatsApp configuration when WhatsApp subcategory is selected
-  useEffect(() => {
-    if (selectedSubCategory === 'WhatsApp') {
-      const checkConfig = async () => {
-        setCheckingWhatsApp(true);
-        const isConfigured = await checkWhatsAppConfiguration();
-        setIsWhatsAppConfigured(isConfigured);
-        setCheckingWhatsApp(false);
-      };
-      checkConfig();
-    }
-  }, [selectedSubCategory]);
+  // WhatsApp configuration is now read directly from Redux user object
+  // No need for separate API calls or loading states
 
   useEffect(() => {
     if (selectedCategory) {
@@ -294,8 +284,8 @@ const CampaignDetails = () => {
   const onSubmit = async (data: any) => {
     // Check WhatsApp configuration if user is trying to create/update a WhatsApp campaign
     if (data.subCategory === 'WhatsApp') {
-      const isWhatsAppConfigured = await checkWhatsAppConfiguration();
-      if (!isWhatsAppConfigured) {
+      const isConfigured = checkWhatsAppConfiguration();
+      if (!isConfigured) {
         toast.error('Please configure WhatsApp in Account Settings before creating a WhatsApp campaign.', {
           position: 'top-center',
           autoClose: 6000,
@@ -525,17 +515,7 @@ const CampaignDetails = () => {
             {/* WhatsApp Configuration Status */}
             {selectedSubCategory === 'WhatsApp' && (
               <>
-                {checkingWhatsApp ? (
-                  <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-center">
-                      <svg className="animate-spin h-5 w-5 text-blue-600 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      <p className="text-sm text-blue-700">Checking WhatsApp configuration...</p>
-                    </div>
-                  </div>
-                ) : isWhatsAppConfigured === false ? (
+                {isWhatsAppConfigured === false ? (
                   <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                     <div className="flex items-start">
                       <svg
