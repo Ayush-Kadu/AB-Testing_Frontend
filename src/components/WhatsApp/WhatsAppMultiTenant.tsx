@@ -70,10 +70,28 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
     setWhatsappStatus(statusData);
     onStatusChange?.(statusData);
     
-    // Refresh status after a short delay to allow backend to save phone details
+    // Refresh status multiple times to get phone details (background job takes ~1-2 seconds)
+    // Try at 2s, 4s, and 6s to catch the phone details update
     setTimeout(() => {
-      fetchWhatsAppStatus();
+      console.log('🔄 [WHATSAPP_MULTI_TENANT] First refresh attempt (2s delay)...');
+      fetchWhatsAppStatus().catch(err => {
+        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] First refresh failed (CORS/timeout), will retry...');
+      });
     }, 2000);
+    
+    setTimeout(() => {
+      console.log('🔄 [WHATSAPP_MULTI_TENANT] Second refresh attempt (4s delay)...');
+      fetchWhatsAppStatus().catch(err => {
+        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Second refresh failed (CORS/timeout), will retry...');
+      });
+    }, 4000);
+    
+    setTimeout(() => {
+      console.log('🔄 [WHATSAPP_MULTI_TENANT] Third refresh attempt (6s delay)...');
+      fetchWhatsAppStatus().catch(err => {
+        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Third refresh failed (CORS/timeout). Phone details may not be available due to CORS issue.');
+      });
+    }, 6000);
   };
 
   const handleSignupError = (error: string) => {
