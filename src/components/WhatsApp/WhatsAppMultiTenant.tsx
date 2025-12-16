@@ -1,152 +1,77 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { RootState } from '../../store/store';
 import { toast } from 'react-toastify';
 import WhatsAppEmbeddedSignup from './WhatsAppEmbeddedSignup';
 import WhatsAppMultiTenantDetails from './WhatsAppMultiTenantDetails';
 import apiCall from '../../utils/apiInterceptor';
+import Me from '../../services/authServices';
+import { setUser } from '../../slices/userSlice';
 
 interface WhatsAppMultiTenantProps {
   onStatusChange?: (status: any) => void;
 }
 
-const WHATSAPP_STATUS_STORAGE_KEY = 'urlpt_whatsapp_multi_tenant_status';
-
 const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChange }) => {
-  const [whatsappStatus, setWhatsappStatus] = useState<any>(null);
+  const dispatch = useDispatch();
+  const user = useSelector((state: RootState) => state.user.user);
+  
+  // Extract WhatsApp status directly from user object (from /auth/me endpoint)
+  // No separate API call needed - data comes from user profile
+  const whatsappStatus = useMemo(() => {
+    if (!user?.multiTenantWhatsApp) {
+      return null;
+    }
+    
+    const multiTenant = user.multiTenantWhatsApp;
+    
+    return {
+      isConfigured: multiTenant.isConfigured || false,
+      whatsapp: multiTenant.isConfigured ? {
+        phoneNumberId: multiTenant.phoneNumberId,
+        wabaId: multiTenant.wabaId,
+        displayNumber: multiTenant.displayNumber || 'Loading...',
+        verifiedName: multiTenant.verifiedName || 'Loading...',
+        businessName: multiTenant.verifiedName || 'Loading...',
+        qualityRating: multiTenant.qualityRating || null,
+        status: multiTenant.status || 'CONNECTED',
+        setupDate: multiTenant.setupDate,
+        lastUpdated: multiTenant.lastUpdated,
+        codeVerificationStatus: multiTenant.codeVerificationStatus || null
+      } : null
+    };
+  }, [user?.multiTenantWhatsApp]);
 
-  // Load status from localStorage on mount
+  // Notify parent when status changes
   useEffect(() => {
+    if (whatsappStatus) {
+      onStatusChange?.(whatsappStatus);
+    }
+  }, [whatsappStatus, onStatusChange]);
+
+  // Refresh user data from backend (updates Redux with latest data)
+  const refreshUserData = async () => {
     try {
-      const stored = localStorage.getItem(WHATSAPP_STATUS_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed.isConfigured) {
-          console.log('📦 [WHATSAPP_MULTI_TENANT] Loaded status from localStorage:', parsed);
-          setWhatsappStatus(parsed);
-          onStatusChange?.(parsed);
-        }
+      const response = await Me();
+      if (response?.user) {
+        dispatch(setUser(response.user));
+        console.log('✅ [WHATSAPP_MULTI_TENANT] User data refreshed from /auth/me');
       }
     } catch (error) {
-      console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Error loading from localStorage:', error);
-    }
-  }, []);
-
-  // Save status to localStorage whenever it changes
-  useEffect(() => {
-    if (whatsappStatus && whatsappStatus.isConfigured) {
-      try {
-        localStorage.setItem(WHATSAPP_STATUS_STORAGE_KEY, JSON.stringify(whatsappStatus));
-        console.log('💾 [WHATSAPP_MULTI_TENANT] Saved status to localStorage');
-      } catch (error) {
-        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Error saving to localStorage:', error);
-      }
-    }
-  }, [whatsappStatus]);
-
-  // Fetch WhatsApp status
-  const fetchWhatsAppStatus = async () => {
-    try {
-      console.log('🔄 [WHATSAPP_MULTI_TENANT] Fetching WhatsApp status...');
-      const response = await apiCall.get('/auth/whatsapp/multi-tenant/status');
-      console.log('📥 [WHATSAPP_MULTI_TENANT] Status response:', response);
-      
-      // Handle different response structures
-      // Backend returns: { success: true, whatsapp: { phoneNumberId, wabaId, displayNumber, verifiedName, ... }, isConfigured: true }
-      const data = response.data || response;
-      
-      console.log('📥 [WHATSAPP_MULTI_TENANT] Raw response data:', {
-        hasData: !!data,
-        hasWhatsapp: !!data.whatsapp,
-        isConfigured: data.isConfigured,
-        success: data.success,
-        whatsappKeys: data.whatsapp ? Object.keys(data.whatsapp) : [],
-        displayNumber: data.whatsapp?.displayNumber,
-        verifiedName: data.whatsapp?.verifiedName
-      });
-      
-      const statusData = {
-        isConfigured: data.isConfigured || (data.success === true && !!data.whatsapp),
-        whatsapp: data.whatsapp || null
-      };
-      
-      console.log('✅ [WHATSAPP_MULTI_TENANT] Status data processed:', {
-        isConfigured: statusData.isConfigured,
-        hasWhatsapp: !!statusData.whatsapp,
-        displayNumber: statusData.whatsapp?.displayNumber,
-        verifiedName: statusData.whatsapp?.verifiedName,
-        phoneNumberId: statusData.whatsapp?.phoneNumberId
-      });
-      
-      setWhatsappStatus(statusData);
-      onStatusChange?.(statusData);
-    } catch (error: any) {
-      console.error('❌ [WHATSAPP_MULTI_TENANT] Error fetching status:', error);
-      
-      // If API fails, try to use cached data from localStorage
-      try {
-        const stored = localStorage.getItem(WHATSAPP_STATUS_STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (parsed && parsed.isConfigured) {
-            console.log('📦 [WHATSAPP_MULTI_TENANT] Using cached status from localStorage due to API error');
-            setWhatsappStatus(parsed);
-            onStatusChange?.(parsed);
-            // Don't show error if we have cached data
-            return;
-          }
-        }
-      } catch (storageError) {
-        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Error reading from localStorage:', storageError);
-      }
-      
-      // Only show error if we don't have cached data
-      if (error.response?.status === 401) {
-        console.error('🔒 [WHATSAPP_MULTI_TENANT] Authentication error');
-        toast.error('Authentication required. Please log in again.');
-      } else if (whatsappStatus === null) {
-        // Silently fail on initial load if no cached data
-        console.warn('⚠️ [WHATSAPP_MULTI_TENANT] Initial load failed, no cached data available');
-      } else {
-        // Show error on subsequent failures (user-initiated refresh)
-        toast.error('Failed to fetch WhatsApp status. Using cached data.');
-      }
+      console.error('❌ [WHATSAPP_MULTI_TENANT] Error refreshing user data:', error);
+      // Don't show error - user data might still be valid in Redux
     }
   };
 
-  useEffect(() => {
-    fetchWhatsAppStatus();
-  }, []);
-
-  const handleSignupSuccess = (data: any) => {
+  const handleSignupSuccess = async (data: any) => {
     console.log('✅ [WHATSAPP_MULTI_TENANT] Signup success received:', data);
     toast.success('WhatsApp connected successfully!');
     
-    // Handle different response structures
-    // Backend returns: { success: true, whatsapp: { phoneNumberId, wabaId, displayNumber, verifiedName, ... } }
-    const whatsappData = data.whatsapp || data.data?.whatsapp || data;
+    // Refresh user data from /auth/me to get the latest WhatsApp status
+    // This is simpler and more reliable than making a separate API call
+    await refreshUserData();
     
-    console.log('📦 [WHATSAPP_MULTI_TENANT] Extracted whatsapp data:', {
-      hasWhatsapp: !!whatsappData,
-      phoneNumberId: whatsappData?.phoneNumberId,
-      displayNumber: whatsappData?.displayNumber,
-      verifiedName: whatsappData?.verifiedName,
-      status: whatsappData?.status,
-      allKeys: whatsappData ? Object.keys(whatsappData) : []
-    });
-    
-    const statusData = {
-      isConfigured: true,
-      whatsapp: whatsappData
-    };
-    
-    console.log('📦 [WHATSAPP_MULTI_TENANT] Setting status data:', statusData);
-    
-    setWhatsappStatus(statusData);
-    onStatusChange?.(statusData);
-    
-    // No need to refresh - phone details are already included in the signup response
-    // The backend now waits up to 2 seconds for the background job to complete
-    // and includes phone details in the initial response if available
-    console.log('✅ [WHATSAPP_MULTI_TENANT] Signup complete, phone details included in response');
+    console.log('✅ [WHATSAPP_MULTI_TENANT] Signup complete, user data refreshed');
   };
 
   const handleSignupError = (error: string) => {
@@ -159,10 +84,8 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       
       if (data.data?.success) {
         toast.success('WhatsApp disconnected successfully');
-        // Clear localStorage and reset status
-        localStorage.removeItem(WHATSAPP_STATUS_STORAGE_KEY);
-        setWhatsappStatus(null);
-        onStatusChange?.({ isConfigured: false, whatsapp: null });
+        // Refresh user data to get updated status (will show as disconnected)
+        await refreshUserData();
       } else {
         throw new Error(data.data?.message || 'Failed to disconnect WhatsApp');
       }
@@ -179,7 +102,7 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       {whatsappStatus?.isConfigured ? (
         <WhatsAppMultiTenantDetails
           whatsappData={whatsappStatus.whatsapp}
-          onRefresh={fetchWhatsAppStatus}
+          onRefresh={refreshUserData}
           onDisconnect={handleDisconnect}
         />
       ) : (
