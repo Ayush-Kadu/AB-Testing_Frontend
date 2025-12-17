@@ -50,16 +50,52 @@ const WabaAccounts: React.FC = () => {
   const fetchWabaAccounts = async () => {
     try {
       setLoading(true);
+      console.log("🔄 [WABA_ACCOUNTS] Fetching WABA accounts...");
+      
       const response: any = await apiCall.get("/auth/whatsapp/multi-tenant/waba-accounts");
       
+      console.log("📥 [WABA_ACCOUNTS] Response received:", {
+        success: response?.success,
+        hasWabaAccounts: !!response?.wabaAccounts,
+        total: response?.wabaAccounts?.length || 0,
+        response: response
+      });
+      
       if (response?.success) {
-        setWabaAccounts(response.wabaAccounts || []);
+        const accounts = response.wabaAccounts || [];
+        console.log("✅ [WABA_ACCOUNTS] Setting WABA accounts:", accounts.length);
+        setWabaAccounts(accounts);
+        
+        if (accounts.length === 0) {
+          toast.info("No WABA accounts found. Make sure users have completed WhatsApp signup.");
+        } else {
+          toast.success(`Loaded ${accounts.length} WABA account(s)`);
+        }
       } else {
-        toast.error(response?.message || "Failed to load WABA accounts");
+        const errorMsg = response?.message || "Failed to load WABA accounts";
+        console.error("❌ [WABA_ACCOUNTS] API returned error:", errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error: any) {
-      console.error("Error fetching WABA accounts:", error);
-      toast.error(error?.response?.data?.message || "Failed to load WABA accounts");
+      console.error("❌ [WABA_ACCOUNTS] Error fetching WABA accounts:", {
+        error,
+        message: error?.message,
+        response: error?.response?.data,
+        status: error?.response?.status,
+        code: error?.code
+      });
+      
+      let errorMessage = "Failed to load WABA accounts";
+      
+      if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      } else if (error?.code === "ERR_NETWORK") {
+        errorMessage = "Network error. Please check your connection and try again.";
+      }
+      
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
