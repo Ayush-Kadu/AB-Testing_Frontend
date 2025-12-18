@@ -57,6 +57,12 @@ const AccountSettingUI: React.FC = () => {
   const [showPhoneNumberManager, setShowPhoneNumberManager] = useState(false);
   const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
 
+  // WhatsApp Test Message State
+  const [testPhoneNumber, setTestPhoneNumber] = useState("");
+  const [selectedTestTemplate, setSelectedTestTemplate] = useState("");
+  const [sendingTestMessage, setSendingTestMessage] = useState(false);
+  const [showCurlCommand, setShowCurlCommand] = useState(false);
+
   // Multi-Tenant WhatsApp State
   const [isMultiTenantConfigured, setIsMultiTenantConfigured] = useState(false);
   // Note: WhatsAppMultiTenant component manages its own state internally
@@ -2629,6 +2635,243 @@ const AccountSettingUI: React.FC = () => {
                                   💡 Use these numbers to test your WhatsApp
                                   campaigns before going live
                                 </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Send Test Message Section - For App Review */}
+                          <div className="mb-6">
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-4 flex items-center">
+                              <svg
+                                className="h-5 w-5 text-green-600 dark:text-green-400 mr-2"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                />
+                              </svg>
+                              Send Test Message (For App Review)
+                            </h5>
+                            <div className="bg-green-50 dark:bg-green-900/20 p-6 rounded-lg border border-green-200 dark:border-green-800">
+                              <div className="space-y-4">
+                                {/* Info Banner */}
+                                <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
+                                  <p className="text-sm text-blue-800 dark:text-blue-200">
+                                    💡 <strong>For App Review:</strong> Use this feature to send test WhatsApp messages. 
+                                    Select a template and enter a phone number to send a message for video demonstration purposes.
+                                  </p>
+                                </div>
+
+                                {/* Template Selection */}
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Select Template <span className="text-red-500">*</span>
+                                  </label>
+                                  <select
+                                    value={selectedTestTemplate}
+                                    onChange={(e) => setSelectedTestTemplate(e.target.value)}
+                                    className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                  >
+                                    <option value="">-- Select a template --</option>
+                                    {/* Default Templates */}
+                                    {whatsappTemplates
+                                      .filter((t) => t.status !== "APPROVED")
+                                      .map((template, index) => (
+                                        <option key={`default-${index}`} value={template.name}>
+                                          {template.name} ({template.category}) - Default
+                                        </option>
+                                      ))}
+                                    {/* Approved Templates */}
+                                    {whatsappTemplates
+                                      .filter((t) => t.status === "APPROVED")
+                                      .map((template, index) => (
+                                        <option key={`approved-${index}`} value={template.name}>
+                                          {template.name} ({template.category}) - Approved
+                                        </option>
+                                      ))}
+                                    {/* Fallback if no templates */}
+                                    {whatsappTemplates.length === 0 && (
+                                      <option value="hello_world">hello_world (Default Meta Template)</option>
+                                    )}
+                                  </select>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    Choose from your available templates (default and approved)
+                                  </p>
+                                </div>
+
+                                {/* Phone Number Input */}
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Phone Number <span className="text-red-500">*</span>
+                                  </label>
+                                  <input
+                                    type="tel"
+                                    value={testPhoneNumber}
+                                    onChange={(e) => setTestPhoneNumber(e.target.value)}
+                                    placeholder="e.g., 919876543210 (with country code, no +)"
+                                    className="w-full rounded border border-stroke bg-gray px-4 py-3 text-black focus:border-primary focus-visible:outline-none dark:border-strokedark dark:bg-meta-4 dark:text-white dark:focus:border-primary"
+                                  />
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    Enter phone number with country code (e.g., 919876543210 for India)
+                                  </p>
+                                </div>
+
+                                {/* Send Button */}
+                                <div className="flex gap-3">
+                                  <button
+                                    onClick={async () => {
+                                      if (!selectedTestTemplate) {
+                                        toast.error("Please select a template");
+                                        return;
+                                      }
+                                      if (!testPhoneNumber) {
+                                        toast.error("Please enter a phone number");
+                                        return;
+                                      }
+
+                                      setSendingTestMessage(true);
+                                      try {
+                                        const response: any = await apiCall.post(
+                                          "/auth/whatsapp/send-test-message",
+                                          {
+                                            phoneNumber: testPhoneNumber,
+                                            templateName: selectedTestTemplate,
+                                            templateLanguage: whatsappTemplates.find(
+                                              (t) => t.name === selectedTestTemplate
+                                            )?.language || "en_US"
+                                          }
+                                        );
+
+                                        if (response.success) {
+                                          toast.success(
+                                            `WhatsApp message sent successfully! Message ID: ${response.messageId}`
+                                          );
+                                          setTestPhoneNumber("");
+                                          setSelectedTestTemplate("");
+                                        } else {
+                                          toast.error(response.message || "Failed to send message");
+                                        }
+                                      } catch (error: any) {
+                                        console.error("Error sending test message:", error);
+                                        toast.error(
+                                          error.response?.data?.message ||
+                                            error.message ||
+                                            "Failed to send WhatsApp message"
+                                        );
+                                      } finally {
+                                        setSendingTestMessage(false);
+                                      }
+                                    }}
+                                    disabled={sendingTestMessage || !selectedTestTemplate || !testPhoneNumber}
+                                    className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                  >
+                                    {sendingTestMessage ? (
+                                      <>
+                                        <svg
+                                          className="animate-spin h-5 w-5 text-white"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          fill="none"
+                                          viewBox="0 0 24 24"
+                                        >
+                                          <circle
+                                            className="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            strokeWidth="4"
+                                          ></circle>
+                                          <path
+                                            className="opacity-75"
+                                            fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                          ></path>
+                                        </svg>
+                                        Sending...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <svg
+                                          className="w-5 h-5"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          viewBox="0 0 24 24"
+                                        >
+                                          <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                                          />
+                                        </svg>
+                                        Send Message
+                                      </>
+                                    )}
+                                  </button>
+                                  <button
+                                    onClick={() => setShowCurlCommand(!showCurlCommand)}
+                                    className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium flex items-center gap-2"
+                                  >
+                                    <svg
+                                      className="w-5 h-5"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                                      />
+                                    </svg>
+                                    {showCurlCommand ? "Hide" : "Show"} cURL
+                                  </button>
+                                </div>
+
+                                {/* cURL Command Display */}
+                                {showCurlCommand && (
+                                  <div className="bg-gray-900 dark:bg-gray-800 p-4 rounded-lg border border-gray-700">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <h6 className="text-sm font-medium text-gray-300">cURL Command</h6>
+                                      <button
+                                        onClick={() => {
+                                          const curlCommand = `curl -X POST 'https://urlptapi.technians.in/api/auth/whatsapp/send-test-message' \\
+  -H 'Authorization: Bearer YOUR_TOKEN' \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "phoneNumber": "${testPhoneNumber || "919876543210"}",
+    "templateName": "${selectedTestTemplate || "hello_world"}",
+    "templateLanguage": "en_US"
+  }'`;
+                                          navigator.clipboard.writeText(curlCommand);
+                                          toast.success("cURL command copied to clipboard!");
+                                        }}
+                                        className="text-xs text-blue-400 hover:text-blue-300"
+                                      >
+                                        Copy
+                                      </button>
+                                    </div>
+                                    <pre className="text-xs text-green-400 overflow-x-auto">
+                                      <code>{`curl -X POST 'https://urlptapi.technians.in/api/auth/whatsapp/send-test-message' \\
+  -H 'Authorization: Bearer YOUR_TOKEN' \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "phoneNumber": "${testPhoneNumber || "919876543210"}",
+    "templateName": "${selectedTestTemplate || "hello_world"}",
+    "templateLanguage": "en_US"
+  }'`}</code>
+                                    </pre>
+                                    <p className="text-xs text-gray-400 mt-2">
+                                      Replace YOUR_TOKEN with your actual authentication token
+                                    </p>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
