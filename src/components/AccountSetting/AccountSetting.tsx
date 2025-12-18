@@ -2704,6 +2704,159 @@ const AccountSettingUI: React.FC = () => {
                                   </p>
                                 </div>
 
+                                {/* Template Details Preview */}
+                                {selectedTestTemplate && (() => {
+                                  const selectedTemplate = whatsappTemplates.find(
+                                    (t) => t.name === selectedTestTemplate
+                                  );
+                                  
+                                  if (!selectedTemplate) {
+                                    // Fallback for hello_world or templates not in list
+                                    return (
+                                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                                        <div className="flex items-center justify-between mb-2">
+                                          <h6 className="font-medium text-gray-900 dark:text-white">
+                                            Template: {selectedTestTemplate}
+                                          </h6>
+                                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                            Default Template
+                                          </span>
+                                        </div>
+                                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                                          This is a default Meta template. Full details will be shown when the message is sent.
+                                        </p>
+                                      </div>
+                                    );
+                                  }
+
+                                  return (
+                                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                                      <div className="flex items-center justify-between mb-3">
+                                        <h6 className="font-medium text-gray-900 dark:text-white">
+                                          Template Preview: {selectedTemplate.name}
+                                        </h6>
+                                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                          selectedTemplate.status === "APPROVED"
+                                            ? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+                                            : "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400"
+                                        }`}>
+                                          {selectedTemplate.status || "Default"}
+                                        </span>
+                                      </div>
+
+                                      {/* Template Info */}
+                                      <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
+                                        <div>
+                                          <span className="font-medium text-gray-700 dark:text-gray-300">Category:</span>
+                                          <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                            {selectedTemplate.category || "N/A"}
+                                          </span>
+                                        </div>
+                                        <div>
+                                          <span className="font-medium text-gray-700 dark:text-gray-300">Language:</span>
+                                          <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                            {selectedTemplate.language || "en"}
+                                          </span>
+                                        </div>
+                                        {selectedTemplate.sub_category && (
+                                          <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">Sub Category:</span>
+                                            <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                              {selectedTemplate.sub_category}
+                                            </span>
+                                          </div>
+                                        )}
+                                        {selectedTemplate.parameter_format && (
+                                          <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">Format:</span>
+                                            <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                              {selectedTemplate.parameter_format}
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+
+                                      {/* Template Components */}
+                                      {selectedTemplate.components && selectedTemplate.components.length > 0 && (
+                                        <div className="space-y-3">
+                                          <h6 className="font-medium text-gray-800 dark:text-gray-200 text-sm mb-2">
+                                            Template Components:
+                                          </h6>
+                                          {selectedTemplate.components.map((component: any, compIndex: number) => (
+                                            <div
+                                              key={compIndex}
+                                              className="bg-white dark:bg-gray-900 p-3 rounded-lg border border-gray-200 dark:border-gray-700"
+                                            >
+                                              <div className="flex items-center justify-between mb-2">
+                                                <span className="text-xs font-medium text-gray-800 dark:text-gray-200 uppercase tracking-wide">
+                                                  {component.type}
+                                                </span>
+                                                {component.format && (
+                                                  <span className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                                                    {component.format}
+                                                  </span>
+                                                )}
+                                              </div>
+
+                                              {component.text && (
+                                                <div className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap mt-2 p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                                  {component.text}
+                                                </div>
+                                              )}
+
+                                              {component.buttons && component.buttons.length > 0 && (
+                                                <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                                  <div className="text-xs font-medium text-gray-800 dark:text-gray-200 mb-2">
+                                                    Buttons:
+                                                  </div>
+                                                  <div className="space-y-1">
+                                                    {component.buttons.map((button: any, btnIndex: number) => (
+                                                      <div
+                                                        key={btnIndex}
+                                                        className="flex items-center space-x-2 text-xs"
+                                                      >
+                                                        <span className="text-gray-600 dark:text-gray-400">•</span>
+                                                        <span className="text-gray-700 dark:text-gray-300">
+                                                          {button.text}
+                                                        </span>
+                                                        <span className="text-gray-500 dark:text-gray-500">
+                                                          ({button.type})
+                                                        </span>
+                                                        {button.url && (
+                                                          <span className="text-blue-500 dark:text-blue-400">
+                                                            → {button.url}
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                    ))}
+                                                  </div>
+                                                </div>
+                                              )}
+
+                                              {component.example && (
+                                                <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                                                  <div className="text-xs font-medium text-gray-800 dark:text-gray-200 mb-1">
+                                                    Example:
+                                                  </div>
+                                                  <div className="text-xs text-gray-600 dark:text-gray-400">
+                                                    {JSON.stringify(component.example, null, 2)}
+                                                  </div>
+                                                </div>
+                                              )}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+
+                                      {(!selectedTemplate.components || selectedTemplate.components.length === 0) && (
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 italic">
+                                          No component details available for this template.
+                                        </p>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
+
                                 {/* Phone Number Input */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
