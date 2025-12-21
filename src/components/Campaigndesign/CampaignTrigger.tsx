@@ -30,6 +30,7 @@ const CampaignTriggers = () => {
     const [triggers, setTriggers] = useState<Trigger[]>([])
     const [filterFields, setFilterField] = useState<any>([])
     const [filters, setFilters] = useState<any[]>([]);
+    const [isSendAction, setIsSendAction] = useState<boolean>(false);
 
     const conditions = [
         { value: 'include', display: 'Include' },
@@ -265,6 +266,11 @@ const CampaignTriggers = () => {
 
                 console.log('🔍 Loading campaign data:', temp);
                 console.log('🔍 Campaign filters:', temp?.filters);
+                console.log('🔍 Campaign category:', temp?.category);
+
+                // Check if it's a Send Action campaign
+                const isSendActionCampaign = temp?.category === 'Send Action';
+                setIsSendAction(isSendActionCampaign);
 
                 setValue('noOfTimeToShow', temp?.noOfTimeToShow)
 
@@ -461,19 +467,41 @@ const CampaignTriggers = () => {
                         </div>
                     )}
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            No. of time to show <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="number"
-                            min="1"
-                            defaultValue={1}
-                            {...register("noOfTimeToShow", { min: 1 })}
-                            className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Enter Template Name."
-                        />
-                    </div>
+                    {!isSendAction && (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">
+                                No. of time to show <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                min="1"
+                                defaultValue={1}
+                                {...register("noOfTimeToShow", { min: 1 })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="Enter number of times to show"
+                            />
+                        </div>
+                    )}
+
+                    {isSendAction && (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Number of times to trigger <span className="text-red-500">*</span>
+                                <span className="text-xs text-gray-500 ml-2">(How many times this campaign can be triggered per visitor)</span>
+                            </label>
+                            <input
+                                type="number"
+                                min="1"
+                                defaultValue={1}
+                                {...register("noOfTimeToShow", { min: 1, required: "Please enter number of times to trigger" })}
+                                className="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-100 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="Enter number of times to trigger (e.g., 1, 2, 3...)"
+                            />
+                            {errors.noOfTimeToShow && (
+                                <p className="text-red-500 text-sm mt-1">{errors.noOfTimeToShow.message as string}</p>
+                            )}
+                        </div>
+                    )}
 
 
                     {/* Visitor Filter Section */}
