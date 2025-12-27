@@ -42,6 +42,7 @@ const WabaAccounts: React.FC = () => {
   const [wabaAccounts, setWabaAccounts] = useState<WabaAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedWaba, setExpandedWaba] = useState<string | null>(null);
+  const [loadingPhoneNumbers, setLoadingPhoneNumbers] = useState<{ [key: string]: boolean }>({});
 
   useEffect(() => {
     fetchWabaAccounts();
@@ -52,7 +53,10 @@ const WabaAccounts: React.FC = () => {
       setLoading(true);
       console.log("🔄 [WABA_ACCOUNTS] Fetching WABA accounts...");
       
-      const response: any = await apiCall.get("/auth/whatsapp/multi-tenant/waba-accounts");
+      // Use a longer timeout for this specific request (5 minutes)
+      const response: any = await apiCall.get("/auth/whatsapp/multi-tenant/waba-accounts", {
+        timeout: 300000 // 5 minutes
+      });
       
       console.log("📥 [WABA_ACCOUNTS] Response received:", {
         success: response?.success,
@@ -82,17 +86,32 @@ const WabaAccounts: React.FC = () => {
         message: error?.message,
         response: error?.response?.data,
         status: error?.response?.status,
-        code: error?.code
+        code: error?.code,
+        isTimeout: error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')
       });
       
       let errorMessage = "Failed to load WABA accounts";
       
-      if (error?.response?.data?.message) {
+      // Handle timeout errors specifically
+      if (error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')) {
+        errorMessage = "Request timed out. The server is processing your request, please try again in a moment.";
+      } else if (error?.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error?.message) {
         errorMessage = error.message;
-      } else if (error?.code === "ERR_NETWORK") {
+      } else if (error?.code === "ERR_NETWORK" || error?.code === "ECONNREFUSED") {
         errorMessage = "Network error. Please check your connection and try again.";
+      } else if (error?.response?.status === 401) {
+        errorMessage = "Unauthorized. Please log in again.";
+      } else if (error?.response?.status === 403) {
+        errorMessage = "Access denied. Admin privileges required.";
+      } else if (error?.response?.status === 500) {
+        errorMessage = "Server error. Please try again later or contact support.";
+      }
+      
+      // Show detailed error in console for debugging
+      if (error?.response?.data) {
+        console.error("❌ [WABA_ACCOUNTS] Error details:", error.response.data);
       }
       
       toast.error(errorMessage);
@@ -101,8 +120,50 @@ const WabaAccounts: React.FC = () => {
     }
   };
 
+  const fetchPhoneNumbersForWaba = async (wabaId: string) => {
+    // Check if phone numbers are already loaded
+    const waba = wabaAccounts.find(w => w.id === wabaId);
+    if (waba && waba.phoneNumbers.length > 0) {
+      return; // Already loaded
+    }
+
+    try {
+      setLoadingPhoneNumbers(prev => ({ ...prev, [wabaId]: true }));
+      console.log(`📞 [WABA_ACCOUNTS] Fetching phone numbers for WABA ${wabaId}`);
+      
+      const response: any = await apiCall.get(`/auth/whatsapp/multi-tenant/waba-accounts/${wabaId}/phone-numbers`, {
+        timeout: 30000 // 30 seconds
+      });
+      
+      if (response?.success && response.phoneNumbers) {
+        // Update the WABA with phone numbers
+        setWabaAccounts(prev => prev.map(waba => 
+          waba.id === wabaId 
+            ? { 
+                ...waba, 
+                phoneNumbers: response.phoneNumbers,
+                totalPhoneNumbers: response.phoneNumbers.length
+              }
+            : waba
+        ));
+        console.log(`✅ [WABA_ACCOUNTS] Loaded ${response.phoneNumbers.length} phone number(s) for WABA ${wabaId}`);
+      }
+    } catch (error: any) {
+      console.error(`❌ [WABA_ACCOUNTS] Error fetching phone numbers for WABA ${wabaId}:`, error);
+      // Don't show error toast for phone numbers, just log it
+    } finally {
+      setLoadingPhoneNumbers(prev => ({ ...prev, [wabaId]: false }));
+    }
+  };
+
   const toggleWabaExpansion = (wabaId: string) => {
-    setExpandedWaba(expandedWaba === wabaId ? null : wabaId);
+    const isExpanding = expandedWaba !== wabaId;
+    setExpandedWaba(isExpanding ? wabaId : null);
+    
+    // Fetch phone numbers when expanding
+    if (isExpanding) {
+      fetchPhoneNumbersForWaba(wabaId);
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -125,8 +186,11 @@ const WabaAccounts: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-270 bg-white dark:bg-gray-900 min-h-screen p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="flex flex-col items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">
+            Loading WABA accounts... This may take a moment.
+          </p>
         </div>
       </div>
     );
@@ -287,9 +351,25 @@ const WabaAccounts: React.FC = () => {
 
                     {/* Phone Numbers */}
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
-                        Phone Numbers ({waba.phoneNumbers.length})
-                      </h4>
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                          Phone Numbers ({waba.phoneNumbers.length || waba.totalPhoneNumbers || 0})
+                        </h4>
+                        {loadingPhoneNumbers[waba.id] && (
+                          <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
+                            Loading...
+                          </div>
+                        )}
+                        {!loadingPhoneNumbers[waba.id] && waba.phoneNumbers.length === 0 && (
+                          <button
+                            onClick={() => fetchPhoneNumbersForWaba(waba.id)}
+                            className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                          >
+                            Load Phone Numbers
+                          </button>
+                        )}
+                      </div>
                       {waba.phoneNumbers.length > 0 ? (
                         <div className="space-y-2">
                           {waba.phoneNumbers.map((phone) => (

@@ -8,6 +8,7 @@ const apiCall = axios.create({
     headers: {
         "Content-Type": "application/json",
     },
+    timeout: 300000, // 5 minutes timeout for long-running requests
 });
 
 apiCall.interceptors.request.use(
