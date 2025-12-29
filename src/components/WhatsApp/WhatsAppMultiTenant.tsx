@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../store/store';
 import { toast } from 'react-toastify';
@@ -15,6 +15,13 @@ interface WhatsAppMultiTenantProps {
 const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChange }) => {
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user.user);
+  const previousStatusRef = useRef<string | null>(null);
+  const onStatusChangeRef = useRef(onStatusChange);
+  
+  // Keep the callback ref updated
+  useEffect(() => {
+    onStatusChangeRef.current = onStatusChange;
+  }, [onStatusChange]);
   
   // Extract WhatsApp status directly from user object (from /auth/me endpoint)
   // No separate API call needed - data comes from user profile
@@ -42,12 +49,23 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
     };
   }, [user?.multiTenantWhatsApp]);
 
-  // Notify parent when status changes
+  // Notify parent when status changes (only when status actually changes)
   useEffect(() => {
-    if (whatsappStatus) {
-      onStatusChange?.(whatsappStatus);
+    // Create a unique key from status to check if it actually changed
+    const statusKey = whatsappStatus?.isConfigured 
+      ? `${whatsappStatus?.whatsapp?.phoneNumberId}-${whatsappStatus?.whatsapp?.status}-${whatsappStatus?.whatsapp?.displayNumber}`
+      : 'not-configured';
+    
+    // Only call onStatusChange if status actually changed
+    if (previousStatusRef.current !== statusKey) {
+      previousStatusRef.current = statusKey;
+      if (whatsappStatus) {
+        onStatusChangeRef.current?.(whatsappStatus);
+      } else {
+        onStatusChangeRef.current?.({ isConfigured: false, whatsapp: null });
+      }
     }
-  }, [whatsappStatus, onStatusChange]);
+  }, [whatsappStatus]);
 
   // Refresh user data from backend (updates Redux with latest data)
   const refreshUserData = async () => {

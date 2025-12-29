@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import apiCall from "../../utils/apiInterceptor";
 import { ToastContainer, toast } from "react-toastify";
@@ -68,6 +68,10 @@ const AccountSettingUI: React.FC = () => {
   const [multiTenantStatus, setMultiTenantStatus] = useState<any>(null);
   const [refreshingStatus, setRefreshingStatus] = useState(false);
   const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null);
+  const [setupGuidanceUrl, setSetupGuidanceUrl] = useState<string | null>(null);
+  const [loadingSetupGuidanceUrl, setLoadingSetupGuidanceUrl] = useState(false);
+  const [subscribingApp, setSubscribingApp] = useState(false);
+  const previousStatusRef = useRef<string | null>(null); // Track previous status to prevent unnecessary updates
   // Note: WhatsAppMultiTenant component manages its own state internally
 
   // Third-Party WhatsApp Integrations State
@@ -664,6 +668,28 @@ const AccountSettingUI: React.FC = () => {
     fetchWhatsAppConfig();
   }, []);
 
+  // Fetch Setup Guidance URL from backend
+  const fetchSetupGuidanceUrl = async () => {
+    if (!isMultiTenantConfigured || !multiTenantStatus?.wabaId || !multiTenantStatus?.phoneNumberId) {
+      return;
+    }
+    
+    try {
+      setLoadingSetupGuidanceUrl(true);
+      const response: any = await apiCall.get('/auth/whatsapp/multi-tenant/setup-guidance-url');
+      if (response?.success && response?.setupGuidanceUrl) {
+        setSetupGuidanceUrl(response.setupGuidanceUrl);
+      } else {
+        console.warn('Failed to fetch Setup Guidance URL:', response?.message);
+      }
+    } catch (error: any) {
+      console.error('Error fetching Setup Guidance URL:', error);
+      // Don't show error toast - this is not critical
+    } finally {
+      setLoadingSetupGuidanceUrl(false);
+    }
+  };
+
   // Check initial multi-tenant WhatsApp configuration from user state
   useEffect(() => {
     const userData = user as any;
@@ -686,44 +712,135 @@ const AccountSettingUI: React.FC = () => {
     } else {
       setIsMultiTenantConfigured(false);
       setMultiTenantStatus(null);
+      setSetupGuidanceUrl(null);
     }
   }, [user]);
 
-  // Refresh multi-tenant WhatsApp status
+  // Fetch Setup Guidance URL when multi-tenant status is available
+  useEffect(() => {
+    if (isMultiTenantConfigured && multiTenantStatus?.wabaId && multiTenantStatus?.phoneNumberId) {
+      fetchSetupGuidanceUrl();
+    }
+  }, [isMultiTenantConfigured, multiTenantStatus?.wabaId, multiTenantStatus?.phoneNumberId]);
+
+  // Refresh multi-tenant WhatsApp status from Meta API
   const refreshMultiTenantStatus = async () => {
     try {
       setRefreshingStatus(true);
-      const response: any = await apiCall.get('/auth/me');
-      if (response?.user?.multiTenantWhatsApp) {
-        const multiTenant = response.user.multiTenantWhatsApp;
-        if (multiTenant.isConfigured) {
-          setMultiTenantStatus({
-            isConfigured: true,
-            phoneNumberId: multiTenant.phoneNumberId,
-            wabaId: multiTenant.wabaId,
-            displayNumber: multiTenant.displayNumber || 'Loading...',
-            verifiedName: multiTenant.verifiedName || 'Loading...',
-            status: multiTenant.status || 'PENDING',
-            codeVerificationStatus: multiTenant.codeVerificationStatus || null,
-            qualityRating: multiTenant.qualityRating || null,
-            setupDate: multiTenant.setupDate,
-            lastUpdated: multiTenant.lastUpdated
-          });
-          setIsMultiTenantConfigured(true);
-        } else {
-          setMultiTenantStatus(null);
-          setIsMultiTenantConfigured(false);
-        }
+      
+      // First, get user data to find phone number ID
+      const userResponse: any = await apiCall.get('/auth/me');
+      const phoneNumberId = userResponse?.user?.multiTenantWhatsApp?.phoneNumberId;
+      
+      if (!phoneNumberId) {
+        toast.error('Phone number ID not found');
+        return;
       }
-      setLastRefreshTime(new Date());
-      toast.success('Status refreshed successfully');
+      
+      // Call backend endpoint to refresh phone details from Meta API
+      const refreshResponse: any = await apiCall.post(
+        `/auth/whatsapp/multi-tenant/refresh-phone/${phoneNumberId}`
+      );
+      
+      if (refreshResponse?.success) {
+        // Now get updated user data from database
+        const updatedUserResponse: any = await apiCall.get('/auth/me');
+        if (updatedUserResponse?.user?.multiTenantWhatsApp) {
+          const multiTenant = updatedUserResponse.user.multiTenantWhatsApp;
+          if (multiTenant.isConfigured) {
+            setMultiTenantStatus({
+              isConfigured: true,
+              phoneNumberId: multiTenant.phoneNumberId,
+              wabaId: multiTenant.wabaId,
+              displayNumber: multiTenant.displayNumber || 'Loading...',
+              verifiedName: multiTenant.verifiedName || 'Loading...',
+              status: multiTenant.status || 'PENDING',
+              codeVerificationStatus: multiTenant.codeVerificationStatus || null,
+              qualityRating: multiTenant.qualityRating || null,
+              setupDate: multiTenant.setupDate,
+              lastUpdated: multiTenant.lastUpdated
+            });
+            setIsMultiTenantConfigured(true);
+          } else {
+            setMultiTenantStatus(null);
+            setIsMultiTenantConfigured(false);
+          }
+        }
+        setLastRefreshTime(new Date());
+        toast.success('Status refreshed from Meta API successfully');
+      } else {
+        throw new Error(refreshResponse?.message || 'Failed to refresh status');
+      }
     } catch (error: any) {
       console.error('Error refreshing status:', error);
-      toast.error('Failed to refresh status');
+      toast.error(error?.response?.data?.message || 'Failed to refresh status from Meta API');
     } finally {
       setRefreshingStatus(false);
     }
   };
+
+  // Subscribe app to phone number
+  const handleSubscribeApp = async () => {
+    if (!multiTenantStatus?.phoneNumberId) {
+      toast.error('Phone number ID not available');
+      return;
+    }
+    
+    setSubscribingApp(true);
+    try {
+      console.log('📱 [SUBSCRIBE_APP] Subscribing app to phone number:', multiTenantStatus.phoneNumberId);
+      const response: any = await apiCall.post('/auth/whatsapp/multi-tenant/subscribe-app', {
+        phoneNumberId: multiTenantStatus.phoneNumberId
+      });
+      
+      if (response.success) {
+        toast.success('App subscribed to phone number successfully! Webhooks and messaging features are now enabled.');
+        console.log('✅ [SUBSCRIBE_APP] App subscription response:', response.data);
+      } else {
+        throw new Error(response.message || 'Failed to subscribe app');
+      }
+    } catch (error: any) {
+      console.error('❌ [SUBSCRIBE_APP] Error subscribing app:', error);
+      toast.error(error.response?.data?.message || 'Failed to subscribe app to phone number');
+    } finally {
+      setSubscribingApp(false);
+    }
+  };
+
+  // Handle status change from WhatsAppMultiTenant component
+  const handleMultiTenantStatusChange = useCallback((status: any) => {
+    // Create a unique key from status to check if it actually changed
+    const statusKey = status?.isConfigured 
+      ? `${status?.whatsapp?.phoneNumberId}-${status?.whatsapp?.status}-${status?.whatsapp?.displayNumber}`
+      : 'not-configured';
+    
+    // Only update if status actually changed
+    if (previousStatusRef.current === statusKey) {
+      return; // Skip update if status hasn't changed
+    }
+    
+    previousStatusRef.current = statusKey;
+    
+    setIsMultiTenantConfigured(status?.isConfigured || false);
+    
+    // Update status when component notifies
+    if (status?.isConfigured && status?.whatsapp) {
+      setMultiTenantStatus({
+        isConfigured: true,
+        phoneNumberId: status.whatsapp.phoneNumberId,
+        wabaId: status.whatsapp.wabaId,
+        displayNumber: status.whatsapp.displayNumber || 'Loading...',
+        verifiedName: status.whatsapp.verifiedName || 'Loading...',
+        status: status.whatsapp.status || 'PENDING',
+        codeVerificationStatus: status.whatsapp.codeVerificationStatus || null,
+        qualityRating: status.whatsapp.qualityRating || null,
+        setupDate: status.whatsapp.setupDate,
+        lastUpdated: status.whatsapp.lastUpdated
+      });
+    } else {
+      setMultiTenantStatus(null);
+    }
+  }, []);
 
   // Fetch WhatsApp details when configured
   useEffect(() => {
@@ -732,26 +849,6 @@ const AccountSettingUI: React.FC = () => {
     }
   }, [isWhatsAppConfigured]);
 
-  // Auto-refresh multi-tenant status if PENDING
-  useEffect(() => {
-    if (isMultiTenantConfigured && multiTenantStatus?.status === 'PENDING') {
-      // Auto-refresh every 3 seconds if status is PENDING
-      const interval = setInterval(() => {
-        refreshMultiTenantStatus();
-      }, 3000);
-
-      // Stop auto-refresh after 30 seconds
-      const timeout = setTimeout(() => {
-        clearInterval(interval);
-      }, 30000);
-
-      return () => {
-        clearInterval(interval);
-        clearTimeout(timeout);
-      };
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMultiTenantConfigured, multiTenantStatus?.status]);
 
   // Auto-expand configured section - keep it expanded when configured
   useEffect(() => {
@@ -3397,26 +3494,50 @@ const AccountSettingUI: React.FC = () => {
                                   Real-Time Connection Status
                                 </h5>
                               </div>
-                              <button
-                                onClick={refreshMultiTenantStatus}
-                                disabled={refreshingStatus}
-                                className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
-                              >
-                                <svg
-                                  className={`w-4 h-4 ${refreshingStatus ? 'animate-spin' : ''}`}
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
+                              <div className="flex items-center gap-2">
+                                {multiTenantStatus.status === 'CONNECTED' && (
+                                  <button
+                                    onClick={handleSubscribeApp}
+                                    disabled={subscribingApp}
+                                    className="text-xs text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                  >
+                                    <svg
+                                      className={`w-4 h-4 ${subscribingApp ? 'animate-spin' : ''}`}
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                      />
+                                    </svg>
+                                    {subscribingApp ? 'Subscribing...' : 'Subscribe App'}
+                                  </button>
+                                )}
+                                <button
+                                  onClick={refreshMultiTenantStatus}
+                                  disabled={refreshingStatus}
+                                  className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                 >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                  />
-                                </svg>
-                                {refreshingStatus ? 'Refreshing...' : 'Refresh Status'}
-                              </button>
+                                  <svg
+                                    className={`w-4 h-4 ${refreshingStatus ? 'animate-spin' : ''}`}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                    />
+                                  </svg>
+                                  {refreshingStatus ? 'Refreshing...' : 'Refresh Status'}
+                                </button>
+                              </div>
                             </div>
 
                             {/* Status Grid */}
@@ -3513,51 +3634,241 @@ const AccountSettingUI: React.FC = () => {
                               )}
                             </div>
 
-                            {/* Setup Guidance Information */}
-                            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                              <div className="flex items-start">
-                                <svg
-                                  className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2 flex-shrink-0"
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                                <div className="flex-1">
-                                  <h6 className="text-xs font-semibold text-blue-800 dark:text-blue-200 mb-1">
-                                    About Meta Setup Guidance
-                                  </h6>
-                                  <div className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
-                                    {multiTenantStatus.status === 'CONNECTED' ? (
-                                      <>
-                                        <p>✅ Your phone number is connected and registered automatically.</p>
-                                        <p>📋 When you open Meta Setup Guidance, it will show "Phone number connected" as completed.</p>
-                                        <p>⚡ No refresh needed - Setup Guidance reads fresh status from Meta's API.</p>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <p>⏳ Your phone number is being registered automatically (usually takes 1-2 seconds).</p>
-                                        <p>📋 After registration completes, Setup Guidance will show "Phone number connected" as completed.</p>
-                                        <p>🔄 If Setup Guidance still shows pending, refresh the page after 2-3 seconds.</p>
-                                        <p>💡 Our system automatically registers your phone number, so no manual action is needed.</p>
-                                      </>
-                                    )}
+                            {/* Setup Steps & Guidance */}
+                            <div className="mt-4 space-y-3">
+                              {/* Setup Steps Checklist */}
+                              <div className="p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                <h6 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                                  <svg
+                                    className="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                                    />
+                                  </svg>
+                                  WhatsApp Setup Steps
+                                </h6>
+                                <div className="space-y-2">
+                                  {/* Step 1: Account Connected */}
+                                  <div className="flex items-center">
+                                    <div className="flex-shrink-0 w-5 h-5 mr-3">
+                                      <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                      </svg>
+                                    </div>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">Account connected to Nians</span>
+                                  </div>
+                                  
+                                  {/* Step 2: Phone Number Connected */}
+                                  <div className="flex items-center">
+                                    <div className="flex-shrink-0 w-5 h-5 mr-3">
+                                      {multiTenantStatus.status === 'CONNECTED' ? (
+                                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
+                                      ) : (
+                                        <div className="w-5 h-5 border-2 border-yellow-500 rounded-full"></div>
+                                      )}
+                                    </div>
+                                    <span className={`text-sm ${multiTenantStatus.status === 'CONNECTED' ? 'text-gray-700 dark:text-gray-300' : 'text-yellow-600 dark:text-yellow-400'}`}>
+                                      Phone number connected
+                                      {multiTenantStatus.status === 'PENDING' && (
+                                        <span className="ml-2 text-xs">(In progress...)</span>
+                                      )}
+                                    </span>
+                                  </div>
+                                  
+                                  {/* Step 3: Account Active */}
+                                  <div className="flex items-center">
+                                    <div className="flex-shrink-0 w-5 h-5 mr-3">
+                                      {multiTenantStatus.status === 'CONNECTED' ? (
+                                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
+                                      ) : (
+                                        <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-600 rounded-full"></div>
+                                      )}
+                                    </div>
+                                    <span className={`text-sm ${multiTenantStatus.status === 'CONNECTED' ? 'text-gray-700 dark:text-gray-300' : 'text-gray-500 dark:text-gray-400'}`}>
+                                      Your account is active
+                                    </span>
+                                  </div>
+                                  
+                                  {/* Step 4: Send First Message */}
+                                  <div className="flex items-center">
+                                    <div className="flex-shrink-0 w-5 h-5 mr-3">
+                                      <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-600 rounded-full"></div>
+                                    </div>
+                                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                                      Send first message with {multiTenantStatus.displayNumber !== 'Loading...' ? multiTenantStatus.displayNumber : 'your number'}
+                                    </span>
+                                  </div>
+                                  
+                                  {/* Step 5: Add Payment */}
+                                  <div className="flex items-center">
+                                    <div className="flex-shrink-0 w-5 h-5 mr-3">
+                                      <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-600 rounded-full"></div>
+                                    </div>
+                                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                                      Add payment method to send template messages
+                                    </span>
+                                  </div>
+                                </div>
+                                
+                                {/* Progress Indicator */}
+                                <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                    <span>Progress</span>
+                                    <span>
+                                      {multiTenantStatus.status === 'CONNECTED' ? '3 of 5' : '2 of 5'} steps completed
+                                    </span>
+                                  </div>
+                                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div
+                                      className={`h-2 rounded-full transition-all duration-300 ${
+                                        multiTenantStatus.status === 'CONNECTED' ? 'bg-green-500' : 'bg-yellow-500'
+                                      }`}
+                                      style={{ width: multiTenantStatus.status === 'CONNECTED' ? '60%' : '40%' }}
+                                    ></div>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Setup Guidance Link (Optional) */}
+                              {multiTenantStatus.wabaId && multiTenantStatus.phoneNumberId && (
+                                <div className="flex items-center justify-center">
+                                  {loadingSetupGuidanceUrl ? (
+                                    <button
+                                      disabled
+                                      className="inline-flex items-center justify-center px-4 py-2 text-sm bg-gray-400 text-white font-medium rounded-lg cursor-not-allowed"
+                                    >
+                                      <svg
+                                        className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <circle
+                                          className="opacity-25"
+                                          cx="12"
+                                          cy="12"
+                                          r="10"
+                                          stroke="currentColor"
+                                          strokeWidth="4"
+                                        ></circle>
+                                        <path
+                                          className="opacity-75"
+                                          fill="currentColor"
+                                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                        ></path>
+                                      </svg>
+                                      Loading...
+                                    </button>
+                                  ) : setupGuidanceUrl ? (
+                                    <a
+                                      href={setupGuidanceUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center justify-center px-4 py-2 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+                                      onClick={() => {
+                                        // Try to open, but show helpful message if it fails
+                                        console.log('Opening Meta Setup Guidance:', setupGuidanceUrl);
+                                      }}
+                                    >
+                                      <svg
+                                        className="w-4 h-4 mr-2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={2}
+                                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                        />
+                                      </svg>
+                                      Open Meta Setup Guidance (Optional)
+                                    </a>
+                                  ) : (
+                                    <button
+                                      onClick={fetchSetupGuidanceUrl}
+                                      className="inline-flex items-center justify-center px-4 py-2 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+                                    >
+                                      <svg
+                                        className="w-4 h-4 mr-2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={2}
+                                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                        />
+                                      </svg>
+                                      Try Meta Setup Guidance Link
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Setup Guidance Information */}
+                              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                <div className="flex items-start">
+                                  <svg
+                                    className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2 flex-shrink-0"
+                                    fill="currentColor"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                  <div className="flex-1">
+                                    <h6 className="text-xs font-semibold text-blue-800 dark:text-blue-200 mb-1">
+                                      About Meta Setup Guidance
+                                    </h6>
+                                    <div className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+                                      {multiTenantStatus.status === 'CONNECTED' ? (
+                                        <>
+                                          <p>✅ Your phone number is connected and registered automatically.</p>
+                                          <p>📋 Click "Open Meta Setup Guidance" above to complete the remaining setup steps.</p>
+                                          <p>⚡ Setup Guidance will show "Phone number connected" as completed.</p>
+                                          <p>🎯 Complete the remaining tasks like sending your first message and adding payment method.</p>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <p>⏳ Your phone number is being registered automatically (usually takes 1-2 seconds).</p>
+                                          <p>📋 After registration completes, click "Open Meta Setup Guidance" to continue setup.</p>
+                                          <p>🔄 If Setup Guidance still shows pending, refresh the page after 2-3 seconds.</p>
+                                          <p>💡 Our system automatically registers your phone number, so no manual action is needed.</p>
+                                        </>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
 
-                            {/* Auto-refresh indicator */}
+                            {/* Manual refresh reminder for PENDING status */}
                             {multiTenantStatus.status === 'PENDING' && (
-                              <div className="mt-3 flex items-center text-xs text-yellow-700 dark:text-yellow-300">
-                                <svg className="w-4 h-4 mr-1 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                                Status is updating automatically...
+                              <div className="mt-3 p-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                                <div className="flex items-center text-xs text-yellow-700 dark:text-yellow-300">
+                                  <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                  </svg>
+                                  <span>Status is PENDING. Click "Refresh Status" button above to check the latest connection status.</span>
+                                </div>
                               </div>
                             )}
                           </div>
@@ -3565,29 +3876,7 @@ const AccountSettingUI: React.FC = () => {
 
                         <div className="mt-2">
                           <WhatsAppMultiTenant
-                            onStatusChange={(status) => {
-                              console.log("WhatsApp status:", status);
-                              setIsMultiTenantConfigured(
-                                status?.isConfigured || false
-                              );
-                              // Update status when component notifies
-                              if (status?.isConfigured && status?.whatsapp) {
-                                setMultiTenantStatus({
-                                  isConfigured: true,
-                                  phoneNumberId: status.whatsapp.phoneNumberId,
-                                  wabaId: status.whatsapp.wabaId,
-                                  displayNumber: status.whatsapp.displayNumber || 'Loading...',
-                                  verifiedName: status.whatsapp.verifiedName || 'Loading...',
-                                  status: status.whatsapp.status || 'PENDING',
-                                  codeVerificationStatus: status.whatsapp.codeVerificationStatus || null,
-                                  qualityRating: status.whatsapp.qualityRating || null,
-                                  setupDate: status.whatsapp.setupDate,
-                                  lastUpdated: status.whatsapp.lastUpdated
-                                });
-                              } else {
-                                setMultiTenantStatus(null);
-                              }
-                            }}
+                            onStatusChange={handleMultiTenantStatusChange}
                           />
                         </div>
                       </div>
