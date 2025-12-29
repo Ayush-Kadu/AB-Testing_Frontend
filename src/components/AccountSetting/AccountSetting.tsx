@@ -65,6 +65,9 @@ const AccountSettingUI: React.FC = () => {
 
   // Multi-Tenant WhatsApp State
   const [isMultiTenantConfigured, setIsMultiTenantConfigured] = useState(false);
+  const [multiTenantStatus, setMultiTenantStatus] = useState<any>(null);
+  const [refreshingStatus, setRefreshingStatus] = useState(false);
+  const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null);
   // Note: WhatsAppMultiTenant component manages its own state internally
 
   // Third-Party WhatsApp Integrations State
@@ -666,8 +669,61 @@ const AccountSettingUI: React.FC = () => {
     const userData = user as any;
     if (userData?.multiTenantWhatsApp?.isConfigured) {
       setIsMultiTenantConfigured(true);
+      // Extract status information
+      const multiTenant = userData.multiTenantWhatsApp;
+      setMultiTenantStatus({
+        isConfigured: true,
+        phoneNumberId: multiTenant.phoneNumberId,
+        wabaId: multiTenant.wabaId,
+        displayNumber: multiTenant.displayNumber || 'Loading...',
+        verifiedName: multiTenant.verifiedName || 'Loading...',
+        status: multiTenant.status || 'PENDING',
+        codeVerificationStatus: multiTenant.codeVerificationStatus || null,
+        qualityRating: multiTenant.qualityRating || null,
+        setupDate: multiTenant.setupDate,
+        lastUpdated: multiTenant.lastUpdated
+      });
+    } else {
+      setIsMultiTenantConfigured(false);
+      setMultiTenantStatus(null);
     }
   }, [user]);
+
+  // Refresh multi-tenant WhatsApp status
+  const refreshMultiTenantStatus = async () => {
+    try {
+      setRefreshingStatus(true);
+      const response: any = await apiCall.get('/auth/me');
+      if (response?.user?.multiTenantWhatsApp) {
+        const multiTenant = response.user.multiTenantWhatsApp;
+        if (multiTenant.isConfigured) {
+          setMultiTenantStatus({
+            isConfigured: true,
+            phoneNumberId: multiTenant.phoneNumberId,
+            wabaId: multiTenant.wabaId,
+            displayNumber: multiTenant.displayNumber || 'Loading...',
+            verifiedName: multiTenant.verifiedName || 'Loading...',
+            status: multiTenant.status || 'PENDING',
+            codeVerificationStatus: multiTenant.codeVerificationStatus || null,
+            qualityRating: multiTenant.qualityRating || null,
+            setupDate: multiTenant.setupDate,
+            lastUpdated: multiTenant.lastUpdated
+          });
+          setIsMultiTenantConfigured(true);
+        } else {
+          setMultiTenantStatus(null);
+          setIsMultiTenantConfigured(false);
+        }
+      }
+      setLastRefreshTime(new Date());
+      toast.success('Status refreshed successfully');
+    } catch (error: any) {
+      console.error('Error refreshing status:', error);
+      toast.error('Failed to refresh status');
+    } finally {
+      setRefreshingStatus(false);
+    }
+  };
 
   // Fetch WhatsApp details when configured
   useEffect(() => {
@@ -675,6 +731,27 @@ const AccountSettingUI: React.FC = () => {
       fetchWhatsAppDetails();
     }
   }, [isWhatsAppConfigured]);
+
+  // Auto-refresh multi-tenant status if PENDING
+  useEffect(() => {
+    if (isMultiTenantConfigured && multiTenantStatus?.status === 'PENDING') {
+      // Auto-refresh every 3 seconds if status is PENDING
+      const interval = setInterval(() => {
+        refreshMultiTenantStatus();
+      }, 3000);
+
+      // Stop auto-refresh after 30 seconds
+      const timeout = setTimeout(() => {
+        clearInterval(interval);
+      }, 30000);
+
+      return () => {
+        clearInterval(interval);
+        clearTimeout(timeout);
+      };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMultiTenantConfigured, multiTenantStatus?.status]);
 
   // Auto-expand configured section - keep it expanded when configured
   useEffect(() => {
@@ -3304,6 +3381,188 @@ const AccountSettingUI: React.FC = () => {
                           </div> */}
                         </div>
 
+                        {/* Real-Time Status Section */}
+                        {isMultiTenantConfigured && multiTenantStatus && (
+                          <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center">
+                                <div className={`w-3 h-3 rounded-full mr-2 ${
+                                  multiTenantStatus.status === 'CONNECTED' 
+                                    ? 'bg-green-500 animate-pulse' 
+                                    : multiTenantStatus.status === 'PENDING'
+                                    ? 'bg-yellow-500 animate-pulse'
+                                    : 'bg-red-500'
+                                }`}></div>
+                                <h5 className="text-sm font-semibold text-gray-900 dark:text-white">
+                                  Real-Time Connection Status
+                                </h5>
+                              </div>
+                              <button
+                                onClick={refreshMultiTenantStatus}
+                                disabled={refreshingStatus}
+                                className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                              >
+                                <svg
+                                  className={`w-4 h-4 ${refreshingStatus ? 'animate-spin' : ''}`}
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                  />
+                                </svg>
+                                {refreshingStatus ? 'Refreshing...' : 'Refresh Status'}
+                              </button>
+                            </div>
+
+                            {/* Status Grid */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                              {/* Connection Status */}
+                              <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                                    Connection Status
+                                  </span>
+                                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                    multiTenantStatus.status === 'CONNECTED'
+                                      ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
+                                      : multiTenantStatus.status === 'PENDING'
+                                      ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400'
+                                      : 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+                                  }`}>
+                                    {multiTenantStatus.status === 'CONNECTED' && (
+                                      <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                      </svg>
+                                    )}
+                                    {multiTenantStatus.status || 'UNKNOWN'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                  {multiTenantStatus.status === 'CONNECTED'
+                                    ? 'Your WhatsApp is fully connected and ready to send messages'
+                                    : multiTenantStatus.status === 'PENDING'
+                                    ? 'Connection is being established. This usually takes 1-2 seconds.'
+                                    : 'Connection issue detected. Please check your setup.'}
+                                </p>
+                              </div>
+
+                              {/* Phone Number */}
+                              <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                                    Phone Number
+                                  </span>
+                                </div>
+                                <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                                  {multiTenantStatus.displayNumber !== 'Loading...'
+                                    ? multiTenantStatus.displayNumber
+                                    : 'Setting up...'}
+                                </p>
+                                {multiTenantStatus.verifiedName && multiTenantStatus.verifiedName !== 'Loading...' && (
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    Verified as: {multiTenantStatus.verifiedName}
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* Code Verification Status */}
+                              {multiTenantStatus.codeVerificationStatus && (
+                                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                                      Verification Status
+                                    </span>
+                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                      multiTenantStatus.codeVerificationStatus === 'VERIFIED'
+                                        ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
+                                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400'
+                                    }`}>
+                                      {multiTenantStatus.codeVerificationStatus}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                                    {multiTenantStatus.codeVerificationStatus === 'VERIFIED'
+                                      ? 'Phone number is verified by Meta'
+                                      : 'Verification in progress'}
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* Last Updated */}
+                              {multiTenantStatus.lastUpdated && (
+                                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                                      Last Updated
+                                    </span>
+                                  </div>
+                                  <p className="text-sm text-gray-900 dark:text-white">
+                                    {new Date(multiTenantStatus.lastUpdated).toLocaleString()}
+                                  </p>
+                                  {lastRefreshTime && (
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                      Status refreshed: {lastRefreshTime.toLocaleTimeString()}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Setup Guidance Information */}
+                            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                              <div className="flex items-start">
+                                <svg
+                                  className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2 flex-shrink-0"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                                <div className="flex-1">
+                                  <h6 className="text-xs font-semibold text-blue-800 dark:text-blue-200 mb-1">
+                                    About Meta Setup Guidance
+                                  </h6>
+                                  <div className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+                                    {multiTenantStatus.status === 'CONNECTED' ? (
+                                      <>
+                                        <p>✅ Your phone number is connected and registered automatically.</p>
+                                        <p>📋 When you open Meta Setup Guidance, it will show "Phone number connected" as completed.</p>
+                                        <p>⚡ No refresh needed - Setup Guidance reads fresh status from Meta's API.</p>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <p>⏳ Your phone number is being registered automatically (usually takes 1-2 seconds).</p>
+                                        <p>📋 After registration completes, Setup Guidance will show "Phone number connected" as completed.</p>
+                                        <p>🔄 If Setup Guidance still shows pending, refresh the page after 2-3 seconds.</p>
+                                        <p>💡 Our system automatically registers your phone number, so no manual action is needed.</p>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Auto-refresh indicator */}
+                            {multiTenantStatus.status === 'PENDING' && (
+                              <div className="mt-3 flex items-center text-xs text-yellow-700 dark:text-yellow-300">
+                                <svg className="w-4 h-4 mr-1 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                Status is updating automatically...
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         <div className="mt-2">
                           <WhatsAppMultiTenant
                             onStatusChange={(status) => {
@@ -3311,6 +3570,23 @@ const AccountSettingUI: React.FC = () => {
                               setIsMultiTenantConfigured(
                                 status?.isConfigured || false
                               );
+                              // Update status when component notifies
+                              if (status?.isConfigured && status?.whatsapp) {
+                                setMultiTenantStatus({
+                                  isConfigured: true,
+                                  phoneNumberId: status.whatsapp.phoneNumberId,
+                                  wabaId: status.whatsapp.wabaId,
+                                  displayNumber: status.whatsapp.displayNumber || 'Loading...',
+                                  verifiedName: status.whatsapp.verifiedName || 'Loading...',
+                                  status: status.whatsapp.status || 'PENDING',
+                                  codeVerificationStatus: status.whatsapp.codeVerificationStatus || null,
+                                  qualityRating: status.whatsapp.qualityRating || null,
+                                  setupDate: status.whatsapp.setupDate,
+                                  lastUpdated: status.whatsapp.lastUpdated
+                                });
+                              } else {
+                                setMultiTenantStatus(null);
+                              }
                             }}
                           />
                         </div>

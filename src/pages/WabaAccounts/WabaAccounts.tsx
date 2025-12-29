@@ -49,6 +49,8 @@ const WabaAccounts: React.FC = () => {
   }, []);
 
   const fetchWabaAccounts = async () => {
+    let loadedAccounts: WabaAccount[] = [];
+    
     try {
       setLoading(true);
       console.log("🔄 [WABA_ACCOUNTS] Fetching WABA accounts...");
@@ -66,14 +68,14 @@ const WabaAccounts: React.FC = () => {
       });
       
       if (response?.success) {
-        const accounts = response.wabaAccounts || [];
-        console.log("✅ [WABA_ACCOUNTS] Setting WABA accounts:", accounts.length);
-        setWabaAccounts(accounts);
+        loadedAccounts = response.wabaAccounts || [];
+        console.log("✅ [WABA_ACCOUNTS] Setting WABA accounts:", loadedAccounts.length);
+        setWabaAccounts(loadedAccounts);
         
-        if (accounts.length === 0) {
+        if (loadedAccounts.length === 0) {
           toast.info("No WABA accounts found. Make sure users have completed WhatsApp signup.");
         } else {
-          toast.success(`Loaded ${accounts.length} WABA account(s)`);
+          toast.success(`Loaded ${loadedAccounts.length} WABA account(s)`);
         }
       } else {
         const errorMsg = response?.message || "Failed to load WABA accounts";
@@ -117,6 +119,58 @@ const WabaAccounts: React.FC = () => {
       toast.error(errorMessage);
     } finally {
       setLoading(false);
+      
+      // Fetch phone number counts for all WABAs in parallel (non-blocking)
+      if (loadedAccounts.length > 0) {
+        console.log("📞 [WABA_ACCOUNTS] Fetching phone number counts for all WABAs...");
+        fetchAllPhoneNumberCounts(loadedAccounts.map((waba: WabaAccount) => waba.id)).catch(err => {
+          console.error("❌ [WABA_ACCOUNTS] Error in background phone count fetch:", err);
+        });
+      }
+    }
+  };
+
+  const fetchAllPhoneNumberCounts = async (wabaIds: string[]) => {
+    try {
+      console.log(`📞 [WABA_ACCOUNTS] Fetching phone number counts for ${wabaIds.length} WABA(s)...`);
+      
+      // Fetch phone number counts for all WABAs in parallel
+      const countPromises = wabaIds.map(async (wabaId) => {
+        try {
+          const response: any = await apiCall.get(`/auth/whatsapp/multi-tenant/waba-accounts/${wabaId}/phone-numbers`, {
+            timeout: 30000 // 30 seconds
+          });
+          
+          if (response?.success && response.phoneNumbers) {
+            return {
+              wabaId,
+              count: response.phoneNumbers.length
+            };
+          }
+          return { wabaId, count: 0 };
+        } catch (error: any) {
+          console.error(`❌ [WABA_ACCOUNTS] Error fetching phone number count for WABA ${wabaId}:`, error);
+          return { wabaId, count: 0 };
+        }
+      });
+      
+      const results = await Promise.all(countPromises);
+      
+      // Update WABAs with phone number counts
+      setWabaAccounts(prev => prev.map(waba => {
+        const countResult = results.find(r => r.wabaId === waba.id);
+        if (countResult) {
+          return {
+            ...waba,
+            totalPhoneNumbers: countResult.count
+          };
+        }
+        return waba;
+      }));
+      
+      console.log(`✅ [WABA_ACCOUNTS] Updated phone number counts for ${results.length} WABA(s)`);
+    } catch (error: any) {
+      console.error(`❌ [WABA_ACCOUNTS] Error fetching phone number counts:`, error);
     }
   };
 
@@ -201,12 +255,23 @@ const WabaAccounts: React.FC = () => {
       <ToastContainer />
       <div className="mx-auto max-w-270 bg-white dark:bg-gray-900 min-h-screen p-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            WABA Accounts
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Manage and view all WhatsApp Business Accounts connected to your Meta Business Account
-          </p>
+          <div className="flex items-center justify-between mb-2">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                WABA Accounts
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                Manage and view all WhatsApp Business Accounts connected to your Meta Business Account
+              </p>
+            </div>
+            {wabaAccounts.length > 0 && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg px-4 py-2">
+                <div className="text-sm text-blue-600 dark:text-blue-400 font-medium">
+                  Total WABAs: <span className="text-lg font-bold">{wabaAccounts.length}</span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {wabaAccounts.length === 0 ? (
