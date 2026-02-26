@@ -36,11 +36,11 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             echo "Exporting VITE_API_URL"
-            export VITE_API_URL="https://urlptapi.technians.in"
+            export VITE_API_URL="https://api.mimz.com"
 
             cd /home/ubuntu/projects/frontend/urlpt
 
-            sudo touch mritunjay
+            sudo touch ayush
 
             echo "Updating file permissions"
             sudo chown -R ubuntu:ubuntu . 
