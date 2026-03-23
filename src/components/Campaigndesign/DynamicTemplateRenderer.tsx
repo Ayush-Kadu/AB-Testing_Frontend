@@ -881,9 +881,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                         };
                                         
                                         console.log('📧 Dynamic Template: Email payload:', emailPayload);
-                                        console.log('📧 Dynamic Template: Making API call to:', 'https://urlptapi.technians.in/api/visitors/email-submission');
+                                        console.log('📧 Dynamic Template: Making API call to:', 'https://api.mimz.com/api/visitors/email-submission');
                                         
-                                        const emailResponse = await fetch('https://urlptapi.technians.in/api/visitors/email-submission', {
+                                        const emailResponse = await fetch('https://api.mimz.com/api/visitors/email-submission', {
                                             method: 'POST',
                                             headers: {
                                                 'Content-Type': 'application/json'
@@ -985,9 +985,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                             };
                                             
                                             console.log('📧 Dynamic Template: Email payload (Enter):', emailPayload);
-                                            console.log('📧 Dynamic Template: Making API call to (Enter):', 'https://urlptapi.technians.in/api/visitors/email-submission');
+                                            console.log('📧 Dynamic Template: Making API call to (Enter):', 'https://api.mimz.com/api/visitors/email-submission');
                                             
-                                            const emailResponse = await fetch('https://urlptapi.technians.in/api/visitors/email-submission', {
+                                            const emailResponse = await fetch('https://api.mimz.com/api/visitors/email-submission', {
                                                 method: 'POST',
                                                 headers: {
                                                     'Content-Type': 'application/json'

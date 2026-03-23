@@ -8,7 +8,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'https://api.mimz.com'
 
 
 type FormValues = {

@@ -17,7 +17,7 @@ const WhatsAppMessageGenerator = () => {
     };
 
     try {
-      const response = await fetch("https://urlptapi.technians.in//send-whatsapp", {
+      const response = await fetch("https://api.mimz.com//send-whatsapp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

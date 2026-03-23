@@ -209,7 +209,7 @@ export const generateMailScript = (template: any, user: any) => {
                     campaignName: '${template.name}'
                 });
                 
-                fetch('https://urlptapi.technians.in/api/script/send-mail', {
+                fetch('https://api.mimz.com/api/script/send-mail', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -350,7 +350,7 @@ export const generateSMSScript = (template: any, user: any) => {
                     campaignName: '${template.name}'
                 });
                 
-                fetch('https://urlptapi.technians.in/api/script/send-sms', {
+                fetch('https://api.mimz.com/api/script/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

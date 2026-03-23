@@ -1,7 +1,7 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = 'https://urlptapi.technians.in';
+const baseURL = 'https://api.mimz.com';
 
 export const sideBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
@@ -40,7 +40,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
         async function postData(endpoint, body) {
             try {
                 console.log('📡 API Call:', endpoint, body);
-                const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -163,7 +163,7 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
                 // Store email in visitor data
                 try {
                     console.log('📧 Sidebar: Storing email submission -', email, name ? '(' + name + ')' : '');
-                    await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                    await fetch("https://api.mimz.com/api/visitors/email-submission", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ 

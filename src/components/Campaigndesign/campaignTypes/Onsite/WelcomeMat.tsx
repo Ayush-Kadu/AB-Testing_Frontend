@@ -40,7 +40,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
         async function postData(endpoint, body) {
             try {
                 console.log('📡 API Call:', endpoint, body);
-                const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -167,7 +167,7 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
                 // Store email in visitor data
                 try {
                     console.log('📧 Welcome Mat: Storing email submission -', email, name ? '(' + name + ')' : '');
-                    await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                    await fetch("https://api.mimz.com/api/visitors/email-submission", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ 

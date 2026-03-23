@@ -10,7 +10,7 @@ import { Switch } from "@mui/material";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 
 
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'https://api.mimz.com'
 
 
 const Websites = () => {
@@ -384,7 +384,7 @@ const Websites = () => {
                                 mb: 2,
                             }}
                         >
-                            &lt;script src="https://urlptapi.technians.in/api/script?clientId={user?._id}"&gt;&lt;/script&gt;
+                            &lt;script src="https://api.mimz.com/api/script?clientId={user?._id}"&gt;&lt;/script&gt;
                         </Typography>
 
                         <Divider sx={{ mb: 2 }} />
@@ -403,7 +403,7 @@ const Websites = () => {
                             }}
                             onClick={async () => {
                                 try {
-                                    const scriptText = `<script src="https://urlptapi.technians.in/api/script?clientId=${user?._id}"></script>`;
+                                    const scriptText = `<script src="https://api.mimz.com/api/script?clientId=${user?._id}"></script>`;
                                     await navigator.clipboard.writeText(scriptText);
                                     setCopySuccess(true);
                                     setTimeout(() => setCopySuccess(false), 2000);
@@ -456,7 +456,7 @@ const Websites = () => {
                                 mb: 2,
                             }}
                         >
-                            &lt;script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
+                            &lt;script src="https://api.mimz.com/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
                         </Typography>
 
                         <Divider sx={{ mb: 2 }} />
@@ -475,7 +475,7 @@ const Websites = () => {
                             }}
                             onClick={async () => {
                                 try {
-                                    const scriptText = `<script src="https://urlptapi.technians.in/api/v2/script?clientId=htmlFormTrackingScript"></script>`;
+                                    const scriptText = `<script src="https://api.mimz.com/api/v2/script?clientId=htmlFormTrackingScript"></script>`;
                                     await navigator.clipboard.writeText(scriptText);
                                     setFormCopySuccess(true);
                                     setTimeout(() => setFormCopySuccess(false), 2000);

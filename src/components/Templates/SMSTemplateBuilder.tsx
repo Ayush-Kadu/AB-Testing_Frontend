@@ -78,7 +78,7 @@ const SMSTemplateBuilder: React.FC<{ template: any }> = ({ template }) => {
 
         setIsSendingSMS(true);
         try {
-            const response = await fetch("https://urlptapi.technians.in/send-message", {
+            const response = await fetch("https://api.mimz.com/send-message", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

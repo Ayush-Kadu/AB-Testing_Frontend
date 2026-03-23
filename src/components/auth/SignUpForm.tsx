@@ -75,7 +75,7 @@ const SignUp: React.FC = () => {
   const [emailVerified, setEmailVerified] = useState<boolean>(false);
   const [isOtpSend, setIsOtpSend] = useState<boolean>(false);
 
-  const baseURL = 'https://urlptapi.technians.in'
+  const baseURL = 'https://api.mimz.com'
 
   const secretKey = 'OTPHashingBySanjeevTechnians$'; // Use a secure key in production
 

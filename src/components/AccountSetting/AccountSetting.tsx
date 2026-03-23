@@ -24,6 +24,7 @@ interface WhatsAppConfig {
   businessAccountId?: string;
 }
 
+
 const AccountSettingUI: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [activePlan, setActivePlan] = useState<any>(null);
@@ -98,6 +99,7 @@ const AccountSettingUI: React.FC = () => {
   const [isTwilioConfigured, setIsTwilioConfigured] = useState(false);
   const [twilioLoading, setTwilioLoading] = useState(false);
   const [showTwilioGuide, setShowTwilioGuide] = useState(false);
+
 
   useEffect(() => {
     setLoginType(user?.authProvider);
@@ -1087,6 +1089,7 @@ const AccountSettingUI: React.FC = () => {
     setDeleteModal(true);
   };
 
+
   const confirmDeleteAccount = async () => {
     setDeleteModal(false);
     await handleDeleteAccount();
@@ -1106,7 +1109,7 @@ const AccountSettingUI: React.FC = () => {
   // const downloadInvoice = (subscriptionId: any) => {
   //     console.log('subscriptionId: ', subscriptionId);
   //     const link = document.createElement("a");
-  //     link.href = `https://urlptapi.technians.in/api/subscription/download-invoice/${subscriptionId}`;
+  //     link.href = `https://api.mimz.com/api/subscription/download-invoice/${subscriptionId}`;
   //     link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
   //     document.body.appendChild(link);
   //     link.click();
@@ -3168,7 +3171,7 @@ const AccountSettingUI: React.FC = () => {
                                       <h6 className="text-sm font-medium text-gray-300">cURL Command</h6>
                                       <button
                                         onClick={() => {
-                                          const curlCommand = `curl -X POST 'https://urlptapi.technians.in/api/auth/whatsapp/send-test-message' \\
+                                          const curlCommand = `curl -X POST 'https://api.mimz.com/api/auth/whatsapp/send-test-message' \\
   -H 'Authorization: Bearer YOUR_TOKEN' \\
   -H 'Content-Type: application/json' \\
   -d '{
@@ -3185,7 +3188,7 @@ const AccountSettingUI: React.FC = () => {
                                       </button>
                                     </div>
                                     <pre className="text-xs text-green-400 overflow-x-auto">
-                                      <code>{`curl -X POST 'https://urlptapi.technians.in/api/auth/whatsapp/send-test-message' \\
+                                      <code>{`curl -X POST 'https://api.mimz.com/api/auth/whatsapp/send-test-message' \\
   -H 'Authorization: Bearer YOUR_TOKEN' \\
   -H 'Content-Type: application/json' \\
   -d '{
@@ -5787,6 +5790,7 @@ const AccountSettingUI: React.FC = () => {
             </div>
           )}
 
+          
           {/* Delete Account - col-span-12 */}
           <div className="col-span-12">
             <div className="w-full rounded-sm border border-red-600 dark:border-red-500 bg-white dark:bg-gray-900 shadow-default">

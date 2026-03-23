@@ -124,7 +124,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                 async function postData(endpoint, body) {
                     try {
                         console.log('📡 API Call:', endpoint, body);
-                        const response = await fetch('https://urlptapi.technians.in/api/campaign/' + endpoint, {
+                        const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -275,7 +275,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         // Store email submission
                         try {
                             console.log('📧 Content Unlock (FullScreenMat1): Storing email submission -', email);
-                            await fetch("https://urlptapi.technians.in/api/visitors/email-submission", {
+                            await fetch("https://api.mimz.com/api/visitors/email-submission", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ 
