@@ -86,7 +86,33 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLogin = async () => {
-    window.location.href = `${baseURL}/api/auth/auth/google`;
+    window.location.href = `${baseURL}/api/auth/google`;
+  };
+
+  const handleMicrosoftLogin = async () => {
+    try {
+      const { microsoftAuthService } = await import('../../services/microsoftAuthService');
+      const response = await microsoftAuthService.login();
+      
+      // Send Microsoft token to backend for validation and user creation
+      const res: any = await apiCall.post('auth/microsoft/login', {
+        accessToken: response.accessToken,
+        account: response.account,
+      });
+      
+      if (res.success) {
+        localStorage.setItem('authToken', res.token);
+        localStorage.setItem('user', JSON.stringify(res.user));
+        const user: any = await Me();
+        if (user?.user) {
+          dispatch(setUser(user?.user));
+        }
+        navigate('/dashboard');
+      }
+    } catch (error: any) {
+      // Fallback to backend redirect if MSAL fails
+      window.location.href = `${baseURL}/api/auth/microsoft`;
+    }
   };
 
   const handleUserActive = async () => {
@@ -209,7 +235,7 @@ const Login: React.FC = () => {
                       <hr className="flex-grow border-gray-400" />
                     </div>
 
-                    <div className="flex flex-col md:flex-row items-center justify-center md:px-6 px-4">
+                    <div className="flex flex-col md:flex-row items-center justify-center md:px-6 px-4 gap-3">
                       <button
                         onClick={handleGoogleLogin}
                         className="items-center w-full p-3 border flex gap-2 border-[#C1D5F6] text-center text-black bg-[#F2F2F2] rounded-md hover:border-slate-400 hover:shadow transition duration-150"
@@ -222,6 +248,20 @@ const Login: React.FC = () => {
                         />
                         <span className="text-center w-full font-semibold text-[15px]">
                           Continue With Google
+                        </span>
+                      </button>
+                      <button
+                        onClick={handleMicrosoftLogin}
+                        className="items-center w-full p-3 border flex gap-2 border-[#0078D4] text-center text-black bg-[#F2F2F2] rounded-md hover:border-[#005A9E] hover:shadow transition duration-150"
+                      >
+                        <img
+                          className="w-7 h-7"
+                          src="https://cdn-icons-png.flaticon.com/512/732/732221.png"
+                          loading="lazy"
+                          alt="Microsoft logo"
+                        />
+                        <span className="text-center w-full font-semibold text-[15px]">
+                          Continue With Microsoft
                         </span>
                       </button>
                     </div>

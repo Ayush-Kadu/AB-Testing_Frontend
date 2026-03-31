@@ -12,6 +12,8 @@
     "dev:prod": "vite --mode production"
   },
   "dependencies": {
+    "@azure/msal-browser": "^5.6.2",
+    "@azure/msal-react": "^5.2.0",
     "@emotion/css": "^11.13.5",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
