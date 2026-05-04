@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
-const baseURL = 'https://urlptapi.technians.in';
+const baseURL = 'https://api.mimz.com/';
 
 type OfferProps = {
     currentTemplate: any;
@@ -351,19 +351,19 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                     const welcomeText = document.createElement('div');
                     welcomeText.style.cssText = \`
                         color: ${styles.welcomeText.color};
-                        font-size: ${styles.welcomeText.fontSize === 'text-xs' ? '0.75rem' : 
-                                      styles.welcomeText.fontSize === 'text-sm' ? '0.875rem' : 
-                                      styles.welcomeText.fontSize === 'text-base' ? '1rem' : 
-                                      styles.welcomeText.fontSize === 'text-lg' ? '1.125rem' : 
-                                      styles.welcomeText.fontSize === 'text-xl' ? '1.25rem' : 
-                                      styles.welcomeText.fontSize === 'text-2xl' ? '1.5rem' : 
-                                      styles.welcomeText.fontSize === 'text-3xl' ? '1.875rem' : 
-                                      styles.welcomeText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
-                        font-weight: ${styles.welcomeText.fontFamily === 'font-normal' ? '400' : 
-                                      styles.welcomeText.fontFamily === 'font-medium' ? '500' : 
-                                      styles.welcomeText.fontFamily === 'font-semibold' ? '600' : 
-                                      styles.welcomeText.fontFamily === 'font-bold' ? '700' : 
-                                      styles.welcomeText.fontFamily === 'font-extrabold' ? '800' : '600'};
+                        font-size: ${styles.welcomeText.fontSize === 'text-xs' ? '0.75rem' :
+                styles.welcomeText.fontSize === 'text-sm' ? '0.875rem' :
+                    styles.welcomeText.fontSize === 'text-base' ? '1rem' :
+                        styles.welcomeText.fontSize === 'text-lg' ? '1.125rem' :
+                            styles.welcomeText.fontSize === 'text-xl' ? '1.25rem' :
+                                styles.welcomeText.fontSize === 'text-2xl' ? '1.5rem' :
+                                    styles.welcomeText.fontSize === 'text-3xl' ? '1.875rem' :
+                                        styles.welcomeText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
+                        font-weight: ${styles.welcomeText.fontFamily === 'font-normal' ? '400' :
+                styles.welcomeText.fontFamily === 'font-medium' ? '500' :
+                    styles.welcomeText.fontFamily === 'font-semibold' ? '600' :
+                        styles.welcomeText.fontFamily === 'font-bold' ? '700' :
+                            styles.welcomeText.fontFamily === 'font-extrabold' ? '800' : '600'};
                         text-transform: uppercase;
                     \`;
                     welcomeText.textContent = '${content.welcomeText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
@@ -371,19 +371,19 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                     const headline = document.createElement('div');
                     headline.style.cssText = \`
                         color: ${styles.heading.color};
-                        font-size: ${styles.heading.fontSize === 'text-xs' ? '0.75rem' : 
-                                      styles.heading.fontSize === 'text-sm' ? '0.875rem' : 
-                                      styles.heading.fontSize === 'text-base' ? '1rem' : 
-                                      styles.heading.fontSize === 'text-lg' ? '1.125rem' : 
-                                      styles.heading.fontSize === 'text-xl' ? '1.25rem' : 
-                                      styles.heading.fontSize === 'text-2xl' ? '1.5rem' : 
-                                      styles.heading.fontSize === 'text-3xl' ? '1.875rem' : 
-                                      styles.heading.fontSize === 'text-4xl' ? '2.25rem' : '1.875rem'};
-                        font-weight: ${styles.heading.fontFamily === 'font-normal' ? '400' : 
-                                      styles.heading.fontFamily === 'font-medium' ? '500' : 
-                                      styles.heading.fontFamily === 'font-semibold' ? '600' : 
-                                      styles.heading.fontFamily === 'font-bold' ? '700' : 
-                                      styles.heading.fontFamily === 'font-extrabold' ? '800' : styles.heading.fontWeight || '700'};
+                        font-size: ${styles.heading.fontSize === 'text-xs' ? '0.75rem' :
+                styles.heading.fontSize === 'text-sm' ? '0.875rem' :
+                    styles.heading.fontSize === 'text-base' ? '1rem' :
+                        styles.heading.fontSize === 'text-lg' ? '1.125rem' :
+                            styles.heading.fontSize === 'text-xl' ? '1.25rem' :
+                                styles.heading.fontSize === 'text-2xl' ? '1.5rem' :
+                                    styles.heading.fontSize === 'text-3xl' ? '1.875rem' :
+                                        styles.heading.fontSize === 'text-4xl' ? '2.25rem' : '1.875rem'};
+                        font-weight: ${styles.heading.fontFamily === 'font-normal' ? '400' :
+                styles.heading.fontFamily === 'font-medium' ? '500' :
+                    styles.heading.fontFamily === 'font-semibold' ? '600' :
+                        styles.heading.fontFamily === 'font-bold' ? '700' :
+                            styles.heading.fontFamily === 'font-extrabold' ? '800' : styles.heading.fontWeight || '700'};
                         margin-top: 0.5rem;
                     \`;
                     headline.textContent = '${content.heading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
@@ -391,19 +391,19 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                     const subtext = document.createElement('div');
                     subtext.style.cssText = \`
                         color: ${styles.subheading.color};
-                        font-size: ${styles.subheading.fontSize === 'text-xs' ? '0.75rem' : 
-                                      styles.subheading.fontSize === 'text-sm' ? '0.875rem' : 
-                                      styles.subheading.fontSize === 'text-base' ? '1rem' : 
-                                      styles.subheading.fontSize === 'text-lg' ? '1.125rem' : 
-                                      styles.subheading.fontSize === 'text-xl' ? '1.25rem' : 
-                                      styles.subheading.fontSize === 'text-2xl' ? '1.5rem' : 
-                                      styles.subheading.fontSize === 'text-3xl' ? '1.875rem' : 
-                                      styles.subheading.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
-                        font-weight: ${styles.subheading.fontFamily === 'font-normal' ? '400' : 
-                                      styles.subheading.fontFamily === 'font-medium' ? '500' : 
-                                      styles.subheading.fontFamily === 'font-semibold' ? '600' : 
-                                      styles.subheading.fontFamily === 'font-bold' ? '700' : 
-                                      styles.subheading.fontFamily === 'font-extrabold' ? '800' : styles.subheading.fontWeight || '300'};
+                        font-size: ${styles.subheading.fontSize === 'text-xs' ? '0.75rem' :
+                styles.subheading.fontSize === 'text-sm' ? '0.875rem' :
+                    styles.subheading.fontSize === 'text-base' ? '1rem' :
+                        styles.subheading.fontSize === 'text-lg' ? '1.125rem' :
+                            styles.subheading.fontSize === 'text-xl' ? '1.25rem' :
+                                styles.subheading.fontSize === 'text-2xl' ? '1.5rem' :
+                                    styles.subheading.fontSize === 'text-3xl' ? '1.875rem' :
+                                        styles.subheading.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
+                        font-weight: ${styles.subheading.fontFamily === 'font-normal' ? '400' :
+                styles.subheading.fontFamily === 'font-medium' ? '500' :
+                    styles.subheading.fontFamily === 'font-semibold' ? '600' :
+                        styles.subheading.fontFamily === 'font-bold' ? '700' :
+                            styles.subheading.fontFamily === 'font-extrabold' ? '800' : styles.subheading.fontWeight || '300'};
                         margin-top: 1rem;
                         border-top: 1px dashed #E5E7EB;
                         padding-top: 1rem;
@@ -415,19 +415,19 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                     ctaBtn.style.cssText = \`
                         background-color: ${styles.buttonText.buttonColor};
                         color: ${styles.buttonText.color};
-                        font-size: ${styles.buttonText.fontSize === 'text-xs' ? '0.75rem' : 
-                                      styles.buttonText.fontSize === 'text-sm' ? '0.875rem' : 
-                                      styles.buttonText.fontSize === 'text-base' ? '1rem' : 
-                                      styles.buttonText.fontSize === 'text-lg' ? '1.125rem' : 
-                                      styles.buttonText.fontSize === 'text-xl' ? '1.25rem' : 
-                                      styles.buttonText.fontSize === 'text-2xl' ? '1.5rem' : 
-                                      styles.buttonText.fontSize === 'text-3xl' ? '1.875rem' : 
-                                      styles.buttonText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
-                        font-weight: ${styles.buttonText.fontFamily === 'font-normal' ? '400' : 
-                                      styles.buttonText.fontFamily === 'font-medium' ? '500' : 
-                                      styles.buttonText.fontFamily === 'font-semibold' ? '600' : 
-                                      styles.buttonText.fontFamily === 'font-bold' ? '700' : 
-                                      styles.buttonText.fontFamily === 'font-extrabold' ? '800' : '600'};
+                        font-size: ${styles.buttonText.fontSize === 'text-xs' ? '0.75rem' :
+                styles.buttonText.fontSize === 'text-sm' ? '0.875rem' :
+                    styles.buttonText.fontSize === 'text-base' ? '1rem' :
+                        styles.buttonText.fontSize === 'text-lg' ? '1.125rem' :
+                            styles.buttonText.fontSize === 'text-xl' ? '1.25rem' :
+                                styles.buttonText.fontSize === 'text-2xl' ? '1.5rem' :
+                                    styles.buttonText.fontSize === 'text-3xl' ? '1.875rem' :
+                                        styles.buttonText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
+                        font-weight: ${styles.buttonText.fontFamily === 'font-normal' ? '400' :
+                styles.buttonText.fontFamily === 'font-medium' ? '500' :
+                    styles.buttonText.fontFamily === 'font-semibold' ? '600' :
+                        styles.buttonText.fontFamily === 'font-bold' ? '700' :
+                            styles.buttonText.fontFamily === 'font-extrabold' ? '800' : '600'};
                         padding: 0.5rem 1rem;
                         border-radius: 0.5rem;
                         border: none;

@@ -1,14 +1,14 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = 'https://urlptapi.technians.in';
+const baseURL = 'https://api.mimz.com/';
 
 export const CountDown = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-    
+
     const domReady = DOMContentLoaded
-    
+
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
@@ -377,7 +377,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
     `;
 
     console.log('🔧 Countdown Timer: Trigger type =', triggerData.triggerType);
-    
+
     if (triggerData.triggerType === "Time On Page") {
         console.log('🔧 Countdown Timer: Using TimeOnPage trigger');
         popUpData = `${popUpData}
@@ -456,7 +456,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
             showPopup();
          }`;
     }
-    
+
 
     return `
         ${domReady}

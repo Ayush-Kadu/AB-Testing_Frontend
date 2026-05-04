@@ -3,7 +3,7 @@ import EditorPanel from './Templates/EditorPanel';
 import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
 
-const baseURL = 'https://urlptapi.technians.in';
+const baseURL = 'https://api.mimz.com/';
 
 interface DynamicTemplateRendererProps {
     currentTemplate: any;
@@ -43,7 +43,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('DynamicTemplateRenderer - currentTemplate:', currentTemplate);
         console.log('Template elements:', currentTemplate?.templateId?.elements);
         console.log('Template mainColor:', currentTemplate?.templateId?.mainColor);
-        
+
         if (currentTemplate?.hasContent) {
             if (currentTemplate?.content) {
                 setContent(currentTemplate.content);
@@ -61,13 +61,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             }
         } else if (currentTemplate?.templateId?.elements && Array.isArray(currentTemplate.templateId.elements)) {
             console.log('Processing elements:', currentTemplate.templateId.elements);
-            
+
             // Convert elements to content and styles format
             const newContent: any = {};
             const newStyles: any = {};
             let hasInputField = false;
             let inputButtonContent = '';
-            
+
             // First pass: check if we have an input field
             currentTemplate.templateId.elements.forEach((element: any) => {
                 if (element.type === 'input') {
@@ -76,7 +76,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 }
             });
             console.log('Has input field:', hasInputField);
-            
+
             // Second pass: process elements
             currentTemplate.templateId.elements.forEach((element: any, index: number) => {
                 console.log('Processing element:', element);
@@ -84,7 +84,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 console.log('Element content:', element.content);
                 console.log('Element placeholder:', element.placeholder);
                 console.log('Element buttonText:', element.buttonText);
-                
+
                 if (element.type === 'heading') {
                     newContent.heading = element.content || 'Your Heading';
                     newStyles.heading = {
@@ -114,12 +114,12 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         console.log('Email button content set:', newContent.emailButtonText);
                     } else {
                         // Regular button
-                    newContent.buttonText = element.content || 'Get Started';
-                    newStyles.buttonText = {
-                        color: element.style?.color || '#FFFFFF',
-                        fontSize: element.style?.fontSize || 'text-base',
-                        fontFamily: element.style?.fontFamily || 'font-semibold'
-                    };
+                        newContent.buttonText = element.content || 'Get Started';
+                        newStyles.buttonText = {
+                            color: element.style?.color || '#FFFFFF',
+                            fontSize: element.style?.fontSize || 'text-base',
+                            fontFamily: element.style?.fontFamily || 'font-semibold'
+                        };
                         console.log('Regular button content set:', newContent.buttonText);
                     }
                 } else if (element.type === 'link') {
@@ -159,10 +159,10 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     };
                 }
             });
-            
+
             console.log('Converted content:', newContent);
             console.log('Converted styles:', newStyles);
-            
+
             setContent(newContent);
             setStyles(newStyles);
         } else {
@@ -644,14 +644,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     // Dynamic content rendering
                     ${Object.keys(content).map(key => {
-                        const elementContent = content[key];
-                        const elementStyles = styles[key] || {};
-                        const fontSize = elementStyles.fontSize || 'text-lg';
-                        const fontFamily = elementStyles.fontFamily || 'font-normal';
-                        const color = elementStyles.color || '#FFFFFF';
-                        
-                        if (key === 'heading') {
-                            return `
+            const elementContent = content[key];
+            const elementStyles = styles[key] || {};
+            const fontSize = elementStyles.fontSize || 'text-lg';
+            const fontFamily = elementStyles.fontFamily || 'font-normal';
+            const color = elementStyles.color || '#FFFFFF';
+
+            if (key === 'heading') {
+                return `
                             const headline = document.createElement('div');
                             headline.style.whiteSpace = 'pre-wrap';
                             headline.style.fontSize = '${elementStyles.fontSize || '1.5rem'}';
@@ -661,8 +661,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             headline.style.color = '${color}';
                             headline.innerHTML = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
-                        } else if (key === 'subheading') {
-                            return `
+            } else if (key === 'subheading') {
+                return `
                             const subtext = document.createElement('div');
                             subtext.style.fontSize = '${elementStyles.fontSize || '1rem'}';
                             subtext.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
@@ -671,8 +671,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             subtext.style.color = '${color}';
                             subtext.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
-                        } else if (key === 'text') {
-                            return `
+            } else if (key === 'text') {
+                return `
                             const textElement = document.createElement('div');
                             textElement.style.fontSize = '${elementStyles.fontSize || '1rem'}';
                             textElement.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
@@ -681,9 +681,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             textElement.style.color = '${color}';
                             textElement.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
-                        } else if (key === 'image') {
-                            const imageStyles = styles.image || {};
-                            return `
+            } else if (key === 'image') {
+                const imageStyles = styles.image || {};
+                return `
                             const imageElement = document.createElement('img');
                             imageElement.src = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             imageElement.alt = '${content.imageAlt || 'Template Image'}';
@@ -693,9 +693,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             imageElement.style.borderRadius = '${imageStyles.borderRadius || '0.5rem'}';
                             imageElement.style.maxWidth = '100%';
                             `;
-                        } else if (key === 'buttonText') {
-                            const buttonStyles = styles.buttonText || {};
-                            return `
+            } else if (key === 'buttonText') {
+                const buttonStyles = styles.buttonText || {};
+                return `
                             const ctaBtn = document.createElement('button');
                             ctaBtn.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             ctaBtn.style.backgroundColor = '${buttonStyles.backgroundColor || '#FACC15'}';
@@ -708,8 +708,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             ctaBtn.style.border = '${buttonStyles.border || 'none'}';
                             ctaBtn.style.cursor = 'pointer';
                             `;
-                        } else if (key === 'linkText') {
-                            return `
+            } else if (key === 'linkText') {
+                return `
                             const noThanks = document.createElement('div');
                             noThanks.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             noThanks.style.color = '${color}';
@@ -720,8 +720,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             noThanks.style.textDecoration = 'underline';
                             noThanks.style.marginTop = '0.5rem';
                             `;
-                        } else if (key === 'emailPlaceholder') {
-                            return `
+            } else if (key === 'emailPlaceholder') {
+                return `
                             const emailContainer = document.createElement('div');
                             emailContainer.style.marginBottom = '1rem';
                             
@@ -755,9 +755,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             emailContainer.appendChild(emailInput);
                             emailContainer.appendChild(emailButton);
                             `;
-                        }
-                        return '';
-                    }).join('\n')}
+            }
+            return '';
+        }).join('\n')}
 
                     // Close button
                     const closeBtn = document.createElement('button');
@@ -801,8 +801,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     // Add event listeners for buttons
                     ${Object.keys(content).map(key => {
-                        if (key === 'buttonText') {
-                            return `
+            if (key === 'buttonText') {
+                return `
                             ctaBtn.addEventListener('click', async() => {
                                 const payload = {
                                     campaignId: '${campaignId || currentTemplate._id}',
@@ -816,8 +816,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 completelyClosePopup();
                             });
                             `;
-                        } else if (key === 'linkText') {
-                            return `
+            } else if (key === 'linkText') {
+                return `
                             noThanks.onclick = async () => {
                                 const payload = {
                                     campaignId: '${campaignId || currentTemplate._id}',
@@ -831,8 +831,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 completelyClosePopup();
                             };
                             `;
-                        } else if (key === 'emailPlaceholder') {
-                            return `
+            } else if (key === 'emailPlaceholder') {
+                return `
                             console.log('🔧 Dynamic Template: Setting up email button event listener');
                             emailButton.addEventListener('click', async () => {
                                 console.log('📧 Dynamic Template: Email button clicked');
@@ -1040,24 +1040,24 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 }
                             });
                             `;
-                        }
-                        return '';
-                    }).join('\n')}
+            }
+            return '';
+        }).join('\n')}
 
                     // Assemble popup
                     container.appendChild(circleTopLeft);
                     container.appendChild(circleBottomRight);
                     container.appendChild(closeBtn);
                     ${Object.keys(content).map(key => {
-                        if (key === 'heading') return 'container.appendChild(headline);';
-                        if (key === 'subheading') return 'container.appendChild(subtext);';
-                        if (key === 'text') return 'container.appendChild(textElement);';
-                        if (key === 'image') return 'container.appendChild(imageElement);';
-                        if (key === 'buttonText') return 'container.appendChild(ctaBtn);';
-                        if (key === 'linkText') return 'container.appendChild(noThanks);';
-                        if (key === 'emailPlaceholder') return 'container.appendChild(emailContainer);';
-                        return '';
-                    }).join('\n')}
+            if (key === 'heading') return 'container.appendChild(headline);';
+            if (key === 'subheading') return 'container.appendChild(subtext);';
+            if (key === 'text') return 'container.appendChild(textElement);';
+            if (key === 'image') return 'container.appendChild(imageElement);';
+            if (key === 'buttonText') return 'container.appendChild(ctaBtn);';
+            if (key === 'linkText') return 'container.appendChild(noThanks);';
+            if (key === 'emailPlaceholder') return 'container.appendChild(emailContainer);';
+            return '';
+        }).join('\n')}
                     overlay.appendChild(container);
                     document.body.appendChild(overlay);
                 }
@@ -1086,9 +1086,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('Template mainColor:', currentTemplate?.templateId?.mainColor);
         console.log('Email placeholder in content:', content.emailPlaceholder);
         console.log('Email button text in content:', content.emailButtonText);
-        
+
         return (
-            <div 
+            <div
                 className="relative rounded-lg shadow-lg p-8 w-96 text-center overflow-hidden"
                 style={{ backgroundColor: currentTemplate?.templateId?.mainColor || '#6B21A8' }}
             >
@@ -1098,9 +1098,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 {Object.keys(content).map(key => {
                     const elementContent = content[key];
                     const elementStyles = styles[key] || {};
-                    
+
                     console.log(`Rendering element ${key}:`, elementContent, elementStyles);
-                    
+
                     if (key === 'heading') {
                         return (
                             <div
@@ -1222,7 +1222,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     onContentChange={handleContentChange}
                     onStyleChange={handleStyleChange}
                 />
-                
+
                 {/* Teaser Settings */}
                 <div className="mt-6 p-4 border border-gray-200 rounded-lg">
                     <h3 className="text-lg font-semibold mb-4">Campaign Settings</h3>
@@ -1238,7 +1238,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             Show teaser when popup is closed
                         </label>
                     </div>
-                    
+
                     {showTeaser && (
                         <div className="mb-4">
                             <label htmlFor="teaserText" className="block text-sm font-medium text-gray-700 mb-2">
@@ -1254,7 +1254,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             />
                         </div>
                     )}
-                    
+
                     <p className="text-xs text-gray-500">
                         When enabled, a small teaser button will appear after the popup is closed, allowing users to reopen it.
                     </p>

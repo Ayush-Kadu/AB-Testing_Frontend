@@ -6,7 +6,7 @@ import apiCall from '../../../../../utils/apiInterceptor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const baseURL = 'https://urlptapi.technians.in'
+const baseURL = 'https://api.mimz.com/'
 
 
 const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
@@ -188,7 +188,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                 return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
             };
 
-            
+
 
             // Get the number of times to show the popup (default to 1 if not specified)
             const noOfTimes = currentTemplate.noOfTimes ? parseInt(currentTemplate.noOfTimes) : 1;
