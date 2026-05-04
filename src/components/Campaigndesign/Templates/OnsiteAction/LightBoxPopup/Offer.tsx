@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
-const baseURL = 'https://api.mimz.com/';
+const baseURL = 'https://api.mimz.com';
 
 type OfferProps = {
     currentTemplate: any;

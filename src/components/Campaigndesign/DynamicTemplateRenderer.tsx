@@ -3,7 +3,7 @@ import EditorPanel from './Templates/EditorPanel';
 import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
 
-const baseURL = 'https://api.mimz.com/';
+const baseURL = 'https://api.mimz.com';
 
 interface DynamicTemplateRendererProps {
     currentTemplate: any;
