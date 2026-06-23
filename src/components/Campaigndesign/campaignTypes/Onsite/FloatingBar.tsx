@@ -1,7 +1,7 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = 'https://api.mimz.com';
+const baseURL = 'http://localhost:5008';
 
 export const FloatingBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
@@ -40,7 +40,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
         async function postData(endpoint, body) {
             try {
                 console.log('📡 API Call:', endpoint, body);
-                const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
+                const response = await fetch('http://localhost:5008/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -168,7 +168,7 @@ export const FloatingBar = (user: any, content: any, triggerData: any, filters: 
                 // Store email in visitor data
                 try {
                     console.log('📧 Floating Bar: Storing email submission -', email, name ? '(' + name + ')' : '');
-                    await fetch("https://api.mimz.com/api/visitors/email-submission", {
+                    await fetch("http://localhost:5008/api/visitors/email-submission", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ 

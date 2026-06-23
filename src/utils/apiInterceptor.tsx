@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const baseURL = 'https://api.mimz.com'        // Production API URL
+// const baseURL = 'http://localhost:5008'        // Production API URL
+const baseURL = 'http://localhost:5008'        // local API URL
 
 // Create an Axios instance
 const apiCall = axios.create({

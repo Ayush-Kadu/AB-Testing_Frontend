@@ -8,7 +8,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
-const baseURL = 'https://api.mimz.com'
+const baseURL = 'http://localhost:5008'
 
 
 type FormValues = {
@@ -134,7 +134,7 @@ const Login: React.FC = () => {
             <div className="w-full md:flex bg-white items-center justify-between mx-auto">
               {/* Left Section */}
               <div className="left w-full lg:w-5/12 border-r">
-                <img src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg" alt="Logo" className="w-52 h-auto mx-auto" />
+                <img src="https://nians.com/wp-content/uploads/2025/09/nians-logo.png" alt="Logo" className="w-52 h-auto mx-auto" />
                 <div
                   className="m-auto block lg:max-w-sm text-center rounded-lg bg-white bg-cover mb-4 md:mb-0"
                   style={{ minHeight: "500px" }}

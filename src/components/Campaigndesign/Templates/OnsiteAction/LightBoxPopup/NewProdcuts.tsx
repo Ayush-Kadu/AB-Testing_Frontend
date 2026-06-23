@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
-const baseURL = 'https://api.mimz.com';
+const baseURL = 'http://localhost:5008';
 
 type OfferProps = {
     currentTemplate: any;
@@ -294,6 +294,7 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                 function main() {
                     if (popUpShown || completelyClosed) return;
                     popUpShown = true;
+                    const isMobile = window.innerWidth < 600;
                     
                     // Track popup appearance
                     fetch('${baseURL}/api/campaign/increase-appear', {
@@ -324,23 +325,24 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        z-index: 99999999;
-                    \`;
-
-                    const container = document.createElement('div');
+                                         const container = document.createElement('div');
                     container.style.cssText = \`
                         display: flex;
+                        flex-direction: \${isMobile ? 'column-reverse' : 'row'};
                         border-radius: 1rem;
                         width: 90%;
                         max-width: 600px;
-                        overflow: hidden;
+                        max-height: 90vh;
+                        overflow-y: auto;
+                        overflow-x: hidden;
                         box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
                         position: relative;
+                        background-color: #FFFFFF;
                     \`;
 
                     const leftSection = document.createElement('div');
                     leftSection.style.cssText = \`
-                        width: 50%;
+                        width: \${isMobile ? '100%' : '50%'};
                         padding: 2rem;
                         background-color: #FFFFFF;
                         display: flex;
@@ -350,8 +352,8 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
 
                     const welcomeText = document.createElement('div');
                     welcomeText.style.cssText = \`
-                        color: ${styles.welcomeText.color};
-                        font-size: ${styles.welcomeText.fontSize === 'text-xs' ? '0.75rem' :
+                        color: \${styles.welcomeText.color};
+                        font-size: \${styles.welcomeText.fontSize === 'text-xs' ? '0.75rem' :
                 styles.welcomeText.fontSize === 'text-sm' ? '0.875rem' :
                     styles.welcomeText.fontSize === 'text-base' ? '1rem' :
                         styles.welcomeText.fontSize === 'text-lg' ? '1.125rem' :
@@ -359,19 +361,19 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                                 styles.welcomeText.fontSize === 'text-2xl' ? '1.5rem' :
                                     styles.welcomeText.fontSize === 'text-3xl' ? '1.875rem' :
                                         styles.welcomeText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
-                        font-weight: ${styles.welcomeText.fontFamily === 'font-normal' ? '400' :
+                        font-weight: \${styles.welcomeText.fontFamily === 'font-normal' ? '400' :
                 styles.welcomeText.fontFamily === 'font-medium' ? '500' :
                     styles.welcomeText.fontFamily === 'font-semibold' ? '600' :
                         styles.welcomeText.fontFamily === 'font-bold' ? '700' :
                             styles.welcomeText.fontFamily === 'font-extrabold' ? '800' : '600'};
                         text-transform: uppercase;
                     \`;
-                    welcomeText.textContent = '${content.welcomeText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    welcomeText.textContent = '\${content.welcomeText.replace(/'/g, "\\\\'").replace(/"/g, '\\\\"') }';
 
                     const headline = document.createElement('div');
                     headline.style.cssText = \`
-                        color: ${styles.heading.color};
-                        font-size: ${styles.heading.fontSize === 'text-xs' ? '0.75rem' :
+                        color: \${styles.heading.color};
+                        font-size: \${styles.heading.fontSize === 'text-xs' ? '0.75rem' :
                 styles.heading.fontSize === 'text-sm' ? '0.875rem' :
                     styles.heading.fontSize === 'text-base' ? '1rem' :
                         styles.heading.fontSize === 'text-lg' ? '1.125rem' :
@@ -379,19 +381,19 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                                 styles.heading.fontSize === 'text-2xl' ? '1.5rem' :
                                     styles.heading.fontSize === 'text-3xl' ? '1.875rem' :
                                         styles.heading.fontSize === 'text-4xl' ? '2.25rem' : '1.875rem'};
-                        font-weight: ${styles.heading.fontFamily === 'font-normal' ? '400' :
+                        font-weight: \${styles.heading.fontFamily === 'font-normal' ? '400' :
                 styles.heading.fontFamily === 'font-medium' ? '500' :
                     styles.heading.fontFamily === 'font-semibold' ? '600' :
                         styles.heading.fontFamily === 'font-bold' ? '700' :
                             styles.heading.fontFamily === 'font-extrabold' ? '800' : styles.heading.fontWeight || '700'};
                         margin-top: 0.5rem;
                     \`;
-                    headline.textContent = '${content.heading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    headline.textContent = '\${content.heading.replace(/'/g, "\\\\'").replace(/"/g, '\\\\"') }';
 
                     const subtext = document.createElement('div');
                     subtext.style.cssText = \`
-                        color: ${styles.subheading.color};
-                        font-size: ${styles.subheading.fontSize === 'text-xs' ? '0.75rem' :
+                        color: \${styles.subheading.color};
+                        font-size: \${styles.subheading.fontSize === 'text-xs' ? '0.75rem' :
                 styles.subheading.fontSize === 'text-sm' ? '0.875rem' :
                     styles.subheading.fontSize === 'text-base' ? '1rem' :
                         styles.subheading.fontSize === 'text-lg' ? '1.125rem' :
@@ -399,7 +401,7 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                                 styles.subheading.fontSize === 'text-2xl' ? '1.5rem' :
                                     styles.subheading.fontSize === 'text-3xl' ? '1.875rem' :
                                         styles.subheading.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
-                        font-weight: ${styles.subheading.fontFamily === 'font-normal' ? '400' :
+                        font-weight: \${styles.subheading.fontFamily === 'font-normal' ? '400' :
                 styles.subheading.fontFamily === 'font-medium' ? '500' :
                     styles.subheading.fontFamily === 'font-semibold' ? '600' :
                         styles.subheading.fontFamily === 'font-bold' ? '700' :
@@ -408,14 +410,14 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                         border-top: 1px dashed #E5E7EB;
                         padding-top: 1rem;
                     \`;
-                    subtext.textContent = '${content.subheading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    subtext.textContent = '\${content.subheading.replace(/'/g, "\\\\'").replace(/"/g, '\\\\"') }';
 
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    ctaBtn.textContent = '\${content.buttonText.replace(/'/g, "\\\\'").replace(/"/g, '\\\\"') }';
                     ctaBtn.style.cssText = \`
-                        background-color: ${styles.buttonText.buttonColor};
-                        color: ${styles.buttonText.color};
-                        font-size: ${styles.buttonText.fontSize === 'text-xs' ? '0.75rem' :
+                        background-color: \${styles.buttonText.buttonColor};
+                        color: \${styles.buttonText.color};
+                        font-size: \${styles.buttonText.fontSize === 'text-xs' ? '0.75rem' :
                 styles.buttonText.fontSize === 'text-sm' ? '0.875rem' :
                     styles.buttonText.fontSize === 'text-base' ? '1rem' :
                         styles.buttonText.fontSize === 'text-lg' ? '1.125rem' :
@@ -423,7 +425,7 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                                 styles.buttonText.fontSize === 'text-2xl' ? '1.5rem' :
                                     styles.buttonText.fontSize === 'text-3xl' ? '1.875rem' :
                                         styles.buttonText.fontSize === 'text-4xl' ? '2.25rem' : '1rem'};
-                        font-weight: ${styles.buttonText.fontFamily === 'font-normal' ? '400' :
+                        font-weight: \${styles.buttonText.fontFamily === 'font-normal' ? '400' :
                 styles.buttonText.fontFamily === 'font-medium' ? '500' :
                     styles.buttonText.fontFamily === 'font-semibold' ? '600' :
                         styles.buttonText.fontFamily === 'font-bold' ? '700' :
@@ -437,7 +439,8 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
 
                     const rightSection = document.createElement('div');
                     rightSection.style.cssText = \`
-                        width: 50%;
+                        width: \${isMobile ? '100%' : '50%'};
+                        height: \${isMobile ? '200px' : 'auto'};
                         background-image: url("https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/new_products.jpg");
                         background-repeat: no-repeat;
                         background-size: cover;

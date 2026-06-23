@@ -2,8 +2,15 @@ import { useImperativeHandle, forwardRef, useState, useEffect, ForwardedRef } fr
 import EditorPanel from './Templates/EditorPanel';
 import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
+import SpinWheelPreview from '../Templates/SpinWheel';
 
-const baseURL = 'https://api.mimz.com';
+const baseURL = typeof window !== 'undefined' && (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.host.includes('localhost')
+)
+    ? 'http://localhost:5008'
+    : 'https://api.mimz.com';
 
 interface DynamicTemplateRendererProps {
     currentTemplate: any;
@@ -14,8 +21,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     const [selectedElement, setSelectedElement] = useState<any>(null);
     const [content, setContent] = useState<any>({});
     const [styles, setStyles] = useState<any>({});
+    const [elementDefs, setElementDefs] = useState<any[]>([]);
     const [showTeaser, setShowTeaser] = useState(false);
     const [teaserText, setTeaserText] = useState('Show Offer');
+    const [radioLayout, setRadioLayout] = useState<'row' | 'column'>('column');
+
+    const selectedIndex = elementDefs.findIndex((def: any) => def.key === selectedElement);
+    const canMoveUp = selectedIndex > 0;
+    const canMoveDown = selectedIndex >= 0 && selectedIndex < elementDefs.length - 1;
 
     const fontSizeOptions: any = [
         { label: "Extra Small", value: "text-xs" },
@@ -38,16 +51,67 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         { label: "Custom Bernard", value: "custom-bernard" }
     ];
 
+    const TimerPreview = ({ durationSeconds, elementStyles, selected, onClick }: { durationSeconds: number; elementStyles: any; selected?: boolean; onClick?: () => void }) => {
+        const [secondsLeft, setSecondsLeft] = useState(durationSeconds);
+
+        useEffect(() => {
+            setSecondsLeft(durationSeconds);
+            const intervalId = window.setInterval(() => {
+                setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+            }, 1000);
+            return () => window.clearInterval(intervalId);
+        }, [durationSeconds]);
+
+        const hours = Math.floor(secondsLeft / 3600);
+        const minutes = Math.floor((secondsLeft % 3600) / 60);
+        const seconds = secondsLeft % 60;
+
+        return (
+            <div
+                className={`w-full flex flex-wrap justify-center gap-3 mb-4 rounded-xl cursor-pointer ${selected ? 'ring-2 ring-blue-500' : ''}`}
+                style={{
+                    backgroundColor: elementStyles.backgroundColor || '#FACC15',
+                    padding: elementStyles.padding || '1rem',
+                    borderRadius: elementStyles.borderRadius || '1rem',
+                    color: elementStyles.color || '#ffffff'
+                }}
+                onClick={onClick}
+            >
+                {[
+                    { label: 'DD', value: Math.floor(hours / 24) },
+                    { label: 'HH', value: hours % 24 },
+                    { label: 'MM', value: minutes },
+                    { label: 'SS', value: seconds }
+                ].map((unit) => (
+                    <div
+                        key={unit.label}
+                        className="flex flex-col items-center justify-center rounded-xl"
+                        style={{
+                            minWidth: '68px',
+                            backgroundColor: elementStyles.color || '#4C1D95',
+                            color: elementStyles.backgroundColor ? elementStyles.backgroundColor : '#FFFFFF',
+                            padding: '0.8rem',
+                            borderRadius: '1rem',
+                            fontWeight: '700'
+                        }}
+                    >
+                        <div style={{ fontSize: '1rem' }}>{unit.value.toString().padStart(2, '0')}</div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: '500' }}>{unit.label}</div>
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
     // Initialize content and styles from template data
     useEffect(() => {
         console.log('DynamicTemplateRenderer - currentTemplate:', currentTemplate);
         console.log('Template elements:', currentTemplate?.templateId?.elements);
         console.log('Template mainColor:', currentTemplate?.templateId?.mainColor);
 
-        if (currentTemplate?.hasContent) {
-            if (currentTemplate?.content) {
-                setContent(currentTemplate.content);
-            }
+        // First, handle existing content from previously saved campaigns
+        if (currentTemplate?.hasContent && currentTemplate?.content) {
+            setContent(currentTemplate.content);
             if (currentTemplate?.styles) {
                 setStyles(currentTemplate.styles);
             }
@@ -59,17 +123,26 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             if (currentTemplate?.teaserText) {
                 setTeaserText(currentTemplate.teaserText);
             }
-        } else if (currentTemplate?.templateId?.elements && Array.isArray(currentTemplate.templateId.elements)) {
-            console.log('Processing elements:', currentTemplate.templateId.elements);
+        }
+
+        // ALWAYS process template elements if they exist - from either templateId.elements or campaign elements
+        const templateElements = Array.isArray(currentTemplate?.templateId?.elements)
+            ? currentTemplate.templateId.elements
+            : Array.isArray(currentTemplate?.elements)
+                ? currentTemplate.elements
+                : null;
+
+        if (templateElements && Array.isArray(templateElements)) {
+            console.log('Processing template elements:', templateElements);
 
             // Convert elements to content and styles format
             const newContent: any = {};
             const newStyles: any = {};
+            const newElementDefs: any[] = [];
             let hasInputField = false;
-            let inputButtonContent = '';
 
             // First pass: check if we have an input field
-            currentTemplate.templateId.elements.forEach((element: any) => {
+            templateElements.forEach((element: any) => {
                 if (element.type === 'input') {
                     hasInputField = true;
                     console.log('Found input field in template');
@@ -77,8 +150,19 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             });
             console.log('Has input field:', hasInputField);
 
+            const isEmailForm = currentTemplate.templateId.elements.some((element: any) => {
+                const placeholder = (element.placeholder || element.content || '').toString().toLowerCase();
+                return (
+                    element.type === 'email' ||
+                    placeholder.includes('email') ||
+                    placeholder.includes('subscribe') ||
+                    element.type === 'input' && placeholder.includes('@')
+                );
+            });
+            console.log('Is email form:', isEmailForm);
+
             // Second pass: process elements
-            currentTemplate.templateId.elements.forEach((element: any, index: number) => {
+            currentTemplate.templateId.elements.forEach((element: any) => {
                 console.log('Processing element:', element);
                 console.log('Element type:', element.type);
                 console.log('Element content:', element.content);
@@ -92,6 +176,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontSize: element.style?.fontSize || 'text-3xl',
                         fontFamily: element.style?.fontFamily || 'font-bold'
                     };
+                    newElementDefs.push({ key: 'heading', type: 'heading', element });
                 } else if (element.type === 'text') {
                     newContent.subheading = element.content || 'Your Subheading';
                     newStyles.subheading = {
@@ -99,28 +184,34 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontSize: element.style?.fontSize || 'text-lg',
                         fontFamily: element.style?.fontFamily || 'font-normal'
                     };
+                    newElementDefs.push({ key: 'subheading', type: 'text', element });
                 } else if (element.type === 'button') {
-                    console.log('Processing button element, hasInputField:', hasInputField, 'existing buttonText:', newContent.buttonText);
-                    // Check if this button should be associated with an email input
-                    if (hasInputField && !newContent.buttonText) {
-                        // If we have an input field and no regular button yet, this becomes the email submit button
-                        newContent.emailButtonText = element.content || 'Click Me';
+                    const buttonKey = element.id || `button-${Date.now()}`;
+                    console.log('Processing button element, isEmailForm:', isEmailForm, 'existing buttonText:', newContent.buttonText, 'existing emailButtonText:', newContent.emailButtonText);
+                    if (isEmailForm && !newContent.buttonText && !newContent.emailButtonText) {
+                        newContent.emailButtonText = element.content || '';
                         newStyles.emailButton = {
                             color: element.style?.color || '#4C1D95',
                             fontSize: element.style?.fontSize || 'text-base',
                             fontFamily: element.style?.fontFamily || 'font-semibold',
                             backgroundColor: element.style?.backgroundColor || '#FACC15'
                         };
+                        newElementDefs.push({ key: 'emailButtonText', type: 'button', element });
                         console.log('Email button content set:', newContent.emailButtonText);
                     } else {
-                        // Regular button
-                        newContent.buttonText = element.content || 'Get Started';
-                        newStyles.buttonText = {
+                        newContent[buttonKey] = element.content || '';
+                        newStyles[buttonKey] = {
                             color: element.style?.color || '#FFFFFF',
                             fontSize: element.style?.fontSize || 'text-base',
-                            fontFamily: element.style?.fontFamily || 'font-semibold'
+                            fontFamily: element.style?.fontFamily || 'font-semibold',
+                            backgroundColor: element.style?.backgroundColor || '#FACC15',
+                            padding: element.style?.padding || '0.75rem 1.5rem',
+                            borderRadius: element.style?.borderRadius || '9999px',
+                            border: element.style?.border || 'none',
+                            marginBottom: element.style?.marginBottom || '1rem'
                         };
-                        console.log('Regular button content set:', newContent.buttonText);
+                        newElementDefs.push({ key: buttonKey, type: 'button', element });
+                        console.log('Generic button content set:', newContent[buttonKey]);
                     }
                 } else if (element.type === 'link') {
                     newContent.linkText = element.content || 'No thanks';
@@ -129,25 +220,71 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         fontSize: element.style?.fontSize || 'text-sm',
                         fontFamily: element.style?.fontFamily || 'font-normal'
                     };
+                    newElementDefs.push({ key: 'linkText', type: 'link', element });
                 } else if (element.type === 'input') {
-                    console.log('Found input element, processing...');
-                    newContent.emailPlaceholder = element.placeholder || 'Enter your email';
-                    newStyles.email = {
-                        color: element.style?.color || '#FFFFFF',
+                    if (isEmailForm && !newContent.emailPlaceholder) {
+                        console.log('Found email input element, processing as email form...');
+                        newContent.emailPlaceholder = element.placeholder || 'Enter your email';
+                        newStyles.email = {
+                            color: element.style?.color || '#FFFFFF',
+                            fontSize: element.style?.fontSize || 'text-base',
+                            fontFamily: element.style?.fontFamily || 'font-normal'
+                        };
+                        newElementDefs.push({ key: 'emailPlaceholder', type: 'email', element });
+                        console.log('Email input content set:', newContent.emailPlaceholder);
+                    } else {
+                        const inputKey = element.id || `input-${Date.now()}`;
+                        newContent[inputKey] = element.placeholder || element.content || '';
+                        newStyles[inputKey] = {
+                            color: element.style?.color || '#000000',
+                            fontSize: element.style?.fontSize || 'text-base',
+                            fontFamily: element.style?.fontFamily || 'font-normal',
+                            backgroundColor: element.style?.backgroundColor || '#FFFFFF',
+                            padding: element.style?.padding || '0.75rem',
+                            borderRadius: element.style?.borderRadius || '0.5rem',
+                            border: element.style?.border || '1px solid #d1d5db',
+                            width: element.style?.width || '100%',
+                            marginBottom: element.style?.marginBottom || '1rem'
+                        };
+                        newElementDefs.push({ key: inputKey, type: 'input', element });
+                        console.log('Generic input field content set:', newContent[inputKey]);
+                    }
+                } else if (element.type === 'textarea') {
+                    const textAreaKey = element.id || `textarea-${Date.now()}`;
+                    newContent[textAreaKey] = element.placeholder || element.content || 'Enter your response';
+                    newStyles[textAreaKey] = {
+                        color: element.style?.color || '#000000',
                         fontSize: element.style?.fontSize || 'text-base',
-                        fontFamily: element.style?.fontFamily || 'font-normal'
+                        fontFamily: element.style?.fontFamily || 'font-normal',
+                        backgroundColor: element.style?.backgroundColor || '#FFFFFF',
+                        padding: element.style?.padding || '0.75rem',
+                        borderRadius: element.style?.borderRadius || '0.5rem',
+                        border: element.style?.border || '1px solid #d1d5db',
+                        width: element.style?.width || '100%',
+                        marginBottom: element.style?.marginBottom || '1rem',
+                        minHeight: element.style?.minHeight || '120px',
+                        resize: element.style?.resize || 'vertical'
                     };
-                    console.log('Input content set:', newContent.emailPlaceholder);
-                } else if (element.type === 'email') {
-                    console.log('Found email element, processing...');
-                    newContent.emailPlaceholder = element.placeholder || 'Enter your email';
-                    newContent.emailButtonText = element.buttonText || 'Subscribe';
-                    newStyles.email = {
-                        color: element.style?.color || '#FFFFFF',
+                    console.log('Textarea field content set:', newContent[textAreaKey]);
+                    newElementDefs.push({ key: textAreaKey, type: 'textarea', element });
+                } else if (element.type === 'timer') {
+                    const timerKey = element.id || `timer-${Date.now()}`;
+                    const timerDuration = element.duration || ((element.hours || 0) * 3600 + (element.minutes || 0) * 60 + (element.seconds || 0));
+                    newContent[timerKey] = element.placeholder || '00:05:00';
+                    newStyles[timerKey] = {
+                        color: element.style?.color || '#000000',
                         fontSize: element.style?.fontSize || 'text-base',
-                        fontFamily: element.style?.fontFamily || 'font-normal'
+                        fontFamily: element.style?.fontFamily || 'font-semibold',
+                        backgroundColor: element.style?.backgroundColor || '#FACC15',
+                        padding: element.style?.padding || '0.75rem',
+                        borderRadius: element.style?.borderRadius || '0.5rem',
+                        border: element.style?.border || 'none',
+                        width: element.style?.width || '100%',
+                        marginBottom: element.style?.marginBottom || '1rem',
+                        duration: timerDuration
                     };
-                    console.log('Email content set:', newContent.emailPlaceholder, newContent.emailButtonText);
+                    console.log('Timer field content set:', newContent[timerKey], 'duration:', newStyles[timerKey].duration);
+                    newElementDefs.push({ key: timerKey, type: 'timer', element });
                 } else if (element.type === 'image') {
                     newContent.image = element.src || '';
                     newContent.imageAlt = element.alt || 'Image';
@@ -157,14 +294,169 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         margin: element.style?.margin || '16px 0',
                         borderRadius: element.style?.borderRadius || '8px'
                     };
+                    newElementDefs.push({ key: 'image', type: 'image', element });
+                } else if (element.type === 'spinwheel') {
+                    newContent.spinwheel = element.options || ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+                    newStyles.spinwheel = element.style || { marginBottom: '16px' };
+                    newElementDefs.push({ key: 'spinwheel', type: 'spinwheel', element });
+                } else if (element.type === 'radio') {
+                    const radioKey = element.id || `radio-${Date.now()}`;
+                    newContent[radioKey] = element.label || element.content || 'Radio Option';
+                    newStyles[radioKey] = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-normal',
+                        margin: element.style?.margin || '8px 0',
+                        position: element.style?.position || 'relative'
+                    };
+                    newElementDefs.push({ key: radioKey, type: 'radio', element });
+                } else if (element.type === 'checkbox') {
+                    const checkboxKey = element.id || `checkbox-${Date.now()}`;
+                    newContent[checkboxKey] = element.label || element.content || 'Checkbox Option';
+                    newStyles[checkboxKey] = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-normal',
+                        margin: element.style?.margin || '8px 0',
+                        position: element.style?.position || 'relative'
+                    };
+                    newElementDefs.push({ key: checkboxKey, type: 'checkbox', element });
+                } else if (element.type === 'divider') {
+                    const dividerKey = element.id || `divider-${Date.now()}`;
+                    newStyles[dividerKey] = {
+                        height: element.style?.height || '2px',
+                        backgroundColor: element.style?.backgroundColor || '#FFFFFF',
+                        margin: element.style?.margin || '16px 0',
+                        width: element.style?.width || '100%'
+                    };
+                    newElementDefs.push({ key: dividerKey, type: 'divider', element });
+                } else if (element.type === 'video') {
+                    const videoKey = element.id || `video-${Date.now()}`;
+                    newContent[videoKey] = element.src || '';
+                    newStyles[videoKey] = {
+                        width: element.style?.width || '100%',
+                        height: element.style?.height || 'auto',
+                        margin: element.style?.margin || '16px 0',
+                        borderRadius: element.style?.borderRadius || '8px'
+                    };
+                    newElementDefs.push({ key: videoKey, type: 'video', element });
+                } else if (element.type === 'productUrl') {
+                    const urlKey = element.id || `productUrl-${Date.now()}`;
+                    newContent[urlKey] = element.content || element.placeholder || 'https://example.com';
+                    newStyles[urlKey] = {
+                        color: element.style?.color || '#2563EB',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-normal',
+                        textDecoration: element.style?.textDecoration || 'underline',
+                        marginBottom: element.style?.marginBottom || '1rem',
+                        width: element.style?.width || '100%',
+                        backgroundColor: element.style?.backgroundColor || 'transparent'
+                    };
+                    newElementDefs.push({ key: urlKey, type: 'productUrl', element });
+                } else if (element.type === 'price') {
+                    const priceKey = element.id || `price-${Date.now()}`;
+                    newContent[priceKey] = element.content ?? element.placeholder ?? '0';
+                    newStyles[priceKey] = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-semibold',
+                        backgroundColor: element.style?.backgroundColor || 'rgba(255,255,255,0.12)',
+                        padding: element.style?.padding || '0.75rem',
+                        borderRadius: element.style?.borderRadius || '0.75rem',
+                        border: element.style?.border || '1px solid rgba(255,255,255,0.35)',
+                        marginBottom: element.style?.marginBottom || '1rem'
+                    };
+                    newElementDefs.push({ key: priceKey, type: 'price', element });
+                } else if (element.type === 'discount') {
+                    const discountKey = element.id || `discount-${Date.now()}`;
+                    newContent[discountKey] = element.content ?? element.placeholder ?? '0';
+                    newStyles[discountKey] = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-semibold',
+                        backgroundColor: element.style?.backgroundColor || 'rgba(255,255,255,0.12)',
+                        padding: element.style?.padding || '0.75rem',
+                        borderRadius: element.style?.borderRadius || '0.75rem',
+                        border: element.style?.border || '1px solid rgba(255,255,255,0.35)',
+                        marginBottom: element.style?.marginBottom || '1rem'
+                    };
+                    newElementDefs.push({ key: discountKey, type: 'discount', element });
+                } else if (element.type === 'gst') {
+                    const gstKey = element.id || `gst-${Date.now()}`;
+                    newContent[gstKey] = element.content ?? element.placeholder ?? '0';
+                    newStyles[gstKey] = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-semibold',
+                        backgroundColor: element.style?.backgroundColor || 'rgba(255,255,255,0.12)',
+                        padding: element.style?.padding || '0.75rem',
+                        borderRadius: element.style?.borderRadius || '0.75rem',
+                        border: element.style?.border || '1px solid rgba(255,255,255,0.35)',
+                        marginBottom: element.style?.marginBottom || '1rem'
+                    };
+                    newElementDefs.push({ key: gstKey, type: 'gst', element });
+                } else if (element.type === 'social') {
+                    const socialKey = element.id || `social-${Date.now()}`;
+                    newContent[socialKey] = element.content || element.placeholder || 'https://example.com';
+                    newStyles[socialKey] = {
+                        color: element.style?.color || '#FFFFFF',
+                        fontSize: element.style?.fontSize || 'text-base',
+                        fontFamily: element.style?.fontFamily || 'font-normal',
+                        backgroundColor: element.style?.backgroundColor || 'rgba(255,255,255,0.12)',
+                        padding: element.style?.padding || '0.75rem',
+                        borderRadius: element.style?.borderRadius || '9999px',
+                        border: element.style?.border || '1px solid rgba(255,255,255,0.35)',
+                        marginBottom: element.style?.marginBottom || '1rem',
+                        display: element.style?.display || 'inline-flex',
+                        alignItems: element.style?.alignItems || 'center',
+                        justifyContent: element.style?.justifyContent || 'center'
+                    };
+                    newElementDefs.push({ key: socialKey, type: 'social', element });
+                } else if (element.type === 'feedback') {
+                    // Feedback element contains multiple sub-elements
+                    // Store the entire feedback element as a complex element
+                    const feedbackKey = element.id || `feedback-${Date.now()}`;
+                    newContent[feedbackKey] = element;
+                    newStyles[feedbackKey] = element.style || {};
+                    newElementDefs.push({ key: feedbackKey, type: 'feedback', element });
                 }
             });
 
             console.log('Converted content:', newContent);
             console.log('Converted styles:', newStyles);
 
-            setContent(newContent);
-            setStyles(newStyles);
+            // Merge template elements with previously saved content
+            // Previously saved values should override template values
+            let finalContent = { ...newContent };
+            let finalStyles = { ...newStyles };
+
+            // If there was previously saved content, merge it in (it takes precedence)
+            if (currentTemplate?.hasContent && currentTemplate?.content) {
+                finalContent = { ...finalContent, ...currentTemplate.content };
+            }
+
+            // If there were previously saved styles, merge them in (they take precedence)
+            if (currentTemplate?.styles) {
+                finalStyles = { ...finalStyles, ...currentTemplate.styles };
+            }
+
+            console.log('Final merged content:', finalContent);
+            console.log('Final merged styles:', finalStyles);
+
+            setContent(finalContent);
+            setStyles(finalStyles);
+            setElementDefs(newElementDefs);
+
+            // Retrieve radioLayout from saved styles
+            let foundRadioLayout: 'row' | 'column' | null = null;
+            newElementDefs.forEach((def: any) => {
+                if (def.type === 'radio' && finalStyles[def.key]?.flexDirection) {
+                    foundRadioLayout = finalStyles[def.key].flexDirection;
+                }
+            });
+            if (foundRadioLayout) {
+                setRadioLayout(foundRadioLayout);
+            }
         } else {
             // Set default content if no elements found
             console.log('No elements found, setting defaults');
@@ -207,8 +499,69 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     }, [currentTemplate]);
 
     useImperativeHandle(contentRef, () => ({
-        getData: () => ({ content, styles, popUpContent: getScript(), showTeaser, teaserText })
+        getData: () => {
+            const updatedElements = elementDefs.map((def: any) => {
+                const newElement = { ...def.element };
+                const key = def.key;
+
+                if (content[key] !== undefined) {
+                    if (['input', 'textarea', 'email'].includes(def.type)) {
+                        newElement.placeholder = content[key];
+                    } else {
+                        newElement.content = content[key];
+                    }
+                }
+
+                if (styles[key]) {
+                    newElement.style = { ...(newElement.style || {}), ...styles[key] };
+                    if (styles[key].duration) {
+                        newElement.duration = styles[key].duration;
+                    }
+                }
+                return newElement;
+            });
+            return {
+                content,
+                styles,
+                popUpContent: getScript(),
+                showTeaser,
+                teaserText,
+                elements: updatedElements,
+            };
+        }
     }));
+
+    const getElementType = (key: string) => {
+        const def = elementDefs.find((item: any) => item.key === key);
+        return def ? def.type : null;
+    };
+
+    const getElementDef = (key: string) => {
+        return elementDefs.find((item: any) => item.key === key);
+    };
+
+    const getTimerDuration = (key: string, elementStyles: any) => {
+        const def = getElementDef(key);
+        const timerElement = def?.element;
+
+        const duration = Number(
+            elementStyles?.duration ||
+            content?.[key]?.duration ||
+            timerElement?.duration ||
+            0
+        );
+
+        if (duration > 0) return duration;
+
+        const hours = Number(timerElement?.hours || 0);
+        const minutes = Number(timerElement?.minutes || 0);
+        const seconds = Number(timerElement?.seconds || 0);
+
+        const totalFromParts = hours * 3600 + minutes * 60 + seconds;
+        if (totalFromParts > 0) return totalFromParts;
+
+        return 0;
+    };
 
     const handleSelect = (element: any) => {
         setSelectedElement(element);
@@ -231,8 +584,43 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         }));
     };
 
+    const handleMoveUp = () => {
+        if (!canMoveUp) return;
+        setElementDefs((prev: any[]) => {
+            const next = [...prev];
+            [next[selectedIndex - 1], next[selectedIndex]] = [next[selectedIndex], next[selectedIndex - 1]];
+            return next;
+        });
+    };
+
+    const handleMoveDown = () => {
+        if (!canMoveDown) return;
+        setElementDefs((prev: any[]) => {
+            const next = [...prev];
+            [next[selectedIndex + 1], next[selectedIndex]] = [next[selectedIndex], next[selectedIndex + 1]];
+            return next;
+        });
+    };
+
+    const handleRadioLayoutChange = (value: 'row' | 'column') => {
+        setRadioLayout(value);
+        setStyles((prev: any) => {
+            const next = { ...prev };
+            elementDefs.forEach((def: any) => {
+                if (def.type === 'radio') {
+                    next[def.key] = {
+                        ...next[def.key],
+                        flexDirection: value
+                    };
+                }
+            });
+            return next;
+        });
+    };
+
     const getScript = (): string => {
         const trigger = getTrigger(currentTemplate);
+        const isFloatingBar = currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar";
 
         const scriptData = `
             (function () {
@@ -593,7 +981,71 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         sessionShown = true;
                     }
 
-                    document.body.style.overflow = 'hidden';
+                    const isFloatingBar = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Floating Bar';
+                    const isSideBar = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Side Bar';
+                    const isWelcomeMat = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Full Screen Welcome Mat';
+                    const floatPosition = '${styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || ""}'.toLowerCase().trim().replace(/\\s+/g, '-');
+                    const borderRadius = '${currentTemplate?.templateId?.canvasBorderRadius || "1rem"}';
+
+                    if (!isFloatingBar && !isSideBar) {
+                        document.body.style.overflow = 'hidden';
+                    }
+
+                    if (!document.getElementById('urlpt-campaign-animations')) {
+                        const animStyle = document.createElement('style');
+                        animStyle.id = 'urlpt-campaign-animations';
+                        animStyle.innerHTML = \`
+                            @keyframes urlpt-fade-in {
+                                from { opacity: 0; }
+                                to { opacity: 1; }
+                            }
+                            @keyframes urlpt-zoom-in {
+                                from { transform: scale(0.95); opacity: 0; }
+                                to { transform: scale(1); opacity: 1; }
+                            }
+                            @keyframes urlpt-slide-up-floating {
+                                from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+                                to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                            }
+                            @keyframes urlpt-slide-down-floating {
+                                from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+                                to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                            }
+                            @keyframes urlpt-slide-in-left {
+                                from { transform: translateX(-100%); opacity: 0; }
+                                to { transform: translateX(0); opacity: 1; }
+                            }
+                            @keyframes urlpt-slide-in-right {
+                                from { transform: translateX(100%); opacity: 0; }
+                                to { transform: translateX(0); opacity: 1; }
+                            }
+                            @keyframes urlpt-element-entrance {
+                                from { opacity: 0; transform: translateY(15px); }
+                                to { opacity: 1; transform: translateY(0); }
+                            }
+                            @keyframes urlpt-shake-smooth {
+                                0%, 75%, 100% { transform: rotate(0deg) translate(0, 0); }
+                                80% { transform: rotate(-0.5deg) translate(-1px, -0.5px); }
+                                85% { transform: rotate(0.5deg) translate(1px, 0.5px); }
+                                90% { transform: rotate(-0.3deg) translate(-0.5px, 0.5px); }
+                                95% { transform: rotate(0.3deg) translate(0.5px, -0.5px); }
+                            }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn) {
+                                animation: urlpt-element-entrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+                            }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(2) { animation-delay: 0.05s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(3) { animation-delay: 0.12s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(4) { animation-delay: 0.19s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(5) { animation-delay: 0.26s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(6) { animation-delay: 0.33s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(7) { animation-delay: 0.40s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(8) { animation-delay: 0.47s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(9) { animation-delay: 0.54s; }
+                            [data-popup="true"] > div > div > *:not(.urlpt-close-btn):nth-child(10) { animation-delay: 0.61s; }
+                        \`;
+                        document.head.appendChild(animStyle);
+                    }
+
                     const overlay = document.createElement('div');
                     overlay.setAttribute('data-popup', 'true');
                     overlay.style.position = 'fixed';
@@ -601,53 +1053,177 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     overlay.style.left = '0';
                     overlay.style.width = '100vw';
                     overlay.style.height = '100vh';
-                    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                    if (isFloatingBar || isSideBar) {
+                        overlay.style.backgroundColor = 'transparent';
+                        overlay.style.pointerEvents = 'none';
+                    } else {
+                        overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                    }
                     overlay.style.display = 'flex';
                     overlay.style.alignItems = 'center';
                     overlay.style.justifyContent = 'center';
                     overlay.style.zIndex = '99999999';
+                    overlay.style.animation = 'urlpt-fade-in 0.25s ease-out forwards';
+
+                    const posWrapper = document.createElement('div');
+                    posWrapper.style.position = 'fixed';
+                    posWrapper.style.zIndex = '99999999';
+                    if (isFloatingBar || isSideBar) {
+                        posWrapper.style.pointerEvents = 'none';
+                    }
 
                     const container = document.createElement('div');
-                    container.style.backgroundColor = '${currentTemplate?.templateId?.mainColor || '#6B21A8'}';
-                    container.style.borderRadius = '1rem';
-                    container.style.padding = '2rem';
-                    container.style.width = '90%';
-                    container.style.maxWidth = '400px';
-                    container.style.textAlign = 'center';
+                    container.style.background = '${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || '#6B21A8'}';
                     container.style.color = 'white';
                     container.style.position = 'relative';
                     container.style.overflow = 'hidden';
-                    container.style.boxShadow = '0 0 20px rgba(0, 0, 0, 0.3)';
+                    container.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.15)';
+                    container.style.boxSizing = 'border-box';
+                    container.style.textAlign = 'center';
+                    container.style.pointerEvents = 'auto';
 
-                    // Decorative circles
-                    const circleTopLeft = document.createElement('div');
-                    circleTopLeft.style.position = 'absolute';
-                    circleTopLeft.style.top = '0';
-                    circleTopLeft.style.left = '0';
-                    circleTopLeft.style.width = '8rem';
-                    circleTopLeft.style.height = '8rem';
-                    circleTopLeft.style.backgroundColor = '#FB923C';
-                    circleTopLeft.style.borderRadius = '9999px';
-                    circleTopLeft.style.transform = 'translate(-50%, -50%)';
-                    circleTopLeft.style.opacity = '0.5';
+                    if (isFloatingBar) {
+                        const fp = floatPosition || 'top';
+                        posWrapper.style.width = '90%';
+                        posWrapper.style.maxWidth = '600px';
+                        posWrapper.style.position = 'fixed';
+                        posWrapper.style.left = '50%';
+                        posWrapper.style.transform = 'translateX(-50%)';
+                        if (fp === 'top') {
+                            posWrapper.style.top = '20px';
+                            posWrapper.style.animation = 'urlpt-slide-down-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                        } else {
+                            posWrapper.style.bottom = '20px';
+                            posWrapper.style.animation = 'urlpt-slide-up-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                        }
 
-                    const circleBottomRight = document.createElement('div');
-                    circleBottomRight.style.position = 'absolute';
-                    circleBottomRight.style.bottom = '0';
-                    circleBottomRight.style.right = '0';
-                    circleBottomRight.style.width = '10rem';
-                    circleBottomRight.style.height = '10rem';
-                    circleBottomRight.style.backgroundColor = '#F472B6';
-                    circleBottomRight.style.borderBottomLeftRadius = '100%';
-                    circleBottomRight.style.transform = 'translate(25%, 25%)';
-                    circleBottomRight.style.opacity = '0.5';
+                        container.style.width = '100%';
+                        container.style.padding = '12px 40px 12px 24px';
+                        container.style.borderRadius = borderRadius || '12px';
+                        container.style.display = 'flex';
+                        container.style.flexDirection = 'row';
+                        container.style.justifyContent = 'center';
+                        container.style.alignItems = 'center';
+                        container.style.gap = '16px';
+                        container.style.animation = 'urlpt-shake-smooth 6s ease-in-out infinite';
+                    } else if (isSideBar) {
+                        const fp = floatPosition || 'left';
+                        posWrapper.style.width = '100%';
+                        posWrapper.style.maxWidth = '360px';
+                        posWrapper.style.position = 'fixed';
+
+                        const gapVal = '24px';
+                        if (fp === 'right') {
+                            posWrapper.style.right = '0';
+                            posWrapper.style.top = '0';
+                            posWrapper.style.bottom = '0';
+                            posWrapper.style.height = '100vh';
+                            posWrapper.style.maxHeight = '100vh';
+                            posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+                            container.style.width = '100%';
+                            container.style.height = '100%';
+                            container.style.borderRadius = '0';
+                        } else if (fp === 'top-left') {
+                            posWrapper.style.left = gapVal;
+                            posWrapper.style.top = gapVal;
+                            posWrapper.style.height = 'auto';
+                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+                            container.style.width = '100%';
+                            container.style.height = '100%';
+                            container.style.borderRadius = borderRadius;
+                        } else if (fp === 'bottom-left') {
+                            posWrapper.style.left = gapVal;
+                            posWrapper.style.bottom = gapVal;
+                            posWrapper.style.height = 'auto';
+                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+                            container.style.width = '100%';
+                            container.style.height = '100%';
+                            container.style.borderRadius = borderRadius;
+                        } else if (fp === 'top-right') {
+                            posWrapper.style.right = gapVal;
+                            posWrapper.style.top = gapVal;
+                            posWrapper.style.height = 'auto';
+                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+                            container.style.width = '100%';
+                            container.style.height = '100%';
+                            container.style.borderRadius = borderRadius;
+                        } else if (fp === 'bottom-right') {
+                            posWrapper.style.right = gapVal;
+                            posWrapper.style.bottom = gapVal;
+                            posWrapper.style.height = 'auto';
+                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+                            container.style.width = '100%';
+                            container.style.height = '100%';
+                            container.style.borderRadius = borderRadius;
+                        } else { // default to 'left'
+                            posWrapper.style.left = '0';
+                            posWrapper.style.top = '0';
+                            posWrapper.style.bottom = '0';
+                            posWrapper.style.height = '100vh';
+                            posWrapper.style.maxHeight = '100vh';
+                            posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+                            container.style.width = '100%';
+                            container.style.height = '100%';
+                            container.style.borderRadius = '0';
+                        }
+
+                        container.style.overflowY = 'auto';
+                        container.style.overflowX = 'hidden';
+                        container.style.display = 'flex';
+                        container.style.flexDirection = 'column';
+                        container.style.justifyContent = 'flex-start';
+                        container.style.alignItems = 'stretch';
+                        container.style.padding = '2rem 1rem';
+                        container.style.boxShadow = '2px 2px 16px rgba(0,0,0,0.08)';
+                        container.style.animation = 'urlpt-shake-smooth 6s ease-in-out infinite';
+                    } else {
+                        posWrapper.style.position = 'fixed';
+                        posWrapper.style.top = '50%';
+                        posWrapper.style.left = '50%';
+                        posWrapper.style.transform = 'translate(-50%, -50%)';
+                        posWrapper.style.width = '90%';
+                        posWrapper.style.maxWidth = '400px';
+                        posWrapper.style.maxHeight = '90vh';
+                        if (isWelcomeMat) {
+                            posWrapper.style.width = '100%';
+                            posWrapper.style.maxWidth = '100%';
+                            posWrapper.style.height = '100vh';
+                            posWrapper.style.maxHeight = '100vh';
+                            posWrapper.style.top = '0';
+                            posWrapper.style.left = '0';
+                            posWrapper.style.transform = 'none';
+                            posWrapper.style.animation = 'urlpt-fade-in 0.4s ease-out forwards';
+                        } else {
+                            posWrapper.style.animation = 'urlpt-zoom-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+                        }
+
+                        container.style.width = '100%';
+                        container.style.height = '100%';
+                        container.style.borderRadius = isWelcomeMat ? '0' : borderRadius;
+                        container.style.padding = isWelcomeMat ? '4rem 2rem' : '2rem';
+                        container.style.overflowY = 'auto';
+                        container.style.overflowX = 'hidden';
+                        if (!isWelcomeMat) {
+                            container.style.animation = 'urlpt-shake-smooth 6s ease-in-out infinite';
+                        }
+                    }
 
                     // Dynamic content rendering
-                    ${Object.keys(content).map(key => {
+                    ${elementDefs.map((def: any, index: number) => {
+            const key = def.key;
+            const type = def.type;
             const elementContent = content[key];
             const elementStyles = styles[key] || {};
-            const fontSize = elementStyles.fontSize || 'text-lg';
-            const fontFamily = elementStyles.fontFamily || 'font-normal';
             const color = elementStyles.color || '#FFFFFF';
 
             if (key === 'heading') {
@@ -657,7 +1233,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             headline.style.fontSize = '${elementStyles.fontSize || '1.5rem'}';
                             headline.style.fontWeight = '${elementStyles.fontWeight || 'bold'}';
                             headline.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
-                            headline.style.marginBottom = '1rem';
+                            headline.style.marginBottom = isFloatingBar ? '0px' : '1rem';
+                            headline.style.display = isFloatingBar ? 'inline-block' : 'block';
+                            headline.style.width = isFloatingBar ? 'auto' : '100%';
                             headline.style.color = '${color}';
                             headline.innerHTML = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
@@ -667,7 +1245,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             subtext.style.fontSize = '${elementStyles.fontSize || '1rem'}';
                             subtext.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
                             subtext.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
-                            subtext.style.marginBottom = '1.5rem';
+                            subtext.style.marginBottom = isFloatingBar ? '0px' : '1.5rem';
+                            subtext.style.display = isFloatingBar ? 'inline-block' : 'block';
+                            subtext.style.width = isFloatingBar ? 'auto' : '100%';
                             subtext.style.color = '${color}';
                             subtext.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
@@ -677,7 +1257,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             textElement.style.fontSize = '${elementStyles.fontSize || '1rem'}';
                             textElement.style.fontWeight = '${elementStyles.fontWeight || 'normal'}';
                             textElement.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
-                            textElement.style.marginBottom = '1rem';
+                            textElement.style.marginBottom = isFloatingBar ? '0px' : '1rem';
+                            textElement.style.display = isFloatingBar ? 'inline-block' : 'block';
+                            textElement.style.width = isFloatingBar ? 'auto' : '100%';
                             textElement.style.color = '${color}';
                             textElement.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             `;
@@ -693,7 +1275,321 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             imageElement.style.borderRadius = '${imageStyles.borderRadius || '0.5rem'}';
                             imageElement.style.maxWidth = '100%';
                             `;
-            } else if (key === 'buttonText') {
+            } else if (key === 'spinwheel') {
+                const spinOptions = Array.isArray(elementContent) ? elementContent : [];
+                return `
+                            const spinWheelContainer = document.createElement('div');
+                            spinWheelContainer.style.margin = '1rem auto';
+                            spinWheelContainer.style.display = 'flex';
+                            spinWheelContainer.style.flexDirection = 'column';
+                            spinWheelContainer.style.alignItems = 'center';
+
+                            const spinCanvas = document.createElement('canvas');
+                            spinCanvas.width = 280;
+                            spinCanvas.height = 280;
+                            spinCanvas.style.width = '100%';
+                            spinCanvas.style.maxWidth = '280px';
+                            spinCanvas.style.height = 'auto';
+                            spinCanvas.style.aspectRatio = '1/1';
+                            spinCanvas.style.marginBottom = '1rem';
+
+                            const spinOptions = ${JSON.stringify(spinOptions)};
+                            const spinColors = ['#facc15', '#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#f97316', '#06b6d4', '#ec4899'];
+                            const spinCtx = spinCanvas.getContext('2d');
+                            const spinRadius = spinCanvas.width / 2;
+                            const spinSegmentAngle = (2 * Math.PI) / spinOptions.length;
+                            let spinRotation = 0;
+                            let spinIsAnimating = false;
+                            let spinResultDiv = null;
+
+                            function drawSpinWheel() {
+                                spinCtx.clearRect(0, 0, spinCanvas.width, spinCanvas.height);
+                                spinCtx.save();
+                                spinCtx.translate(spinRadius, spinRadius);
+                                spinCtx.rotate(spinRotation);
+                                spinOptions.forEach(function(option, index) {
+                                    spinCtx.beginPath();
+                                    spinCtx.moveTo(0, 0);
+                                    spinCtx.arc(0, 0, spinRadius, index * spinSegmentAngle, (index + 1) * spinSegmentAngle);
+                                    spinCtx.fillStyle = spinColors[index % spinColors.length];
+                                    spinCtx.fill();
+                                    spinCtx.strokeStyle = '#FFFFFF';
+                                    spinCtx.lineWidth = 2;
+                                    spinCtx.stroke();
+                                    spinCtx.save();
+                                    spinCtx.rotate(index * spinSegmentAngle + spinSegmentAngle / 2);
+                                    spinCtx.fillStyle = '#FFFFFF';
+                                    spinCtx.font = 'bold 14px Arial';
+                                    spinCtx.textAlign = 'right';
+                                    spinCtx.textBaseline = 'middle';
+                                    spinCtx.fillText(option, spinRadius - 16, 0);
+                                    spinCtx.restore();
+                                });
+                                spinCtx.restore();
+                                spinCtx.beginPath();
+                                spinCtx.moveTo(spinRadius - 8, 8);
+                                spinCtx.lineTo(spinRadius + 8, 8);
+                                spinCtx.lineTo(spinRadius, 24);
+                                spinCtx.closePath();
+                                spinCtx.fillStyle = '#FF0000';
+                                spinCtx.fill();
+                            }
+
+                            function runSpinWheel() {
+                                if (spinIsAnimating) return;
+                                spinIsAnimating = true;
+                                if (spinResultDiv) {
+                                    spinResultDiv.remove();
+                                    spinResultDiv = null;
+                                }
+                                const winningIndex = Math.floor(Math.random() * spinOptions.length);
+                                const segmentAngleDeg = 360 / spinOptions.length;
+                                const targetRotation = 360 * 3 + (winningIndex * segmentAngleDeg + segmentAngleDeg / 2);
+                                let spinStartTime;
+                                const spinDuration = 4000;
+
+                                function animateSpin(time) {
+                                    if (!spinStartTime) spinStartTime = time;
+                                    const progress = (time - spinStartTime) / spinDuration;
+                                    if (progress < 1) {
+                                        const easedProgress = 1 - Math.pow(1 - progress, 3);
+                                        spinRotation = (easedProgress * targetRotation * Math.PI) / 180;
+                                        drawSpinWheel();
+                                        requestAnimationFrame(animateSpin);
+                                    } else {
+                                        spinRotation = ((targetRotation % 360) * Math.PI) / 180;
+                                        drawSpinWheel();
+                                        spinIsAnimating = false;
+                                        spinResultDiv = document.createElement('div');
+                                        spinResultDiv.textContent = 'You won: ' + spinOptions[winningIndex];
+                                        spinResultDiv.style.color = '#FFFFFF';
+                                        spinResultDiv.style.marginTop = '0.75rem';
+                                        spinResultDiv.style.fontWeight = 'bold';
+                                        spinWheelContainer.appendChild(spinResultDiv);
+                                    }
+                                }
+                                requestAnimationFrame(animateSpin);
+                            }
+
+                            const spinActionBtn = document.createElement('button');
+                            spinActionBtn.textContent = 'Spin Now';
+                            spinActionBtn.style.backgroundColor = '#22c55e';
+                            spinActionBtn.style.color = '#FFFFFF';
+                            spinActionBtn.style.fontSize = '1rem';
+                            spinActionBtn.style.fontWeight = '600';
+                            spinActionBtn.style.padding = '0.75rem 1.5rem';
+                            spinActionBtn.style.borderRadius = '9999px';
+                            spinActionBtn.style.border = 'none';
+                            spinActionBtn.style.cursor = 'pointer';
+                            spinActionBtn.onclick = runSpinWheel;
+
+                            drawSpinWheel();
+                            spinWheelContainer.appendChild(spinCanvas);
+                            spinWheelContainer.appendChild(spinActionBtn);
+                            `;
+            } else if (type === 'input') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const inputContainer_${safeKey} = document.createElement('div');
+                            inputContainer_${safeKey}.style.marginBottom = '1rem';
+                            const inputElement_${safeKey} = document.createElement('input');
+                            inputElement_${safeKey}.type = 'text';
+                            inputElement_${safeKey}.placeholder = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            inputElement_${safeKey}.style.width = '${elementStyles.width || '100%'}';
+                            inputElement_${safeKey}.style.padding = '${elementStyles.padding || '0.9rem 1rem'}';
+                            inputElement_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '0.75rem'}';
+                            inputElement_${safeKey}.style.border = '${elementStyles.border || '1px solid rgba(229,231,235,0.8)'}';
+                            inputElement_${safeKey}.style.marginBottom = '${elementStyles.marginBottom || '1rem'}';
+                            inputElement_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.12)'}';
+                            inputElement_${safeKey}.style.color = '${elementStyles.color || '#111111'}';
+                            inputElement_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            inputElement_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            inputElement_${safeKey}.style.outline = 'none';
+                            inputElement_${safeKey}.style.boxSizing = 'border-box';
+                            inputContainer_${safeKey}.appendChild(inputElement_${safeKey});
+                            `;
+            } else if (type === 'textarea') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const textareaContainer_${safeKey} = document.createElement('div');
+                            textareaContainer_${safeKey}.style.marginBottom = '1rem';
+                            const textareaElement_${safeKey} = document.createElement('textarea');
+                            textareaElement_${safeKey}.placeholder = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            textareaElement_${safeKey}.rows = 4;
+                            textareaElement_${safeKey}.style.width = '${elementStyles.width || '100%'}';
+                            textareaElement_${safeKey}.style.minHeight = '${elementStyles.minHeight || '140px'}';
+                            textareaElement_${safeKey}.style.padding = '${elementStyles.padding || '1rem'}';
+                            textareaElement_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '0.75rem'}';
+                            textareaElement_${safeKey}.style.border = '${elementStyles.border || '1px solid rgba(229,231,235,0.8)'}';
+                            textareaElement_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.12)'}';
+                            textareaElement_${safeKey}.style.color = '${elementStyles.color || '#111111'}';
+                            textareaElement_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            textareaElement_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            textareaElement_${safeKey}.style.resize = '${elementStyles.resize || 'vertical'}';
+                            textareaElement_${safeKey}.style.outline = 'none';
+                            textareaElement_${safeKey}.style.boxSizing = 'border-box';
+                            textareaContainer_${safeKey}.appendChild(textareaElement_${safeKey});
+                            `;
+            } else if (type === 'productUrl') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const link_${safeKey} = document.createElement('a');
+                            link_${safeKey}.href = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            link_${safeKey}.target = '_blank';
+                            link_${safeKey}.rel = 'noopener noreferrer';
+                            link_${safeKey}.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            link_${safeKey}.style.display = 'inline-block';
+                            link_${safeKey}.style.marginBottom = '1rem';
+                            link_${safeKey}.style.color = '${elementStyles.color || '#2563EB'}';
+                            link_${safeKey}.style.textDecoration = '${elementStyles.textDecoration || 'underline'}';
+                            link_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            link_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            `;
+            } else if (type === 'price') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const price_${safeKey} = document.createElement('div');
+                            price_${safeKey}.textContent = '${elementContent.toString().replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            price_${safeKey}.style.color = '${elementStyles.color || '#FFFFFF'}';
+                            price_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.12)'}';
+                            price_${safeKey}.style.padding = '${elementStyles.padding || '0.75rem'}';
+                            price_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '0.75rem'}';
+                            price_${safeKey}.style.border = '${elementStyles.border || '1px solid rgba(255,255,255,0.35)'}';
+                            price_${safeKey}.style.marginBottom = '1rem';
+                            price_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            price_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            `;
+            } else if (type === 'discount') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const discount_${safeKey} = document.createElement('div');
+                            discount_${safeKey}.textContent = '${elementContent.toString().replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            discount_${safeKey}.style.color = '${elementStyles.color || '#FFFFFF'}';
+                            discount_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.12)'}';
+                            discount_${safeKey}.style.padding = '${elementStyles.padding || '0.75rem'}';
+                            discount_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '0.75rem'}';
+                            discount_${safeKey}.style.border = '${elementStyles.border || '1px solid rgba(255,255,255,0.35)'}';
+                            discount_${safeKey}.style.marginBottom = '1rem';
+                            discount_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            discount_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            `;
+            } else if (type === 'gst') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const gst_${safeKey} = document.createElement('div');
+                            gst_${safeKey}.textContent = '${elementContent.toString().replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            gst_${safeKey}.style.color = '${elementStyles.color || '#FFFFFF'}';
+                            gst_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.12)'}';
+                            gst_${safeKey}.style.padding = '${elementStyles.padding || '0.75rem'}';
+                            gst_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '0.75rem'}';
+                            gst_${safeKey}.style.border = '${elementStyles.border || '1px solid rgba(255,255,255,0.35)'}';
+                            gst_${safeKey}.style.marginBottom = '1rem';
+                            gst_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            gst_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            `;
+            } else if (type === 'social') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const social_${safeKey} = document.createElement('div');
+                            social_${safeKey}.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            social_${safeKey}.style.color = '${elementStyles.color || '#FFFFFF'}';
+                            social_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.12)'}';
+                            social_${safeKey}.style.padding = '${elementStyles.padding || '0.75rem'}';
+                            social_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '9999px'}';
+                            social_${safeKey}.style.border = '${elementStyles.border || '1px solid rgba(255,255,255,0.35)'}';
+                            social_${safeKey}.style.marginBottom = '1rem';
+                            social_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            social_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            social_${safeKey}.style.display = '${elementStyles.display || 'inline-flex'}';
+                            social_${safeKey}.style.alignItems = '${elementStyles.alignItems || 'center'}';
+                            `;
+            } else if (type === 'timer') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                const durationSeconds = getTimerDuration(key, elementStyles);
+                return `
+                            const timerContainer_${safeKey} = document.createElement('div');
+                            timerContainer_${safeKey}.style.marginBottom = '1.5rem';
+                            timerContainer_${safeKey}.style.display = 'flex';
+                            timerContainer_${safeKey}.style.justifyContent = 'center';
+                            timerContainer_${safeKey}.style.flexWrap = 'wrap';
+                            timerContainer_${safeKey}.style.gap = '0.75rem';
+
+                            const timerUnits_${safeKey} = ['DD', 'HH', 'MM', 'SS'];
+                            const timerBoxes_${safeKey} = {};
+                            const timerStorageKey_${safeKey} = '${campaignId || currentTemplate._id}_timer_${safeKey}';
+
+                            timerUnits_${safeKey}.forEach(function(unit) {
+                                const box = document.createElement('div');
+                                box.style.minWidth = '72px';
+                                box.style.padding = '1rem';
+                                box.style.borderRadius = '1rem';
+                                box.style.backgroundColor = '${elementStyles.color || '#4C1D95'}';
+                                box.style.color = '${elementStyles.backgroundColor || '#FFFFFF'}';
+                                box.style.display = 'flex';
+                                box.style.flexDirection = 'column';
+                                box.style.alignItems = 'center';
+                                box.style.justifyContent = 'center';
+                                box.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
+                                box.style.fontWeight = '${elementStyles.fontWeight || 'bold'}';
+                                box.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+
+                                const value = document.createElement('div');
+                                value.textContent = '00';
+                                value.style.fontSize = '1.2rem';
+                                value.style.fontWeight = '700';
+                                value.style.marginBottom = '0.25rem';
+
+                                const label = document.createElement('div');
+                                label.textContent = unit;
+                                label.style.fontSize = '0.75rem';
+                                label.style.opacity = '0.85';
+
+                                box.appendChild(value);
+                                box.appendChild(label);
+                                timerContainer_${safeKey}.appendChild(box);
+                                timerBoxes_${safeKey}[unit] = value;
+                            });
+
+                            let existingEndTime_${safeKey} = parseInt(localStorage.getItem(timerStorageKey_${safeKey}), 10);
+                            if (isNaN(existingEndTime_${safeKey}) || existingEndTime_${safeKey} <= Date.now()) {
+                                existingEndTime_${safeKey} = Date.now() + ${durationSeconds} * 1000;
+                                localStorage.setItem(timerStorageKey_${safeKey}, existingEndTime_${safeKey}.toString());
+                            }
+                            let timerSeconds_${safeKey} = Math.max(0, Math.ceil((existingEndTime_${safeKey} - Date.now()) / 1000));
+
+                            function updateTimer_${safeKey}() {
+                                const now = Date.now();
+                                if (existingEndTime_${safeKey} <= now) {
+                                    timerSeconds_${safeKey} = 0;
+                                    timerBoxes_${safeKey}['DD'].textContent = '00';
+                                    timerBoxes_${safeKey}['HH'].textContent = '00';
+                                    timerBoxes_${safeKey}['MM'].textContent = '00';
+                                    timerBoxes_${safeKey}['SS'].textContent = '00';
+                                    return;
+                                }
+                                timerSeconds_${safeKey} = Math.max(0, Math.ceil((existingEndTime_${safeKey} - now) / 1000));
+                                const days = Math.floor(timerSeconds_${safeKey} / 86400);
+                                const hours = Math.floor((timerSeconds_${safeKey} % 86400) / 3600);
+                                const minutes = Math.floor((timerSeconds_${safeKey} % 3600) / 60);
+                                const seconds = timerSeconds_${safeKey} % 60;
+                                timerBoxes_${safeKey}['DD'].textContent = days.toString().padStart(2, '0');
+                                timerBoxes_${safeKey}['HH'].textContent = hours.toString().padStart(2, '0');
+                                timerBoxes_${safeKey}['MM'].textContent = minutes.toString().padStart(2, '0');
+                                timerBoxes_${safeKey}['SS'].textContent = seconds.toString().padStart(2, '0');
+                            }
+
+                            updateTimer_${safeKey}();
+                            const timerInterval_${safeKey} = setInterval(function () {
+                                if (existingEndTime_${safeKey} <= Date.now()) {
+                                    clearInterval(timerInterval_${safeKey});
+                                    updateTimer_${safeKey}();
+                                    return;
+                                }
+                                updateTimer_${safeKey}();
+                            }, 1000);
+                            `;
+            }
+            if (key === 'buttonText') {
                 const buttonStyles = styles.buttonText || {};
                 return `
                             const ctaBtn = document.createElement('button');
@@ -702,11 +1598,29 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             ctaBtn.style.color = '${buttonStyles.color || '#4C1D95'}';
                             ctaBtn.style.fontSize = '${buttonStyles.fontSize || '1rem'}';
                             ctaBtn.style.fontWeight = '${buttonStyles.fontWeight || '600'}';
-                            ctaBtn.style.padding = '${buttonStyles.padding || '0.75rem 1.5rem'}';
+                            ctaBtn.style.padding = isFloatingBar ? '0.25rem 1rem' : '${buttonStyles.padding || '0.75rem 1.5rem'}';
                             ctaBtn.style.borderRadius = '${buttonStyles.borderRadius || '9999px'}';
-                            ctaBtn.style.marginBottom = '${buttonStyles.marginBottom || '1rem'}';
+                            ctaBtn.style.marginBottom = isFloatingBar ? '0px' : '${buttonStyles.marginBottom || '1rem'}';
+                            ctaBtn.style.width = isFloatingBar ? 'auto' : '100%';
                             ctaBtn.style.border = '${buttonStyles.border || 'none'}';
                             ctaBtn.style.cursor = 'pointer';
+                            `;
+            } else if (type === 'button' && key !== 'buttonText' && key !== 'emailButtonText') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const button_${safeKey} = document.createElement('button');
+                            button_${safeKey}.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            button_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || '#FACC15'}';
+                            button_${safeKey}.style.color = '${elementStyles.color || '#FFFFFF'}';
+                            button_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            button_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
+                            button_${safeKey}.style.fontWeight = '${elementStyles.fontWeight || '600'}';
+                            button_${safeKey}.style.padding = isFloatingBar ? '0.25rem 1rem' : '${elementStyles.padding || '0.75rem 1.5rem'}';
+                            button_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '9999px'}';
+                            button_${safeKey}.style.border = '${elementStyles.border || 'none'}';
+                            button_${safeKey}.style.cursor = 'pointer';
+                            button_${safeKey}.style.marginBottom = isFloatingBar ? '0px' : '${elementStyles.marginBottom || '1rem'}';
+                            button_${safeKey}.style.width = isFloatingBar ? 'auto' : '100%';
                             `;
             } else if (key === 'linkText') {
                 return `
@@ -723,24 +1637,28 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             } else if (key === 'emailPlaceholder') {
                 return `
                             const emailContainer = document.createElement('div');
-                            emailContainer.style.marginBottom = '1rem';
+                            emailContainer.style.marginBottom = isFloatingBar ? '0px' : '1rem';
+                            emailContainer.style.display = isFloatingBar ? 'flex' : 'block';
+                            emailContainer.style.flexDirection = isFloatingBar ? 'row' : 'column';
+                            emailContainer.style.gap = isFloatingBar ? '8px' : '0px';
+                            emailContainer.style.alignItems = isFloatingBar ? 'center' : 'stretch';
                             
                             const emailInput = document.createElement('input');
                             emailInput.type = 'email';
                             emailInput.placeholder = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
-                            emailInput.style.width = '100%';
+                            emailInput.style.width = isFloatingBar ? 'auto' : '100%';
                             emailInput.style.padding = '0.75rem';
                             emailInput.style.borderRadius = '0.5rem';
                             emailInput.style.border = '1px solid #e5e7eb';
                             emailInput.style.fontSize = '${elementStyles.fontSize || '1rem'}';
                             emailInput.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
-                            emailInput.style.marginBottom = '0.5rem';
+                            emailInput.style.marginBottom = isFloatingBar ? '0px' : '0.5rem';
                             emailInput.style.boxSizing = 'border-box';
                             
                             const emailButton = document.createElement('button');
                             emailButton.textContent = '${content.emailButtonText || 'Subscribe'}';
-                            emailButton.style.width = '100%';
-                            emailButton.style.padding = '0.75rem 1.5rem';
+                            emailButton.style.width = isFloatingBar ? 'auto' : '100%';
+                            emailButton.style.padding = isFloatingBar ? '0.25rem 1rem' : '0.75rem 1.5rem';
                             emailButton.style.backgroundColor = '#FBBF24';
                             emailButton.style.color = '#4C1D95';
                             emailButton.style.border = 'none';
@@ -749,11 +1667,265 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             emailButton.style.fontWeight = '600';
                             emailButton.style.cursor = 'pointer';
                             emailButton.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
-                            emailButton.style.marginTop = '0.5rem';
+                            emailButton.style.marginTop = isFloatingBar ? '0px' : '0.5rem';
                             emailButton.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
                             
                             emailContainer.appendChild(emailInput);
                             emailContainer.appendChild(emailButton);
+                            `;
+            } else if (type === 'radio') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                const isRadioStart = index === 0 || elementDefs[index - 1]?.type !== 'radio';
+
+                let groupStartIndex = index;
+                if (!isRadioStart) {
+                    for (let i = index - 1; i >= 0; i--) {
+                        if (elementDefs[i].type === 'radio') {
+                            groupStartIndex = i;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                return `
+                            ${isRadioStart ? `
+                            const radioGroupContainer_${groupStartIndex} = document.createElement('div');
+                            radioGroupContainer_${groupStartIndex}.style.width = '100%';
+                            radioGroupContainer_${groupStartIndex}.style.display = 'flex';
+                            radioGroupContainer_${groupStartIndex}.style.flexDirection = '${radioLayout}';
+                            radioGroupContainer_${groupStartIndex}.style.flexWrap = 'wrap';
+                            radioGroupContainer_${groupStartIndex}.style.gap = '${radioLayout === 'row' ? '0.4rem' : '0.75rem'}';
+                            radioGroupContainer_${groupStartIndex}.style.alignItems = '${radioLayout === 'row' ? 'center' : 'flex-start'}';
+                            radioGroupContainer_${groupStartIndex}.style.justifyContent = 'center';
+                            radioGroupContainer_${groupStartIndex}.style.position = 'relative';
+                            radioGroupContainer_${groupStartIndex}.style.zIndex = '10';
+                            radioGroupContainer_${groupStartIndex}.style.marginBottom = '1rem';
+                            ` : ''}
+
+                            const radioContainer_${safeKey} = document.createElement('div');
+                            radioContainer_${safeKey}.style.display = 'flex';
+                            radioContainer_${safeKey}.style.alignItems = 'center';
+                            radioContainer_${safeKey}.style.cursor = 'pointer';
+                            radioContainer_${safeKey}.style.padding = '${radioLayout === 'row' ? '0.3rem 0.5rem' : (elementStyles.padding || '0.75rem')}';
+                            radioContainer_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || 'rgba(255,255,255,0.08)'}';
+                            radioContainer_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '0.75rem'}';
+                            radioContainer_${safeKey}.style.margin = '${elementStyles.margin || '0px'}';
+                            radioContainer_${safeKey}.style.whiteSpace = '${radioLayout === 'row' ? 'nowrap' : 'normal'}';
+                            radioContainer_${safeKey}.style.position = 'relative';
+                            radioContainer_${safeKey}.style.zIndex = '10';
+                            
+                            const radioInput_${safeKey} = document.createElement('input');
+                            radioInput_${safeKey}.type = 'radio';
+                            radioInput_${safeKey}.name = 'radioGroup_${groupStartIndex}';
+                            radioInput_${safeKey}.style.marginRight = '0.5rem';
+                            radioInput_${safeKey}.style.cursor = 'pointer';
+                            radioInput_${safeKey}.style.width = '${radioLayout === 'row' ? '12px' : '16px'}';
+                            radioInput_${safeKey}.style.height = '${radioLayout === 'row' ? '12px' : '16px'}';
+                            radioInput_${safeKey}.style.position = 'relative';
+                            radioInput_${safeKey}.style.zIndex = '11';
+                            
+                            const radioLabel_${safeKey} = document.createElement('label');
+                            radioLabel_${safeKey}.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            radioLabel_${safeKey}.style.color = '${color}';
+                            radioLabel_${safeKey}.style.fontSize = '${radioLayout === 'row' ? '0.7rem' : (elementStyles.fontSize || '1rem')}';
+                            radioLabel_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial, sans-serif'}';
+                            radioLabel_${safeKey}.style.cursor = 'pointer';
+                            radioLabel_${safeKey}.style.margin = '0';
+                            radioLabel_${safeKey}.style.position = 'relative';
+                            radioLabel_${safeKey}.style.zIndex = '11';
+                            
+                            radioContainer_${safeKey}.appendChild(radioInput_${safeKey});
+                            radioContainer_${safeKey}.appendChild(radioLabel_${safeKey});
+                            
+                            // Click handler to select option
+                            radioContainer_${safeKey}.onclick = function(e) {
+                                if (e.target !== radioInput_${safeKey}) {
+                                    radioInput_${safeKey}.checked = true;
+                                }
+                            };
+
+                            radioGroupContainer_${groupStartIndex}.appendChild(radioContainer_${safeKey});
+                            `;
+            } else if (type === 'checkbox') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const checkboxContainer_${safeKey} = document.createElement('div');
+                            checkboxContainer_${safeKey}.style.marginBottom = '${elementStyles.margin || '0.5rem'}';
+                            checkboxContainer_${safeKey}.style.display = 'flex';
+                            checkboxContainer_${safeKey}.style.alignItems = 'center';
+                            
+                            const checkboxInput_${safeKey} = document.createElement('input');
+                            checkboxInput_${safeKey}.type = 'checkbox';
+                            checkboxInput_${safeKey}.style.marginRight = '0.5rem';
+                            checkboxInput_${safeKey}.style.cursor = 'pointer';
+                            
+                            const checkboxLabel_${safeKey} = document.createElement('label');
+                            checkboxLabel_${safeKey}.textContent = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            checkboxLabel_${safeKey}.style.color = '${color}';
+                            checkboxLabel_${safeKey}.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            checkboxLabel_${safeKey}.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
+                            checkboxLabel_${safeKey}.style.cursor = 'pointer';
+                            
+                            checkboxContainer_${safeKey}.appendChild(checkboxInput_${safeKey});
+                            checkboxContainer_${safeKey}.appendChild(checkboxLabel_${safeKey});
+                            `;
+            } else if (type === 'divider') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const divider_${safeKey} = document.createElement('div');
+                            divider_${safeKey}.style.height = '${elementStyles.height || '2px'}';
+                            divider_${safeKey}.style.backgroundColor = '${elementStyles.backgroundColor || '#FFFFFF'}';
+                            divider_${safeKey}.style.margin = '${elementStyles.margin || '1rem 0'}';
+                            divider_${safeKey}.style.width = '${elementStyles.width || '100%'}';
+                            divider_${safeKey}.style.opacity = '0.5';
+                            `;
+            } else if (type === 'video') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                return `
+                            const videoContainer_${safeKey} = document.createElement('div');
+                            videoContainer_${safeKey}.style.marginBottom = '${elementStyles.margin || '1rem'}';
+                            videoContainer_${safeKey}.style.width = '${elementStyles.width || '100%'}';
+                            
+                            const videoElement_${safeKey} = document.createElement('video');
+                            videoElement_${safeKey}.src = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            videoElement_${safeKey}.controls = true;
+                            videoElement_${safeKey}.style.width = '100%';
+                            videoElement_${safeKey}.style.height = '${elementStyles.height || 'auto'}';
+                            videoElement_${safeKey}.style.borderRadius = '${elementStyles.borderRadius || '8px'}';
+                            
+                            videoContainer_${safeKey}.appendChild(videoElement_${safeKey});
+                            `;
+            } else if (type === 'feedback') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                const feedbackElement = elementContent;
+                const feedbackArray = Array.isArray(feedbackElement) ? feedbackElement : [];
+                const feedbackScript = feedbackArray.map((item: any, idx: number) => {
+                    const itemSafeKey = `${safeKey}_${idx}`;
+                    if (item.type === 'input') {
+                        return `
+                            const feedbackInput_${itemSafeKey} = document.createElement('input');
+                            feedbackInput_${itemSafeKey}.type = 'text';
+                            feedbackInput_${itemSafeKey}.placeholder = '${(item.placeholder || item.content || '').replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            feedbackInput_${itemSafeKey}.style.width = '100%';
+                            feedbackInput_${itemSafeKey}.style.padding = '0.75rem';
+                            feedbackInput_${itemSafeKey}.style.marginBottom = '0.75rem';
+                            feedbackInput_${itemSafeKey}.style.borderRadius = '0.5rem';
+                            feedbackInput_${itemSafeKey}.style.border = '1px solid rgba(229,231,235,0.8)';
+                            feedbackInput_${itemSafeKey}.style.fontSize = '${item.style?.fontSize || '1rem'}';
+                            feedbackInput_${itemSafeKey}.style.backgroundColor = '${item.style?.backgroundColor || 'rgba(255,255,255,0.9)'}';
+                            feedbackInput_${itemSafeKey}.style.color = '${item.style?.color || '#111111'}';
+                            feedbackContainer_${safeKey}.appendChild(feedbackInput_${itemSafeKey});
+                        `;
+                    } else if (item.type === 'textarea') {
+                        return `
+                            const feedbackTextarea_${itemSafeKey} = document.createElement('textarea');
+                            feedbackTextarea_${itemSafeKey}.placeholder = '${(item.placeholder || item.content || '').replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            feedbackTextarea_${itemSafeKey}.rows = 3;
+                            feedbackTextarea_${itemSafeKey}.style.width = '100%';
+                            feedbackTextarea_${itemSafeKey}.style.padding = '0.75rem';
+                            feedbackTextarea_${itemSafeKey}.style.marginBottom = '0.75rem';
+                            feedbackTextarea_${itemSafeKey}.style.borderRadius = '0.5rem';
+                            feedbackTextarea_${itemSafeKey}.style.border = '1px solid rgba(229,231,235,0.8)';
+                            feedbackTextarea_${itemSafeKey}.style.fontSize = '${item.style?.fontSize || '1rem'}';
+                            feedbackTextarea_${itemSafeKey}.style.backgroundColor = '${item.style?.backgroundColor || 'rgba(255,255,255,0.9)'}';
+                            feedbackTextarea_${itemSafeKey}.style.color = '${item.style?.color || '#111111'}';
+                            feedbackContainer_${safeKey}.appendChild(feedbackTextarea_${itemSafeKey});
+                        `;
+                    } else if (item.type === 'button') {
+                        return `
+                            const feedbackBtn_${itemSafeKey} = document.createElement('button');
+                            feedbackBtn_${itemSafeKey}.textContent = '${(item.content || 'Submit').replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                            feedbackBtn_${itemSafeKey}.style.width = '100%';
+                            feedbackBtn_${itemSafeKey}.style.padding = '0.75rem';
+                            feedbackBtn_${itemSafeKey}.style.backgroundColor = '${item.style?.backgroundColor || '#FACC15'}';
+                            feedbackBtn_${itemSafeKey}.style.color = '${item.style?.color || '#4C1D95'}';
+                            feedbackBtn_${itemSafeKey}.style.border = 'none';
+                            feedbackBtn_${itemSafeKey}.style.borderRadius = '0.5rem';
+                            feedbackBtn_${itemSafeKey}.style.fontSize = '${item.style?.fontSize || '1rem'}';
+                            feedbackBtn_${itemSafeKey}.style.fontWeight = '600';
+                            feedbackBtn_${itemSafeKey}.style.cursor = 'pointer';
+                            feedbackBtn_${itemSafeKey}.addEventListener('click', async () => {
+                                const inputs = feedbackContainer_${safeKey}.querySelectorAll('input');
+                                const textareas = feedbackContainer_${safeKey}.querySelectorAll('textarea');
+                                
+                                let email = '';
+                                let name = '';
+                                const feedbackData = {};
+                                
+                                inputs.forEach(inp => {
+                                    const val = inp.value.trim();
+                                    const placeholder = (inp.placeholder || '').toLowerCase();
+                                    if (inp.type === 'email' || placeholder.includes('email') || val.includes('@')) {
+                                        email = val;
+                                    } else if (placeholder.includes('name') || inp.name.toLowerCase().includes('name')) {
+                                        name = val;
+                                    } else {
+                                        const fieldKey = inp.placeholder || inp.name || 'input';
+                                        feedbackData[fieldKey] = val;
+                                    }
+                                });
+                                
+                                textareas.forEach(ta => {
+                                    const val = ta.value.trim();
+                                    const fieldKey = ta.placeholder || ta.name || 'feedback';
+                                    feedbackData[fieldKey] = val;
+                                });
+                                
+                                if (!email) {
+                                    email = getCookie('email') || ('anonymous_feedback_' + visitorId + '@urlpt.com');
+                                }
+                                
+                                if (!name) {
+                                    name = getCookie('fname') || '';
+                                }
+                                
+                                const emailPayload = {
+                                    campaignId: '${campaignId || currentTemplate._id}',
+                                    clientId: '{{USER_ID}}',
+                                    email: email,
+                                    name: name,
+                                    visitorId,
+                                    visitId,
+                                    campaignType: 'dynamic_template',
+                                    campaignAction: 'feedback_submission',
+                                    feedbackData: feedbackData
+                                };
+                                
+                                try {
+                                    await fetch('${baseURL}/api/visitors/email-submission', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        },
+                                        body: JSON.stringify(emailPayload)
+                                    });
+                                } catch (err) {
+                                    console.error('Error submitting feedback:', err);
+                                }
+
+                                const payload = {
+                                    campaignId: '${campaignId || currentTemplate._id}',
+                                    buttonValue: feedbackBtn_${itemSafeKey}.textContent,
+                                    visitorId,
+                                    visitId
+                                };
+                                await postData('increase-counter', payload);
+                                completelyClosePopup();
+                            });
+                            feedbackContainer_${safeKey}.appendChild(feedbackBtn_${itemSafeKey});
+                        `;
+                    }
+                    return '';
+                }).join('\n');
+
+                return `
+                            const feedbackContainer_${safeKey} = document.createElement('div');
+                            feedbackContainer_${safeKey}.style.marginBottom = '1rem';
+                            feedbackContainer_${safeKey}.style.padding = '1rem';
+                            feedbackContainer_${safeKey}.style.backgroundColor = 'rgba(255,255,255,0.1)';
+                            feedbackContainer_${safeKey}.style.borderRadius = '0.75rem';
+                            ${feedbackScript}
                             `;
             }
             return '';
@@ -761,9 +1933,11 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     // Close button
                     const closeBtn = document.createElement('button');
+                    closeBtn.className = 'urlpt-close-btn';
                     closeBtn.innerHTML = '×';
                     closeBtn.style.position = 'absolute';
-                    closeBtn.style.top = '10px';
+                    closeBtn.style.top = isFloatingBar ? '50%' : '10px';
+                    closeBtn.style.transform = isFloatingBar ? 'translateY(-50%)' : 'none';
                     closeBtn.style.right = '10px';
                     closeBtn.style.background = 'none';
                     closeBtn.style.border = 'none';
@@ -800,7 +1974,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     });
 
                     // Add event listeners for buttons
-                    ${Object.keys(content).map(key => {
+                    ${elementDefs.map((def: any) => {
+            const key = def.key;
+            const type = def.type;
             if (key === 'buttonText') {
                 return `
                             ctaBtn.addEventListener('click', async() => {
@@ -813,6 +1989,89 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 
                                 await postData('increase-counter', payload);
                                 // Completely close the campaign (no teaser)
+                                completelyClosePopup();
+                            });
+                            `;
+            } else if (type === 'button' && key !== 'buttonText' && key !== 'emailButtonText') {
+                const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+                // Detect feedback submit buttons by key pattern (e.g. "feedback-xxx-submit")
+                const isFeedbackSubmit = key.includes('feedback') && key.includes('submit');
+                if (isFeedbackSubmit) {
+                    return `
+                            button_${safeKey}.addEventListener('click', async () => {
+                                // Collect all inputs and textareas from the popup container
+                                const allInputs = container.querySelectorAll('input[type="text"], input[type="email"], input');
+                                const allTextareas = container.querySelectorAll('textarea');
+
+                                let email = '';
+                                let name = '';
+                                const feedbackData = {};
+
+                                allInputs.forEach(inp => {
+                                    const val = inp.value.trim();
+                                    const placeholder = (inp.placeholder || '').toLowerCase();
+                                    if (inp.type === 'email' || placeholder.includes('email') || val.includes('@')) {
+                                        email = val;
+                                    } else if (placeholder.includes('name') || (inp.name || '').toLowerCase().includes('name')) {
+                                        name = val;
+                                    } else {
+                                        feedbackData[inp.placeholder || inp.name || 'input'] = val;
+                                    }
+                                });
+
+                                allTextareas.forEach(ta => {
+                                    feedbackData[ta.placeholder || ta.name || 'feedback'] = ta.value.trim();
+                                });
+
+                                if (!email) {
+                                    email = getCookie('email') || 'N/A';
+                                }
+                                if (!name) {
+                                    name = getCookie('fname') || 'N/A';
+                                }
+
+                                const emailPayload = {
+                                    campaignId: '${campaignId || currentTemplate._id}',
+                                    clientId: '{{USER_ID}}',
+                                    email: email,
+                                    name: name,
+                                    visitorId,
+                                    visitId,
+                                    campaignType: 'dynamic_template',
+                                    campaignAction: 'feedback_submission',
+                                    feedbackData: feedbackData
+                                };
+
+                                try {
+                                    await fetch('${baseURL}/api/visitors/email-submission', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(emailPayload)
+                                    });
+                                } catch (err) {
+                                    console.error('Error submitting feedback:', err);
+                                }
+
+                                const payload = {
+                                    campaignId: '${campaignId || currentTemplate._id}',
+                                    buttonValue: button_${safeKey}.textContent,
+                                    visitorId,
+                                    visitId
+                                };
+                                await postData('increase-counter', payload);
+                                completelyClosePopup();
+                            });
+                            `;
+                }
+                return `
+                            button_${safeKey}.addEventListener('click', async () => {
+                                const payload = {
+                                    campaignId: '${campaignId || currentTemplate._id}',
+                                    buttonValue: button_${safeKey}.textContent,
+                                    visitorId,
+                                    visitId
+                                };
+                                await postData('increase-counter', payload);
                                 completelyClosePopup();
                             });
                             `;
@@ -881,9 +2140,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                         };
                                         
                                         console.log('📧 Dynamic Template: Email payload:', emailPayload);
-                                        console.log('📧 Dynamic Template: Making API call to:', 'https://api.mimz.com/api/visitors/email-submission');
+                                        console.log('📧 Dynamic Template: Making API call to:', '${baseURL}/api/visitors/email-submission');
                                         
-                                        const emailResponse = await fetch('https://api.mimz.com/api/visitors/email-submission', {
+                                        const emailResponse = await fetch('${baseURL}/api/visitors/email-submission', {
                                             method: 'POST',
                                             headers: {
                                                 'Content-Type': 'application/json'
@@ -985,9 +2244,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                             };
                                             
                                             console.log('📧 Dynamic Template: Email payload (Enter):', emailPayload);
-                                            console.log('📧 Dynamic Template: Making API call to (Enter):', 'https://api.mimz.com/api/visitors/email-submission');
+                                            console.log('📧 Dynamic Template: Making API call to (Enter):', '${baseURL}/api/visitors/email-submission');
                                             
-                                            const emailResponse = await fetch('https://api.mimz.com/api/visitors/email-submission', {
+                                            const emailResponse = await fetch('${baseURL}/api/visitors/email-submission', {
                                                 method: 'POST',
                                                 headers: {
                                                     'Content-Type': 'application/json'
@@ -1045,20 +2304,43 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         }).join('\n')}
 
                     // Assemble popup
-                    container.appendChild(circleTopLeft);
-                    container.appendChild(circleBottomRight);
                     container.appendChild(closeBtn);
-                    ${Object.keys(content).map(key => {
+                    ${elementDefs.map((def: any, idx: number) => {
+            const key = def.key;
+            const type = def.type;
+            const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
             if (key === 'heading') return 'container.appendChild(headline);';
             if (key === 'subheading') return 'container.appendChild(subtext);';
             if (key === 'text') return 'container.appendChild(textElement);';
             if (key === 'image') return 'container.appendChild(imageElement);';
+            if (key === 'spinwheel') return 'container.appendChild(spinWheelContainer);';
+            if (type === 'input') return `container.appendChild(inputContainer_${safeKey});`;
+            if (type === 'textarea') return `container.appendChild(textareaContainer_${safeKey});`;
+            if (type === 'timer') return `container.appendChild(timerContainer_${safeKey});`;
+            if (type === 'button' && key !== 'buttonText' && key !== 'emailButtonText') return `container.appendChild(button_${safeKey});`;
+            if (type === 'radio') {
+                const isRadioStart = idx === 0 || elementDefs[idx - 1]?.type !== 'radio';
+                if (isRadioStart) {
+                    return `container.appendChild(radioGroupContainer_${idx});`;
+                }
+                return '';
+            }
+            if (type === 'checkbox') return `container.appendChild(checkboxContainer_${safeKey});`;
+            if (type === 'divider') return `container.appendChild(divider_${safeKey});`;
+            if (type === 'video') return `container.appendChild(videoContainer_${safeKey});`;
+            if (type === 'feedback') return `container.appendChild(feedbackContainer_${safeKey});`;
+            if (type === 'price') return `container.appendChild(price_${safeKey});`;
+            if (type === 'discount') return `container.appendChild(discount_${safeKey});`;
+            if (type === 'gst') return `container.appendChild(gst_${safeKey});`;
+            if (type === 'productUrl') return `container.appendChild(link_${safeKey});`;
+            if (type === 'social') return `container.appendChild(social_${safeKey});`;
             if (key === 'buttonText') return 'container.appendChild(ctaBtn);';
             if (key === 'linkText') return 'container.appendChild(noThanks);';
             if (key === 'emailPlaceholder') return 'container.appendChild(emailContainer);';
             return '';
         }).join('\n')}
-                    overlay.appendChild(container);
+                    posWrapper.appendChild(container);
+                    overlay.appendChild(posWrapper);
                     document.body.appendChild(overlay);
                 }
 
@@ -1087,25 +2369,287 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('Email placeholder in content:', content.emailPlaceholder);
         console.log('Email button text in content:', content.emailButtonText);
 
+        const isFloatingBar = currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar";
+        const isSideBar = currentTemplate?.templateId?.subCategory === "Side Bar" || currentTemplate?.subCategory === "Side Bar";
+        const borderRadius = currentTemplate?.templateId?.canvasBorderRadius || '0.5rem';
+
+        let containerStyles: React.CSSProperties = {
+            background: styles.templateContainer?.background || currentTemplate?.templateId?.backgroundColor || currentTemplate?.templateId?.mainColor || '#6B21A8',
+            minHeight: '100%',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center'
+        };
+
+        let containerClasses = "relative shadow-lg p-8 text-center overflow-visible urlpt-preview-container";
+
+        const isWelcomeMat = currentTemplate?.templateId?.subCategory === "Full Screen Welcome Mat" || currentTemplate?.subCategory === "Full Screen Welcome Mat";
+        const floatPosition = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
+        const normalizePosition = (pos: string) => {
+            if (!pos) return "";
+            return pos.toLowerCase().trim().replace(/\s+/g, "-");
+        };
+
+        if (isFloatingBar) {
+            const fp = normalizePosition(floatPosition) || "top";
+            containerStyles.position = "absolute";
+            containerStyles.left = "50%";
+            containerStyles.transform = "translateX(-50%)";
+            containerStyles.width = "90%";
+            containerStyles.maxWidth = "600px";
+            containerStyles.borderRadius = borderRadius || "12px";
+            containerStyles.boxShadow = "0 10px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.15)";
+            containerStyles.minHeight = "auto";
+            if (fp.includes("top")) {
+                containerStyles.top = "16px";
+            } else {
+                containerStyles.bottom = "16px";
+            }
+            containerStyles.flexDirection = "row";
+            containerStyles.justifyContent = "center";
+            containerStyles.alignItems = "center";
+            containerStyles.gap = "16px";
+            containerStyles.padding = "12px 40px 12px 24px";
+            containerClasses += " flex flex-row justify-center items-center gap-4";
+        } else if (isSideBar) {
+            const fp = normalizePosition(floatPosition) || "left";
+            if (["left", "right"].includes(fp)) {
+                containerStyles.minHeight = "100%";
+            } else {
+                containerStyles.minHeight = "auto";
+            }
+            containerStyles.position = "absolute";
+            containerStyles.width = "100%";
+            containerStyles.maxWidth = "360px";
+            containerStyles.display = "flex";
+            containerStyles.flexDirection = "column";
+            containerStyles.justifyContent = "flex-start";
+            containerStyles.alignItems = "stretch";
+            containerStyles.padding = "2rem 1rem";
+            containerStyles.overflowY = "auto";
+            containerStyles.boxShadow = "2px 2px 16px rgba(0,0,0,0.08)";
+
+            const gapVal = "16px";
+            if (fp === "right") {
+                containerStyles.right = 0;
+                containerStyles.top = 0;
+                containerStyles.bottom = 0;
+                containerStyles.height = "100%";
+                containerStyles.borderRadius = "0";
+            } else if (fp === "top-left") {
+                containerStyles.left = gapVal;
+                containerStyles.top = gapVal;
+                containerStyles.height = "auto";
+                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.borderRadius = borderRadius;
+            } else if (fp === "bottom-left") {
+                containerStyles.left = gapVal;
+                containerStyles.bottom = gapVal;
+                containerStyles.height = "auto";
+                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.borderRadius = borderRadius;
+            } else if (fp === "top-right") {
+                containerStyles.right = gapVal;
+                containerStyles.top = gapVal;
+                containerStyles.height = "auto";
+                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.borderRadius = borderRadius;
+            } else if (fp === "bottom-right") {
+                containerStyles.right = gapVal;
+                containerStyles.bottom = gapVal;
+                containerStyles.height = "auto";
+                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.borderRadius = borderRadius;
+            } else { // default to 'left'
+                containerStyles.left = 0;
+                containerStyles.top = 0;
+                containerStyles.bottom = 0;
+                containerStyles.height = "100%";
+                containerStyles.borderRadius = "0";
+            }
+            containerClasses += " flex flex-col justify-start items-stretch";
+        } else if (isWelcomeMat) {
+            containerStyles.position = "absolute";
+            containerStyles.left = 0;
+            containerStyles.right = 0;
+            containerStyles.top = 0;
+            containerStyles.bottom = 0;
+            containerStyles.width = "100%";
+            containerStyles.height = "100%";
+            containerStyles.borderRadius = "0";
+            containerClasses += " w-full h-full";
+        } else {
+            containerStyles.position = "absolute";
+            containerStyles.top = "50%";
+            containerStyles.left = "50%";
+            containerStyles.transform = "translate(-50%, -50%)";
+            containerStyles.width = "90%";
+            containerStyles.maxWidth = "400px";
+            containerStyles.maxHeight = "90%";
+            containerStyles.borderRadius = borderRadius;
+            containerStyles.overflowY = "auto";
+            containerClasses += " w-96";
+        }
+
+
+        const fp = normalizePosition(floatPosition) || "";
+        if (isFloatingBar) {
+            const pos = fp || "top";
+            if (pos.includes("top")) {
+                containerStyles.animation = "preview-slide-down-floating 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            } else {
+                containerStyles.animation = "preview-slide-up-floating 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            }
+        } else if (isSideBar) {
+            const pos = fp || "left";
+            if (["right", "top-right", "bottom-right"].includes(pos)) {
+                containerStyles.animation = "preview-slide-in-right 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            } else {
+                containerStyles.animation = "preview-slide-in-left 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            }
+        } else if (isWelcomeMat) {
+            containerStyles.animation = "preview-fade-in 0.35s ease-out forwards";
+        } else {
+            containerStyles.animation = "preview-zoom-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards";
+        }
+
         return (
             <div
-                className="relative rounded-lg shadow-lg p-8 w-96 text-center overflow-hidden"
-                style={{ backgroundColor: currentTemplate?.templateId?.mainColor || '#6B21A8' }}
+                className={containerClasses}
+                style={containerStyles}
             >
-                <div className="absolute top-0 left-0 w-32 h-32 bg-orange-400 rounded-full -translate-x-16 -translate-y-16 opacity-50"></div>
-                <div className="absolute bottom-0 right-0 w-40 h-40 bg-pink-400 rounded-bl-full translate-x-12 translate-y-12 opacity-50"></div>
-
-                {Object.keys(content).map(key => {
+                <style dangerouslySetInnerHTML={{
+                    __html: `
+                    @keyframes preview-zoom-in {
+                        from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
+                        to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                    }
+                    @keyframes preview-slide-up-floating {
+                        from { transform: translateX(-50%) translateY(30px); opacity: 0; }
+                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                    }
+                    @keyframes preview-slide-down-floating {
+                        from { transform: translateX(-50%) translateY(-30px); opacity: 0; }
+                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                    }
+                    @keyframes preview-slide-in-left {
+                        from { transform: translateX(-30px); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes preview-slide-in-right {
+                        from { transform: translateX(30px); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes preview-fade-in {
+                        from { opacity: 0; }
+                        to { opacity: 1; }
+                    }
+                    @keyframes preview-element-entrance {
+                        from { opacity: 0; transform: translateY(15px); }
+                        to { opacity: 1; transform: translateY(0); }
+                    }
+                    .urlpt-preview-container > div,
+                    .urlpt-preview-container > button,
+                    .urlpt-preview-container > a {
+                        animation: preview-element-entrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+                    }
+                    .urlpt-preview-container > *:nth-child(2) { animation-delay: 0.05s; }
+                    .urlpt-preview-container > *:nth-child(3) { animation-delay: 0.12s; }
+                    .urlpt-preview-container > *:nth-child(4) { animation-delay: 0.19s; }
+                    .urlpt-preview-container > *:nth-child(5) { animation-delay: 0.26s; }
+                    .urlpt-preview-container > *:nth-child(6) { animation-delay: 0.33s; }
+                    .urlpt-preview-container > *:nth-child(7) { animation-delay: 0.40s; }
+                    .urlpt-preview-container > *:nth-child(8) { animation-delay: 0.47s; }
+                    .urlpt-preview-container > *:nth-child(9) { animation-delay: 0.54s; }
+                    .urlpt-preview-container > *:nth-child(10) { animation-delay: 0.61s; }
+                `}} />
+                {elementDefs.map((def: any, index: number) => {
+                    const key = def.key;
                     const elementContent = content[key];
                     const elementStyles = styles[key] || {};
+                    const elementType = def.type;
+                    const isRadioStart = elementType === 'radio' && (index === 0 || elementDefs[index - 1]?.type !== 'radio');
+                    if (elementType === 'radio' && !isRadioStart) {
+                        return null;
+                    }
 
-                    console.log(`Rendering element ${key}:`, elementContent, elementStyles);
+                    const radioGroupDefs = [] as any[];
+                    if (elementType === 'radio') {
+                        for (let i = index; i < elementDefs.length; i += 1) {
+                            if (elementDefs[i].type !== 'radio') break;
+                            radioGroupDefs.push(elementDefs[i]);
+                        }
+                    }
+
+                    console.log(`Rendering element ${key}:`, elementContent, elementStyles, 'type:', elementType);
+
+                    if (elementType === 'radio') {
+                        return (
+                            <div
+                                key={`radio-group-${key}`}
+                                className="w-full"
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: radioLayout,
+                                    flexWrap: 'wrap',
+                                    gap: radioLayout === 'row' ? '0.4rem' : '0.75rem',
+                                    alignItems: radioLayout === 'row' ? 'center' : 'flex-start',
+                                    position: 'relative',
+                                    zIndex: 10
+                                }}
+                            >
+                                {radioGroupDefs.map((radioDef: any) => {
+                                    const radioKey = radioDef.key;
+                                    const radioContent = content[radioKey];
+                                    const radioStyles = styles[radioKey] || {};
+                                    const isRowLayout = radioLayout === 'row';
+                                    return (
+                                        <div
+                                            key={radioKey}
+                                            className={`flex items-center cursor-pointer rounded-xl ${selectedElement === radioKey ? 'ring-2 ring-blue-500' : ''}`}
+                                            style={{
+                                                padding: isRowLayout ? '0.3rem 0.5rem' : (radioStyles.padding || '0.75rem'),
+                                                backgroundColor: radioStyles.backgroundColor || 'rgba(255,255,255,0.08)',
+                                                borderRadius: radioStyles.borderRadius || '0.75rem',
+                                                margin: radioStyles.margin || '0',
+                                                whiteSpace: isRowLayout ? 'nowrap' : 'normal',
+                                                position: 'relative',
+                                                zIndex: 10
+                                            }}
+                                            onClick={() => handleSelect(radioKey)}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="options"
+                                                className="mr-1"
+                                                style={{ cursor: 'pointer', width: isRowLayout ? '12px' : '16px', height: isRowLayout ? '12px' : '16px', position: 'relative', zIndex: 11 }}
+                                            />
+                                            <label
+                                                style={{
+                                                    color: radioStyles.color || '#FFFFFF',
+                                                    fontSize: isRowLayout ? '0.7rem' : (radioStyles.fontSize || '1rem'),
+                                                    fontFamily: radioStyles.fontFamily || 'Arial, sans-serif',
+                                                    cursor: 'pointer',
+                                                    margin: '0',
+                                                    position: 'relative',
+                                                    zIndex: 11
+                                                }}
+                                            >
+                                                {radioContent}
+                                            </label>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        );
+                    }
 
                     if (key === 'heading') {
                         return (
                             <div
                                 key={key}
-                                className={`w-full ${elementStyles.fontSize || 'text-3xl'} ${elementStyles.fontFamily || 'font-bold'} mb-4 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-3xl'} ${elementStyles.fontFamily || 'font-bold'} ${isFloatingBar ? 'mb-0' : 'mb-4'} leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
                                 style={{ color: elementStyles.color || '#FFFFFF' }}
                                 onClick={() => handleSelect(key)}
                             >
@@ -1116,7 +2660,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         return (
                             <div
                                 key={key}
-                                className={`w-full ${elementStyles.fontSize || 'text-lg'} ${elementStyles.fontFamily || 'font-normal'} mb-6 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-lg'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-6'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
                                 style={{ color: elementStyles.color || '#FFFFFF' }}
                                 onClick={() => handleSelect(key)}
                             >
@@ -1127,7 +2671,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         return (
                             <div
                                 key={key}
-                                className={`w-full ${elementStyles.fontSize || 'text-base'} ${elementStyles.fontFamily || 'font-normal'} mb-4 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-base'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-4'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
                                 style={{ color: elementStyles.color || '#FFFFFF' }}
                                 onClick={() => handleSelect(key)}
                             >
@@ -1138,8 +2682,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         return (
                             <button
                                 key={key}
-                                className={`w-full bg-yellow-400 ${elementStyles.fontSize || 'text-base'} ${elementStyles.fontFamily || 'font-semibold'} py-3 px-6 rounded-full mb-4 hover:bg-yellow-500 transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{ color: elementStyles.color || '#4C1D95' }}
+                                className={`${isFloatingBar ? 'w-auto py-1 px-4' : 'w-full py-3 px-6'} rounded-full ${isFloatingBar ? 'mb-0' : 'mb-4'} hover:bg-yellow-500 transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                style={{
+                                    color: elementStyles.color || '#4C1D95',
+                                    backgroundColor: elementStyles.backgroundColor || '#FACC15',
+                                    fontSize: elementStyles.fontSize || '1rem',
+                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                    fontWeight: elementStyles.fontWeight || '600',
+                                    border: elementStyles.border || 'none',
+                                    borderRadius: elementStyles.borderRadius || '9999px',
+                                    padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '1rem'
+                                }}
                                 onClick={() => handleSelect(key)}
                             >
                                 {elementContent}
@@ -1149,12 +2702,180 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         return (
                             <div
                                 key={key}
-                                className={`w-full ${elementStyles.fontSize || 'text-sm'} ${elementStyles.fontFamily || 'font-normal'} cursor-pointer hover:underline ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{ color: elementStyles.color || '#FFFFFF' }}
+                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} cursor-pointer hover:underline ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                style={{
+                                    color: elementStyles.color || '#FFFFFF',
+                                    fontSize: elementStyles.fontSize || '0.9rem',
+                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                    fontWeight: elementStyles.fontWeight || '400',
+                                    marginBottom: isFloatingBar ? '0px' : '0px'
+                                }}
                                 onClick={() => handleSelect(key)}
                             >
                                 {elementContent}
                             </div>
+                        );
+                    } else if (key === 'productUrl') {
+                        return (
+                            <a
+                                key={key}
+                                href={elementContent}
+                                target="_blank"
+                                rel="noreferrer"
+                                className={`w-full block text-sm mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-lg' : ''}`}
+                                style={{
+                                    color: elementStyles.color || '#2563EB',
+                                    textDecoration: elementStyles.textDecoration || 'underline',
+                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                    fontSize: elementStyles.fontSize || '1rem'
+                                }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                {elementContent}
+                            </a>
+                        );
+                    } else if (elementType === 'productUrl') {
+                        return (
+                            <a
+                                key={key}
+                                href={elementContent || '#'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-block text-blue-600 underline mb-4 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500 rounded' : ''}`}
+                                style={{
+                                    color: elementStyles.color || '#2563EB',
+                                    textDecoration: elementStyles.textDecoration || 'underline',
+                                    fontSize: elementStyles.fontSize || '1rem'
+                                }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                {elementContent}
+                            </a>
+                        );
+                    } else if (elementType === 'price' || elementType === 'discount' || elementType === 'gst') {
+                        const label = elementType === 'price' ? 'Price' : elementType === 'discount' ? 'Discount' : 'GST';
+                        return (
+                            <div
+                                key={key}
+                                className={`w-full text-left mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}
+                                style={{
+                                    color: elementStyles.color || '#FFFFFF',
+                                    backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                    border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                    borderRadius: elementStyles.borderRadius || '0.75rem',
+                                    padding: elementStyles.padding || '0.75rem',
+                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
+                                }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                <div className="text-xs uppercase opacity-80 mb-2">{label}</div>
+                                <input
+                                    type="text"
+                                    readOnly
+                                    value={elementContent}
+                                    className="w-full rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-white"
+                                    style={{
+                                        backgroundColor: elementStyles.inputBackgroundColor || 'rgba(255,255,255,0.12)',
+                                        color: elementStyles.color || '#FFFFFF',
+                                        fontSize: elementStyles.fontSize || '1rem',
+                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                        borderRadius: elementStyles.borderRadius || '0.75rem',
+                                        border: elementStyles.border || '1px solid rgba(255,255,255,0.35)'
+                                    }}
+                                />
+                            </div>
+                        );
+                    } else if (key === 'social') {
+                        return (
+                            <div
+                                key={key}
+                                className={`inline-flex items-center gap-2 mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-full' : ''}`}
+                                style={{
+                                    color: elementStyles.color || '#FFFFFF',
+                                    backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                    border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                    borderRadius: elementStyles.borderRadius || '9999px',
+                                    padding: elementStyles.padding || '0.75rem 1rem',
+                                    fontSize: elementStyles.fontSize || '1rem',
+                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                    display: 'inline-flex',
+                                    alignItems: 'center'
+                                }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                {elementContent}
+                            </div>
+                        );
+                    } else if (elementType === 'input') {
+                        return (
+                            <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
+                                <input
+                                    type="text"
+                                    placeholder={elementContent}
+                                    className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
+                                    style={{
+                                        width: elementStyles.width || '100%',
+                                        backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                        color: elementStyles.color || '#FFFFFF',
+                                        borderRadius: elementStyles.borderRadius || '16px',
+                                        border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                        padding: elementStyles.padding || '1rem',
+                                        fontSize: elementStyles.fontSize || '1rem',
+                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
+                                    }}
+                                    onClick={() => handleSelect(key)}
+                                />
+                            </div>
+                        );
+                    } else if (elementType === 'textarea') {
+                        return (
+                            <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
+                                <textarea
+                                    placeholder={elementContent}
+                                    className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
+                                    style={{
+                                        width: elementStyles.width || '100%',
+                                        minHeight: elementStyles.minHeight || '140px',
+                                        backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                        color: elementStyles.color || '#FFFFFF',
+                                        borderRadius: elementStyles.borderRadius || '16px',
+                                        border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                        padding: elementStyles.padding || '1rem',
+                                        resize: elementStyles.resize || 'vertical',
+                                        fontSize: elementStyles.fontSize || '1rem',
+                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
+                                    }}
+                                    onClick={() => handleSelect(key)}
+                                />
+                            </div>
+                        );
+                    } else if (elementType === 'timer') {
+                        const timerDuration = getTimerDuration(key, elementStyles);
+                        return (
+                            <TimerPreview
+                                key={key}
+                                durationSeconds={timerDuration}
+                                elementStyles={elementStyles}
+                                selected={selectedElement === key}
+                                onClick={() => handleSelect(key)}
+                            />
+                        );
+                    } else if (elementType === 'button' && key !== 'buttonText' && key !== 'emailButtonText') {
+                        return (
+                            <button
+                                key={key}
+                                className={`${isFloatingBar ? 'w-auto py-1 px-4' : 'w-full py-3 px-6'} rounded-full ${isFloatingBar ? 'mb-0' : 'mb-4'} transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                style={{
+                                    backgroundColor: elementStyles.backgroundColor || '#FACC15',
+                                    color: elementStyles.color || '#4C1D95',
+                                    border: elementStyles.border || 'none',
+                                    borderRadius: elementStyles.borderRadius || '9999px',
+                                    padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '1rem'
+                                }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                {elementContent}
+                            </button>
                         );
                     } else if (key === 'emailPlaceholder') {
                         return (
@@ -1166,13 +2887,15 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                     style={{ fontSize: elementStyles.fontSize || '1rem' }}
                                     onClick={() => handleSelect(key)}
                                 />
-                                <button
-                                    className="w-full bg-yellow-400 text-purple-900 py-3 px-6 rounded-full font-semibold hover:bg-yellow-500 transition"
-                                    style={{ fontSize: elementStyles.fontSize || '1rem' }}
-                                    onClick={() => handleSelect(key)}
-                                >
-                                    {content.emailButtonText || 'Subscribe'}
-                                </button>
+                                {content.emailButtonText &&
+                                    <button
+                                        className="w-full bg-yellow-400 text-purple-900 py-3 px-6 rounded-full font-semibold hover:bg-yellow-500 transition"
+                                        style={{ fontSize: elementStyles.fontSize || '1rem' }}
+                                        onClick={() => handleSelect(key)}
+                                    >
+                                        {content.emailButtonText}
+                                    </button>
+                                }
                             </div>
                         );
                     } else if (key === 'image') {
@@ -1199,6 +2922,135 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 />
                             </div>
                         );
+                    } else if (key === 'spinwheel') {
+                        const options = Array.isArray(elementContent) ? elementContent : [];
+                        return (
+                            <div key={key} className="w-full flex justify-center my-4">
+                                <SpinWheelPreview options={options} />
+                            </div>
+                        );
+                    } else if (elementType === 'checkbox') {
+                        return (
+                            <div
+                                key={key}
+                                className={`w-full flex items-center mb-2 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500 rounded' : ''}`}
+                                style={{ padding: elementStyles.margin || '8px 0' }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                <input
+                                    type="checkbox"
+                                    className="mr-2"
+                                    style={{ cursor: 'pointer' }}
+                                />
+                                <label
+                                    style={{
+                                        color: elementStyles.color || '#FFFFFF',
+                                        fontSize: elementStyles.fontSize || '1rem',
+                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    {elementContent}
+                                </label>
+                            </div>
+                        );
+                    } else if (elementType === 'divider') {
+                        return (
+                            <div
+                                key={key}
+                                className={`w-full ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                style={{
+                                    height: elementStyles.height || '2px',
+                                    backgroundColor: elementStyles.backgroundColor || '#FFFFFF',
+                                    margin: elementStyles.margin || '16px 0',
+                                    width: elementStyles.width || '100%'
+                                }}
+                                onClick={() => handleSelect(key)}
+                            />
+                        );
+                    } else if (elementType === 'video') {
+                        const videoSrc = elementContent || '';
+                        return (
+                            <div
+                                key={key}
+                                className={`w-full cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                onClick={() => handleSelect(key)}
+                            >
+                                {videoSrc ? (
+                                    <video
+                                        width={elementStyles.width || '100%'}
+                                        height={elementStyles.height || 'auto'}
+                                        style={{
+                                            margin: elementStyles.margin || '16px 0',
+                                            borderRadius: elementStyles.borderRadius || '8px',
+                                            width: elementStyles.width || '100%',
+                                            height: elementStyles.height || 'auto'
+                                        }}
+                                        controls
+                                    >
+                                        <source src={videoSrc} />
+                                        Your browser does not support the video tag.
+                                    </video>
+                                ) : (
+                                    <div
+                                        className="bg-gray-300 rounded flex items-center justify-center"
+                                        style={{
+                                            width: elementStyles.width || '100%',
+                                            height: elementStyles.height || '200px',
+                                            margin: elementStyles.margin || '16px 0',
+                                            borderRadius: elementStyles.borderRadius || '8px'
+                                        }}
+                                    >
+                                        <span className="text-gray-600">Video Placeholder</span>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    } else if (elementType === 'feedback') {
+                        const feedbackElement = elementContent;
+                        return (
+                            <div
+                                key={key}
+                                className={`w-full p-4 border border-gray-300 rounded mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                                onClick={() => handleSelect(key)}
+                            >
+                                <h4 className="font-semibold mb-3" style={{ color: elementStyles.color || '#FFFFFF' }}>
+                                    Feedback Form
+                                </h4>
+                                <div className="space-y-3">
+                                    {Array.isArray(feedbackElement) ? feedbackElement.map((item: any, index: number) => (
+                                        <div key={index}>
+                                            {item.type === 'input' && (
+                                                <input
+                                                    type="text"
+                                                    placeholder={item.placeholder || 'Input'}
+                                                    className="w-full p-2 rounded border border-gray-300 text-gray-800"
+                                                    disabled
+                                                />
+                                            )}
+                                            {item.type === 'textarea' && (
+                                                <textarea
+                                                    placeholder={item.placeholder || 'Textarea'}
+                                                    className="w-full p-2 rounded border border-gray-300 text-gray-800"
+                                                    rows={3}
+                                                    disabled
+                                                />
+                                            )}
+                                            {item.type === 'button' && (
+                                                <button
+                                                    className="w-full p-2 rounded bg-yellow-400 text-purple-900 font-semibold"
+                                                    disabled
+                                                >
+                                                    {item.content || 'Submit'}
+                                                </button>
+                                            )}
+                                        </div>
+                                    )) : feedbackElement?.id ? (
+                                        <div className="text-gray-600 text-sm">Feedback form element</div>
+                                    ) : null}
+                                </div>
+                            </div>
+                        );
                     }
                     return null;
                 })}
@@ -1209,18 +3061,28 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     return (
         <div className="flex flex-col md:flex-row w-full">
             <WireFrame>
-                {renderTemplatePreview()}
+                <div className="w-full relative rounded overflow-hidden" style={{ minHeight: '550px', height: '550px' }}>
+                    {renderTemplatePreview()}
+                </div>
             </WireFrame>
 
             <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
                 <EditorPanel
                     selectedElement={selectedElement}
+                    elementType={selectedElement ? getElementType(selectedElement) : null}
                     content={content}
                     styles={styles}
+                    subCategory={currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory}
                     fontSizeOptions={fontSizeOptions}
                     fontFamilyOptions={fontFamilyOptions}
                     onContentChange={handleContentChange}
                     onStyleChange={handleStyleChange}
+                    onMoveUp={handleMoveUp}
+                    onMoveDown={handleMoveDown}
+                    canMoveUp={canMoveUp}
+                    canMoveDown={canMoveDown}
+                    radioLayout={radioLayout}
+                    onRadioLayoutChange={handleRadioLayoutChange}
                 />
 
                 {/* Teaser Settings */}

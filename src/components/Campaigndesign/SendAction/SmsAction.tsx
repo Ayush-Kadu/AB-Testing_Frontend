@@ -13,7 +13,7 @@ const SmsAction = () => {
     }
 
     try {
-      const response = await fetch("https://api.mimz.com/send-message", {
+      const response = await fetch("http://localhost:5008/send-message", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,32 +1,34 @@
 import React, { useState, useEffect } from "react";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton, Menu, MenuItem, TextField, Button, Checkbox, FormControlLabel, Typography, Box, Divider } from "@mui/material";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../../slices/userSlice";
 import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
-import { Switch } from "@mui/material";
-import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 
-
-const baseURL = 'https://api.mimz.com'
-
+const baseURL = 'http://localhost:5008';
 
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);
     const dispatch = useDispatch();
     const [websites, setWebsites] = useState(user?.websites || []);
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [selectedWebsite, setSelectedWebsite] = useState<any>(null);
+    const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
     const [newWebsite, setNewWebsite] = useState("");
     const [isPrimary, setIsPrimary] = useState(false);
     const [isActive, setIsActive] = useState(false);
     const [newWebsiteError, setNewWebsiteError] = useState("");
-    const [mainScript, setMainScript] = useState('')
+    const [mainScript, setMainScript] = useState('');
     const [copySuccess, setCopySuccess] = useState(false);
     const [formCopySuccess, setFormCopySuccess] = useState(false);
 
+    const [consentModalOpen, setConsentModalOpen] = useState(false);
+    const [consentMessage, setConsentMessage] = useState("");
+    const [currentWebsiteId, setCurrentWebsiteId] = useState<string | null>(null);
+
+    interface PushSettings {
+        enabled: boolean;
+        message: string;
+    }
+    const [askPush, setAskPush] = useState<Record<string, PushSettings>>({});
 
     const fetchUserData = async () => {
         try {
@@ -39,25 +41,14 @@ const Websites = () => {
         }
     };
 
-
     const scriptData = async () => {
-        const formTrackingScriptUrl = `${baseURL}/api/v2/script?clientId=htmlFormTrackingScript`
-        setMainScript(formTrackingScriptUrl)
+        const formTrackingScriptUrl = `${baseURL}/api/v2/script?clientId=htmlFormTrackingScript`;
+        setMainScript(formTrackingScriptUrl);
     };
-
-    // State for push notification toggle per website
-    interface PushSettings {
-        enabled: boolean;
-        message: string;
-    }
-
-    const [askPush, setAskPush] = useState<Record<string, PushSettings>>({});
 
     useEffect(() => {
         if (user) {
             setWebsites(user.websites || []);
-
-            // Initialize push toggle state from user data
             const initialPush: Record<string, PushSettings> = {};
             user.websites?.forEach((w: any) => {
                 initialPush[w._id] = {
@@ -65,53 +56,39 @@ const Websites = () => {
                     message: w.pushMessage || "Subscribe for latest updates"
                 };
             });
-
             setAskPush(initialPush);
             scriptData();
         }
     }, [user]);
 
-    const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, website: any) => {
-        setAnchorEl(event.currentTarget);
-        setSelectedWebsite(website);
-    };
-
-    const handleMenuClose = () => {
-        setAnchorEl(null);
-        setSelectedWebsite(null);
-    };
-
-    const handleMakePrimary = async () => {
-        if (!selectedWebsite) return;
+    const handleMakePrimary = async (id: string) => {
         try {
-            await apiCall.put(`/auth/websites/primary`, { websiteId: selectedWebsite._id });
+            await apiCall.put(`/auth/websites/primary`, { websiteId: id });
             fetchUserData();
         } catch (error) {
             console.error("Error making primary:", error);
         }
-        handleMenuClose();
+        setActiveMenuId(null);
     };
 
-    const handleToggleActive = async () => {
-        if (!selectedWebsite) return;
+    const handleToggleActive = async (id: string) => {
         try {
-            await apiCall.put(`/auth/websites/deactivate`, { websiteID: selectedWebsite._id });
+            await apiCall.put(`/auth/websites/deactivate`, { websiteID: id });
             fetchUserData();
         } catch (error) {
             console.error("Error toggling active status:", error);
         }
-        handleMenuClose();
+        setActiveMenuId(null);
     };
 
-    const handleDeleteWebsite = async () => {
-        if (!selectedWebsite) return;
+    const handleDeleteWebsite = async (id: string) => {
         try {
-            await apiCall.delete(`/auth/websites/delete`, { data: { websiteID: selectedWebsite._id } });
+            await apiCall.delete(`/auth/websites/delete`, { data: { websiteID: id } });
             fetchUserData();
         } catch (error) {
             console.error("Error deleting website:", error);
         }
-        handleMenuClose();
+        setActiveMenuId(null);
     };
 
     const handleAddWebsite = async () => {
@@ -119,7 +96,6 @@ const Websites = () => {
             setNewWebsiteError("Website URL is required");
             return;
         }
-
         try {
             await apiCall.post(`/auth/add/websites`, {
                 website: newWebsite.trim(),
@@ -137,40 +113,14 @@ const Websites = () => {
         }
     };
 
-    // Save push notification choice to backend
-    const [consentModalOpen, setConsentModalOpen] = useState(false);
-    const [consentMessage, setConsentMessage] = useState("");
-    const [currentWebsiteId, setCurrentWebsiteId] = useState<string | null>(null);
-
-
-    // Initialize push state for all websites
-    useEffect(() => {
-        if (user?.websites) {
-            const initialPush: Record<string, PushSettings> = Object.fromEntries(
-                user.websites.map(website => [
-                    website._id,
-                    {
-                        enabled: website.pushEnabled || false,
-                        message: website.pushMessage || "Subscribe for latest updates"
-                    }
-                ])
-            );
-            setAskPush(initialPush);
-        }
-    }, [user]);
-
-
-    // Save consent message for current website
     const handleSaveConsent = async () => {
         if (!currentWebsiteId) return;
-
         try {
             await apiCall.put(`/auth/websites/push`, {
                 websiteId: currentWebsiteId,
                 pushEnabled: true,
                 message: consentMessage
             });
-
             setAskPush(prev => ({
                 ...prev,
                 [currentWebsiteId]: {
@@ -182,368 +132,229 @@ const Websites = () => {
         } catch (error) {
             console.error(error);
         }
-
         setConsentModalOpen(false);
         setCurrentWebsiteId(null);
     };
 
     return (
-        <div>
-            <TableContainer component={Paper}>
-                <Table sx={{ minWidth: 650 }} aria-label="websites table">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
-                                Website
-                            </TableCell>
-                            <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
-                                Primary
-                            </TableCell>
-                            <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
-                                Active
-                            </TableCell>
-                            <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
-                                Push Notifications
-                            </TableCell>
-                            <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "16px", backgroundColor: "#f0f0f0" }}>
-                                Actions
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-
-                    <TableBody>
+        <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-200">
+            {/* Table Container */}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+                <table className="w-full min-w-[650px] text-left border-collapse">
+                    <thead>
+                        <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+                            <th className="p-4 font-bold text-sm text-slate-700 dark:text-slate-300">Website</th>
+                            <th className="p-4 font-bold text-sm text-slate-700 dark:text-slate-300 text-right">Primary</th>
+                            <th className="p-4 font-bold text-sm text-slate-700 dark:text-slate-300 text-right">Active</th>
+                            <th className="p-4 font-bold text-sm text-slate-700 dark:text-slate-300 text-right">Push Notifications</th>
+                            <th className="p-4 font-bold text-sm text-slate-700 dark:text-slate-300 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                         {websites.map((row: any) => (
-                            <TableRow key={row._id}>
-                                <TableCell component="th" scope="row">{row.website}</TableCell>
-                                <TableCell align="right">{row.isPrimary ? "Yes" : "No"}</TableCell>
-                                <TableCell align="right">{row.isActive ? "Yes" : "No"}</TableCell>
-                                <TableCell align="right">
+                            <tr key={row._id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/50 transition-colors">
+                                <td className="p-4 text-sm font-medium">{row.website}</td>
+                                <td className="p-4 text-sm text-right">{row.isPrimary ? "Yes" : "No"}</td>
+                                <td className="p-4 text-sm text-right">{row.isActive ? "Yes" : "No"}</td>
+                                <td className="p-4 text-sm text-right">
                                     {row.isActive && (
-                                        <Switch
-                                            checked={askPush[row._id]?.enabled || false}
-                                            onChange={async (e) => {
-                                                const newValue = e.target.checked;
-
-                                                // Update local state immediately
-                                                setAskPush(prev => ({
-                                                    ...prev,
-                                                    [row._id]: {
-                                                        ...prev[row._id],
-                                                        enabled: newValue,
-                                                    }
-                                                }));
-
-                                                if (newValue) {
-                                                    // If turned ON → open consent modal
-                                                    setCurrentWebsiteId(row._id);
-                                                    setConsentMessage(askPush[row._id]?.message || "Subscribe for latest updates");
-                                                    setConsentModalOpen(true);
-                                                } else {
-                                                    // If turned OFF → disable immediately
-                                                    try {
-                                                        await apiCall.put(`/auth/websites/push`, {
-                                                            websiteId: row._id,
-                                                            pushEnabled: false,
-                                                        });
-
-                                                        // Optionally clear message
+                                        <div className="inline-flex justify-end items-center">
+                                            <label className="relative inline-flex items-center cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={askPush[row._id]?.enabled || false}
+                                                    onChange={async (e) => {
+                                                        const newValue = e.target.checked;
                                                         setAskPush(prev => ({
                                                             ...prev,
-                                                            [row._id]: {
-                                                                ...prev[row._id],
-                                                                enabled: false,
-                                                                message: "",
-                                                            }
+                                                            [row._id]: { ...prev[row._id], enabled: newValue }
                                                         }));
-                                                    } catch (error) {
-                                                        console.error("Failed to disable push notification:", error);
-                                                    }
-                                                }
-                                            }}
-                                            color="primary"
-                                            inputProps={{ 'aria-label': 'Push Notification Toggle' }}
-                                        />
+
+                                                        if (newValue) {
+                                                            setCurrentWebsiteId(row._id);
+                                                            setConsentMessage(askPush[row._id]?.message || "Subscribe for latest updates");
+                                                            setConsentModalOpen(true);
+                                                        } else {
+                                                            try {
+                                                                await apiCall.put(`/auth/websites/push`, {
+                                                                    websiteId: row._id,
+                                                                    pushEnabled: false,
+                                                                });
+                                                                setAskPush(prev => ({
+                                                                    ...prev,
+                                                                    [row._id]: { ...prev[row._id], enabled: false, message: "" }
+                                                                  }));
+                                                            } catch (error) {
+                                                                console.error(error);
+                                                            }
+                                                        }
+                                                    }}
+                                                    className="sr-only peer"
+                                                />
+                                                <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                            </label>
+                                        </div>
                                     )}
-                                </TableCell>
+                                </td>
+                                <td className="p-4 text-sm text-right relative">
+                                    <button 
+                                        onClick={() => setActiveMenuId(activeMenuId === row._id ? null : row._id)}
+                                        className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    >
+                                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" /></svg>
+                                    </button>
 
-
-                                <Dialog open={consentModalOpen} onClose={() => setConsentModalOpen(false)}>
-                                    <DialogTitle>Visitor Push Consent</DialogTitle>
-                                    <DialogContent>
-                                        <TextField
-                                            fullWidth
-                                            label="Message to show your visitors"
-                                            value={consentMessage}
-                                            onChange={(e) => setConsentMessage(e.target.value)}
-                                            helperText="This message will be shown to visitors to ask them for push notifications"
-                                            margin="normal"
-                                        />
-                                    </DialogContent>
-
-                                    <DialogActions>
-                                        <Button onClick={() => setConsentModalOpen(false)}>Cancel</Button>
-                                        <Button variant="contained" onClick={handleSaveConsent}>Save</Button>
-                                    </DialogActions>
-                                </Dialog>
-
-
-                                <TableCell align="right">
-                                    <IconButton onClick={(event) => handleMenuOpen(event, row)}>
-                                        <MoreVertIcon />
-                                    </IconButton>
-                                    <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-                                        {!selectedWebsite?.isPrimary && (
-                                            <MenuItem onClick={handleMakePrimary}>Make Primary</MenuItem>
-                                        )}
-                                        <MenuItem onClick={handleToggleActive}>
-                                            {selectedWebsite?.isActive ? "Deactivate" : "Activate"}
-                                        </MenuItem>
-                                        <MenuItem onClick={handleDeleteWebsite} style={{ color: "red" }}>
-                                            Delete
-                                        </MenuItem>
-                                    </Menu>
-                                </TableCell>
-                            </TableRow>
+                                    {/* Actions Dropdown */}
+                                    {activeMenuId === row._id && (
+                                        <>
+                                            <div className="fixed inset-0 z-10" onClick={() => setActiveMenuId(null)}></div>
+                                            <div className="absolute right-4 mt-1 w-40 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg z-20 py-1 text-left">
+                                                {!row.isPrimary && (
+                                                    <button onClick={() => handleMakePrimary(row._id)} className="w-full px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-left">Make Primary</button>
+                                                )}
+                                                <button onClick={() => handleToggleActive(row._id)} className="w-full px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-left">
+                                                    {row.isActive ? "Deactivate" : "Activate"}
+                                                </button>
+                                                <button onClick={() => handleDeleteWebsite(row._id)} className="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 text-left">Delete</button>
+                                            </div>
+                                        </>
+                                    )}
+                                </td>
+                            </tr>
                         ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                    </tbody>
+                </table>
+            </div>
 
-            <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "10px", maxWidth: "700px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "30px" }}>
-                    <TextField
-                        label="Add Website"
-                        variant="outlined"
+            {/* Add Website Controls Section */}
+            <div className="mt-6 flex flex-col md:flex-row md:items-center gap-4 max-w-3xl">
+                <div className="flex-1">
+                    <input
+                        type="text"
+                        placeholder="Add Website"
                         value={newWebsite}
                         onChange={(e) => {
                             setNewWebsite(e.target.value);
                             if (newWebsiteError) setNewWebsiteError("");
                         }}
-                        error={!!newWebsiteError}
-                        helperText={newWebsiteError}
-                        fullWidth
+                        className={`w-full px-3 py-2 text-sm rounded-lg border bg-transparent outline-none transition-all ${
+                            newWebsiteError 
+                            ? 'border-red-500 focus:border-red-500' 
+                            : 'border-slate-300 dark:border-slate-700 focus:border-blue-500 dark:focus:border-blue-500'
+                        }`}
                     />
-                    <FormControlLabel
-                        control={<Checkbox checked={isPrimary} onChange={(e) => setIsPrimary(e.target.checked)} />}
-                        label="Make Primary"
-                    />
-                    <FormControlLabel
-                        control={<Checkbox checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />}
-                        label="Active"
-                    />
-
-
-                    <Button variant="contained" color="primary" onClick={handleAddWebsite}>
-                        Submit
-                    </Button>
+                    {newWebsiteError && <p className="mt-1 text-xs text-red-500">{newWebsiteError}</p>}
                 </div>
+
+                <label className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium">
+                    <input type="checkbox" checked={isPrimary} onChange={(e) => setIsPrimary(e.target.checked)} className="rounded border-slate-300 dark:border-slate-700 accent-blue-600 w-4 h-4" />
+                    Make Primary
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium">
+                    <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="rounded border-slate-300 dark:border-slate-700 accent-blue-600 w-4 h-4" />
+                    Active
+                </label>
+
+                <button onClick={handleAddWebsite} className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">
+                    Submit
+                </button>
             </div>
 
-            {/* Script Snippet Display with Copy Button */}
-            <div className="mt-[30px]">
-                <Typography variant="h5" sx={{ fontWeight: "bold", marginBottom: "20px" }}>
-                    Scripts
-                </Typography>
+            {/* Scripts Presentation Grid */}
+            <div className="mt-8">
+                <h3 className="text-xl font-bold mb-4">Scripts</h3>
 
-                {/* Main Script Card */}
-                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
-                    {/* Header with icon */}
-                    <Box display="flex" alignItems="center" mb={2}>
-                        <Typography variant="h6" fontWeight="bold" color="#000000">
-                            Main Script
-                        </Typography>
-                    </Box>
+                {/* Card Template Utility Mix */}
+                {[
+                    {
+                        title: "Main Script",
+                        desc: "Copy this script for full functionality including campaigns, popups, and form tracking.",
+                        tag: `&lt;script src="http://localhost:5008/api/script?clientId=${user?._id || ''}"&gt;&lt;/script&gt;`,
+                        plainTag: `<script src="http://localhost:5008/api/script?clientId=${user?._id || ''}"></script>`,
+                        success: copySuccess,
+                        setSuccess: setCopySuccess,
+                        btnLabel: "Copy Main Script"
+                    },
+                    {
+                        title: "Form Tracking Script",
+                        desc: "Copy this script for simple form tracking only. Add ?userId=YOUR_USER_ID to your website URL.",
+                        tag: `&lt;script src="http://localhost:5008/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;`,
+                        plainTag: `<script src="http://localhost:5008/api/v2/script?clientId=htmlFormTrackingScript"></script>`,
+                        success: formCopySuccess,
+                        setSuccess: setFormCopySuccess,
+                        btnLabel: "Copy Form Script"
+                    }
+                ].map((script, idx) => (
+                    <div key={idx} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-5 mb-6 shadow-sm">
+                        <h4 className="text-base font-bold text-slate-900 dark:text-white mb-1">{script.title}</h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 italic mb-4">{script.desc}</p>
+                        
+                        <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl">
+                            <div 
+                                className="font-mono text-sm text-blue-800 dark:text-blue-400 mb-3 break-all"
+                                dangerouslySetInnerHTML={{ __html: script.tag }}
+                            />
+                            <div className="h-px bg-slate-200 dark:bg-slate-800 my-3" />
+                            <button
+                                onClick={async () => {
+                                    try {
+                                        await navigator.clipboard.writeText(script.plainTag);
+                                        script.setSuccess(true);
+                                        setTimeout(() => script.setSuccess(false), 2000);
+                                    } catch (err) {
+                                        console.error('Failed to copy text: ', err);
+                                    }
+                                }}
+                                className="px-4 py-2.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition-colors"
+                            >
+                                {script.success ? '✅ Copied!' : `📋 ${script.btnLabel}`}
+                            </button>
+                        </div>
+                    </div>
+                ))}
 
-                    <Typography
-                        sx={{
-                            fontSize: "14px",
-                            color: "#374151",
-                            lineHeight: 1.5,
-                            mb: 3,
-                            fontStyle: "italic"
-                        }}
-                    >
-                        Copy this script for full functionality including campaigns, popups, and form tracking.
-                    </Typography>
-
-                    {/* Description box */}
-                    <Paper
-                        elevation={2}
-                        sx={{
-                            p: 3,
-                            backgroundColor: "#f5faff",
-                            border: "1px solid #d0e3ff",
-                            borderRadius: "16px",
-                        }}
-                    >
-                        <Typography
-                            sx={{
-                                fontSize: "15px",
-                                color: "#1a237e",
-                                lineHeight: 1.6,
-                                mb: 2,
-                            }}
-                        >
-                            &lt;script src="https://api.mimz.com/api/script?clientId={user?._id}"&gt;&lt;/script&gt;
-                        </Typography>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        <Button
-                            variant="contained"
-                            size="medium"
-                            sx={{
-                                backgroundColor: "#1976d2",
-                                color: "#fff",
-                                textTransform: "none",
-                                px: 3,
-                                "&:hover": {
-                                    backgroundColor: "#115293",
-                                },
-                            }}
-                            onClick={async () => {
-                                try {
-                                    const scriptText = `<script src="https://api.mimz.com/api/script?clientId=${user?._id}"></script>`;
-                                    await navigator.clipboard.writeText(scriptText);
-                                    setCopySuccess(true);
-                                    setTimeout(() => setCopySuccess(false), 2000);
-                                } catch (error) {
-                                    console.error('Failed to copy script:', error);
-                                }
-                            }}
-                        >
-                            {copySuccess ? '✅ Copied!' : '📋 Copy Main Script'}
-                        </Button>
-                    </Paper>
-                </div>
-
-                {/* Form Tracking Script Card */}
-                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
-                    {/* Header with icon */}
-                    <Box display="flex" alignItems="center" mb={2}>
-                        <Typography variant="h6" fontWeight="bold" color="#000000">
-                            Form Tracking Script
-                        </Typography>
-                    </Box>
-
-                    <Typography
-                        sx={{
-                            fontSize: "14px",
-                            color: "#374151",
-                            lineHeight: 1.5,
-                            mb: 3,
-                            fontStyle: "italic"
-                        }}
-                    >
-                        Copy this script for simple form tracking only. Add ?userId=YOUR_USER_ID to your website URL.
-                    </Typography>
-
-                    {/* Description box */}
-                    <Paper
-                        elevation={2}
-                        sx={{
-                            p: 3,
-                            backgroundColor: "#f5faff",
-                            border: "1px solid #d0e3ff",
-                            borderRadius: "16px",
-                        }}
-                    >
-                        <Typography
-                            sx={{
-                                fontSize: "15px",
-                                color: "#1a237e",
-                                lineHeight: 1.6,
-                                mb: 2,
-                            }}
-                        >
-                            &lt;script src="https://api.mimz.com/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;
-                        </Typography>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        <Button
-                            variant="contained"
-                            size="medium"
-                            sx={{
-                                backgroundColor: "#1976d2",
-                                color: "#fff",
-                                textTransform: "none",
-                                px: 3,
-                                "&:hover": {
-                                    backgroundColor: "#115293",
-                                },
-                            }}
-                            onClick={async () => {
-                                try {
-                                    const scriptText = `<script src="https://api.mimz.com/api/v2/script?clientId=htmlFormTrackingScript"></script>`;
-                                    await navigator.clipboard.writeText(scriptText);
-                                    setFormCopySuccess(true);
-                                    setTimeout(() => setFormCopySuccess(false), 2000);
-                                } catch (error) {
-                                    console.error('Failed to copy form tracking script:', error);
-                                }
-                            }}
-                        >
-                            {formCopySuccess ? '✅ Copied!' : '📋 Copy Form Script'}
-                        </Button>
-                    </Paper>
-                </div>
-
-
-
-                <div className="bg-white shadow-lg rounded-xl p-5 mb-6 border border-gray-200">
-                    {/* Header with icon */}
-                    <Box display="flex" alignItems="center" mb={2}>
-                        {/* <InfoOutlinedIcon sx={{ color: "#1976d2", mr: 1 }} /> */}
-                        <Typography variant="h6" fontWeight="bold" color="#000000">
-                            Integrations
-                        </Typography>
-                    </Box>
-
-                    {/* Description box */}
-                    <Paper
-                        elevation={2}
-                        sx={{
-                            p: 3,
-                            backgroundColor: "#f5faff",
-                            border: "1px solid #d0e3ff",
-                            borderRadius: "16px",
-                        }}
-                    >
-                        <Typography
-                            sx={{
-                                fontSize: "15px",
-                                color: "#1a237e",
-                                lineHeight: 1.6,
-                                mb: 2,
-                            }}
-                        >
+                {/* Integrations Module */}
+                <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+                    <h4 className="text-base font-bold text-slate-900 dark:text-white mb-3">Integrations</h4>
+                    <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl">
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
                             Learn how to track form submissions and button clicks on your website. This guide shows you how to connect with tools like analytics and marketing platforms using simple scripts and integrations to help you better understand your users and improve your site’s performance.
-                        </Typography>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        <Button
-                            variant="contained"
-                            size="medium"
-                            sx={{
-                                backgroundColor: "#1976d2",
-                                color: "#fff",
-                                textTransform: "none",
-                                px: 3,
-                                "&:hover": {
-                                    backgroundColor: "#115293",
-                                },
-                            }}
-                            onClick={() => {
-                                window.open("https://urlpt.technians.com/docs/", "_blank");
-                            }}
+                        </p>
+                        <div className="h-px bg-slate-200 dark:bg-slate-800 my-3" />
+                        <button
+                            onClick={() => window.open("https://urlpt.technians.com/docs/", "_blank")}
+                            className="px-4 py-2.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition-colors"
                         >
                             🔗 Click here to learn more
-                        </Button>
-                    </Paper>
+                        </button>
+                    </div>
                 </div>
             </div>
+
+            {/* Custom Native Dialog Modal Alternative to MUI Dialog */}
+            {consentModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="fixed inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-xs" onClick={() => setConsentModalOpen(false)}></div>
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full overflow-hidden z-10 p-6">
+                        <h3 className="text-lg font-bold mb-2">Visitor Push Consent</h3>
+                        <div className="my-4">
+                            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Message to show your visitors</label>
+                            <input
+                                type="text"
+                                value={consentMessage}
+                                onChange={(e) => setConsentMessage(e.target.value)}
+                                className="w-full px-3 py-2 text-sm bg-transparent border border-slate-300 dark:border-slate-700 rounded-lg outline-none focus:border-blue-500"
+                            />
+                            <p className="mt-1 text-xs text-slate-400">This message will be shown to visitors to ask them for push notifications</p>
+                        </div>
+                        <div className="flex justify-end gap-2 mt-4">
+                            <button onClick={() => setConsentModalOpen(false)} className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+                            <button onClick={handleSaveConsent} className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">Save</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

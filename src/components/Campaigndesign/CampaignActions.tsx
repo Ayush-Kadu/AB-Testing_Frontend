@@ -41,6 +41,8 @@ interface CampaignActionProps {
   setFilters: any;
   templateName: any;
   setTemplateName: any;
+  selectedTemplate: any;
+  setSelectedTemplate: any;
 }
 
 interface Filter {
@@ -87,7 +89,9 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
   filters,
   setFilters,
   templateName,
-  setTemplateName
+  setTemplateName,
+  selectedTemplate,
+  setSelectedTemplate
 }) => {
   const [campaignTypes, setFirstSelectOptions] = useState<any>([])
   const [campaignActions, setCampaignActions] = useState<any>([])
@@ -285,6 +289,7 @@ export const CampaignAction: React.FC<CampaignActionProps> = ({
 
   const handleSelectTemplate = (templates: any) => {
     setTemplateName(templates?.templateName)
+    setSelectedTemplate(templates)
   }
 
 

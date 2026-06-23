@@ -389,7 +389,7 @@ export const PublishCode = async (
               const name = nameInput.value;
               if (!name || !email) return;
               try {
-                  await fetch("https://api.mimz.com/api/visitors/visitor-data", {
+                  await fetch("http://localhost:5008/api/visitors/visitor-data", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ email, name })

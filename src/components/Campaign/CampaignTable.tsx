@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 import { useTheme } from "../../context/ThemeContext";
+import SpinWheelPreview from "../Templates/SpinWheel";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "sentCount" | "failedCount" | "conversionCount" | "status" | "view";
@@ -54,6 +55,149 @@ interface Campaign {
     failedCount?: number;
     conversionCount?: number;
 }
+
+const CampaignTimerPreview = ({ element }: { element: any }) => {
+    let initialSeconds = 0;
+
+    let timeStr = typeof element === 'string' ? element : null;
+    if (!timeStr && typeof element?.content === 'string') {
+        timeStr = element.content;
+    }
+
+    if (timeStr && timeStr.includes(':')) {
+        const parts = timeStr.split(':').map(Number);
+        if (parts.length === 3) {
+            initialSeconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
+        } else if (parts.length === 2) {
+            initialSeconds = parts[0] * 60 + parts[1];
+        }
+    } else {
+        const days = Number(element?.days) || 0;
+        const hours = Number(element?.hours) || 0;
+        const minutes = Number(element?.minutes) || 0;
+        const seconds = Number(element?.seconds) || 0;
+
+        initialSeconds = days * 24 * 3600 + hours * 3600 + minutes * 60 + seconds;
+
+        if (initialSeconds === 0 && element?.duration) {
+            initialSeconds = Number(element.duration);
+        }
+        if (initialSeconds === 0 && element?.style?.duration) {
+            initialSeconds = Number(element.style.duration);
+        }
+    }
+
+    // Default fallback to 5 minutes if nothing could be parsed and no values set
+    if (
+        initialSeconds === 0 &&
+        element?.duration === undefined &&
+        element?.style?.duration === undefined
+    ) {
+        initialSeconds = 0;
+    }
+
+    const style = element?.style || {};
+    const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+
+    useEffect(() => {
+        setSecondsLeft(initialSeconds);
+    }, [initialSeconds]);
+
+    useEffect(() => {
+        if (initialSeconds <= 0) return;
+
+        const interval = setInterval(() => {
+            setSecondsLeft((s) => {
+                if (s <= 1) {
+                    clearInterval(interval);
+                    return 0;
+                }
+                return s - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [initialSeconds]);
+
+    const d = Math.floor(secondsLeft / (24 * 3600));
+    const h = Math.floor((secondsLeft % (24 * 3600)) / 3600);
+    const m = Math.floor((secondsLeft % 3600) / 60);
+    const s = secondsLeft % 60;
+
+    return (
+        <div
+            style={{
+                ...style,
+                display: "flex",
+                gap: "8px",
+                justifyContent: "center",
+                alignItems: "center",
+                marginBottom: style.marginBottom || "16px",
+            }}
+        >
+            <div
+                style={{
+                    background: style.backgroundColor || "#fff",
+                    color: style.color || "#222",
+                    borderRadius: "8px",
+                    padding: "12px 16px",
+                    minWidth: "60px",
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    border: style.border || "1px solid rgba(0,0,0,0.1)",
+                }}
+            >
+                {d}
+                <div style={{ fontSize: "12px", fontWeight: "normal" }}>DD</div>
+            </div>
+            <div
+                style={{
+                    background: style.backgroundColor || "#fff",
+                    color: style.color || "#222",
+                    borderRadius: "8px",
+                    padding: "12px 16px",
+                    minWidth: "60px",
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    border: style.border || "1px solid rgba(0,0,0,0.1)",
+                }}
+            >
+                {h.toString().padStart(2, "0")}
+                <div style={{ fontSize: "12px", fontWeight: "normal" }}>HH</div>
+            </div>
+            <div
+                style={{
+                    background: style.backgroundColor || "#fff",
+                    color: style.color || "#222",
+                    borderRadius: "8px",
+                    padding: "12px 16px",
+                    minWidth: "60px",
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    border: style.border || "1px solid rgba(0,0,0,0.1)",
+                }}
+            >
+                {m.toString().padStart(2, "0")}
+                <div style={{ fontSize: "12px", fontWeight: "normal" }}>MM</div>
+            </div>
+            <div
+                style={{
+                    background: style.backgroundColor || "#fff",
+                    color: style.color || "#222",
+                    borderRadius: "8px",
+                    padding: "12px 16px",
+                    minWidth: "60px",
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    border: style.border || "1px solid rgba(0,0,0,0.1)",
+                }}
+            >
+                {s.toString().padStart(2, "0")}
+                <div style={{ fontSize: "12px", fontWeight: "normal" }}>SS</div>
+            </div>
+        </div>
+    );
+};
 
 const CampaignTable = () => {
 
@@ -544,10 +688,8 @@ const CampaignTable = () => {
                 );
             }
 
-            // Get the main color from the first element or use default
-            const mainColor = elements[0]?.style?.backgroundColor || '#dc2626'; // Default red color
-            //console.log('Using main color:', mainColor);
-
+            // Get the main color from template metadata or first element, with fallback
+            const mainColor = selectedCampaign?.templateId?.backgroundColor || selectedCampaign?.templateId?.mainColor || elements[0]?.style?.backgroundColor || '#dc2626';
 
             return (
                 <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
@@ -556,7 +698,7 @@ const CampaignTable = () => {
                         <p className="text-sm text-gray-500">Visual representation of your campaign</p>
                     </div>
                     <div
-                        className="space-y-4 p-6 rounded-lg"
+                        className="p-6 rounded-lg flex flex-col"
                         style={{ backgroundColor: mainColor }}
                     >
                         {elements.map((element: any, index: number) => {
@@ -564,11 +706,12 @@ const CampaignTable = () => {
                             const style = element.style || {};
                             const content = element.content || element.placeholder || element.text || '';
 
+                            // Render each element cleanly without a structural wrapper changing its layout placement
                             return (
-                                <div key={index} className="p-3 rounded">
+                                <span key={index} className="w-full block">
                                     {element.type === 'heading' && (
                                         <h3
-                                            className="text-lg font-bold mb-2"
+                                            className="text-lg font-bold"
                                             style={{
                                                 color: style.color || '#ffffff',
                                                 textAlign: style.textAlign || 'center',
@@ -582,7 +725,7 @@ const CampaignTable = () => {
                                     )}
                                     {element.type === 'subheading' && (
                                         <h4
-                                            className="text-md font-medium mb-2"
+                                            className="text-md font-medium"
                                             style={{
                                                 color: style.color || '#374151',
                                                 textAlign: style.textAlign || 'center',
@@ -596,7 +739,7 @@ const CampaignTable = () => {
                                     )}
                                     {element.type === 'text' && (
                                         <p
-                                            className="text-sm mb-2"
+                                            className="text-sm"
                                             style={{
                                                 color: style.color || '#6b7280',
                                                 textAlign: style.textAlign || 'center',
@@ -607,6 +750,14 @@ const CampaignTable = () => {
                                         >
                                             {content}
                                         </p>
+                                    )}
+                                    {element.type === 'spinwheel' && (
+                                        <div className="flex flex-col items-center justify-center my-4">
+                                            <SpinWheelPreview options={Array.isArray(element.options) ? element.options : undefined} />
+                                        </div>
+                                    )}
+                                    {element.type === 'timer' && (
+                                        <CampaignTimerPreview element={element} />
                                     )}
                                     {element.type === 'button' && (
                                         <button
@@ -643,7 +794,7 @@ const CampaignTable = () => {
                                         </a>
                                     )}
                                     {element.type === 'image' && (
-                                        <div className="text-center">
+                                        <div className="text-center" style={{ marginBottom: style.marginBottom || '16px' }}>
                                             {element.src ? (
                                                 <img
                                                     src={element.src}
@@ -652,7 +803,7 @@ const CampaignTable = () => {
                                                         width: style.width || '100%',
                                                         height: style.height || 'auto',
                                                         borderRadius: style.borderRadius || '8px',
-                                                        margin: style.margin || '16px 0'
+                                                        margin: style.margin || '0'
                                                     }}
                                                 />
                                             ) : (
@@ -671,7 +822,219 @@ const CampaignTable = () => {
                                             )}
                                         </div>
                                     )}
-                                </div>
+                                    {element.type === 'radio' && (
+                                        <div
+                                            className="flex items-center mb-2"
+                                            style={{
+                                                padding: style.margin || '8px 0',
+                                                color: style.color || '#ffffff'
+                                            }}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="options"
+                                                className="mr-2"
+                                                style={{ cursor: 'pointer' }}
+                                            />
+                                            <label style={{ cursor: 'pointer', fontSize: style.fontSize || '1rem' }}>
+                                                {content}
+                                            </label>
+                                        </div>
+                                    )}
+                                    {element.type === 'checkbox' && (
+                                        <div
+                                            className="flex items-center mb-2"
+                                            style={{
+                                                padding: style.margin || '8px 0',
+                                                color: style.color || '#ffffff'
+                                            }}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                className="mr-2"
+                                                style={{ cursor: 'pointer' }}
+                                            />
+                                            <label style={{ cursor: 'pointer', fontSize: style.fontSize || '1rem' }}>
+                                                {content}
+                                            </label>
+                                        </div>
+                                    )}
+                                    {element.type === 'divider' && (
+                                        <div
+                                            style={{
+                                                height: style.height || '2px',
+                                                backgroundColor: style.backgroundColor || '#ffffff',
+                                                margin: style.margin || '16px 0',
+                                                width: style.width || '100%'
+                                            }}
+                                        />
+                                    )}
+                                    {element.type === 'video' && (
+                                        <div className="text-center" style={{ marginBottom: style.marginBottom || '16px' }}>
+                                            {element.src ? (
+                                                <video
+                                                    width={style.width || '100%'}
+                                                    height={style.height || 'auto'}
+                                                    style={{
+                                                        margin: style.margin || '16px 0',
+                                                        borderRadius: style.borderRadius || '8px',
+                                                        width: style.width || '100%',
+                                                        height: style.height || 'auto'
+                                                    }}
+                                                    controls
+                                                >
+                                                    <source src={element.src} />
+                                                    Your browser does not support the video tag.
+                                                </video>
+                                            ) : (
+                                                <div
+                                                    className="bg-gray-300 rounded flex items-center justify-center"
+                                                    style={{
+                                                        width: style.width || '100%',
+                                                        height: style.height || '200px',
+                                                        margin: style.margin || '16px 0',
+                                                        borderRadius: style.borderRadius || '8px'
+                                                    }}
+                                                >
+                                                    <span className="text-gray-600">Video Placeholder</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                    {element.type === 'input' && (
+                                        <div className="mb-4">
+                                            <input
+                                                type="text"
+                                                placeholder={element.placeholder || element.content || 'Input'}
+                                                className="w-full rounded-lg border border-white/40 bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{
+                                                    backgroundColor: style.backgroundColor || 'rgba(255,255,255,0.12)',
+                                                    color: style.color || '#ffffff',
+                                                    fontSize: style.fontSize || '1rem',
+                                                    fontFamily: style.fontFamily || 'Arial, sans-serif',
+                                                    borderRadius: style.borderRadius || '16px',
+                                                    border: style.border || '1px solid rgba(255,255,255,0.35)'
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                    {element.type === 'textarea' && (
+                                        <div className="mb-4">
+                                            <textarea
+                                                placeholder={element.placeholder || element.content || 'Enter text'}
+                                                className="w-full rounded-lg border border-white/40 bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{
+                                                    backgroundColor: style.backgroundColor || 'rgba(255,255,255,0.12)',
+                                                    color: style.color || '#ffffff',
+                                                    fontSize: style.fontSize || '1rem',
+                                                    fontFamily: style.fontFamily || 'Arial, sans-serif',
+                                                    borderRadius: style.borderRadius || '16px',
+                                                    border: style.border || '1px solid rgba(255,255,255,0.35)',
+                                                    minHeight: style.minHeight || '120px'
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                    {element.type === 'price' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: style.labelColor || '#ffffff' }}>
+                                                {element.placeholder || 'Price'}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={element.content ?? element.placeholder ?? '0'}
+                                                className="w-full rounded-lg bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{ border: style.border || '1px solid rgba(255,255,255,0.35)' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {element.type === 'discount' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: style.labelColor || '#ffffff' }}>
+                                                {element.placeholder || 'Discount'}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={element.content ?? element.placeholder ?? '0'}
+                                                className="w-full rounded-lg bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{ border: style.border || '1px solid rgba(255,255,255,0.35)' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {element.type === 'gst' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: style.labelColor || '#ffffff' }}>
+                                                {element.placeholder || 'GST'}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={element.content ?? element.placeholder ?? '0'}
+                                                className="w-full rounded-lg bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{ border: style.border || '1px solid rgba(255,255,255,0.35)' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {element.type === 'productUrl' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: style.labelColor || '#ffffff' }}>
+                                                {element.placeholder || 'Product URL'}
+                                            </label>
+                                            <a
+                                                href={element.content || '#'}
+                                                className="text-sm underline"
+                                                style={{ color: style.color || '#ffffff' }}
+                                            >
+                                                {element.content || element.placeholder || 'Link'}
+                                            </a>
+                                        </div>
+                                    )}
+                                    {element.type === 'social' && (
+                                        <div className="flex flex-wrap gap-2 items-center mb-4">
+                                            <span className="text-sm font-semibold" style={{ color: style.color || '#ffffff' }}>
+                                                {element.label || element.platform || 'Social'}
+                                            </span>
+                                            <span className="inline-flex px-3 py-1 rounded-full bg-white/10 text-white" style={{ border: style.border || '1px solid rgba(255,255,255,0.35)' }}>
+                                                {element.platform || 'social'}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {element.type === 'feedback' && (
+                                        <div className="p-3 border border-gray-300 rounded mb-3">
+                                            <h4 className="font-semibold mb-3" style={{ color: style.color || '#ffffff' }}>
+                                                Feedback Form
+                                            </h4>
+                                            <div className="space-y-2">
+                                                {Array.isArray(element.elements) ? element.elements.map((item: any, idx: number) => (
+                                                    <div key={idx}>
+                                                        {item.type === 'input' && (
+                                                            <input
+                                                                type="text"
+                                                                placeholder={item.placeholder || 'Input'}
+                                                                className="w-full p-2 rounded border border-gray-300 text-gray-800 text-sm"
+                                                            />
+                                                        )}
+                                                        {item.type === 'textarea' && (
+                                                            <textarea
+                                                                placeholder={item.placeholder || 'Textarea'}
+                                                                className="w-full p-2 rounded border border-gray-300 text-gray-800 text-sm"
+                                                                rows={2}
+                                                            />
+                                                        )}
+                                                        {item.type === 'button' && (
+                                                            <button
+                                                                className="w-full p-2 rounded bg-yellow-400 text-purple-900 font-semibold text-sm"
+                                                            >
+                                                                {item.content || 'Submit'}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                )) : (
+                                                    <div className="text-gray-600 text-sm">Feedback form element</div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                </span>
                             );
                         })}
                     </div>
@@ -849,6 +1212,96 @@ const CampaignTable = () => {
                                             {elementContent}
                                         </a>
                                     )}
+                                    {key === 'productUrl' && (
+                                        <a
+                                            href={elementContent}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="text-sm block"
+                                            style={{
+                                                color: elementStyles.color || '#2563EB',
+                                                textAlign: elementStyles.textAlign || 'center',
+                                                fontSize: elementStyles.fontSize || '14px',
+                                                textDecoration: elementStyles.textDecoration || 'underline',
+                                                cursor: 'pointer',
+                                                marginBottom: elementStyles.marginBottom || '16px'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </a>
+                                    )}
+                                    {key === 'price' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: elementStyles.labelColor || '#ffffff' }}>
+                                                Price
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={elementContent}
+                                                className="w-full rounded-lg bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{ border: elementStyles.border || '1px solid rgba(255,255,255,0.35)' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {key === 'discount' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: elementStyles.labelColor || '#ffffff' }}>
+                                                Discount
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={elementContent}
+                                                className="w-full rounded-lg bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{ border: elementStyles.border || '1px solid rgba(255,255,255,0.35)' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {key === 'gst' && (
+                                        <div className="mb-4 text-left">
+                                            <label className="block text-sm mb-2" style={{ color: elementStyles.labelColor || '#ffffff' }}>
+                                                GST
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={elementContent}
+                                                className="w-full rounded-lg bg-white/10 p-3 text-white placeholder:text-white/70"
+                                                style={{ border: elementStyles.border || '1px solid rgba(255,255,255,0.35)' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {key === 'social' && (
+                                        <div
+                                            className="inline-flex items-center gap-2 mb-2"
+                                            style={{
+                                                color: elementStyles.color || '#ffffff',
+                                                backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                                padding: elementStyles.padding || '0.75rem',
+                                                borderRadius: elementStyles.borderRadius || '9999px',
+                                                border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                                fontSize: elementStyles.fontSize || '1rem',
+                                                marginBottom: elementStyles.marginBottom || '16px',
+                                                display: elementStyles.display || 'inline-flex',
+                                                alignItems: elementStyles.alignItems || 'center'
+                                            }}
+                                        >
+                                            {elementContent}
+                                        </div>
+                                    )}
+                                    {key === 'spinwheel' && (
+                                        <div className="flex flex-col items-center justify-center my-6">
+                                            <SpinWheelPreview options={Array.isArray(elementContent) ? elementContent : undefined} />
+                                        </div>
+                                    )}
+                                    {key === 'timer' && (
+                                        <div className="my-4">
+                                            <CampaignTimerPreview element={{ content: elementContent, style: elementStyles }} />
+                                        </div>
+                                    )}
+                                    {key === 'segments' && Array.isArray(elementContent) && elementContent.length > 0 && (
+                                        <div className="flex flex-col items-center justify-center my-6">
+                                            <SpinWheelPreview options={elementContent.map((segment: any) => segment.text || segment)} />
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}
@@ -858,10 +1311,11 @@ const CampaignTable = () => {
         };
 
         const renderTemplatePreview = () => {
+            const previewBackground = selectedCampaign?.templateId?.backgroundColor || selectedCampaign?.templateId?.mainColor || '#ffffff';
             return (
 
-                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-                    <div className="p-6">
+                <div className="bg-white rounded-lg shadow-lg"> {/* Removed overflow-hidden */}
+                    <div className="p-6" style={{ backgroundColor: previewBackground }}>
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-semibold text-gray-900">
                                 Campaign Preview
@@ -987,7 +1441,7 @@ const CampaignTable = () => {
                                                     {renderContentVisualPreview(
                                                         selectedCampaign.content,
                                                         selectedCampaign.styles,
-                                                        selectedCampaign.templateId?.mainColor || '#6B21A8'
+                                                        selectedCampaign.templateId?.backgroundColor || selectedCampaign.templateId?.mainColor || '#6B21A8'
                                                     )}
                                                 </div>
                                             );
@@ -1452,12 +1906,13 @@ const CampaignTable = () => {
                                 },
                             }}
                         />
-                                                 <TableContainer sx={{
-                             maxHeight: 440,
-                             backgroundColor: themeStyles.bg,
-                             color: themeStyles.color,
-                             padding: '16px 0', // Add vertical padding
-                         }}>
+                        <TableContainer sx={{
+                            maxHeight: 440,
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                            //we are giving 0px but not removing because if in main padding is present then it will take that if we give 0px then it will override that and give 0px so it is best option to give 0px instead of removing it.
+                            padding: '0px 0', // Add vertical padding
+                        }}>
                             <Table stickyHeader
                                 aria-label="campaign table"
                                 sx={{
@@ -1501,8 +1956,8 @@ const CampaignTable = () => {
                                                 {page * rowsPerPage + filteredData.indexOf(row) + 1}
                                             </TableCell>
                                             <TableCell>{row.campaigndesignerName}</TableCell>
-                                                                                         <TableCell><span className="font-bold">{row.category}</span></TableCell>
-                                             <TableCell><span className="font-bold">{row.subCategory}</span></TableCell>
+                                            <TableCell><span className="font-bold">{row.category}</span></TableCell>
+                                            <TableCell><span className="font-bold">{row.subCategory}</span></TableCell>
                                             <TableCell>
                                                 <span className={`font-medium ${row.clicks > 0 ? 'text-green-600' : 'text-gray-500'
                                                     }`}>

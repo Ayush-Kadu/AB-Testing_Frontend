@@ -1109,7 +1109,7 @@ const AccountSettingUI: React.FC = () => {
   // const downloadInvoice = (subscriptionId: any) => {
   //     console.log('subscriptionId: ', subscriptionId);
   //     const link = document.createElement("a");
-  //     link.href = `https://api.mimz.com/api/subscription/download-invoice/${subscriptionId}`;
+  //     link.href = `http://localhost:5008/api/subscription/download-invoice/${subscriptionId}`;
   //     link.setAttribute("download", `invoice-${subscriptionId}.pdf`);
   //     document.body.appendChild(link);
   //     link.click();
@@ -3171,7 +3171,7 @@ const AccountSettingUI: React.FC = () => {
                                       <h6 className="text-sm font-medium text-gray-300">cURL Command</h6>
                                       <button
                                         onClick={() => {
-                                          const curlCommand = `curl -X POST 'https://api.mimz.com/api/auth/whatsapp/send-test-message' \\
+                                          const curlCommand = `curl -X POST 'http://localhost:5008/api/auth/whatsapp/send-test-message' \\
   -H 'Authorization: Bearer YOUR_TOKEN' \\
   -H 'Content-Type: application/json' \\
   -d '{
@@ -3188,7 +3188,7 @@ const AccountSettingUI: React.FC = () => {
                                       </button>
                                     </div>
                                     <pre className="text-xs text-green-400 overflow-x-auto">
-                                      <code>{`curl -X POST 'https://api.mimz.com/api/auth/whatsapp/send-test-message' \\
+                                      <code>{`curl -X POST 'http://localhost:5008/api/auth/whatsapp/send-test-message' \\
   -H 'Authorization: Bearer YOUR_TOKEN' \\
   -H 'Content-Type: application/json' \\
   -d '{

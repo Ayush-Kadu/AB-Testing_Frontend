@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import LightBoxPopup from "./CampaignLayout/LightBoxPopups";
 import { Fullscreen } from "./CampaignLayout/Fullscreens";
 import { ContentUnlock } from "./CampaignLayout/ContentUnlock";
@@ -7,6 +7,7 @@ import { SideInBarScroll } from "./CampaignLayout/SideInBarScrolls";
 import { FloatingBar } from "./CampaignLayout/FloatingBars";
 import { InlineForm } from "./CampaignLayout/InlineForms";
 import { CountDownTimer } from "./CampaignLayout/CountDownTimers";
+import DynamicTemplateRenderer from "./DynamicTemplateRenderer";
 // import DivideCircle from "./CampaignLayout/Spins";
 import './OnsiteActionComponents.css';
 
@@ -28,7 +29,8 @@ interface OnsiteActionComponentsProps {
   setDays: (value: number) => void;
   setTimerStarted: (value: boolean) => void;
   timerStarted: boolean;
-  templateName: string
+  templateName: string;
+  selectedTemplate?: any;
 }
 
 const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
@@ -49,33 +51,44 @@ const OnsiteActionComponents: React.FC<OnsiteActionComponentsProps> = ({
   setDays,
   setTimerStarted,
   timerStarted,
-  templateName
+  templateName,
+  selectedTemplate
 }) => {
   const [username, setUsername] = useState<string>("");
   return (
     <div>
-      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && templateName === "Light Box Popup" && showCloseBtn && (
+      {/* Render custom templates created in TemplateBuilder */}
+      {campaignType === "Onsite Action" && selectedTemplate && selectedTemplate.elements && showCloseBtn && (
+        <div style={{ width: '100%', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <DynamicTemplateRenderer
+            currentTemplate={selectedTemplate}
+            campaignId={selectedTemplate._id}
+          />
+        </div>
+      )}
+      {/* Render built-in templates */}
+      {campaignType === "Onsite Action" && campaignAction === "Light Box Popup" && templateName === "Light Box Popup" && showCloseBtn && !selectedTemplate?.elements && (
         <LightBoxPopup {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && templateName === 'Full Screen Welcome Mat' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Full Screen Welcome Mat" && templateName === 'Full Screen Welcome Mat' && showCloseBtn && !selectedTemplate?.elements && (
         <Fullscreen {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && templateName === 'Content Unlock' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Content Unlock" && templateName === 'Content Unlock' && showCloseBtn && !selectedTemplate?.elements && (
         <ContentUnlock {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && templateName === 'Sidebar' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Side Bar" && templateName === 'Sidebar' && showCloseBtn && !selectedTemplate?.elements && (
         <SideBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Side In scroll Bar" && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Side In scroll Bar" && showCloseBtn && !selectedTemplate?.elements && (
         <SideInBarScroll {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "Floating Bar" && templateName === 'floatingBar' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "Floating Bar" && templateName === 'floatingBar' && showCloseBtn && !selectedTemplate?.elements && (
         <FloatingBar {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Inline Action" && campaignAction === "Inline Form" && showCloseBtn && (
+      {campaignType === "Inline Action" && campaignAction === "Inline Form" && showCloseBtn && !selectedTemplate?.elements && (
         <InlineForm {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, username, setUsername }} />
       )}
-      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && templateName === 'CowntDown Timer' && showCloseBtn && (
+      {campaignType === "Onsite Action" && campaignAction === "CowntDown Timer" && templateName === 'CowntDown Timer' && showCloseBtn && !selectedTemplate?.elements && (
         <CountDownTimer {...{ imageURL, heading, popupContent, handleClose, showCloseBtn, campaignAction, days, hours, minutes, seconds, setHours, setMinutes, setSeconds, setDays, setTimerStarted, timerStarted }} />
       )}
       {/* {campaignType === "Onsite Action" && campaignAction === "Spin and win Coupon wheel" && showCloseBtn && (

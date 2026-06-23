@@ -18,6 +18,8 @@ import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
 import { formatDistanceToNow, parseISO, format } from 'date-fns';
 import apiCall from "../../utils/apiInterceptor";
 import { useLocation, useNavigate } from 'react-router-dom';
+// 1. Import your custom theme context hook
+import { useTheme } from "../../context/ThemeContext";
 
 interface Conversion {
     _id: string;
@@ -25,7 +27,7 @@ interface Conversion {
     visitId: number;
     product_name: string;
     conversion_value?: number;
-    currency: number;
+    currency: string; // Changed type to string to properly match formatting requirements
     conversion_key: string;
     conversion_date: string;
     level: string;
@@ -37,7 +39,7 @@ const ConversionTable = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [data, setData] = useState<Conversion[]>([]);
-    const [totalRecords, setTotalRecords] = useState(0)
+    const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
     const [filters, setFilters] = useState({ visitorId: "", visitId: "", product_name: "" });
     const [debouncedFilters, setDebouncedFilters] = useState(filters);
@@ -49,6 +51,19 @@ const ConversionTable = () => {
     const [sortField, setSortField] = useState<string>('createdAt');
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
+    // 2. Consume Theme Hook and establish theme styles mapping
+    const { theme } = useTheme();
+
+    const getThemeStyles = (theme: string) => ({
+        bg: theme === "dark" ? "#101828" : "#fff",
+        color: theme === "dark" ? "#fff" : "#000",
+        border: theme === "dark" ? "#fff" : "#000",
+        inputBorder: theme === "dark" ? "#fff" : "#000",
+        tableBorder: theme === "dark" ? "#333" : undefined,
+        hoverBg: theme === "dark" ? "#222" : "#f5f5f5",
+    });
+    const themeStyles = getThemeStyles(theme);
+
     useEffect(() => {
         const handler = setTimeout(() => {
             setDebouncedFilters(filters);
@@ -58,7 +73,6 @@ const ConversionTable = () => {
             clearTimeout(handler);
         };
     }, [filters]);
-
 
     const fetchData = async (updatedFilters = filters) => {
         setLoading(true);
@@ -87,7 +101,6 @@ const ConversionTable = () => {
             setSortField(field);
             setSortDirection('asc');
         }
-        // Reset to first page when sorting changes
         setPage(0);
     };
 
@@ -99,19 +112,16 @@ const ConversionTable = () => {
             let aValue: any = a[sortField as keyof Conversion];
             let bValue: any = b[sortField as keyof Conversion];
             
-            // Handle date sorting
             if (sortField === 'createdAt') {
                 aValue = aValue ? new Date(aValue).getTime() : 0;
                 bValue = bValue ? new Date(bValue).getTime() : 0;
             }
             
-            // Handle string sorting
             if (typeof aValue === 'string') {
                 aValue = aValue.toLowerCase();
                 bValue = bValue.toLowerCase();
             }
             
-            // Handle null/undefined values
             if (!aValue && !bValue) return 0;
             if (!aValue) return 1;
             if (!bValue) return -1;
@@ -143,7 +153,6 @@ const ConversionTable = () => {
         }
     }, [page, rowsPerPage, debouncedFilters]);
 
-
     const handleFilterChange = (field: keyof typeof filters, value: string) => {
         setPage(0);
         setFilters(prev => ({ ...prev, [field]: value }));
@@ -153,11 +162,20 @@ const ConversionTable = () => {
         navigate("/add-conversion");
     };
 
-
     return (
-        <Paper sx={{ padding: 2 }}>
+        // 3. Apply custom layout properties to the layout wrapper tree components
+        <Paper 
+            sx={{ 
+                width: "100%",
+                overflow: "hidden",
+                padding: 2,
+                backgroundColor: themeStyles.bg,
+                color: themeStyles.color,
+                boxShadow: "none",
+            }}
+        >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2></h2>
+                <h2 style={{ color: themeStyles.color }}>Conversions</h2>
                 <Button
                     onClick={handleAddPackage}
                     sx={{
@@ -184,57 +202,121 @@ const ConversionTable = () => {
                         page={page}
                         onPageChange={(_event, newPage) => setPage(newPage)}
                         onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
+                        sx={{
+                            color: themeStyles.color,
+                            backgroundColor: themeStyles.bg,
+                            '& .MuiTablePagination-toolbar': {
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                            },
+                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiSelect-icon': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiTablePagination-actions svg': {
+                                color: themeStyles.color,
+                            },
+                        }}
                     />
-                    <TableContainer>
-                        <Table>
+                    <TableContainer
+                        sx={{
+                            maxHeight: 440,
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}
+                    >
+                        <Table
+                            stickyHeader
+                            aria-label="conversions table"
+                            sx={{
+                                '& td, & th': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                    borderColor: themeStyles.border,
+                                },
+                            }}
+                        >
                             <TableHead>
                                 <TableRow>
-                                    <TableCell><strong>Sr Num.</strong></TableCell>
-                                    <TableCell><strong>Visitor ID</strong>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        Visitor ID
                                         <TextField
                                             variant="standard"
                                             placeholder="Visitor ID"
                                             value={filters.visitorId}
                                             onChange={(e) => handleFilterChange("visitorId", e.target.value)}
                                             fullWidth
+                                            InputProps={{
+                                                sx: {
+                                                    color: themeStyles.color,
+                                                    backgroundColor: themeStyles.bg,
+                                                    '&:before': { borderBottomColor: themeStyles.inputBorder },
+                                                    '&:hover:not(.Mui-disabled):before': { borderBottomColor: themeStyles.inputBorder },
+                                                    '&:after': { borderBottomColor: themeStyles.inputBorder },
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell><strong>Visit ID</strong>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        Visit ID
                                         <TextField
                                             variant="standard"
                                             placeholder="Visit ID"
                                             value={filters.visitId}
                                             onChange={(e) => handleFilterChange("visitId", e.target.value)}
                                             fullWidth
+                                            InputProps={{
+                                                sx: {
+                                                    color: themeStyles.color,
+                                                    backgroundColor: themeStyles.bg,
+                                                    '&:before': { borderBottomColor: themeStyles.inputBorder },
+                                                    '&:hover:not(.Mui-disabled):before': { borderBottomColor: themeStyles.inputBorder },
+                                                    '&:after': { borderBottomColor: themeStyles.inputBorder },
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell><strong>Product Name</strong>
+                                    <TableCell sx={{ fontWeight: "bold" }}>
+                                        Product Name
                                         <TextField
                                             variant="standard"
                                             placeholder="Product Name"
                                             value={filters.product_name}
                                             onChange={(e) => handleFilterChange("product_name", e.target.value)}
                                             fullWidth
+                                            InputProps={{
+                                                sx: {
+                                                    color: themeStyles.color,
+                                                    backgroundColor: themeStyles.bg,
+                                                    '&:before': { borderBottomColor: themeStyles.inputBorder },
+                                                    '&:hover:not(.Mui-disabled):before': { borderBottomColor: themeStyles.inputBorder },
+                                                    '&:after': { borderBottomColor: themeStyles.inputBorder },
+                                                },
+                                            }}
                                         />
                                     </TableCell>
-                                    <TableCell><strong>Conversion Key</strong></TableCell>
-                                    <TableCell><strong>Conversion Value</strong></TableCell>
-                                    <TableCell><strong>Currency</strong></TableCell>
-                                    <TableCell><strong>Conversion Date</strong></TableCell>
-                                    <TableCell><strong>Label</strong></TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Conversion Key</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Conversion Value</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Currency Layout</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Conversion Date</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Label</TableCell>
                                     <TableCell 
                                         sx={{ 
                                             cursor: 'pointer',
                                             userSelect: 'none',
-                                            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+                                            '&:hover': { backgroundColor: themeStyles.hoverBg },
                                             transition: 'all 0.2s ease',
+                                            fontWeight: "bold",
                                             borderBottom: sortField === 'createdAt' ? '2px solid #1976d2' : '1px solid rgba(224, 224, 224, 1)'
                                         }}
                                         onClick={() => handleSort('createdAt')}
                                     >
                                         <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <strong>Created At</strong>
+                                                Created At
                                                 {sortField === 'createdAt' && (
                                                     sortDirection === 'asc' ? 
                                                         <ArrowUpward fontSize="small" color="primary" /> : 
@@ -248,7 +330,7 @@ const ConversionTable = () => {
                             <TableBody>
                                 {getSortedData().length > 0 ? (
                                     getSortedData().map((row, index) => (
-                                        <TableRow key={row._id}>
+                                        <TableRow key={row._id} hover>
                                             <TableCell>{index + 1 + page * rowsPerPage}.</TableCell>
                                             <TableCell>{row.visitorId || "N/A"}</TableCell>
                                             <TableCell>{row.visitId || "N/A"}</TableCell>
@@ -278,12 +360,11 @@ const ConversionTable = () => {
                                                     'N/A'
                                                 )}
                                             </TableCell>
-
                                         </TableRow>
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={11} align="center">
+                                        <TableCell colSpan={10} align="center">
                                             No data available
                                         </TableCell>
                                     </TableRow>
@@ -299,6 +380,23 @@ const ConversionTable = () => {
                         page={page}
                         onPageChange={(_event, newPage) => setPage(newPage)}
                         onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
+                        sx={{
+                            color: themeStyles.color,
+                            backgroundColor: themeStyles.bg,
+                            '& .MuiTablePagination-toolbar': {
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                            },
+                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiSelect-icon': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiTablePagination-actions svg': {
+                                color: themeStyles.color,
+                            },
+                        }}
                     />
                 </>
             )}

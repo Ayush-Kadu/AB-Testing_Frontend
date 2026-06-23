@@ -46,7 +46,7 @@ type NavItem = {
 };
 
 const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered } = useSidebar();
+  const { isExpanded, isMobileOpen, isHovered, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const user = useSelector((state: RootState) => state.user.user);
   const [billingOpen, setBillingOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
@@ -665,14 +665,14 @@ const AppSidebar: React.FC = () => {
             <>
               <img
                 className="dark:hidden"
-                src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg"
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkdRRxMNkG5hyvH3vdJWR99RplqIhJG8j2ZERwqjaz&s"
                 alt="Logo"
                 width={150}
                 height={40}
               />
               <img
                 className="hidden dark:block"
-                src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg"
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkdRRxMNkG5hyvH3vdJWR99RplqIhJG8j2ZERwqjaz&s"
                 alt="Logo"
                 width={150}
                 height={40}
@@ -680,7 +680,7 @@ const AppSidebar: React.FC = () => {
             </>
           ) : (
             <img
-              src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/technians-logo.jpg"
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkdRRxMNkG5hyvH3vdJWR99RplqIhJG8j2ZERwqjaz&s"
               alt="Logo"
               width={32}
               height={32}
@@ -688,7 +688,7 @@ const AppSidebar: React.FC = () => {
           )}
         </Link>
       </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
+      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar flex-1">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
             <div>
@@ -709,6 +709,22 @@ const AppSidebar: React.FC = () => {
             </div>
           </div>
         </nav>
+      </div>
+
+      <div className={`mt-auto mb-6 flex ${!isExpanded && !isHovered && !isMobileOpen ? 'justify-center' : 'justify-end pr-4'}`}>
+        <button
+          onClick={() => {
+            if (window.innerWidth >= 991) {
+              toggleSidebar();
+            } else {
+              toggleMobileSidebar();
+            }
+          }}
+          className="flex items-center justify-center w-10 h-10 text-slate-400 bg-slate-800 rounded-lg hover:bg-slate-700 hover:text-slate-200 transition-colors"
+          aria-label="Toggle Sidebar"
+        >
+          <IoChevronForward className={`w-5 h-5 transition-transform duration-300 ${isExpanded || isMobileOpen ? 'rotate-180' : ''}`} />
+        </button>
       </div>
     </aside>
   );

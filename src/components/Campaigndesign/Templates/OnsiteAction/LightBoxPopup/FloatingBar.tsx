@@ -126,7 +126,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                 async function postData(endpoint, body) {
                     try {
                         console.log('📡 API Call:', endpoint, body);
-                        const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
+                        const response = await fetch('http://localhost:5008/api/campaign/' + endpoint, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -181,16 +181,19 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     const bar = document.createElement('div');
                     bar.setAttribute('data-newsletter-bar', 'true');
                     bar.style.position = 'fixed';
-                    bar.style.bottom = '0';
-                    bar.style.left = '0';
-                    bar.style.width = '100%';
+                    bar.style.bottom = '20px';
+                    bar.style.left = '50%';
+                    bar.style.transform = 'translateX(-50%)';
+                    bar.style.width = '90%';
+                    bar.style.maxWidth = '600px';
                     bar.style.backgroundColor = '#FFFFFF';
                     bar.style.padding = '0.75rem';
                     bar.style.display = 'flex';
                     bar.style.alignItems = 'center';
                     bar.style.justifyContent = 'center';
                     bar.style.zIndex = '1000';
-                    bar.style.boxShadow = '0 -2px 5px rgba(0, 0, 0, 0.1)';
+                    bar.style.borderRadius = '12px';
+                    bar.style.boxShadow = '0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.15)';
 
                     // Create content container
                     const container = document.createElement('div');
@@ -261,7 +264,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         // Store email submission
                         try {
                             console.log('📧 Floating Bar (Template Builder): Storing email submission -', email);
-                            await fetch("https://api.mimz.com/api/visitors/email-submission", {
+                            await fetch("http://localhost:5008/api/visitors/email-submission", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ 

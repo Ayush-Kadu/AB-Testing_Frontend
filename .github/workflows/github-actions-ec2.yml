@@ -36,7 +36,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             echo "Exporting VITE_API_URL"
-            export VITE_API_URL="https://api.mimz.com"
+            export VITE_API_URL="http://localhost:5008"
 
             cd /home/ubuntu/projects/frontend/urlpt
 

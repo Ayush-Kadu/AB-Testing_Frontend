@@ -22,6 +22,7 @@ const LayoutContent: React.FC = () => {
       >
         <AppHeader />
         <div className={`mx-auto max-w-full`}>
+          {/* this outlet is where the child routes will be rendered based on the current route */}
           <Outlet />
         </div>
       </div>

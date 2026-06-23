@@ -69,7 +69,7 @@ export const Campaigndesigner: React.FC = () => {
   const [termsCondition, setTermsCondition] = useState<string>('Terms and condition applied.')
   const [timerTime, setTimerTime] = useState<any>(getTimeAfterHours(1))
   const [templateName, setTemplateName] = useState('')
-
+  const [selectedTemplate, setSelectedTemplate] = useState<any>(null)
 
 
 
@@ -128,7 +128,7 @@ export const Campaigndesigner: React.FC = () => {
       const fetchData = async () => {
         try {
           const response = await fetch(
-            `https://api.mimz.com/api/v2/campaign/${id}`
+            `http://localhost:5008/api/v2/campaign/${id}`
           );
 
           if (response.ok) {
@@ -298,7 +298,8 @@ export const Campaigndesigner: React.FC = () => {
             setFilters={setFilters}
             setTemplateName={setTemplateName}
             templateName={templateName}
-
+            selectedTemplate={selectedTemplate}
+            setSelectedTemplate={setSelectedTemplate}
           />
           <form className="mt-1.5" onSubmit={handleSubmit}>
             <div className="flex">
@@ -415,6 +416,7 @@ export const Campaigndesigner: React.FC = () => {
                     timerStarted={timerStarted}
                     setTimerStarted={setTimerStarted}
                     templateName={templateName}
+                    selectedTemplate={selectedTemplate}
                   />
                 )}
               </div>

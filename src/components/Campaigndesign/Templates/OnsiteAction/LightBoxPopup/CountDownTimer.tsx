@@ -162,7 +162,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
             async function postData(endpoint, body) {
                 try {
                     console.log('📡 API Call:', endpoint, body);
-                    const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
+                    const response = await fetch('http://localhost:5008/api/campaign/' + endpoint, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'

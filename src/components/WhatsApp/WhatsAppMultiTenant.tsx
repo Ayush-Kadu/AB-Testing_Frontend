@@ -7,6 +7,8 @@ import WhatsAppMultiTenantDetails from './WhatsAppMultiTenantDetails';
 import apiCall from '../../utils/apiInterceptor';
 import Me from '../../services/authServices';
 import { setUser } from '../../slices/userSlice';
+// 1. Import your custom theme hook
+import { useTheme } from "../../context/ThemeContext";
 
 interface WhatsAppMultiTenantProps {
   onStatusChange?: (status: any) => void;
@@ -18,13 +20,15 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
   const previousStatusRef = useRef<string | null>(null);
   const onStatusChangeRef = useRef(onStatusChange);
   
+  // 2. Consume Theme Hook state configurations
+  const { theme } = useTheme();
+  
   // Keep the callback ref updated
   useEffect(() => {
     onStatusChangeRef.current = onStatusChange;
   }, [onStatusChange]);
   
   // Extract WhatsApp status directly from user object (from /auth/me endpoint)
-  // No separate API call needed - data comes from user profile
   const whatsappStatus = useMemo(() => {
     if (!user?.multiTenantWhatsApp) {
       return null;
@@ -51,12 +55,10 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
 
   // Notify parent when status changes (only when status actually changes)
   useEffect(() => {
-    // Create a unique key from status to check if it actually changed
     const statusKey = whatsappStatus?.isConfigured 
       ? `${whatsappStatus?.whatsapp?.phoneNumberId}-${whatsappStatus?.whatsapp?.status}-${whatsappStatus?.whatsapp?.displayNumber}`
       : 'not-configured';
     
-    // Only call onStatusChange if status actually changed
     if (previousStatusRef.current !== statusKey) {
       previousStatusRef.current = statusKey;
       if (whatsappStatus) {
@@ -67,7 +69,7 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
     }
   }, [whatsappStatus]);
 
-  // Refresh user data from backend (updates Redux with latest data)
+  // Refresh user data from backend
   const refreshUserData = async () => {
     try {
       const response = await Me();
@@ -77,19 +79,13 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       }
     } catch (error) {
       console.error('❌ [WHATSAPP_MULTI_TENANT] Error refreshing user data:', error);
-      // Don't show error - user data might still be valid in Redux
     }
   };
 
   const handleSignupSuccess = async (data: any) => {
     console.log('✅ [WHATSAPP_MULTI_TENANT] Signup success received:', data);
     toast.success('WhatsApp connected successfully!');
-    
-    // Refresh user data from /auth/me to get the latest WhatsApp status
-    // This is simpler and more reliable than making a separate API call
     await refreshUserData();
-    
-    console.log('✅ [WHATSAPP_MULTI_TENANT] Signup complete, user data refreshed');
   };
 
   const handleSignupError = (error: string) => {
@@ -102,9 +98,7 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
       
       if (response?.success) {
         toast.success('WhatsApp disconnected successfully');
-        // Refresh user data to get updated status (will show as disconnected)
         await refreshUserData();
-        // Explicitly notify parent that configuration is removed
         onStatusChange?.({ isConfigured: false, whatsapp: null });
       } else {
         throw new Error(response?.message || 'Failed to disconnect WhatsApp');
@@ -117,9 +111,15 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
   };
 
   return (
-    <div className="whatsapp-multi-tenant p-6 bg-white rounded-lg">
-      <h3 className="text-lg font-semibold mb-4">One-Tap WhatsApp Connect
-</h3>
+    // 3. Replaced fixed background layouts with dynamic theme styles
+    <div 
+      style={{
+        backgroundColor: theme === 'dark' ? '#101828' : '#fff',
+        color: theme === 'dark' ? '#fff' : '#000',
+      }}
+      className="whatsapp-multi-tenant p-6 rounded-lg transition-colors duration-200"
+    >
+      <h3 className="text-lg font-semibold mb-4">One-Tap WhatsApp Connect</h3>
       
       {whatsappStatus?.isConfigured ? (
         <WhatsAppMultiTenantDetails
@@ -131,10 +131,12 @@ const WhatsAppMultiTenant: React.FC<WhatsAppMultiTenantProps> = ({ onStatusChang
         <div className="not-connected-state">
           <div className="flex items-center mb-4">
             <div className="w-3 h-3 bg-red-400 rounded-full mr-2"></div>
-            <span className="text-gray-600">WhatsApp Not Connected</span>
+            <span style={{ color: theme === 'dark' ? '#a3b1cc' : '#4b5563' }}>
+              WhatsApp Not Connected
+            </span>
           </div>
           
-          <p className="text-gray-600 mb-4">
+          <p style={{ color: theme === 'dark' ? '#cbd5e1' : '#4b5563' }} className="mb-4 text-sm">
             Connect your WhatsApp Business account to start sending messages through our multi-tenant system.
           </p>
           

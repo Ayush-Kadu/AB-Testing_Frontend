@@ -109,7 +109,7 @@ export const SpinWheel = (user: any, triggerData: any, filters: any) => {
                 top: 50%;
                 right: -6%;
                 transform: translateY(-50%);
-                z-index: 5;
+                z-index: 10;
             }
             
             #spin-wheel-btn {

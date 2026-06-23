@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import apiCall from '../../utils/apiInterceptor';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import EmailCampaignBuilder from './SendAction/EmailCampaign';
 import Offer from './Templates/OnsiteAction/LightBoxPopup/Offer';
@@ -14,10 +14,37 @@ import NewProducts from './Templates/OnsiteAction/LightBoxPopup/NewProdcuts';
 import LeftSidebarOffer from './Templates/OnsiteAction/LightBoxPopup/LeftSidebar';
 import BlackFridayBottom from './Templates/OnsiteAction/FloatingBars/BlackFridayBottom';
 import DynamicTemplateRenderer from './DynamicTemplateRenderer';
+import SpinWheel from './Templates/OnsiteAction/LightBoxPopup/SpinWheel';
 import BackButton from '../common/BackButton';
+
+const BUILTIN_TEMPLATE_SLUGS = [
+    'offer',
+    'sidebar_offer',
+    'welcome_screen_mat',
+    'content_unlock',
+    'floating_bar',
+    'countdown_timer',
+    'black_friday',
+    'new_products',
+    'left_sidebar_offer',
+    'black_friday_bottom_bar',
+];
+
+const templateHasSpinWheel = (template: any) => {
+    const subCategory = template?.subCategory?.toString().toLowerCase();
+    const slug = template?.templateId?.slug?.toString().toLowerCase();
+
+    // Only treat built-in spin wheel templates as special cases.
+    // Custom dynamic templates with a spinwheel element must still render through DynamicTemplateRenderer.
+    return (
+        subCategory === 'spin and win coupon wheel' ||
+        slug === 'spinwheel'
+    );
+};
 
 const CampaignBuilder: React.FC = () => {
     const { id } = useParams();
+    const location = useLocation();
     const navigate = useNavigate()
     const [currentTemplate, setCurrentTemplate] = useState<any>({})
     const contentRef: any = useRef({});
@@ -34,6 +61,39 @@ const CampaignBuilder: React.FC = () => {
                 console.log('CampaignBuilder - Fetched campaign:', campaign);
                 console.log('CampaignBuilder - Template ID:', campaign?.templateId);
                 console.log('CampaignBuilder - Template slug:', campaign?.templateId?.slug);
+                
+                // Check if templateId exists and fetch full template if needed
+                let templateData = campaign?.templateId;
+
+                // If no templateId in campaign data, check location state
+                if (!templateData && location.state?.templateId) {
+                    console.log('CampaignBuilder - No templateId in campaign, using state:', location.state.templateId);
+                    templateData = location.state.templateId;
+                }
+
+                const templateIdValue = typeof templateData === 'string'
+                    ? templateData
+                    : templateData?.id || templateData?._id || null;
+
+                const shouldFetchTemplate = Boolean(templateIdValue) && (
+                    typeof templateData === 'string' ||
+                    typeof templateData === 'object' && (!Array.isArray(templateData.elements) || templateData.elements.length === 0)
+                );
+
+                if (shouldFetchTemplate) {
+                    try {
+                        const templateRes: any = await apiCall.get('templates/get-template/' + templateIdValue);
+                        if (templateRes.success && templateRes.data) {
+                            console.log('CampaignBuilder - Fetched full template:', templateRes.data);
+                            campaign.templateId = templateRes.data;
+                        }
+                    } catch (templateError) {
+                        console.log('CampaignBuilder - Could not fetch full template:', templateError);
+                    }
+                } else if (templateData && typeof templateData === 'object' && Array.isArray(templateData.elements) && templateData.elements.length > 0) {
+                    campaign.templateId = templateData;
+                }
+                
                 setCurrentTemplate(campaign)
             }
         } catch (error) {
@@ -64,6 +124,9 @@ const CampaignBuilder: React.FC = () => {
 
             if (data?.elements?.length) {
                 payload['elements'] = data.elements
+            } else if (Array.isArray(currentTemplate?.elements) && currentTemplate.elements.length) {
+                // Preserve existing template elements for spin wheel / dynamic template campaigns.
+                payload['elements'] = currentTemplate.elements;
             }
 
             if (data?.productUrl) {
@@ -172,8 +235,14 @@ const CampaignBuilder: React.FC = () => {
                         ref={contentRef}
                         currentTemplate={currentTemplate}
                     />}
+                    {templateHasSpinWheel(currentTemplate) && (
+                        <SpinWheel
+                            ref={contentRef}
+                            currentTemplate={currentTemplate}
+                        />
+                    )}
                     {/* Dynamic template renderer for templates created through template manager */}
-                    {currentTemplate?.templateId && !['offer', 'sidebar_offer', 'welcome_screen_mat', 'content_unlock', 'floating_bar', 'countdown_timer', 'black_friday', 'new_products', 'left_sidebar_offer', 'black_friday_bottom_bar'].includes(currentTemplate?.templateId?.slug) && (
+                    {currentTemplate?.templateId && !templateHasSpinWheel(currentTemplate) && !BUILTIN_TEMPLATE_SLUGS.includes(currentTemplate?.templateId?.slug) && (
                         <>
                             {console.log('CampaignBuilder - Using DynamicTemplateRenderer for slug:', currentTemplate?.templateId?.slug)}
                             {console.log('CampaignBuilder - Passing template data to DynamicTemplateRenderer:', currentTemplate.templateId)}

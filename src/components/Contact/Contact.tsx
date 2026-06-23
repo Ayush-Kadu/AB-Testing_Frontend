@@ -22,7 +22,8 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { useNavigate } from "react-router-dom";
 import { MoreVert, ArrowUpward, ArrowDownward } from "@mui/icons-material";
 import toast from "react-hot-toast";
-
+// 1. Import your custom context hooks
+import { useTheme } from "../../context/ThemeContext";
 
 interface VisitorInfo {
     city: string;
@@ -47,19 +48,31 @@ interface Contact {
     updatedAt?: string;
 }
 
-
 const ContactTable = () => {
     const navigate = useNavigate();
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [data, setData] = useState<Contact[]>([]);
-    const [totalRecords, setTotalRecords] = useState(0)
+    const [totalRecords, setTotalRecords] = useState(0);
     const [loading, setLoading] = useState<boolean>(false);
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: HTMLElement | null }>({});
     
     // Sorting state
     const [sortField, setSortField] = useState<string>('createdAt');
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+
+    // 2. Consume Theme Hook and establish theme configurations
+    const { theme } = useTheme();
+
+    const getThemeStyles = (theme: string) => ({
+        bg: theme === "dark" ? "#101828" : "#fff",
+        color: theme === "dark" ? "#fff" : "#000",
+        border: theme === "dark" ? "#fff" : "#000",
+        inputBorder: theme === "dark" ? "#fff" : "#000",
+        tableBorder: theme === "dark" ? "#333" : undefined,
+        hoverBg: theme === "dark" ? "#222" : "#f5f5f5",
+    });
+    const themeStyles = getThemeStyles(theme);
 
     const fetchData = async () => {
         setLoading(true);
@@ -88,11 +101,9 @@ const ContactTable = () => {
             setSortField(field);
             setSortDirection('asc');
         }
-        // Reset to first page when sorting changes
         setPage(0);
     };
 
-    // Sort data based on current sort field and direction
     const getSortedData = () => {
         if (!data.length) return [];
         
@@ -100,19 +111,16 @@ const ContactTable = () => {
             let aValue: any = a[sortField as keyof Contact];
             let bValue: any = b[sortField as keyof Contact];
             
-            // Handle date sorting
             if (sortField === 'createdAt') {
                 aValue = aValue ? new Date(aValue).getTime() : 0;
                 bValue = bValue ? new Date(bValue).getTime() : 0;
             }
             
-            // Handle string sorting
             if (typeof aValue === 'string') {
                 aValue = aValue.toLowerCase();
                 bValue = bValue.toLowerCase();
             }
             
-            // Handle null/undefined values
             if (!aValue && !bValue) return 0;
             if (!aValue) return 1;
             if (!bValue) return -1;
@@ -128,7 +136,6 @@ const ContactTable = () => {
     useEffect(() => {
         fetchData();
     }, [page, rowsPerPage]);
-
 
     const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, id: string) => {
         setAnchorEl((prev) => ({ ...prev, [id]: event.currentTarget }));
@@ -165,9 +172,19 @@ const ContactTable = () => {
     };
 
     return (
-        <Paper sx={{ padding: 2 }}>
+        // 3. Inject explicit dynamic styling properties to the UI tree components
+        <Paper 
+            sx={{ 
+                width: "100%",
+                overflow: "hidden",
+                padding: 2, 
+                backgroundColor: themeStyles.bg,
+                color: themeStyles.color,
+                boxShadow: "none",
+            }}
+        >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
-                <h2>Contacts</h2>
+                <h2 style={{ color: themeStyles.color }}>Contacts</h2>
                 <Button
                     onClick={handleAddPackage}
                     sx={{
@@ -194,34 +211,68 @@ const ContactTable = () => {
                         page={page}
                         onPageChange={(_event, newPage) => setPage(newPage)}
                         onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
+                        sx={{
+                            color: themeStyles.color,
+                            backgroundColor: themeStyles.bg,
+                            '& .MuiTablePagination-toolbar': {
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                            },
+                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiSelect-icon': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiTablePagination-actions svg': {
+                                color: themeStyles.color,
+                            },
+                        }}
                     />
-                    <TableContainer>
-                        <Table>
+                    <TableContainer
+                        sx={{
+                            maxHeight: 440,
+                            backgroundColor: themeStyles.bg,
+                            color: themeStyles.color,
+                        }}
+                    >
+                        <Table
+                            stickyHeader
+                            aria-label="contacts table"
+                            sx={{
+                                '& td, & th': {
+                                    color: themeStyles.color,
+                                    backgroundColor: themeStyles.bg,
+                                    borderColor: themeStyles.border,
+                                },
+                            }}
+                        >
                             <TableHead>
                                 <TableRow>
-                                    <TableCell><strong>Sr Num.</strong></TableCell>
-                                    <TableCell><strong>Firstname</strong></TableCell>
-                                    <TableCell><strong>Lastname</strong></TableCell>
-                                    <TableCell><strong>Email</strong></TableCell>
-                                    <TableCell><strong>Phone</strong></TableCell>
-                                    <TableCell><strong>Visitor ID</strong></TableCell>
-                                    <TableCell><strong>Creation Source</strong></TableCell>
-                                    <TableCell><strong>City</strong></TableCell>
-                                    <TableCell><strong>State</strong></TableCell>
-                                    <TableCell><strong>Country</strong></TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Sr Num.</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Firstname</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Lastname</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Email</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Phone</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Visitor ID</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Creation Source</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>City</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>State</TableCell>
+                                    <TableCell sx={{ fontWeight: "bold" }}>Country</TableCell>
                                     <TableCell 
                                         sx={{ 
                                             cursor: 'pointer',
                                             userSelect: 'none',
-                                            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+                                            '&:hover': { backgroundColor: themeStyles.hoverBg },
                                             transition: 'all 0.2s ease',
+                                            fontWeight: "bold",
                                             borderBottom: sortField === 'createdAt' ? '2px solid #1976d2' : '1px solid rgba(224, 224, 224, 1)'
                                         }}
                                         onClick={() => handleSort('createdAt')}
                                     >
                                         <Tooltip title={`Click to sort by creation date (currently ${sortDirection === 'asc' ? 'ascending' : 'descending'})`} arrow>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <strong>Created</strong>
+                                                Created
                                                 {sortField === 'createdAt' && (
                                                     sortDirection === 'asc' ? 
                                                         <ArrowUpward fontSize="small" color="primary" /> : 
@@ -234,7 +285,7 @@ const ContactTable = () => {
                                 </TableRow>
                             </TableHead>
 
-                            <TableBody >
+                            <TableBody>
                                 {getSortedData().length > 0 ? (
                                     getSortedData().map((row, index) => {
                                         const phoneNumberRaw = row.phone || '';
@@ -287,6 +338,7 @@ const ContactTable = () => {
                                                             event.stopPropagation();
                                                             handleMenuOpen(event, row._id);
                                                         }}
+                                                        sx={{ color: themeStyles.color }}
                                                     >
                                                         <MoreVert />
                                                     </IconButton>
@@ -294,13 +346,18 @@ const ContactTable = () => {
                                                         anchorEl={anchorEl[row._id]}
                                                         open={Boolean(anchorEl[row._id])}
                                                         onClose={() => handleMenuClose(row._id)}
+                                                        PaperProps={{
+                                                            sx: {
+                                                                backgroundColor: themeStyles.bg,
+                                                                color: themeStyles.color,
+                                                            }
+                                                        }}
                                                     >
                                                         <MenuItem onClick={() => handleEdit(row._id)}>Edit</MenuItem>
                                                         <MenuItem onClick={() => handleDelete(row._id)}>Delete</MenuItem>
                                                     </Menu>
                                                 </TableCell>
                                             </TableRow>
-
                                         );
                                     })
                                 ) : (
@@ -311,9 +368,6 @@ const ContactTable = () => {
                                     </TableRow>
                                 )}
                             </TableBody>
-
-
-
                         </Table>
                     </TableContainer>
                     <TablePagination
@@ -324,6 +378,23 @@ const ContactTable = () => {
                         page={page}
                         onPageChange={(_event, newPage) => setPage(newPage)}
                         onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
+                        sx={{
+                            color: themeStyles.color,
+                            backgroundColor: themeStyles.bg,
+                            '& .MuiTablePagination-toolbar': {
+                                color: themeStyles.color,
+                                backgroundColor: themeStyles.bg,
+                            },
+                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiSelect-icon': {
+                                color: themeStyles.color,
+                            },
+                            '& .MuiTablePagination-actions svg': {
+                                color: themeStyles.color,
+                            },
+                        }}
                     />
                 </>
             )}

@@ -26,8 +26,9 @@ import { useTheme } from "../../context/ThemeContext";
 import { GiBank } from 'react-icons/gi';
 import { FaCreditCard } from 'react-icons/fa';
 import { MdAccountBalanceWallet } from 'react-icons/md';
+import useGoBack from "../../hooks/useGoBack";
 
-const baseURL = 'https://api.mimz.com'
+const baseURL = 'http://localhost:5008'
 
 // Extend Transacton interface
 declare interface Transacton {
@@ -94,6 +95,7 @@ const getPaymentMethodIcon = (method: string | undefined) => {
     }
 };
 const InvoiceTable = () => {
+    const goBack = useGoBack();
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [loginData, setLoginData] = useState<Transacton[]>([]);
@@ -201,6 +203,26 @@ const InvoiceTable = () => {
                 </div>
             ) : (
                 <>
+                    <div style={{ marginBottom: 16 }}>
+                        <button
+                            type="button"
+                            onClick={goBack}
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                padding: '8px 14px',
+                                fontSize: 14,
+                                fontWeight: 600,
+                                color: themeStyles.color,
+                                backgroundColor: theme === 'dark' ? '#1f2937' : '#fff',
+                                border: '1px solid ' + (theme === 'dark' ? '#374151' : '#d1d5db'),
+                                borderRadius: 8,
+                                cursor: 'pointer',
+                            }}
+                        >
+                            ← Back
+                        </button>
+                    </div>
                     <TablePagination
                         rowsPerPageOptions={[10, 25, 50]}
                         component="div"

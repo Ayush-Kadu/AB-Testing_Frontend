@@ -1,7 +1,7 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = 'https://api.mimz.com';
+const baseURL = 'http://localhost:5008';
 
 export const CountDown = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
@@ -40,7 +40,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
         async function postData(endpoint, body) {
             try {
                 console.log('📡 API Call:', endpoint, body);
-                const response = await fetch('https://api.mimz.com/api/campaign/' + endpoint, {
+                const response = await fetch('http://localhost:5008/api/campaign/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

@@ -1,7 +1,7 @@
 import { getFilterScript } from "./campaignFilters";
 import { getTriggerCode } from "./triggers";
 
-const baseURL = 'https://api.mimz.com/'
+const baseURL = 'http://localhost:5008/'
 
 export const commonDetails = (user: any) => {
     return `
@@ -209,7 +209,7 @@ export const generateMailScript = (template: any, user: any) => {
                     campaignName: '${template.name}'
                 });
                 
-                fetch('https://api.mimz.com/api/script/send-mail', {
+                fetch('http://localhost:5008/api/script/send-mail', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -350,7 +350,7 @@ export const generateSMSScript = (template: any, user: any) => {
                     campaignName: '${template.name}'
                 });
                 
-                fetch('https://api.mimz.com/api/script/send-sms', {
+                fetch('http://localhost:5008/api/script/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

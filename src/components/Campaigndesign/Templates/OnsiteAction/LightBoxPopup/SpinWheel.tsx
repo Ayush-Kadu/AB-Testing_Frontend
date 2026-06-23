@@ -72,10 +72,66 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
         { label: "Extra Bold", value: "font-extrabold" },
     ];
 
+    const buildSegmentsFromOptions = (options: string[]) => {
+        const probability = Math.max(1, Math.floor(100 / options.length));
+        return options.map((text) => ({ text, probability }));
+    };
+
+    const getElementsForTemplate = () => {
+        const templateElements = Array.isArray(currentTemplate?.templateId?.elements)
+            ? currentTemplate.templateId.elements
+            : [];
+        const campaignElements = Array.isArray(currentTemplate?.elements) ? currentTemplate.elements : [];
+        return [...campaignElements, ...templateElements];
+    };
+
+    const applyTemplateElements = (elements: any[]) => {
+        const spinEl = elements.find((el: any) => el.type === 'spinwheel');
+        if (!spinEl && currentTemplate?.subCategory !== 'Spin and win Coupon wheel') return;
+
+        const headingEl = elements.find((el: any) => el.type === 'heading' || el.type === 'paintHeading');
+        const textEl = elements.find((el: any) => el.type === 'text' || el.type === 'subheading');
+        const options = Array.isArray(spinEl?.options) && spinEl.options.length
+            ? spinEl.options
+            : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+
+        setContent({
+            heading: headingEl?.content || headingEl?.placeholder || 'Spin to Win!',
+            subheading: textEl?.content || textEl?.placeholder || 'Try your luck for exclusive prizes!',
+            buttonText: spinEl?.placeholder || spinEl?.content || 'Spin Now',
+            segments: buildSegmentsFromOptions(options),
+        });
+
+        setStyles((prev: any) => ({
+            ...prev,
+            heading: {
+                ...prev.heading,
+                color: headingEl?.style?.color || prev.heading.color,
+            },
+            subheading: {
+                ...prev.subheading,
+                color: textEl?.style?.color || prev.subheading.color,
+            },
+        }));
+    };
+
+    const getSavedSpinSegments = () => {
+        if (Array.isArray(currentTemplate?.content?.segments) && currentTemplate.content.segments.length) {
+            return currentTemplate.content.segments;
+        }
+        if (Array.isArray(currentTemplate?.content?.spinwheel) && currentTemplate.content.spinwheel.length) {
+            return buildSegmentsFromOptions(currentTemplate.content.spinwheel);
+        }
+        return null;
+    };
+
     // Check if the spin window is still active
     const getIsExpired = () => {
-        if (!currentTemplate?.updatedAt || !currentTemplate?.timerTime) {
-            return true; // Expire if data is missing
+        if (!currentTemplate?.timerTime) {
+            return false;
+        }
+        if (!currentTemplate?.updatedAt) {
+            return false;
         }
         const updatedAt = new Date(currentTemplate.updatedAt).getTime();
         const timerTimeInSeconds = currentTemplate.timerTime * 3600;
@@ -90,65 +146,127 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
 
     // Update content and styles when currentTemplate changes
     useEffect(() => {
+        console.log('SpinWheel - useEffect: currentTemplate changed', currentTemplate);
+
         if (currentTemplate?.hasContent) {
-            if (currentTemplate.content) {
-                console.log('currentTemplate: ', currentTemplate);
+            console.log('SpinWheel - hasContent is true');
+            const savedSegments = getSavedSpinSegments();
+            console.log('SpinWheel - savedSegments:', savedSegments);
+
+            if (savedSegments) {
+                console.log('SpinWheel - Setting content with savedSegments');
+                setContent((prev: any) => ({
+                    ...prev,
+                    ...currentTemplate.content,
+                    segments: savedSegments,
+                }));
+            } else if (currentTemplate.content) {
+                console.log('SpinWheel - Setting content from currentTemplate.content');
                 setContent(currentTemplate.content);
             }
             if (currentTemplate.styles) {
                 setStyles(currentTemplate.styles);
             }
+            return;
+        }
+
+        console.log('SpinWheel - hasContent is false, checking for elements');
+        const elements = getElementsForTemplate();
+        console.log('SpinWheel - elements:', elements);
+        if (Array.isArray(elements) && elements.length > 0) {
+            console.log('SpinWheel - Applying template elements');
+            applyTemplateElements(elements);
+        } else {
+            console.log('SpinWheel - No elements found, using default content');
         }
     }, [currentTemplate]);
 
     // Draw the wheel
     useEffect(() => {
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas) {
+            console.log('SpinWheel - Canvas ref not available');
+            return;
+        }
 
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx) {
+            console.log('SpinWheel - Canvas context not available');
+            return;
+        }
 
-        const radius = canvas.width / 2;
         const segments = content.segments;
+
+        if (!segments || segments.length === 0) {
+            console.log('SpinWheel - No segments to draw:', segments);
+            return;
+        }
+
+        console.log('SpinWheel - Drawing wheel with segments:', segments);
+
+        // Use canvas display size
+        const displayWidth = canvas.offsetWidth || 300;
+        const displayHeight = canvas.offsetHeight || 300;
+        const dpr = window.devicePixelRatio || 1;
+
+        // Set canvas resolution
+        if (canvas.width !== displayWidth * dpr || canvas.height !== displayHeight * dpr) {
+            canvas.width = displayWidth * dpr;
+            canvas.height = displayHeight * dpr;
+            ctx.scale(dpr, dpr);
+        }
+
+        const radius = Math.min(displayWidth, displayHeight) / 2;
+        const centerX = displayWidth / 2;
+        const centerY = displayHeight / 2;
         const segmentAngle = (2 * Math.PI) / segments.length;
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Clear canvas
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(0, 0, displayWidth, displayHeight);
+
+        // Save and translate
         ctx.save();
-        ctx.translate(radius, radius);
+        ctx.translate(centerX, centerY);
         ctx.rotate((rotation * Math.PI) / 180);
 
+        // Draw wheel segments
         segments.forEach((segment: any, index: number) => {
             ctx.beginPath();
             ctx.moveTo(0, 0);
-            ctx.arc(0, 0, radius, index * segmentAngle, (index + 1) * segmentAngle);
+            ctx.arc(0, 0, radius - 10, index * segmentAngle, (index + 1) * segmentAngle);
             ctx.fillStyle = styles.segments.colors[index % styles.segments.colors.length];
             ctx.fill();
             ctx.strokeStyle = "#FFFFFF";
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Draw text
+            // Draw segment text
             ctx.save();
             ctx.rotate(index * segmentAngle + segmentAngle / 2);
             ctx.fillStyle = styles.segments.textColor;
-            ctx.font = `16px Arial`; // Adjust based on styles.segments.textSize if needed
+            ctx.font = `bold 13px Arial`;
             ctx.textAlign = "right";
             ctx.textBaseline = "middle";
-            ctx.fillText(segment.text, radius - 20, 0);
+            ctx.fillText(segment.text, radius - 25, 0);
             ctx.restore();
         });
 
-        // Draw pointer
         ctx.restore();
+
+        // Draw center pointer
+        ctx.save();
+        ctx.translate(centerX, centerY);
         ctx.beginPath();
-        ctx.moveTo(radius - 10, 10);
-        ctx.lineTo(radius + 10, 10);
-        ctx.lineTo(radius, 30);
+        ctx.moveTo(-8, -12);
+        ctx.lineTo(8, -12);
+        ctx.lineTo(0, 0);
         ctx.closePath();
         ctx.fillStyle = "#FF0000";
         ctx.fill();
-
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1;
+        ctx.stroke();
         ctx.restore();
     }, [rotation, content.segments, styles.segments]);
 
@@ -235,13 +353,15 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
                     if (popUpShown) return;
                     popUpShown = true;
 
-                    // Check if spin is still available
-                    const updatedAt = new Date('${currentTemplate.updatedAt}').getTime();
-                    const timerTimeInSeconds = ${currentTemplate.timerTime} * 3600;
-                    const endTime = updatedAt + timerTimeInSeconds * 1000;
-                    if (Date.now() > endTime) {
-                        alert('This offer has expired!');
-                        return;
+                    // Check if spin is still available (only when a timer is configured)
+                    const timerHours = ${currentTemplate.timerTime || 0};
+                    if (timerHours > 0 && '${currentTemplate.updatedAt || ''}') {
+                        const updatedAt = new Date('${currentTemplate.updatedAt}').getTime();
+                        const endTime = updatedAt + timerHours * 3600 * 1000;
+                        if (Date.now() > endTime) {
+                            alert('This offer has expired!');
+                            return;
+                        }
                     }
 
                     document.body.style.overflow = 'hidden';
@@ -260,11 +380,14 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
 
                     // Create content container
                     const container = document.createElement('div');
-                    container.style.backgroundColor = '#2A1A36';
+                    container.style.backgroundColor = '${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#2A1A36'}';
                     container.style.borderRadius = '1rem';
                     container.style.padding = '2rem';
                     container.style.width = '90%';
                     container.style.maxWidth = '400px';
+                    container.style.maxHeight = '90vh';
+                    container.style.overflowY = 'auto';
+                    container.style.overflowX = 'hidden';
                     container.style.textAlign = 'center';
                     container.style.position = 'relative';
 
@@ -303,6 +426,10 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
                     const canvas = document.createElement('canvas');
                     canvas.width = 300;
                     canvas.height = 300;
+                    canvas.style.width = '100%';
+                    canvas.style.maxWidth = '300px';
+                    canvas.style.height = 'auto';
+                    canvas.style.aspectRatio = '1/1';
                     canvas.style.marginBottom = '2rem';
                     const ctx = canvas.getContext('2d');
 
@@ -448,7 +575,10 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
         <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-100">
             {/* Preview Area */}
             <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
-                <div className="relative bg-[#2A1A36] rounded-lg shadow-lg p-8 w-full max-w-sm text-center">
+                <div
+                    className="relative rounded-lg shadow-lg p-8 w-full max-w-sm text-center"
+                    style={{ backgroundColor: currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#2A1A36' }}
+                >
                     <div
                         className="absolute top-4 right-4 text-white text-2xl cursor-pointer"
                         style={{ pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
@@ -457,9 +587,8 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
                     </div>
 
                     <div
-                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-4 leading-tight whitespace-pre-wrap cursor-pointer ${
-                            selectedElement === 'heading' ? 'ring-2 ring-white' : ''
-                        }`}
+                        className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-4 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-white' : ''
+                            }`}
                         style={{ color: styles.heading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={handleSelect('heading')}
                     >
@@ -467,23 +596,31 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
                     </div>
 
                     <div
-                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-6 cursor-pointer ${
-                            selectedElement === 'subheading' ? 'ring-2 ring-white' : ''
-                        }`}
+                        className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-6 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-white' : ''
+                            }`}
                         style={{ color: styles.subheading.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={handleSelect('subheading')}
                     >
                         {content.subheading}
                     </div>
 
-                    <canvas ref={canvasRef} width={300} height={300} className="mb-8 mx-auto" />
+                    <canvas
+                        ref={canvasRef}
+                        width={300}
+                        height={300}
+                        className="mb-8 mx-auto border-2 border-white rounded-full"
+                        style={{
+                            backgroundColor: '#1a1a1a',
+                            display: 'block',
+                            width: '300px',
+                            height: '300px'
+                        }}
+                    />
 
                     <button
-                        className={`w-full bg-[#FF5733] ${styles.buttonText.fontSize} ${
-                            styles.buttonText.fontFamily
-                        } py-3 px-6 rounded-lg hover:bg-[#E04E2D] transition cursor-pointer ${
-                            selectedElement === 'buttonText' ? 'ring-2 ring-white' : ''
-                        } ${isSpinning || isExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className={`w-full bg-[#FF5733] ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily
+                            } py-3 px-6 rounded-lg hover:bg-[#E04E2D] transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-white' : ''
+                            } ${isSpinning || isExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
                         style={{ color: styles.buttonText.color, pointerEvents: 'auto', position: 'relative', zIndex: 10 }}
                         onClick={spinWheel}
                         disabled={isSpinning || isExpired}

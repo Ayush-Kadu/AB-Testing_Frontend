@@ -58,7 +58,7 @@ const UserOnboarding: React.FC = () => {
   const hasActiveWebsite = user?.websites?.some((website: any) => website.isActive);
 
   // Generate script
-  const mainScript = `<script src="https://api.mimz.com/api/script?clientId=${user?._id}"></script>`;
+  const mainScript = `<script src="http://localhost:5008/api/script?clientId=${user?._id}"></script>`;
 
   const copyToClipboard = async (text: string) => {
     try {

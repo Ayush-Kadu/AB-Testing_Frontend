@@ -62,6 +62,20 @@ const LoginHistoryTable = () => {
     const getMethodIcon = (method: string) => {
         const size = '30px'; // consistent size for all icons
         switch (method?.toLowerCase()) {
+            case "microsoft":
+            case "Microsoft":
+                return (
+                    <img
+                        src="https://thf.bing.com/th/id/OIP.JqVVkYzMrEgMXcSEXswE4QHaHa?w=180&h=180&c=7&r=0&o=7&cb=thfc1falcon2&pid=1.7&rm=3" 
+                        alt="Microsoft"
+                        style={{
+                            marginRight: 6,
+                            width: size,
+                            height: size,
+                            objectFit: "contain"
+                        }}
+                    />
+                );
             case "form":
                 return (
                     <FaWpforms
