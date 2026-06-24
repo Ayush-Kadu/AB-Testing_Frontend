@@ -337,6 +337,54 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                 />
               )}
 
+              {elementType === 'button' && (
+                <>
+                  <div>
+                    <label className="block text-gray-700 mb-2 font-medium">Button Size</label>
+                    <select
+                      className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                      value={styles[selectedElement]?.padding || '0.75rem 1.5rem'}
+                      onChange={(e) => onStyleChange(selectedElement, "padding", e.target.value)}
+                    >
+                      <option value="0.25rem 0.75rem">Small</option>
+                      <option value="0.5rem 1rem">Medium</option>
+                      <option value="0.75rem 1.5rem">Default</option>
+                      <option value="1rem 2rem">Large</option>
+                      <option value="1.25rem 2.5rem">Extra Large</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 mb-2 font-medium">Button Width</label>
+                    <select
+                      className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                      value={styles[selectedElement]?.width || '100%'}
+                      onChange={(e) => onStyleChange(selectedElement, "width", e.target.value)}
+                    >
+                      <option value="auto">Auto (fit content)</option>
+                      <option value="50%">50% Width</option>
+                      <option value="75%">75% Width</option>
+                      <option value="100%">Full Width</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 mb-2 font-medium">Button Corner Radius</label>
+                    <select
+                      className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none"
+                      value={styles[selectedElement]?.borderRadius || '9999px'}
+                      onChange={(e) => onStyleChange(selectedElement, "borderRadius", e.target.value)}
+                    >
+                      <option value="0px">Square</option>
+                      <option value="4px">Slightly Rounded</option>
+                      <option value="8px">Rounded</option>
+                      <option value="12px">More Rounded</option>
+                      <option value="9999px">Pill Shape</option>
+                    </select>
+                  </div>
+                </>
+              )}
+
               {elementType !== 'timer' && (
                 <>
                   <div>
@@ -410,34 +458,23 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
         <div className="space-y-4">
           <h3 className="font-semibold text-gray-800">Template Background</h3>
 
-          {subCategory === "Side Bar" && (
+          {subCategory && (
             <div>
-              <label className="block text-gray-700 mb-2 font-medium">Sidebar Position</label>
+              <label className="block text-gray-700 mb-2 font-medium">Template Position</label>
               <select
                 className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none mb-4"
-                value={styles.templateContainer?.floatPosition || 'left'}
+                value={styles.templateContainer?.floatPosition || (subCategory === "Side Bar" ? "left" : subCategory === "Floating Bar" ? "top" : "center")}
                 onChange={(e) => onStyleChange('templateContainer', 'floatPosition', e.target.value)}
               >
+                <option value="center">Center</option>
                 <option value="left">Left</option>
                 <option value="right">Right</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
                 <option value="top-left">Top Left</option>
                 <option value="bottom-left">Bottom Left</option>
                 <option value="top-right">Top Right</option>
                 <option value="bottom-right">Bottom Right</option>
-              </select>
-            </div>
-          )}
-
-          {subCategory === "Floating Bar" && (
-            <div>
-              <label className="block text-gray-700 mb-2 font-medium">Template Float Position</label>
-              <select
-                className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none mb-4"
-                value={styles.templateContainer?.floatPosition || 'top'}
-                onChange={(e) => onStyleChange('templateContainer', 'floatPosition', e.target.value)}
-              >
-                <option value="top">Top</option>
-                <option value="bottom">Bottom</option>
               </select>
             </div>
           )}

@@ -4,7 +4,7 @@ import { DateAndTime, ExitIntent, Scroll, TimeOnPage } from "../../CampaignUtils
 
 
 export const LightBox = (user: any, content: any, triggerData: any, filters: any) => {
-    
+
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
     const domReady = DOMContentLoaded;
@@ -233,16 +233,16 @@ export const LightBox = (user: any, content: any, triggerData: any, filters: any
         popUpData = `${popUpData}
     ${TimeOnPage(triggerData.timeOnPage)}
     `;
-    }else if (triggerData.triggerType === "scroll") {
+    } else if (triggerData.triggerType === "scroll") {
         popUpData = `${popUpData}
         ${Scroll(triggerData.scrollPercentage)}`;
-    }else if (triggerData.triggerType === "Exit intent") {
+    } else if (triggerData.triggerType === "Exit intent") {
         popUpData = `${popUpData}
         ${ExitIntent()}`;
-    }else if (triggerData.triggerType === "Date And Time") {
+    } else if (triggerData.triggerType === "Date And Time") {
         popUpData = `${popUpData}
         ${DateAndTime(triggerData.startDate, triggerData.endDate)}`;
-    }else {
+    } else {
         popUpData = `${popUpData}
             showPopup()
          }

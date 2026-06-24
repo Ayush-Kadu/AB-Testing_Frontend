@@ -6,7 +6,7 @@ const baseURL = 'http://localhost:5008';
 export const FloatingBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-    
+
     const domReady = DOMContentLoaded
 
     let popUpData = `

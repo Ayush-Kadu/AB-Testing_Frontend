@@ -135,7 +135,7 @@ export const Campaigndesigner: React.FC = () => {
             const campaignData: CampaignData = await response.json();
             if (campaignData?.campaign?.filters?.length) {
               const filters = campaignData?.campaign?.filters || []
-              
+
               setTimeout(() => {
                 setFilters((prev: any) => [...prev, ...filters])
               }, 500);
@@ -429,13 +429,13 @@ export const Campaigndesigner: React.FC = () => {
                 <div className="flex justify-center gap-4 mt-2.5">
                   <button
                     className="bg-indigo-600 hover:bg-indigo-700 transition duration-300 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-gray-600"
-                    onClick={()=>handlePublish('draft')}
+                    onClick={() => handlePublish('draft')}
                   >
                     Save as Draft
                   </button>
                   <button
                     className="bg-green-600 hover:bg-green-700 text-white py-2.5 px-5 border-none rounded-md cursor-pointer text-base hover:bg-blue-700"
-                    onClick={()=>handlePublish('active')}
+                    onClick={() => handlePublish('active')}
                   >
                     Save and Activate
                   </button>

@@ -620,7 +620,10 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
     const getScript = (): string => {
         const trigger = getTrigger(currentTemplate);
-        const isFloatingBar = currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar";
+        const floatPosScript = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
+        const isFloatingBar = floatPosScript 
+            ? (floatPosScript === "top" || floatPosScript === "bottom")
+            : (currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar");
 
         const scriptData = `
             (function () {
@@ -648,9 +651,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
                     miniBtnContainer.style.cssText = isMobile ? 
-                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
-                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
-
+                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
+                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 DynamicTemplate: Checking for existing teasers...');
                     
@@ -808,9 +810,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
                     miniBtnContainer.style.cssText = isMobile ? 
-                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
-                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${currentTemplate?.templateId?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
-
+                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
+                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 DynamicTemplate2: Checking for existing teasers...');
                     
@@ -981,14 +982,51 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         sessionShown = true;
                     }
 
-                    const isFloatingBar = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Floating Bar';
-                    const isSideBar = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Side Bar';
-                    const isWelcomeMat = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Full Screen Welcome Mat';
                     const floatPosition = '${styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || ""}'.toLowerCase().trim().replace(/\\s+/g, '-');
+                    const isFloatingBar = floatPosition === 'top' || floatPosition === 'bottom';
+                    const isSideBar = floatPosition === 'left' || floatPosition === 'right';
+                    const isWelcomeMat = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Full Screen Welcome Mat';
                     const borderRadius = '${currentTemplate?.templateId?.canvasBorderRadius || "1rem"}';
 
                     if (!isFloatingBar && !isSideBar) {
                         document.body.style.overflow = 'hidden';
+                    }
+
+                    const hasSplitElement = ${elementDefs.some((def: any) => def.element?.splitPosition === 'left')};
+                    if (hasSplitElement && !document.getElementById('urlpt-split-layout-styles')) {
+                        const splitStyles = document.createElement('style');
+                        splitStyles.id = 'urlpt-split-layout-styles';
+                        splitStyles.innerHTML = \`
+                            .urlpt-split-container {
+                                display: flex;
+                                flex-direction: column;
+                                width: 100%;
+                                gap: 16px;
+                                align-items: center;
+                            }
+                            @media (min-width: 600px) {
+                                .urlpt-split-container {
+                                    flex-direction: row !important;
+                                    gap: 24px !important;
+                                    text-align: left !important;
+                                }
+                                .urlpt-split-col-left {
+                                    flex: 1 !important;
+                                    display: flex !important;
+                                    justify-content: center !important;
+                                    min-width: 0 !important;
+                                }
+                                .urlpt-split-col-right {
+                                    flex: 1 !important;
+                                    display: flex !important;
+                                    flex-direction: column !important;
+                                    gap: 12px !important;
+                                    min-width: 0 !important;
+                                    align-items: stretch !important;
+                                }
+                            }
+                        \`;
+                        document.head.appendChild(splitStyles);
                     }
 
                     if (!document.getElementById('urlpt-campaign-animations')) {
@@ -1003,6 +1041,10 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 from { transform: scale(0.95); opacity: 0; }
                                 to { transform: scale(1); opacity: 1; }
                             }
+                            @keyframes urlpt-zoom-in-centered {
+                                from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
+                                to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                            }
                             @keyframes urlpt-slide-up-floating {
                                 from { transform: translateX(-50%) translateY(100px); opacity: 0; }
                                 to { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -1010,6 +1052,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             @keyframes urlpt-slide-down-floating {
                                 from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
                                 to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                            }
+                            @keyframes urlpt-slide-up-corner {
+                                from { transform: translateY(40px); opacity: 0; }
+                                to { transform: translateY(0); opacity: 1; }
+                            }
+                            @keyframes urlpt-slide-down-corner {
+                                from { transform: translateY(-40px); opacity: 0; }
+                                to { transform: translateY(0); opacity: 1; }
                             }
                             @keyframes urlpt-slide-in-left {
                                 from { transform: translateX(-100%); opacity: 0; }
@@ -1073,7 +1123,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     }
 
                     const container = document.createElement('div');
-                    container.style.background = '${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || '#6B21A8'}';
+                    container.style.background = '${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}';
                     container.style.color = 'white';
                     container.style.position = 'relative';
                     container.style.overflow = 'hidden';
@@ -1112,7 +1162,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         posWrapper.style.maxWidth = '360px';
                         posWrapper.style.position = 'fixed';
 
-                        const gapVal = '24px';
+                        const gapVal = '0px';
                         if (fp === 'right') {
                             posWrapper.style.right = '0';
                             posWrapper.style.top = '0';
@@ -1127,8 +1177,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (fp === 'top-left') {
                             posWrapper.style.left = gapVal;
                             posWrapper.style.top = gapVal;
+                            posWrapper.style.marginLeft = '24px';
                             posWrapper.style.height = 'auto';
-                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.maxHeight = '100vh';
                             posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
 
                             container.style.width = '100%';
@@ -1137,8 +1188,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (fp === 'bottom-left') {
                             posWrapper.style.left = gapVal;
                             posWrapper.style.bottom = gapVal;
+                            posWrapper.style.marginLeft = '24px';
                             posWrapper.style.height = 'auto';
-                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.maxHeight = '100vh';
                             posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
 
                             container.style.width = '100%';
@@ -1148,7 +1200,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             posWrapper.style.right = gapVal;
                             posWrapper.style.top = gapVal;
                             posWrapper.style.height = 'auto';
-                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.maxHeight = '100vh';
                             posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
 
                             container.style.width = '100%';
@@ -1158,7 +1210,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             posWrapper.style.right = gapVal;
                             posWrapper.style.bottom = gapVal;
                             posWrapper.style.height = 'auto';
-                            posWrapper.style.maxHeight = 'calc(100vh - 48px)';
+                            posWrapper.style.maxHeight = '100vh';
                             posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
 
                             container.style.width = '100%';
@@ -1188,12 +1240,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         container.style.animation = 'urlpt-shake-smooth 6s ease-in-out infinite';
                     } else {
                         posWrapper.style.position = 'fixed';
-                        posWrapper.style.top = '50%';
-                        posWrapper.style.left = '50%';
-                        posWrapper.style.transform = 'translate(-50%, -50%)';
-                        posWrapper.style.width = '90%';
-                        posWrapper.style.maxWidth = '400px';
-                        posWrapper.style.maxHeight = '90vh';
+                        posWrapper.style.zIndex = '99999999';
                         if (isWelcomeMat) {
                             posWrapper.style.width = '100%';
                             posWrapper.style.maxWidth = '100%';
@@ -1204,7 +1251,83 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             posWrapper.style.transform = 'none';
                             posWrapper.style.animation = 'urlpt-fade-in 0.4s ease-out forwards';
                         } else {
-                            posWrapper.style.animation = 'urlpt-zoom-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+                            posWrapper.style.boxSizing = 'border-box';
+                            if (hasSplitElement && window.innerWidth >= 600) {
+                                posWrapper.style.width = '750px';
+                                posWrapper.style.maxWidth = '100vw';
+                            } else {
+                                posWrapper.style.width = '400px';
+                                posWrapper.style.maxWidth = '100vw';
+                            }
+                            posWrapper.style.maxHeight = '100vh';
+                            
+                            const fp = floatPosition || 'center';
+                            if (window.innerWidth < 600) {
+                                posWrapper.style.top = '50%';
+                                posWrapper.style.left = '50%';
+                                posWrapper.style.transform = 'translate(-50%, -50%)';
+                                posWrapper.style.animation = 'urlpt-zoom-in-centered 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+                            } else {
+                                switch (fp) {
+                                    case 'left':
+                                        posWrapper.style.left = '0px';
+                                        posWrapper.style.top = '50%';
+                                        posWrapper.style.transform = 'translateY(-50%)';
+                                        posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'right':
+                                        posWrapper.style.right = '0px';
+                                        posWrapper.style.top = '50%';
+                                        posWrapper.style.transform = 'translateY(-50%)';
+                                        posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'top':
+                                        posWrapper.style.top = '0px';
+                                        posWrapper.style.left = '50%';
+                                        posWrapper.style.transform = 'translateX(-50%)';
+                                        posWrapper.style.animation = 'urlpt-slide-down-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'bottom':
+                                        posWrapper.style.bottom = '0px';
+                                        posWrapper.style.left = '50%';
+                                        posWrapper.style.transform = 'translateX(-50%)';
+                                        posWrapper.style.animation = 'urlpt-slide-up-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'top-left':
+                                        posWrapper.style.top = '0px';
+                                        posWrapper.style.left = '0px';
+                                        posWrapper.style.marginLeft = '24px';
+                                        posWrapper.style.transform = 'none';
+                                        posWrapper.style.animation = 'urlpt-slide-down-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'bottom-left':
+                                        posWrapper.style.bottom = '0px';
+                                        posWrapper.style.left = '0px';
+                                        posWrapper.style.marginLeft = '24px';
+                                        posWrapper.style.transform = 'none';
+                                        posWrapper.style.animation = 'urlpt-slide-up-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'top-right':
+                                        posWrapper.style.top = '0px';
+                                        posWrapper.style.right = '0px';
+                                        posWrapper.style.transform = 'none';
+                                        posWrapper.style.animation = 'urlpt-slide-down-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'bottom-right':
+                                        posWrapper.style.bottom = '0px';
+                                        posWrapper.style.right = '0px';
+                                        posWrapper.style.transform = 'none';
+                                        posWrapper.style.animation = 'urlpt-slide-up-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                                        break;
+                                    case 'center':
+                                    default:
+                                        posWrapper.style.top = '50%';
+                                        posWrapper.style.left = '50%';
+                                        posWrapper.style.transform = 'translate(-50%, -50%)';
+                                        posWrapper.style.animation = 'urlpt-zoom-in-centered 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+                                        break;
+                                }
+                            }
                         }
 
                         container.style.width = '100%';
@@ -1213,7 +1336,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         container.style.padding = isWelcomeMat ? '4rem 2rem' : '2rem';
                         container.style.overflowY = 'auto';
                         container.style.overflowX = 'hidden';
-                        if (!isWelcomeMat) {
+                        if (isWelcomeMat) {
+                            container.style.display = 'flex';
+                            container.style.flexDirection = 'column';
+                            container.style.justifyContent = 'center';
+                            container.style.alignItems = 'center';
+                            container.style.gap = '1.5rem';
+                        } else {
                             container.style.animation = 'urlpt-shake-smooth 6s ease-in-out infinite';
                         }
                     }
@@ -2305,39 +2434,75 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     // Assemble popup
                     container.appendChild(closeBtn);
+                    
+                    let targetContainer = container;
+                    let leftCol = null;
+                    let rightCol = null;
+                    
+                    if (hasSplitElement) {
+                        const innerWrapper = document.createElement('div');
+                        innerWrapper.className = 'urlpt-split-container';
+                        innerWrapper.style.width = '100%';
+                        
+                        leftCol = document.createElement('div');
+                        leftCol.className = 'urlpt-split-col-left';
+                        
+                        rightCol = document.createElement('div');
+                        rightCol.className = 'urlpt-split-col-right';
+                        
+                        innerWrapper.appendChild(leftCol);
+                        innerWrapper.appendChild(rightCol);
+                        container.appendChild(innerWrapper);
+                    }
+                    
                     ${elementDefs.map((def: any, idx: number) => {
             const key = def.key;
             const type = def.type;
             const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
-            if (key === 'heading') return 'container.appendChild(headline);';
-            if (key === 'subheading') return 'container.appendChild(subtext);';
-            if (key === 'text') return 'container.appendChild(textElement);';
-            if (key === 'image') return 'container.appendChild(imageElement);';
-            if (key === 'spinwheel') return 'container.appendChild(spinWheelContainer);';
-            if (type === 'input') return `container.appendChild(inputContainer_${safeKey});`;
-            if (type === 'textarea') return `container.appendChild(textareaContainer_${safeKey});`;
-            if (type === 'timer') return `container.appendChild(timerContainer_${safeKey});`;
-            if (type === 'button' && key !== 'buttonText' && key !== 'emailButtonText') return `container.appendChild(button_${safeKey});`;
-            if (type === 'radio') {
+            const isSplit = def.element?.splitPosition === 'left';
+            
+            let appendCode = '';
+            if (key === 'heading') appendCode = 'headline';
+            else if (key === 'subheading') appendCode = 'subtext';
+            else if (key === 'text') appendCode = 'textElement';
+            else if (key === 'image') appendCode = 'imageElement';
+            else if (key === 'spinwheel') appendCode = 'spinWheelContainer';
+            else if (type === 'input') appendCode = `inputContainer_${safeKey}`;
+            else if (type === 'textarea') appendCode = `textareaContainer_${safeKey}`;
+            else if (type === 'timer') appendCode = `timerContainer_${safeKey}`;
+            else if (type === 'button' && key !== 'buttonText' && key !== 'emailButtonText') appendCode = `button_${safeKey}`;
+            else if (type === 'radio') {
                 const isRadioStart = idx === 0 || elementDefs[idx - 1]?.type !== 'radio';
                 if (isRadioStart) {
-                    return `container.appendChild(radioGroupContainer_${idx});`;
+                    appendCode = `radioGroupContainer_${idx}`;
                 }
-                return '';
             }
-            if (type === 'checkbox') return `container.appendChild(checkboxContainer_${safeKey});`;
-            if (type === 'divider') return `container.appendChild(divider_${safeKey});`;
-            if (type === 'video') return `container.appendChild(videoContainer_${safeKey});`;
-            if (type === 'feedback') return `container.appendChild(feedbackContainer_${safeKey});`;
-            if (type === 'price') return `container.appendChild(price_${safeKey});`;
-            if (type === 'discount') return `container.appendChild(discount_${safeKey});`;
-            if (type === 'gst') return `container.appendChild(gst_${safeKey});`;
-            if (type === 'productUrl') return `container.appendChild(link_${safeKey});`;
-            if (type === 'social') return `container.appendChild(social_${safeKey});`;
-            if (key === 'buttonText') return 'container.appendChild(ctaBtn);';
-            if (key === 'linkText') return 'container.appendChild(noThanks);';
-            if (key === 'emailPlaceholder') return 'container.appendChild(emailContainer);';
-            return '';
+            else if (type === 'checkbox') appendCode = `checkboxContainer_${safeKey}`;
+            else if (type === 'divider') appendCode = `divider_${safeKey}`;
+            else if (type === 'video') appendCode = `videoContainer_${safeKey}`;
+            else if (type === 'feedback') appendCode = `feedbackContainer_${safeKey}`;
+            else if (type === 'price') appendCode = `price_${safeKey}`;
+            else if (type === 'discount') appendCode = `discount_${safeKey}`;
+            else if (type === 'gst') appendCode = `gst_${safeKey}`;
+            else if (type === 'productUrl') appendCode = `link_${safeKey}`;
+            else if (type === 'social') appendCode = `social_${safeKey}`;
+            else if (key === 'buttonText') appendCode = 'ctaBtn';
+            else if (key === 'linkText') appendCode = 'noThanks';
+            else if (key === 'emailPlaceholder') appendCode = 'emailContainer';
+
+            if (!appendCode) return '';
+            
+            return `
+                            if (hasSplitElement) {
+                                if (${isSplit}) {
+                                    if (leftCol && ${appendCode}) leftCol.appendChild(${appendCode});
+                                } else {
+                                    if (rightCol && ${appendCode}) rightCol.appendChild(${appendCode});
+                                }
+                            } else {
+                                if (container && ${appendCode}) container.appendChild(${appendCode});
+                            }
+            `;
         }).join('\n')}
                     posWrapper.appendChild(container);
                     overlay.appendChild(posWrapper);
@@ -2369,12 +2534,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('Email placeholder in content:', content.emailPlaceholder);
         console.log('Email button text in content:', content.emailButtonText);
 
-        const isFloatingBar = currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar";
-        const isSideBar = currentTemplate?.templateId?.subCategory === "Side Bar" || currentTemplate?.subCategory === "Side Bar";
+        const floatPosition = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
+        const isFloatingBar = floatPosition 
+            ? (floatPosition === "top" || floatPosition === "bottom")
+            : (currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar");
+        const isSideBar = floatPosition 
+            ? (floatPosition === "left" || floatPosition === "right")
+            : (currentTemplate?.templateId?.subCategory === "Side Bar" || currentTemplate?.subCategory === "Side Bar");
         const borderRadius = currentTemplate?.templateId?.canvasBorderRadius || '0.5rem';
 
         let containerStyles: React.CSSProperties = {
-            background: styles.templateContainer?.background || currentTemplate?.templateId?.backgroundColor || currentTemplate?.templateId?.mainColor || '#6B21A8',
+            background: styles.templateContainer?.background || currentTemplate?.templateId?.backgroundColor || currentTemplate?.templateId?.mainColor || currentTemplate?.backgroundColor || currentTemplate?.mainColor || '#6B21A8',
             minHeight: '100%',
             boxSizing: 'border-box',
             display: 'flex',
@@ -2385,7 +2555,6 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         let containerClasses = "relative shadow-lg p-8 text-center overflow-visible urlpt-preview-container";
 
         const isWelcomeMat = currentTemplate?.templateId?.subCategory === "Full Screen Welcome Mat" || currentTemplate?.subCategory === "Full Screen Welcome Mat";
-        const floatPosition = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
         const normalizePosition = (pos: string) => {
             if (!pos) return "";
             return pos.toLowerCase().trim().replace(/\s+/g, "-");
@@ -2430,7 +2599,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             containerStyles.overflowY = "auto";
             containerStyles.boxShadow = "2px 2px 16px rgba(0,0,0,0.08)";
 
-            const gapVal = "16px";
+            const gapVal = "0px";
             if (fp === "right") {
                 containerStyles.right = 0;
                 containerStyles.top = 0;
@@ -2440,26 +2609,28 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             } else if (fp === "top-left") {
                 containerStyles.left = gapVal;
                 containerStyles.top = gapVal;
+                containerStyles.marginLeft = "24px";
                 containerStyles.height = "auto";
-                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.maxHeight = "100%";
                 containerStyles.borderRadius = borderRadius;
             } else if (fp === "bottom-left") {
                 containerStyles.left = gapVal;
                 containerStyles.bottom = gapVal;
+                containerStyles.marginLeft = "24px";
                 containerStyles.height = "auto";
-                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.maxHeight = "100%";
                 containerStyles.borderRadius = borderRadius;
             } else if (fp === "top-right") {
                 containerStyles.right = gapVal;
                 containerStyles.top = gapVal;
                 containerStyles.height = "auto";
-                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.maxHeight = "100%";
                 containerStyles.borderRadius = borderRadius;
             } else if (fp === "bottom-right") {
                 containerStyles.right = gapVal;
                 containerStyles.bottom = gapVal;
                 containerStyles.height = "auto";
-                containerStyles.maxHeight = `calc(100% - 32px)`;
+                containerStyles.maxHeight = "100%";
                 containerStyles.borderRadius = borderRadius;
             } else { // default to 'left'
                 containerStyles.left = 0;
@@ -2478,18 +2649,80 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             containerStyles.width = "100%";
             containerStyles.height = "100%";
             containerStyles.borderRadius = "0";
+            containerStyles.display = "flex";
+            containerStyles.flexDirection = "column";
+            containerStyles.justifyContent = "center";
+            containerStyles.alignItems = "center";
+            containerStyles.gap = "1.5rem";
+            containerStyles.padding = "2rem";
             containerClasses += " w-full h-full";
         } else {
+            const hasSplitElement = elementDefs.some((def: any) => def.element?.splitPosition === 'left');
             containerStyles.position = "absolute";
-            containerStyles.top = "50%";
-            containerStyles.left = "50%";
-            containerStyles.transform = "translate(-50%, -50%)";
-            containerStyles.width = "90%";
-            containerStyles.maxWidth = "400px";
-            containerStyles.maxHeight = "90%";
+            containerStyles.minHeight = "auto";
+            containerStyles.boxSizing = "border-box";
+            if (hasSplitElement) {
+                containerStyles.width = "750px";
+                containerStyles.maxWidth = "100%";
+            } else {
+                containerStyles.width = "400px";
+                containerStyles.maxWidth = "100%";
+            }
+            containerStyles.maxHeight = "100%";
             containerStyles.borderRadius = borderRadius;
             containerStyles.overflowY = "auto";
-            containerClasses += " w-96";
+            
+            const fp = normalizePosition(floatPosition) || "center";
+            switch (fp) {
+                case "left":
+                    containerStyles.left = "0px";
+                    containerStyles.top = "50%";
+                    containerStyles.transform = "translateY(-50%)";
+                    break;
+                case "right":
+                    containerStyles.right = "0px";
+                    containerStyles.top = "50%";
+                    containerStyles.transform = "translateY(-50%)";
+                    break;
+                case "top":
+                    containerStyles.top = "0px";
+                    containerStyles.left = "50%";
+                    containerStyles.transform = "translateX(-50%)";
+                    break;
+                case "bottom":
+                    containerStyles.bottom = "0px";
+                    containerStyles.left = "50%";
+                    containerStyles.transform = "translateX(-50%)";
+                    break;
+                case "top-left":
+                    containerStyles.top = "0px";
+                    containerStyles.left = "0px";
+                    containerStyles.marginLeft = "24px";
+                    containerStyles.transform = "none";
+                    break;
+                case "bottom-left":
+                    containerStyles.bottom = "0px";
+                    containerStyles.left = "0px";
+                    containerStyles.marginLeft = "24px";
+                    containerStyles.transform = "none";
+                    break;
+                case "top-right":
+                    containerStyles.top = "0px";
+                    containerStyles.right = "0px";
+                    containerStyles.transform = "none";
+                    break;
+                case "bottom-right":
+                    containerStyles.bottom = "0px";
+                    containerStyles.right = "0px";
+                    containerStyles.transform = "none";
+                    break;
+                case "center":
+                default:
+                    containerStyles.top = "50%";
+                    containerStyles.left = "50%";
+                    containerStyles.transform = "translate(-50%, -50%)";
+                    break;
+            }
         }
 
 
@@ -2511,8 +2744,513 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         } else if (isWelcomeMat) {
             containerStyles.animation = "preview-fade-in 0.35s ease-out forwards";
         } else {
-            containerStyles.animation = "preview-zoom-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards";
+            const fp = normalizePosition(floatPosition) || "center";
+            if (fp === "center" || !fp) {
+                containerStyles.animation = "preview-zoom-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards";
+            } else if (["left", "top-left", "bottom-left"].includes(fp)) {
+                containerStyles.animation = "preview-slide-in-left 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            } else if (["right", "top-right", "bottom-right"].includes(fp)) {
+                containerStyles.animation = "preview-slide-in-right 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            } else if (fp === "top") {
+                containerStyles.animation = "preview-slide-down-floating 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            } else if (fp === "bottom") {
+                containerStyles.animation = "preview-slide-up-floating 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            }
         }
+
+        const hasSplitElement = elementDefs.some((def: any) => def.element?.splitPosition === 'left');
+
+        const renderSinglePreviewElement = (def: any) => {
+            const index = elementDefs.findIndex((item: any) => item.key === def.key);
+            const key = def.key;
+            const elementContent = content[key];
+            const elementStyles = styles[key] || {};
+            const elementType = def.type;
+            const isRadioStart = elementType === 'radio' && (index === 0 || elementDefs[index - 1]?.type !== 'radio');
+            if (elementType === 'radio' && !isRadioStart) {
+                return null;
+            }
+
+            const radioGroupDefs = [] as any[];
+            if (elementType === 'radio') {
+                for (let i = index; i < elementDefs.length; i += 1) {
+                    if (elementDefs[i].type !== 'radio') break;
+                    radioGroupDefs.push(elementDefs[i]);
+                }
+            }
+
+            if (elementType === 'radio') {
+                return (
+                    <div
+                        key={`radio-group-${key}`}
+                        className="w-full"
+                        style={{
+                            display: 'flex',
+                            flexDirection: radioLayout,
+                            flexWrap: 'wrap',
+                            gap: radioLayout === 'row' ? '0.4rem' : '0.75rem',
+                            alignItems: radioLayout === 'row' ? 'center' : 'flex-start',
+                            position: 'relative',
+                            zIndex: 10
+                        }}
+                    >
+                        {radioGroupDefs.map((radioDef: any) => {
+                            const radioKey = radioDef.key;
+                            const radioContent = content[radioKey];
+                            const radioStyles = styles[radioKey] || {};
+                            const isRowLayout = radioLayout === 'row';
+                            return (
+                                <div
+                                    key={radioKey}
+                                    className={`flex items-center cursor-pointer rounded-xl ${selectedElement === radioKey ? 'ring-2 ring-blue-500' : ''}`}
+                                    style={{
+                                        padding: isRowLayout ? '0.3rem 0.5rem' : (radioStyles.padding || '0.75rem'),
+                                        backgroundColor: radioStyles.backgroundColor || 'rgba(255,255,255,0.08)',
+                                        borderRadius: radioStyles.borderRadius || '0.75rem',
+                                        margin: radioStyles.margin || '0',
+                                        whiteSpace: isRowLayout ? 'nowrap' : 'normal',
+                                        position: 'relative',
+                                        zIndex: 10
+                                    }}
+                                    onClick={() => handleSelect(radioKey)}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="options"
+                                        className="mr-1"
+                                        style={{ cursor: 'pointer', width: isRowLayout ? '12px' : '16px', height: isRowLayout ? '12px' : '16px', position: 'relative', zIndex: 11 }}
+                                    />
+                                    <label
+                                        style={{
+                                            color: radioStyles.color || '#FFFFFF',
+                                            fontSize: isRowLayout ? '0.7rem' : (radioStyles.fontSize || '1rem'),
+                                            fontFamily: radioStyles.fontFamily || 'Arial, sans-serif',
+                                            cursor: 'pointer',
+                                            margin: '0',
+                                            position: 'relative',
+                                            zIndex: 11
+                                        }}
+                                    >
+                                        {radioContent}
+                                    </label>
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            }
+
+            if (key === 'heading') {
+                return (
+                    <div
+                        key={key}
+                        className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-3xl'} ${elementStyles.fontFamily || 'font-bold'} ${isFloatingBar ? 'mb-0' : 'mb-4'} leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{ color: elementStyles.color || '#FFFFFF' }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </div>
+                );
+            } else if (key === 'subheading') {
+                return (
+                    <div
+                        key={key}
+                        className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-lg'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-6'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{ color: elementStyles.color || '#FFFFFF' }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </div>
+                );
+            } else if (key === 'text') {
+                return (
+                    <div
+                        key={key}
+                        className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-base'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-4'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{ color: elementStyles.color || '#FFFFFF' }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </div>
+                );
+            } else if (key === 'buttonText') {
+                return (
+                    <button
+                        key={key}
+                        className={`${isFloatingBar ? 'mb-0' : 'mb-4'} hover:opacity-90 transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{
+                            color: elementStyles.color || '#4C1D95',
+                            backgroundColor: elementStyles.backgroundColor || '#FACC15',
+                            fontSize: elementStyles.fontSize || '1rem',
+                            fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                            fontWeight: elementStyles.fontWeight || '600',
+                            border: elementStyles.border || 'none',
+                            borderRadius: elementStyles.borderRadius || '9999px',
+                            padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '0.75rem 1.5rem',
+                            width: isFloatingBar ? 'auto' : elementStyles.width || '100%'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </button>
+                );
+            } else if (key === 'linkText') {
+                return (
+                    <div
+                        key={key}
+                        className={`${isFloatingBar ? 'w-auto' : 'w-full'} cursor-pointer hover:underline ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{
+                            color: elementStyles.color || '#FFFFFF',
+                            fontSize: elementStyles.fontSize || '0.9rem',
+                            fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                            fontWeight: elementStyles.fontWeight || '400',
+                            marginBottom: isFloatingBar ? '0px' : '0px'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </div>
+                );
+            } else if (key === 'productUrl') {
+                return (
+                    <a
+                        key={key}
+                        href={elementContent}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`w-full block text-sm mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-lg' : ''}`}
+                        style={{
+                            color: elementStyles.color || '#2563EB',
+                            textDecoration: elementStyles.textDecoration || 'underline',
+                            fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                            fontSize: elementStyles.fontSize || '1rem'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </a>
+                );
+            } else if (elementType === 'productUrl') {
+                return (
+                    <a
+                        key={key}
+                        href={elementContent || '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-block text-blue-600 underline mb-4 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500 rounded' : ''}`}
+                        style={{
+                            color: elementStyles.color || '#2563EB',
+                            textDecoration: elementStyles.textDecoration || 'underline',
+                            fontSize: elementStyles.fontSize || '1rem'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </a>
+                );
+            } else if (elementType === 'price' || elementType === 'discount' || elementType === 'gst') {
+                const label = elementType === 'price' ? 'Price' : elementType === 'discount' ? 'Discount' : 'GST';
+                return (
+                    <div
+                        key={key}
+                        className={`w-full text-left mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}
+                        style={{
+                            color: elementStyles.color || '#FFFFFF',
+                            backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                            border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                            borderRadius: elementStyles.borderRadius || '0.75rem',
+                            padding: elementStyles.padding || '0.75rem',
+                            fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        <div className="text-xs uppercase opacity-80 mb-2">{label}</div>
+                        <input
+                            type="text"
+                            readOnly
+                            value={elementContent}
+                            className="w-full rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-white"
+                            style={{
+                                backgroundColor: elementStyles.inputBackgroundColor || 'rgba(255,255,255,0.12)',
+                                color: elementStyles.color || '#FFFFFF',
+                                fontSize: elementStyles.fontSize || '1rem',
+                                fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                borderRadius: elementStyles.borderRadius || '0.75rem',
+                                border: elementStyles.border || '1px solid rgba(255,255,255,0.35)'
+                            }}
+                        />
+                    </div>
+                );
+            } else if (key === 'social') {
+                return (
+                    <div
+                        key={key}
+                        className={`inline-flex items-center gap-2 mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-full' : ''}`}
+                        style={{
+                            color: elementStyles.color || '#FFFFFF',
+                            backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                            border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                            borderRadius: elementStyles.borderRadius || '9999px',
+                            padding: elementStyles.padding || '0.75rem 1rem',
+                            fontSize: elementStyles.fontSize || '1rem',
+                            fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                            display: 'inline-flex',
+                            alignItems: 'center'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </div>
+                );
+            } else if (elementType === 'input') {
+                return (
+                    <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
+                        <input
+                            type="text"
+                            placeholder={elementContent}
+                            className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
+                            style={{
+                                width: elementStyles.width || '100%',
+                                backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                color: elementStyles.color || '#FFFFFF',
+                                borderRadius: elementStyles.borderRadius || '16px',
+                                border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                padding: elementStyles.padding || '1rem',
+                                fontSize: elementStyles.fontSize || '1rem',
+                                fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
+                            }}
+                            onClick={() => handleSelect(key)}
+                        />
+                    </div>
+                );
+            } else if (elementType === 'textarea') {
+                return (
+                    <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
+                        <textarea
+                            placeholder={elementContent}
+                            className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
+                            style={{
+                                width: elementStyles.width || '100%',
+                                minHeight: elementStyles.minHeight || '140px',
+                                backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
+                                color: elementStyles.color || '#FFFFFF',
+                                borderRadius: elementStyles.borderRadius || '16px',
+                                border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
+                                padding: elementStyles.padding || '1rem',
+                                resize: elementStyles.resize || 'vertical',
+                                fontSize: elementStyles.fontSize || '1rem',
+                                fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
+                            }}
+                            onClick={() => handleSelect(key)}
+                        />
+                    </div>
+                );
+            } else if (elementType === 'timer') {
+                const timerDuration = getTimerDuration(key, elementStyles);
+                return (
+                    <TimerPreview
+                        key={key}
+                        durationSeconds={timerDuration}
+                        elementStyles={elementStyles}
+                        selected={selectedElement === key}
+                        onClick={() => handleSelect(key)}
+                    />
+                );
+            } else if (elementType === 'button' && key !== 'buttonText' && key !== 'emailButtonText') {
+                return (
+                    <button
+                        key={key}
+                        className={`${isFloatingBar ? 'mb-0' : 'mb-4'} transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{
+                            backgroundColor: elementStyles.backgroundColor || '#FACC15',
+                            color: elementStyles.color || '#4C1D95',
+                            border: elementStyles.border || 'none',
+                            borderRadius: elementStyles.borderRadius || '9999px',
+                            padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '0.75rem 1.5rem',
+                            width: isFloatingBar ? 'auto' : elementStyles.width || '100%'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {elementContent}
+                    </button>
+                );
+            } else if (key === 'emailPlaceholder') {
+                return (
+                    <div key={key} className={`w-full ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}>
+                        <input
+                            type="email"
+                            placeholder={elementContent}
+                            className="w-full p-3 rounded-lg border border-gray-300 mb-2 text-gray-800"
+                            style={{ fontSize: elementStyles.fontSize || '1rem' }}
+                            onClick={() => handleSelect(key)}
+                        />
+                        {content.emailButtonText &&
+                            <button
+                                className="w-full bg-yellow-400 text-purple-900 py-3 px-6 rounded-full font-semibold hover:bg-yellow-500 transition"
+                                style={{ fontSize: elementStyles.fontSize || '1rem' }}
+                                onClick={() => handleSelect(key)}
+                            >
+                                {content.emailButtonText}
+                            </button>
+                        }
+                    </div>
+                );
+            } else if (key === 'image') {
+                return (
+                    <div
+                        key={key}
+                        className={`w-full cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        onClick={() => handleSelect(key)}
+                    >
+                        <img
+                            src={elementContent}
+                            alt={content.imageAlt || 'Template Image'}
+                            className="w-full h-auto"
+                            style={{
+                                width: elementStyles.width || '100%',
+                                height: elementStyles.height || 'auto',
+                                margin: elementStyles.margin || '16px 0',
+                                borderRadius: elementStyles.borderRadius || '8px'
+                            }}
+                            onError={(e) => {
+                                console.error('Image failed to load:', elementContent);
+                                e.currentTarget.style.display = 'none';
+                            }}
+                        />
+                    </div>
+                );
+            } else if (key === 'spinwheel') {
+                const options = Array.isArray(elementContent) ? elementContent : [];
+                return (
+                    <div key={key} className="w-full flex justify-center my-4">
+                        <SpinWheelPreview options={options} />
+                    </div>
+                );
+            } else if (elementType === 'checkbox') {
+                return (
+                    <div
+                        key={key}
+                        className={`w-full flex items-center mb-2 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500 rounded' : ''}`}
+                        style={{ padding: elementStyles.margin || '8px 0' }}
+                        onClick={() => handleSelect(key)}
+                    >
+                        <input
+                            type="checkbox"
+                            className="mr-2"
+                            style={{ cursor: 'pointer' }}
+                        />
+                        <label
+                            style={{
+                                color: elementStyles.color || '#FFFFFF',
+                                fontSize: elementStyles.fontSize || '1rem',
+                                fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            {elementContent}
+                        </label>
+                    </div>
+                );
+            } else if (elementType === 'divider') {
+                return (
+                    <div
+                        key={key}
+                        className={`w-full ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        style={{
+                            height: elementStyles.height || '2px',
+                            backgroundColor: elementStyles.backgroundColor || '#FFFFFF',
+                            margin: elementStyles.margin || '16px 0',
+                            width: elementStyles.width || '100%'
+                        }}
+                        onClick={() => handleSelect(key)}
+                    />
+                );
+            } else if (elementType === 'video') {
+                const videoSrc = elementContent || '';
+                return (
+                    <div
+                        key={key}
+                        className={`w-full cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        onClick={() => handleSelect(key)}
+                    >
+                        {videoSrc ? (
+                            <video
+                                width={elementStyles.width || '100%'}
+                                height={elementStyles.height || 'auto'}
+                                style={{
+                                    margin: elementStyles.margin || '16px 0',
+                                    borderRadius: elementStyles.borderRadius || '8px',
+                                    width: elementStyles.width || '100%',
+                                    height: elementStyles.height || 'auto'
+                                }}
+                                controls
+                            >
+                                <source src={videoSrc} />
+                                Your browser does not support the video tag.
+                            </video>
+                        ) : (
+                            <div
+                                className="bg-gray-300 rounded flex items-center justify-center"
+                                style={{
+                                    width: elementStyles.width || '100%',
+                                    height: elementStyles.height || '200px',
+                                    margin: elementStyles.margin || '16px 0',
+                                    borderRadius: elementStyles.borderRadius || '8px'
+                                }}
+                            >
+                                <span className="text-gray-600">Video Placeholder</span>
+                            </div>
+                        )}
+                    </div>
+                );
+            } else if (elementType === 'feedback') {
+                const feedbackElement = elementContent;
+                return (
+                    <div
+                        key={key}
+                        className={`w-full p-4 border border-gray-300 rounded mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        onClick={() => handleSelect(key)}
+                    >
+                        <h4 className="font-semibold mb-3" style={{ color: elementStyles.color || '#FFFFFF' }}>
+                            Feedback Form
+                        </h4>
+                        <div className="space-y-3">
+                            {Array.isArray(feedbackElement) ? feedbackElement.map((item: any, index: number) => (
+                                <div key={index}>
+                                    {item.type === 'input' && (
+                                        <input
+                                            type="text"
+                                            placeholder={item.placeholder || 'Input'}
+                                            className="w-full p-2 rounded border border-gray-300 text-gray-800"
+                                            disabled
+                                        />
+                                    )}
+                                    {item.type === 'textarea' && (
+                                        <textarea
+                                            placeholder={item.placeholder || 'Textarea'}
+                                            className="w-full p-2 rounded border border-gray-300 text-gray-800"
+                                            rows={3}
+                                            disabled
+                                        />
+                                    )}
+                                    {item.type === 'button' && (
+                                        <button
+                                            className="w-full p-2 rounded bg-yellow-400 text-purple-900 font-semibold"
+                                            disabled
+                                        >
+                                            {item.content || 'Submit'}
+                                        </button>
+                                    )}
+                                </div>
+                            )) : feedbackElement?.id ? (
+                                <div className="text-gray-600 text-sm">Feedback form element</div>
+                            ) : null}
+                        </div>
+                    </div>
+                );
+            }
+            return null;
+        };
 
         return (
             <div
@@ -2521,539 +3259,90 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             >
                 <style dangerouslySetInnerHTML={{
                     __html: `
-                    @keyframes preview-zoom-in {
-                        from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
-                        to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-                    }
-                    @keyframes preview-slide-up-floating {
-                        from { transform: translateX(-50%) translateY(30px); opacity: 0; }
-                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
-                    }
-                    @keyframes preview-slide-down-floating {
-                        from { transform: translateX(-50%) translateY(-30px); opacity: 0; }
-                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
-                    }
-                    @keyframes preview-slide-in-left {
-                        from { transform: translateX(-30px); opacity: 0; }
-                        to { transform: translateX(0); opacity: 1; }
-                    }
-                    @keyframes preview-slide-in-right {
-                        from { transform: translateX(30px); opacity: 0; }
-                        to { transform: translateX(0); opacity: 1; }
-                    }
-                    @keyframes preview-fade-in {
-                        from { opacity: 0; }
-                        to { opacity: 1; }
-                    }
-                    @keyframes preview-element-entrance {
-                        from { opacity: 0; transform: translateY(15px); }
-                        to { opacity: 1; transform: translateY(0); }
-                    }
-                    .urlpt-preview-container > div,
-                    .urlpt-preview-container > button,
-                    .urlpt-preview-container > a {
-                        animation: preview-element-entrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-                    }
-                    .urlpt-preview-container > *:nth-child(2) { animation-delay: 0.05s; }
-                    .urlpt-preview-container > *:nth-child(3) { animation-delay: 0.12s; }
-                    .urlpt-preview-container > *:nth-child(4) { animation-delay: 0.19s; }
-                    .urlpt-preview-container > *:nth-child(5) { animation-delay: 0.26s; }
-                    .urlpt-preview-container > *:nth-child(6) { animation-delay: 0.33s; }
-                    .urlpt-preview-container > *:nth-child(7) { animation-delay: 0.40s; }
-                    .urlpt-preview-container > *:nth-child(8) { animation-delay: 0.47s; }
-                    .urlpt-preview-container > *:nth-child(9) { animation-delay: 0.54s; }
-                    .urlpt-preview-container > *:nth-child(10) { animation-delay: 0.61s; }
-                `}} />
-                {elementDefs.map((def: any, index: number) => {
-                    const key = def.key;
-                    const elementContent = content[key];
-                    const elementStyles = styles[key] || {};
-                    const elementType = def.type;
-                    const isRadioStart = elementType === 'radio' && (index === 0 || elementDefs[index - 1]?.type !== 'radio');
-                    if (elementType === 'radio' && !isRadioStart) {
-                        return null;
-                    }
-
-                    const radioGroupDefs = [] as any[];
-                    if (elementType === 'radio') {
-                        for (let i = index; i < elementDefs.length; i += 1) {
-                            if (elementDefs[i].type !== 'radio') break;
-                            radioGroupDefs.push(elementDefs[i]);
+                        @keyframes preview-zoom-in {
+                            from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
+                            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
                         }
-                    }
+                        @keyframes preview-slide-up-floating {
+                            from { transform: translateX(-50%) translateY(30px); opacity: 0; }
+                            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                        }
+                        @keyframes preview-slide-down-floating {
+                            from { transform: translateX(-50%) translateY(-30px); opacity: 0; }
+                            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                        }
+                        @keyframes preview-slide-in-left {
+                            from { transform: translateX(-30px); opacity: 0; }
+                            to { transform: translateX(0); opacity: 1; }
+                        }
+                        @keyframes preview-slide-in-right {
+                            from { transform: translateX(30px); opacity: 0; }
+                            to { transform: translateX(0); opacity: 1; }
+                        }
+                        @keyframes preview-fade-in {
+                            from { opacity: 0; }
+                            to { opacity: 1; }
+                        }
+                        @keyframes preview-element-entrance {
+                            from { opacity: 0; transform: translateY(15px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+                        .urlpt-preview-container > div,
+                        .urlpt-preview-container > button,
+                        .urlpt-preview-container > a {
+                            animation: preview-element-entrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+                        }
+                        .urlpt-preview-container > *:nth-child(2) { animation-delay: 0.05s; }
+                        .urlpt-preview-container > *:nth-child(3) { animation-delay: 0.12s; }
+                        .urlpt-preview-container > *:nth-child(4) { animation-delay: 0.19s; }
+                        .urlpt-preview-container > *:nth-child(5) { animation-delay: 0.26s; }
+                        .urlpt-preview-container > *:nth-child(6) { animation-delay: 0.33s; }
+                        .urlpt-preview-container > *:nth-child(7) { animation-delay: 0.40s; }
+                        .urlpt-preview-container > *:nth-child(8) { animation-delay: 0.47s; }
+                        .urlpt-preview-container > *:nth-child(9) { animation-delay: 0.54s; }
+                        .urlpt-preview-container > *:nth-child(10) { animation-delay: 0.61s; }
 
-                    console.log(`Rendering element ${key}:`, elementContent, elementStyles, 'type:', elementType);
-
-                    if (elementType === 'radio') {
-                        return (
-                            <div
-                                key={`radio-group-${key}`}
-                                className="w-full"
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: radioLayout,
-                                    flexWrap: 'wrap',
-                                    gap: radioLayout === 'row' ? '0.4rem' : '0.75rem',
-                                    alignItems: radioLayout === 'row' ? 'center' : 'flex-start',
-                                    position: 'relative',
-                                    zIndex: 10
-                                }}
-                            >
-                                {radioGroupDefs.map((radioDef: any) => {
-                                    const radioKey = radioDef.key;
-                                    const radioContent = content[radioKey];
-                                    const radioStyles = styles[radioKey] || {};
-                                    const isRowLayout = radioLayout === 'row';
-                                    return (
-                                        <div
-                                            key={radioKey}
-                                            className={`flex items-center cursor-pointer rounded-xl ${selectedElement === radioKey ? 'ring-2 ring-blue-500' : ''}`}
-                                            style={{
-                                                padding: isRowLayout ? '0.3rem 0.5rem' : (radioStyles.padding || '0.75rem'),
-                                                backgroundColor: radioStyles.backgroundColor || 'rgba(255,255,255,0.08)',
-                                                borderRadius: radioStyles.borderRadius || '0.75rem',
-                                                margin: radioStyles.margin || '0',
-                                                whiteSpace: isRowLayout ? 'nowrap' : 'normal',
-                                                position: 'relative',
-                                                zIndex: 10
-                                            }}
-                                            onClick={() => handleSelect(radioKey)}
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="options"
-                                                className="mr-1"
-                                                style={{ cursor: 'pointer', width: isRowLayout ? '12px' : '16px', height: isRowLayout ? '12px' : '16px', position: 'relative', zIndex: 11 }}
-                                            />
-                                            <label
-                                                style={{
-                                                    color: radioStyles.color || '#FFFFFF',
-                                                    fontSize: isRowLayout ? '0.7rem' : (radioStyles.fontSize || '1rem'),
-                                                    fontFamily: radioStyles.fontFamily || 'Arial, sans-serif',
-                                                    cursor: 'pointer',
-                                                    margin: '0',
-                                                    position: 'relative',
-                                                    zIndex: 11
-                                                }}
-                                            >
-                                                {radioContent}
-                                            </label>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        );
-                    }
-
-                    if (key === 'heading') {
-                        return (
-                            <div
-                                key={key}
-                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-3xl'} ${elementStyles.fontFamily || 'font-bold'} ${isFloatingBar ? 'mb-0' : 'mb-4'} leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{ color: elementStyles.color || '#FFFFFF' }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </div>
-                        );
-                    } else if (key === 'subheading') {
-                        return (
-                            <div
-                                key={key}
-                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-lg'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-6'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{ color: elementStyles.color || '#FFFFFF' }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </div>
-                        );
-                    } else if (key === 'text') {
-                        return (
-                            <div
-                                key={key}
-                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-base'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-4'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{ color: elementStyles.color || '#FFFFFF' }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </div>
-                        );
-                    } else if (key === 'buttonText') {
-                        return (
-                            <button
-                                key={key}
-                                className={`${isFloatingBar ? 'w-auto py-1 px-4' : 'w-full py-3 px-6'} rounded-full ${isFloatingBar ? 'mb-0' : 'mb-4'} hover:bg-yellow-500 transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{
-                                    color: elementStyles.color || '#4C1D95',
-                                    backgroundColor: elementStyles.backgroundColor || '#FACC15',
-                                    fontSize: elementStyles.fontSize || '1rem',
-                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
-                                    fontWeight: elementStyles.fontWeight || '600',
-                                    border: elementStyles.border || 'none',
-                                    borderRadius: elementStyles.borderRadius || '9999px',
-                                    padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '1rem'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </button>
-                        );
-                    } else if (key === 'linkText') {
-                        return (
-                            <div
-                                key={key}
-                                className={`${isFloatingBar ? 'w-auto' : 'w-full'} cursor-pointer hover:underline ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{
-                                    color: elementStyles.color || '#FFFFFF',
-                                    fontSize: elementStyles.fontSize || '0.9rem',
-                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
-                                    fontWeight: elementStyles.fontWeight || '400',
-                                    marginBottom: isFloatingBar ? '0px' : '0px'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </div>
-                        );
-                    } else if (key === 'productUrl') {
-                        return (
-                            <a
-                                key={key}
-                                href={elementContent}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={`w-full block text-sm mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-lg' : ''}`}
-                                style={{
-                                    color: elementStyles.color || '#2563EB',
-                                    textDecoration: elementStyles.textDecoration || 'underline',
-                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
-                                    fontSize: elementStyles.fontSize || '1rem'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </a>
-                        );
-                    } else if (elementType === 'productUrl') {
-                        return (
-                            <a
-                                key={key}
-                                href={elementContent || '#'}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`inline-block text-blue-600 underline mb-4 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500 rounded' : ''}`}
-                                style={{
-                                    color: elementStyles.color || '#2563EB',
-                                    textDecoration: elementStyles.textDecoration || 'underline',
-                                    fontSize: elementStyles.fontSize || '1rem'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </a>
-                        );
-                    } else if (elementType === 'price' || elementType === 'discount' || elementType === 'gst') {
-                        const label = elementType === 'price' ? 'Price' : elementType === 'discount' ? 'Discount' : 'GST';
-                        return (
-                            <div
-                                key={key}
-                                className={`w-full text-left mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}
-                                style={{
-                                    color: elementStyles.color || '#FFFFFF',
-                                    backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
-                                    border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
-                                    borderRadius: elementStyles.borderRadius || '0.75rem',
-                                    padding: elementStyles.padding || '0.75rem',
-                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                <div className="text-xs uppercase opacity-80 mb-2">{label}</div>
-                                <input
-                                    type="text"
-                                    readOnly
-                                    value={elementContent}
-                                    className="w-full rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-white"
-                                    style={{
-                                        backgroundColor: elementStyles.inputBackgroundColor || 'rgba(255,255,255,0.12)',
-                                        color: elementStyles.color || '#FFFFFF',
-                                        fontSize: elementStyles.fontSize || '1rem',
-                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
-                                        borderRadius: elementStyles.borderRadius || '0.75rem',
-                                        border: elementStyles.border || '1px solid rgba(255,255,255,0.35)'
-                                    }}
-                                />
-                            </div>
-                        );
-                    } else if (key === 'social') {
-                        return (
-                            <div
-                                key={key}
-                                className={`inline-flex items-center gap-2 mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-full' : ''}`}
-                                style={{
-                                    color: elementStyles.color || '#FFFFFF',
-                                    backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
-                                    border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
-                                    borderRadius: elementStyles.borderRadius || '9999px',
-                                    padding: elementStyles.padding || '0.75rem 1rem',
-                                    fontSize: elementStyles.fontSize || '1rem',
-                                    fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
-                                    display: 'inline-flex',
-                                    alignItems: 'center'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </div>
-                        );
-                    } else if (elementType === 'input') {
-                        return (
-                            <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
-                                <input
-                                    type="text"
-                                    placeholder={elementContent}
-                                    className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
-                                    style={{
-                                        width: elementStyles.width || '100%',
-                                        backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
-                                        color: elementStyles.color || '#FFFFFF',
-                                        borderRadius: elementStyles.borderRadius || '16px',
-                                        border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
-                                        padding: elementStyles.padding || '1rem',
-                                        fontSize: elementStyles.fontSize || '1rem',
-                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
-                                    }}
-                                    onClick={() => handleSelect(key)}
-                                />
-                            </div>
-                        );
-                    } else if (elementType === 'textarea') {
-                        return (
-                            <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
-                                <textarea
-                                    placeholder={elementContent}
-                                    className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
-                                    style={{
-                                        width: elementStyles.width || '100%',
-                                        minHeight: elementStyles.minHeight || '140px',
-                                        backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
-                                        color: elementStyles.color || '#FFFFFF',
-                                        borderRadius: elementStyles.borderRadius || '16px',
-                                        border: elementStyles.border || '1px solid rgba(255,255,255,0.35)',
-                                        padding: elementStyles.padding || '1rem',
-                                        resize: elementStyles.resize || 'vertical',
-                                        fontSize: elementStyles.fontSize || '1rem',
-                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif'
-                                    }}
-                                    onClick={() => handleSelect(key)}
-                                />
-                            </div>
-                        );
-                    } else if (elementType === 'timer') {
-                        const timerDuration = getTimerDuration(key, elementStyles);
-                        return (
-                            <TimerPreview
-                                key={key}
-                                durationSeconds={timerDuration}
-                                elementStyles={elementStyles}
-                                selected={selectedElement === key}
-                                onClick={() => handleSelect(key)}
-                            />
-                        );
-                    } else if (elementType === 'button' && key !== 'buttonText' && key !== 'emailButtonText') {
-                        return (
-                            <button
-                                key={key}
-                                className={`${isFloatingBar ? 'w-auto py-1 px-4' : 'w-full py-3 px-6'} rounded-full ${isFloatingBar ? 'mb-0' : 'mb-4'} transition cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{
-                                    backgroundColor: elementStyles.backgroundColor || '#FACC15',
-                                    color: elementStyles.color || '#4C1D95',
-                                    border: elementStyles.border || 'none',
-                                    borderRadius: elementStyles.borderRadius || '9999px',
-                                    padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '1rem'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {elementContent}
-                            </button>
-                        );
-                    } else if (key === 'emailPlaceholder') {
-                        return (
-                            <div key={key} className={`w-full ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}>
-                                <input
-                                    type="email"
-                                    placeholder={elementContent}
-                                    className="w-full p-3 rounded-lg border border-gray-300 mb-2 text-gray-800"
-                                    style={{ fontSize: elementStyles.fontSize || '1rem' }}
-                                    onClick={() => handleSelect(key)}
-                                />
-                                {content.emailButtonText &&
-                                    <button
-                                        className="w-full bg-yellow-400 text-purple-900 py-3 px-6 rounded-full font-semibold hover:bg-yellow-500 transition"
-                                        style={{ fontSize: elementStyles.fontSize || '1rem' }}
-                                        onClick={() => handleSelect(key)}
-                                    >
-                                        {content.emailButtonText}
-                                    </button>
-                                }
-                            </div>
-                        );
-                    } else if (key === 'image') {
-                        return (
-                            <div
-                                key={key}
-                                className={`w-full cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                onClick={() => handleSelect(key)}
-                            >
-                                <img
-                                    src={elementContent}
-                                    alt={content.imageAlt || 'Template Image'}
-                                    className="w-full h-auto"
-                                    style={{
-                                        width: elementStyles.width || '100%',
-                                        height: elementStyles.height || 'auto',
-                                        margin: elementStyles.margin || '16px 0',
-                                        borderRadius: elementStyles.borderRadius || '8px'
-                                    }}
-                                    onError={(e) => {
-                                        console.error('Image failed to load:', elementContent);
-                                        e.currentTarget.style.display = 'none';
-                                    }}
-                                />
-                            </div>
-                        );
-                    } else if (key === 'spinwheel') {
-                        const options = Array.isArray(elementContent) ? elementContent : [];
-                        return (
-                            <div key={key} className="w-full flex justify-center my-4">
-                                <SpinWheelPreview options={options} />
-                            </div>
-                        );
-                    } else if (elementType === 'checkbox') {
-                        return (
-                            <div
-                                key={key}
-                                className={`w-full flex items-center mb-2 cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500 rounded' : ''}`}
-                                style={{ padding: elementStyles.margin || '8px 0' }}
-                                onClick={() => handleSelect(key)}
-                            >
-                                <input
-                                    type="checkbox"
-                                    className="mr-2"
-                                    style={{ cursor: 'pointer' }}
-                                />
-                                <label
-                                    style={{
-                                        color: elementStyles.color || '#FFFFFF',
-                                        fontSize: elementStyles.fontSize || '1rem',
-                                        fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    {elementContent}
-                                </label>
-                            </div>
-                        );
-                    } else if (elementType === 'divider') {
-                        return (
-                            <div
-                                key={key}
-                                className={`w-full ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                style={{
-                                    height: elementStyles.height || '2px',
-                                    backgroundColor: elementStyles.backgroundColor || '#FFFFFF',
-                                    margin: elementStyles.margin || '16px 0',
-                                    width: elementStyles.width || '100%'
-                                }}
-                                onClick={() => handleSelect(key)}
-                            />
-                        );
-                    } else if (elementType === 'video') {
-                        const videoSrc = elementContent || '';
-                        return (
-                            <div
-                                key={key}
-                                className={`w-full cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                onClick={() => handleSelect(key)}
-                            >
-                                {videoSrc ? (
-                                    <video
-                                        width={elementStyles.width || '100%'}
-                                        height={elementStyles.height || 'auto'}
-                                        style={{
-                                            margin: elementStyles.margin || '16px 0',
-                                            borderRadius: elementStyles.borderRadius || '8px',
-                                            width: elementStyles.width || '100%',
-                                            height: elementStyles.height || 'auto'
-                                        }}
-                                        controls
-                                    >
-                                        <source src={videoSrc} />
-                                        Your browser does not support the video tag.
-                                    </video>
-                                ) : (
-                                    <div
-                                        className="bg-gray-300 rounded flex items-center justify-center"
-                                        style={{
-                                            width: elementStyles.width || '100%',
-                                            height: elementStyles.height || '200px',
-                                            margin: elementStyles.margin || '16px 0',
-                                            borderRadius: elementStyles.borderRadius || '8px'
-                                        }}
-                                    >
-                                        <span className="text-gray-600">Video Placeholder</span>
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    } else if (elementType === 'feedback') {
-                        const feedbackElement = elementContent;
-                        return (
-                            <div
-                                key={key}
-                                className={`w-full p-4 border border-gray-300 rounded mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                                onClick={() => handleSelect(key)}
-                            >
-                                <h4 className="font-semibold mb-3" style={{ color: elementStyles.color || '#FFFFFF' }}>
-                                    Feedback Form
-                                </h4>
-                                <div className="space-y-3">
-                                    {Array.isArray(feedbackElement) ? feedbackElement.map((item: any, index: number) => (
-                                        <div key={index}>
-                                            {item.type === 'input' && (
-                                                <input
-                                                    type="text"
-                                                    placeholder={item.placeholder || 'Input'}
-                                                    className="w-full p-2 rounded border border-gray-300 text-gray-800"
-                                                    disabled
-                                                />
-                                            )}
-                                            {item.type === 'textarea' && (
-                                                <textarea
-                                                    placeholder={item.placeholder || 'Textarea'}
-                                                    className="w-full p-2 rounded border border-gray-300 text-gray-800"
-                                                    rows={3}
-                                                    disabled
-                                                />
-                                            )}
-                                            {item.type === 'button' && (
-                                                <button
-                                                    className="w-full p-2 rounded bg-yellow-400 text-purple-900 font-semibold"
-                                                    disabled
-                                                >
-                                                    {item.content || 'Submit'}
-                                                </button>
-                                            )}
-                                        </div>
-                                    )) : feedbackElement?.id ? (
-                                        <div className="text-gray-600 text-sm">Feedback form element</div>
-                                    ) : null}
-                                </div>
-                            </div>
-                        );
-                    }
-                    return null;
-                })}
+                        .urlpt-preview-split {
+                            display: flex;
+                            flex-direction: column;
+                            width: 100%;
+                            gap: 16px;
+                        }
+                        @media (min-width: 640px) {
+                            .urlpt-preview-split {
+                                flex-direction: row !important;
+                                gap: 24px !important;
+                                text-align: left !important;
+                            }
+                            .urlpt-preview-col-left {
+                                flex: 1 !important;
+                                display: flex !important;
+                                justify-content: center !important;
+                                min-width: 0 !important;
+                            }
+                            .urlpt-preview-col-right {
+                                flex: 1 !important;
+                                display: flex !important;
+                                flex-direction: column !important;
+                                gap: 12px !important;
+                                min-width: 0 !important;
+                                align-items: stretch !important;
+                            }
+                        }
+                    `
+                }} />
+                {hasSplitElement ? (
+                    <div className="urlpt-preview-split">
+                        <div className="urlpt-preview-col-left">
+                            {elementDefs.filter((def: any) => def.element?.splitPosition === 'left').map((def: any) => renderSinglePreviewElement(def))}
+                        </div>
+                        <div className="urlpt-preview-col-right">
+                            {elementDefs.filter((def: any) => def.element?.splitPosition !== 'left').map((def: any) => renderSinglePreviewElement(def))}
+                        </div>
+                    </div>
+                ) : (
+                    elementDefs.map((def: any) => renderSinglePreviewElement(def))
+                )}
             </div>
         );
     };

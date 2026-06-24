@@ -6,9 +6,9 @@ const baseURL = 'http://localhost:5008';
 export const sideBar = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
     const filtersScript = getFilterScript(filters.filters)
-    
+
     const domReady = DOMContentLoaded
-    
+
     let popUpData = `
         let popUpShown = false;
         let sessionShown = false;
@@ -433,13 +433,13 @@ export const sideBar = (user: any, content: any, triggerData: any, filters: any)
 
     if (!["Time On Page", "scroll", "Exit intent", "Date And Time"].includes(triggerData.triggerType)) {
         console.log('🔧 Sidebar: Using default trigger (showPopup immediately)');
-            popUpData = `${popUpData}
+        popUpData = `${popUpData}
             console.log('🔧 Sidebar: Default trigger - calling showPopup()');
                 showPopup()
              }
             })()`;
     }
-    
+
 
     return `
         ${domReady}

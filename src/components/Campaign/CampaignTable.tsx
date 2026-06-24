@@ -129,71 +129,76 @@ const CampaignTimerPreview = ({ element }: { element: any }) => {
             style={{
                 ...style,
                 display: "flex",
-                gap: "8px",
+                gap: "4px",
                 justifyContent: "center",
                 alignItems: "center",
-                marginBottom: style.marginBottom || "16px",
+                marginBottom: style.marginBottom || "12px",
+                width: "100%",
             }}
         >
             <div
                 style={{
                     background: style.backgroundColor || "#fff",
                     color: style.color || "#222",
-                    borderRadius: "8px",
-                    padding: "12px 16px",
-                    minWidth: "60px",
+                    borderRadius: "4px",
+                    padding: "4px 6px",
+                    minWidth: "32px",
                     textAlign: "center",
                     fontWeight: "bold",
+                    fontSize: "12px",
                     border: style.border || "1px solid rgba(0,0,0,0.1)",
                 }}
             >
                 {d}
-                <div style={{ fontSize: "12px", fontWeight: "normal" }}>DD</div>
+                <div style={{ fontSize: "8px", fontWeight: "normal" }}>DD</div>
             </div>
             <div
                 style={{
                     background: style.backgroundColor || "#fff",
                     color: style.color || "#222",
-                    borderRadius: "8px",
-                    padding: "12px 16px",
-                    minWidth: "60px",
+                    borderRadius: "4px",
+                    padding: "4px 6px",
+                    minWidth: "32px",
                     textAlign: "center",
                     fontWeight: "bold",
+                    fontSize: "12px",
                     border: style.border || "1px solid rgba(0,0,0,0.1)",
                 }}
             >
                 {h.toString().padStart(2, "0")}
-                <div style={{ fontSize: "12px", fontWeight: "normal" }}>HH</div>
+                <div style={{ fontSize: "8px", fontWeight: "normal" }}>HH</div>
             </div>
             <div
                 style={{
                     background: style.backgroundColor || "#fff",
                     color: style.color || "#222",
-                    borderRadius: "8px",
-                    padding: "12px 16px",
-                    minWidth: "60px",
+                    borderRadius: "4px",
+                    padding: "4px 6px",
+                    minWidth: "32px",
                     textAlign: "center",
                     fontWeight: "bold",
+                    fontSize: "12px",
                     border: style.border || "1px solid rgba(0,0,0,0.1)",
                 }}
             >
                 {m.toString().padStart(2, "0")}
-                <div style={{ fontSize: "12px", fontWeight: "normal" }}>MM</div>
+                <div style={{ fontSize: "8px", fontWeight: "normal" }}>MM</div>
             </div>
             <div
                 style={{
                     background: style.backgroundColor || "#fff",
                     color: style.color || "#222",
-                    borderRadius: "8px",
-                    padding: "12px 16px",
-                    minWidth: "60px",
+                    borderRadius: "4px",
+                    padding: "4px 6px",
+                    minWidth: "32px",
                     textAlign: "center",
                     fontWeight: "bold",
+                    fontSize: "12px",
                     border: style.border || "1px solid rgba(0,0,0,0.1)",
                 }}
             >
                 {s.toString().padStart(2, "0")}
-                <div style={{ fontSize: "12px", fontWeight: "normal" }}>SS</div>
+                <div style={{ fontSize: "8px", fontWeight: "normal" }}>SS</div>
             </div>
         </div>
     );
@@ -673,6 +678,311 @@ const CampaignTable = () => {
     const CampaignPreviewModal = () => {
         if (!selectedCampaign) return null;
 
+        const subCategory = selectedCampaign.subCategory || selectedCampaign.templateId?.subCategory || '';
+        const floatPosition = selectedCampaign.styles?.templateContainer?.floatPosition || selectedCampaign.floatPosition || selectedCampaign.templateId?.floatPosition || 'bottom-right';
+        const isOnsiteAction = selectedCampaign.category === 'Onsite Action';
+
+        const getPreviewPositionStyle = (subCat: string, posStr: string): React.CSSProperties => {
+            const pos = (posStr || 'bottom-right').toLowerCase().trim();
+            const canvasBorderRadius = selectedCampaign?.styles?.templateContainer?.borderRadius || selectedCampaign?.templateId?.canvasBorderRadius || '8px';
+            
+            if (subCat === 'Full Screen Welcome Mat') {
+                return {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: '100%',
+                    height: '100%',
+                };
+            }
+            
+            if (pos === 'left' || pos === 'right') {
+                // Sidebar layout archetype
+                switch (pos) {
+                    case 'left':
+                        return {
+                            position: 'absolute',
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: '260px',
+                            height: '100%',
+                            borderRadius: 0,
+                        };
+                    case 'right':
+                        return {
+                            position: 'absolute',
+                            right: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: '260px',
+                            height: '100%',
+                            borderRadius: 0,
+                        };
+                }
+            }
+            
+            if (pos === 'top' || pos === 'bottom') {
+                // Floating bar layout archetype
+                if (pos === 'top') {
+                    return {
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        width: '100%',
+                    };
+                } else {
+                    return {
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        width: '100%',
+                    };
+                }
+            }
+            
+            // Corners and center (Popup archetype)
+            const baseStyle: React.CSSProperties = {
+                position: 'absolute',
+                width: '280px',
+                maxHeight: 'calc(100% - 40px)',
+                borderRadius: canvasBorderRadius,
+                boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
+            };
+            
+            switch (pos) {
+                case 'left':
+                    return {
+                        ...baseStyle,
+                        left: '0px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                    };
+                case 'right':
+                    return {
+                        ...baseStyle,
+                        right: '0px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                    };
+                case 'top':
+                    return {
+                        ...baseStyle,
+                        top: '0px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                    };
+                case 'bottom':
+                    return {
+                        ...baseStyle,
+                        bottom: '0px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                    };
+                case 'top-left':
+                    return { ...baseStyle, top: '0px', left: '0px', transform: 'none' };
+                case 'bottom-left':
+                    return { ...baseStyle, bottom: '0px', left: '0px', transform: 'none' };
+                case 'top-right':
+                    return { ...baseStyle, top: '0px', right: '0px', transform: 'none' };
+                case 'bottom-right':
+                    return { ...baseStyle, bottom: '0px', right: '0px', transform: 'none' };
+                case 'center':
+                default:
+                    return {
+                        ...baseStyle,
+                        left: '50%',
+                        top: '50%',
+                        transform: 'translate(-50%, -50%)',
+                    };
+            }
+        };
+
+        const getMobilePreviewStyle = (subCat: string, posStr: string): React.CSSProperties => {
+            const pos = (posStr || 'bottom-right').toLowerCase().trim();
+            
+            if (subCat === 'Full Screen Welcome Mat') {
+                return {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: '100%',
+                    height: '100%',
+                };
+            }
+            
+            if (pos === 'left' || pos === 'right') {
+                // Sidebar layout archetype on mobile -> bottom sheet
+                return {
+                    position: 'absolute',
+                    left: '12px',
+                    right: '12px',
+                    bottom: '12px',
+                    width: 'calc(100% - 24px)',
+                    maxHeight: '80%',
+                    borderRadius: '12px',
+                };
+            }
+            
+            if (pos === 'top' || pos === 'bottom') {
+                // Floating bar layout archetype on mobile
+                if (pos === 'top') {
+                    return {
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        width: '100%',
+                    };
+                } else {
+                    return {
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        width: '100%',
+                    };
+                }
+            }
+            
+            // Popup archetype on mobile -> centered popup
+            return {
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '240px',
+                maxHeight: '80%',
+                borderRadius: '12px',
+            };
+        };
+
+        const renderWithMockup = (innerContent: React.ReactNode, mainColor: string) => {
+            const pos = (floatPosition || '').toLowerCase().trim();
+            const isFloatingBar = pos === 'top' || pos === 'bottom';
+            const isSideBar = pos === 'left' || pos === 'right';
+            if (isOnsiteAction) {
+                return (
+                    <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-4xl mx-auto">
+                        <div className="text-center mb-6">
+                            <h5 className="text-lg font-semibold text-gray-800 font-sans">Campaign Preview</h5>
+                            <p className="text-sm text-gray-500 font-sans">Visual representation of your campaign</p>
+                        </div>
+                        
+                        <div className="flex flex-col lg:flex-row gap-6 justify-center items-center lg:items-stretch">
+                            {/* Desktop View */}
+                            <div className="flex-1 w-full flex flex-col items-center bg-gray-50 p-4 border rounded-lg">
+                                <span className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wider font-sans">Desktop View</span>
+                                <div 
+                                    className="relative rounded-lg border overflow-hidden bg-gray-100 shadow-inner w-full" 
+                                    style={{
+                                        height: '350px',
+                                        backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                                        backgroundRepeat: 'no-repeat',
+                                        backgroundSize: 'cover',
+                                        backgroundPosition: 'center',
+                                        position: 'relative'
+                                    }}
+                                >
+                                    <div
+                                        className={
+                                            isFloatingBar 
+                                                ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg" 
+                                                : isSideBar 
+                                                    ? "p-6 flex flex-col justify-start items-stretch shadow-lg border border-black/10 overflow-y-auto"
+                                                    : "p-4 flex flex-col shadow-lg border border-black/10 overflow-y-auto w-[280px] max-h-[85%]"
+                                        }
+                                        style={{ 
+                                            background: mainColor,
+                                            boxSizing: 'border-box',
+                                            ...getPreviewPositionStyle(subCategory, floatPosition)
+                                        }}
+                                    >
+                                        {innerContent}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Mobile View */}
+                            <div className="w-[240px] flex flex-col items-center bg-gray-50 p-4 border rounded-lg">
+                                <span className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wider font-sans">Mobile View</span>
+                                <div 
+                                    className="relative border-[8px] border-gray-800 rounded-[28px] bg-white shadow-md overflow-hidden"
+                                    style={{
+                                        width: '180px',
+                                        height: '320px',
+                                    }}
+                                >
+                                    {/* Camera notch */}
+                                    <div className="absolute top-0 left-1/2 transform -translate-x-1/2 h-2.5 w-16 bg-gray-800 rounded-b-md z-20"></div>
+                                    
+                                    {/* Screen */}
+                                    <div 
+                                        className="w-full h-full relative bg-gray-100 overflow-hidden"
+                                        style={{
+                                            backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                                            backgroundRepeat: 'no-repeat',
+                                            backgroundSize: 'cover',
+                                            backgroundPosition: 'center',
+                                        }}
+                                    >
+                                                                        {/* Scale wrapper: scaled to fit the 164px screen (180px - 16px borders) */}
+                                        <div 
+                                            style={{
+                                                width: '300px',
+                                                height: '550px',
+                                                transform: 'scale(0.5466)',
+                                                transformOrigin: 'top left',
+                                                position: 'absolute',
+                                                top: 0,
+                                                left: 0,
+                                            }}
+                                        >
+                                            <div
+                                                className={
+                                                    isFloatingBar 
+                                                        ? "p-2 flex flex-col justify-center items-center gap-3 overflow-hidden shadow" 
+                                                        : "p-3 flex flex-col shadow border border-black/5 overflow-y-auto"
+                                                }
+                                                style={{ 
+                                                    background: mainColor,
+                                                    boxSizing: 'border-box',
+                                                    ...getMobilePreviewStyle(subCategory, floatPosition)
+                                                }}
+                                            >
+                                                {innerContent}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            } else {
+                return (
+                    <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
+                        <div className="text-center mb-4">
+                            <h5 className="text-lg font-semibold text-gray-800 font-sans">Campaign Preview</h5>
+                            <p className="text-sm text-gray-500 font-sans">Visual representation of your campaign</p>
+                        </div>
+                        <div
+                            className="p-6 rounded-lg flex flex-col"
+                            style={{ background: mainColor }}
+                        >
+                            {innerContent}
+                        </div>
+                    </div>
+                );
+            }
+        };
+
         // Function to render template elements as a visual preview
         const renderTemplateVisualPreview = (elements: any[]) => {
             console.log('renderTemplateVisualPreview called with elements:', elements);
@@ -689,18 +999,10 @@ const CampaignTable = () => {
             }
 
             // Get the main color from template metadata or first element, with fallback
-            const mainColor = selectedCampaign?.templateId?.backgroundColor || selectedCampaign?.templateId?.mainColor || elements[0]?.style?.backgroundColor || '#dc2626';
+            const mainColor = selectedCampaign?.styles?.templateContainer?.background || selectedCampaign?.templateId?.backgroundColor || selectedCampaign?.templateId?.mainColor || elements[0]?.style?.backgroundColor || '#dc2626';
 
-            return (
-                <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
-                    <div className="text-center mb-4">
-                        <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
-                        <p className="text-sm text-gray-500">Visual representation of your campaign</p>
-                    </div>
-                    <div
-                        className="p-6 rounded-lg flex flex-col"
-                        style={{ backgroundColor: mainColor }}
-                    >
+            return renderWithMockup(
+                <>
                         {elements.map((element: any, index: number) => {
                             console.log('Rendering element:', element);
                             const style = element.style || {};
@@ -1035,10 +1337,10 @@ const CampaignTable = () => {
                                         </div>
                                     )}
                                 </span>
-                            );
-                        })}
-                    </div>
-                </div>
+                        );
+                    })}
+                </>,
+                mainColor
             );
         };
 
@@ -1057,16 +1359,8 @@ const CampaignTable = () => {
                 );
             }
 
-            return (
-                <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 max-w-md mx-auto">
-                    <div className="text-center mb-4">
-                        <h5 className="text-lg font-semibold text-gray-800">Campaign Preview</h5>
-                        <p className="text-sm text-gray-500">Visual representation of your campaign</p>
-                    </div>
-                    <div
-                        className="space-y-4 p-6 rounded-lg"
-                        style={{ backgroundColor: mainColor }}
-                    >
+            return renderWithMockup(
+                <div className="space-y-4">
                         {Object.keys(content).map((key: string, index: number) => {
                             const elementContent = content[key];
                             const elementStyles = styles[key] || {};
@@ -1305,8 +1599,8 @@ const CampaignTable = () => {
                                 </div>
                             );
                         })}
-                    </div>
-                </div>
+                </div>,
+                mainColor
             );
         };
 
@@ -1441,7 +1735,7 @@ const CampaignTable = () => {
                                                     {renderContentVisualPreview(
                                                         selectedCampaign.content,
                                                         selectedCampaign.styles,
-                                                        selectedCampaign.templateId?.backgroundColor || selectedCampaign.templateId?.mainColor || '#6B21A8'
+                                                        selectedCampaign.styles?.templateContainer?.background || selectedCampaign.templateId?.backgroundColor || selectedCampaign.templateId?.mainColor || '#6B21A8'
                                                     )}
                                                 </div>
                                             );

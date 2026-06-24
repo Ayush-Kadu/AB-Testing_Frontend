@@ -738,7 +738,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                       color: styles.buttonText.color,
                       backgroundColor: styles.buttonText.buttonColor,
                       fontFamily: 'Inria Serif, sans-serif',
-                      fontWeight: 600,width: "auto",
+                      fontWeight: 600, width: "auto",
                     }}
                     onClick={() => handleSelect('buttonText')}
                   >

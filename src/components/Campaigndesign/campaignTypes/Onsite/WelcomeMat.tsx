@@ -95,53 +95,81 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             
             popup.style.position = "fixed";
             popup.style.overflow = "auto";
-            popup.style.top = "7%";
-            popup.style.left = "50%";
-            popup.style.transform = "translateX(-50%)";
-            popup.style.zIndex = "9999";
-            popup.style.width = "80%";
-            popup.style.maxWidth = "600px";
-            popup.style.height = "auto";
-            popup.style.border = "1px solid gray";
-            popup.style.backgroundSize = "600px 645px";
-            popup.style.backgroundColor = "#fff";
-            popup.style.textAlign = "center";
-            popup.style.padding = "20px";
-            popup.style.borderRadius = "10px";
-
-            Content.style.fontSize = "18px";
-
-            heading.style.padding = "10px";
+            popup.style.top = "0";
+            popup.style.left = "0";
+            popup.style.zIndex = "999999";
+            popup.style.width = "100vw";
+            popup.style.height = "100vh";
+            popup.style.border = "none";
+            popup.style.backgroundSize = "cover";
+            popup.style.backgroundPosition = "center";
             popup.style.backgroundImage = "url(${content.imageURL})";
+            popup.style.backgroundColor = "#2b6cb0"; // Fallback bg color
+            popup.style.display = "flex";
+            popup.style.flexDirection = "column";
+            popup.style.justifyContent = "center";
+            popup.style.alignItems = "center";
+            popup.style.boxSizing = "border-box";
+            popup.style.padding = "40px";
+            popup.style.color = "white";
+            popup.style.fontFamily = "'Inter', 'Poppins', sans-serif";
+
+            heading.style.fontSize = "2.5rem";
+            heading.style.fontWeight = "800";
+            heading.style.lineHeight = "1.2";
+            heading.style.margin = "0 0 1rem 0";
+            heading.style.textAlign = "center";
+            heading.style.maxWidth = "600px";
+            heading.style.textShadow = "0 2px 4px rgba(0,0,0,0.2)";
             heading.textContent = "${content.heading}";
+
+            Content.style.fontSize = "1.2rem";
+            Content.style.fontWeight = "400";
+            Content.style.margin = "0 0 2rem 0";
+            Content.style.textAlign = "center";
+            Content.style.maxWidth = "500px";
+            Content.style.lineHeight = "1.5";
+            Content.style.color = "rgba(255,255,255,0.9)";
             Content.textContent = "${content.popupContent}";
 
             nameInput.type = "text";
             nameInput.placeholder = "Enter your name here...";
-            nameInput.style.width = "70%";
-            nameInput.style.padding = "14px";
+            nameInput.style.width = "100%";
+            nameInput.style.padding = "12px 16px";
             nameInput.style.outline = "none";
-            nameInput.style.border = "none";
-            nameInput.style.borderRadius = "5px";
+            nameInput.style.border = "1px solid rgba(255, 255, 255, 0.3)";
+            nameInput.style.borderRadius = "8px";
+            nameInput.style.backgroundColor = "rgba(255, 255, 255, 0.95)";
+            nameInput.style.color = "#2D3748";
+            nameInput.style.fontSize = "1rem";
+            nameInput.style.boxSizing = "border-box";
 
             emailInput.type = "email";
             emailInput.placeholder = "Enter your email here...";
-            emailInput.style.margin = "8px 0px";
-            emailInput.style.width = "70%";
-            emailInput.style.padding = "14px";
+            emailInput.style.width = "100%";
+            emailInput.style.padding = "12px 16px";
             emailInput.style.outline = "none";
-            emailInput.style.border = "none";
-            emailInput.style.borderRadius = "5px";
+            emailInput.style.border = "1px solid rgba(255, 255, 255, 0.3)";
+            emailInput.style.borderRadius = "8px";
+            emailInput.style.backgroundColor = "rgba(255, 255, 255, 0.95)";
+            emailInput.style.color = "#2D3748";
+            emailInput.style.fontSize = "1rem";
+            emailInput.style.boxSizing = "border-box";
 
             subscribeButton.textContent = "Subscribe";
-            subscribeButton.style.padding = "8px 0px";
+            subscribeButton.style.width = "100%";
+            subscribeButton.style.padding = "12px 24px";
             subscribeButton.style.cursor = "pointer";
-            subscribeButton.style.backgroundColor = "#007bff";
-            subscribeButton.style.color = "#fff";
+            subscribeButton.style.backgroundColor = "#ED8936"; // Orange accent color
+            subscribeButton.style.color = "white";
             subscribeButton.style.border = "none";
-            subscribeButton.style.borderRadius = "5px";
-            subscribeButton.style.fontSize = "16px";
-            subscribeButton.style.width = "80%";
+            subscribeButton.style.borderRadius = "8px";
+            subscribeButton.style.fontSize = "1.05rem";
+            subscribeButton.style.fontWeight = "700";
+            subscribeButton.style.boxShadow = "0 4px 6px rgba(0,0,0,0.1)";
+            subscribeButton.style.transition = "background-color 0.2s";
+            subscribeButton.addEventListener("mouseover", () => subscribeButton.style.backgroundColor = "#DD6B20");
+            subscribeButton.addEventListener("mouseout", () => subscribeButton.style.backgroundColor = "#ED8936");
     
             subscribeButton.addEventListener("click", async () => {
                 const name = nameInput.value;
@@ -189,11 +217,25 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             });
     
             const closeButton = document.createElement("button");
-            closeButton.innerHTML = "X";
+            closeButton.innerHTML = "×";
             closeButton.style.position = "absolute";
-            closeButton.style.top = "10px";
-            closeButton.style.right = "10px";
+            closeButton.style.top = "20px";
+            closeButton.style.right = "20px";
             closeButton.style.cursor = "pointer";
+            closeButton.style.backgroundColor = "rgba(255, 255, 255, 0.2)";
+            closeButton.style.color = "white";
+            closeButton.style.border = "none";
+            closeButton.style.borderRadius = "50%";
+            closeButton.style.width = "40px";
+            closeButton.style.height = "40px";
+            closeButton.style.fontSize = "22px";
+            closeButton.style.fontWeight = "bold";
+            closeButton.style.display = "flex";
+            closeButton.style.alignItems = "center";
+            closeButton.style.justifyContent = "center";
+            closeButton.style.transition = "background-color 0.2s";
+            closeButton.addEventListener("mouseover", () => closeButton.style.backgroundColor = "rgba(255, 255, 255, 0.3)");
+            closeButton.addEventListener("mouseout", () => closeButton.style.backgroundColor = "rgba(255, 255, 255, 0.2)");
     
             closeButton.addEventListener("click", async () => {
                 // Track close event
@@ -224,10 +266,22 @@ export const WelcomeMat = (user: any, content: any, triggerData: any, filters: a
             popup.appendChild(heading);
             popup.appendChild(Content);
             popup.appendChild(closeButton);
-            popup.appendChild(nameInput);
-            popup.appendChild(emailInput);
-            popup.appendChild(document.createElement("br"));
-            popup.appendChild(subscribeButton);
+
+            const formContainer = document.createElement("div");
+            formContainer.style.display = "flex";
+            formContainer.style.flexDirection = "column";
+            formContainer.style.alignItems = "center";
+            formContainer.style.width = "100%";
+            formContainer.style.maxWidth = "400px";
+            formContainer.style.gap = "12px";
+            
+            formContainer.appendChild(nameInput);
+            formContainer.appendChild(emailInput);
+            formContainer.appendChild(subscribeButton);
+            
+            popup.appendChild(formContainer);
+    
+            document.body.appendChild(popup);
     
             document.body.appendChild(popup);
         }

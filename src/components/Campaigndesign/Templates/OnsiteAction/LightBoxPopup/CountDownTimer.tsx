@@ -235,7 +235,10 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 container.style.width = '90%';
                 container.style.maxWidth = '400px';
                 container.style.textAlign = 'center';
-                container.style.position = 'relative';
+                container.style.position = 'absolute';
+                container.style.top = '50%';
+                container.style.left = '50%';
+                container.style.transform = 'translate(-50%, -50%)';
 
                 // Close Button
                 const closeBtn = document.createElement('div');
