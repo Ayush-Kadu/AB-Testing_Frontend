@@ -203,18 +203,18 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                     headline.style.fontSize = '1.5rem';
                     headline.style.fontWeight = 'bold';
                     headline.style.marginBottom = '1rem';
-                    headline.innerHTML = '${content.heading}';
+                    headline.innerHTML = ${JSON.stringify(content.heading || "")};
                 
                     // Subtext
                     const subtext = document.createElement('div');
                     subtext.style.fontSize = '1rem';
                     subtext.style.fontWeight = 'normal';
                     subtext.style.marginBottom = '1.5rem';
-                    subtext.textContent = '${content.subheading}';
+                    subtext.textContent = ${JSON.stringify(content.subheading || "")};
                 
                     // CTA Button
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     ctaBtn.style.backgroundColor = '#FACC15';
                     ctaBtn.style.color = '#4C1D95';
                     ctaBtn.style.fontSize = '1rem';
@@ -227,7 +227,7 @@ const Offer = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef) => {
                 
                     // No Thanks Link
                     const noThanks = document.createElement('div');
-                    noThanks.textContent = "${content.linkText}";
+                    noThanks.textContent = ${JSON.stringify(content.linkText || "")};
                     noThanks.style.fontSize = '0.875rem';
                     noThanks.style.fontWeight = 'normal';
                     noThanks.style.textDecoration = 'underline';

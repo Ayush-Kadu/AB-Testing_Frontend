@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 
 type CountdownTimerProps = {
-    currentTemplate: any; // Replace `any` with the proper type
+    currentTemplate: any;
 };
 
 const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }, timerRef) => {
@@ -174,7 +174,6 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                     return data;
                 } catch (error) {
                     console.error('❌ API Error:', endpoint, error);
-                    throw error;
                 }
             }
             
@@ -235,10 +234,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 container.style.width = '90%';
                 container.style.maxWidth = '400px';
                 container.style.textAlign = 'center';
-                container.style.position = 'absolute';
-                container.style.top = '50%';
-                container.style.left = '50%';
-                container.style.transform = 'translate(-50%, -50%)';
+                container.style.position = 'relative';
 
                 // Close Button
                 const closeBtn = document.createElement('div');
@@ -285,7 +281,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 headline.style.fontWeight = 'bold';
                 headline.style.marginBottom = '1rem';
                 headline.style.color = '${styles.heading.color}';
-                headline.innerHTML = '${content.heading}';
+                headline.innerHTML = ${JSON.stringify(content.heading || "")};
 
                 // Subtext
                 const subtext = document.createElement('div');
@@ -293,7 +289,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 subtext.style.fontWeight = 'normal';
                 subtext.style.marginBottom = '1.5rem';
                 subtext.style.color = '${styles.subheading.color}';
-                subtext.textContent = '${content.subheading}';
+                subtext.textContent = ${JSON.stringify(content.subheading || "")};
 
                 // Timer Container
                 const timerContainer = document.createElement('div');
@@ -367,7 +363,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
 
                 // CTA Button
                 const ctaBtn = document.createElement('button');
-                ctaBtn.textContent = '${content.buttonText}';
+                ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                 ctaBtn.style.backgroundColor = '#FF5733';
                 ctaBtn.style.color = '${styles.buttonText.color}';
                 ctaBtn.style.fontSize = '1.125rem';
@@ -413,12 +409,9 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
             function createMiniButton() {
                 if (document.querySelector('.countdown-mini-btn')) return;
                 
-                const isMobile = window.innerWidth < 600;
                 const miniBtnContainer = document.createElement('div');
                 miniBtnContainer.className = 'countdown-mini-btn';
-                miniBtnContainer.style.cssText = isMobile ? 
-                    'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                    'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+                miniBtnContainer.style.cssText = 'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
                 // Check for other teasers and add count badge - with better debugging and timing
                 console.log('🔍 CountDownTimer: Checking for existing teasers...');
@@ -426,7 +419,9 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 // Add a small delay to ensure DOM is updated
                 setTimeout(() => {
                     // Use a more specific selector to find only teaser containers
-                                            const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                    const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn')).filter(function(t) {
+                        return t !== miniBtnContainer;
+                    });
                     console.log('🔍 CountDownTimer: Found', allTeasers.length, 'existing teaser containers');
                     
                     // Log details of found elements
@@ -454,29 +449,23 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                         }
                         
                         // Add hover effect to spread teasers
-                                                    const addHoverEffects = () => {
-                                console.log('🔍 CountDownTimer: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                        const addHoverEffects = () => {
+                            console.log('🔍 CountDownTimer: Hover ENTER - spreading teasers');
+                            const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                             console.log('🔍 CountDownTimer: Found', teasers.length, 'teasers to spread');
                             teasers.forEach((teaser, index) => {
-                                if (isMobile) {
-                                    const transform = 'translateY(' + (-index * 60) + 'px)';
-                                    teaser.style.transform = transform;
-                                    console.log('🔍 CountDownTimer: Mobile teaser', index, 'transform:', transform);
-                                } else {
-                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                    teaser.style.transform = transform;
-                                    console.log('🔍 CountDownTimer: Desktop teaser', index, 'transform:', transform);
-                                }
+                                const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                teaser.style.transform = transform;
+                                console.log('🔍 CountDownTimer: Teaser', index, 'transform:', transform);
                                 // Ensure all teasers are visible by giving them high z-index values
                                 teaser.style.zIndex = 99999999 + index;
                                 console.log('🔍 CountDownTimer: Teaser', index, 'z-index:', 99999999 + index);
                             });
                         };
                         
-                                                    const removeHoverEffects = () => {
-                                console.log('🔍 CountDownTimer: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                        const removeHoverEffects = () => {
+                            console.log('🔍 CountDownTimer: Hover LEAVE - resetting teasers');
+                            const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                             teasers.forEach((teaser, index) => {
                                 teaser.style.transform = '';
                                 teaser.style.zIndex = '99999998';
@@ -502,20 +491,14 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
 
                 const miniBtn = document.createElement('button');
                 miniBtn.textContent = 'Still Interested?';
-                miniBtn.style.cssText = isMobile ? 
-                    'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
-                    'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+                miniBtn.style.cssText = 'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
                 
                 const divider = document.createElement('span');
-                divider.style.cssText = isMobile ? 
-                    'display: none;' : 
-                    'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+                divider.style.cssText = 'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
 
                 const permanentCloseBtn = document.createElement('button');
                 permanentCloseBtn.innerHTML = '×';
-                permanentCloseBtn.style.cssText = isMobile ? 
-                    'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
-                    'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+                permanentCloseBtn.style.cssText = 'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
                 permanentCloseBtn.title = 'Permanently close';
                 
                 miniBtn.onclick = () => {
@@ -544,9 +527,7 @@ const CountdownTimer = forwardRef<any, CountdownTimerProps>(({ currentTemplate }
                 };
                 
                 miniBtnContainer.appendChild(miniBtn);
-                if (!isMobile) {
-                    miniBtnContainer.appendChild(divider);
-                }
+                miniBtnContainer.appendChild(divider);
                 miniBtnContainer.appendChild(permanentCloseBtn);
                 document.body.appendChild(miniBtnContainer);
             }

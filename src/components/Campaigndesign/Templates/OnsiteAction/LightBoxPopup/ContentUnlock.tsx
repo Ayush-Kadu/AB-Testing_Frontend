@@ -136,7 +136,6 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         return data;
                     } catch (error) {
                         console.error('❌ API Error:', endpoint, error);
-                        throw error;
                     }
                 }
                 
@@ -194,7 +193,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     headline.style.fontWeight = 'bold';
                     headline.style.marginBottom = '1.5rem';
                     headline.style.color = '${styles.heading.color}';
-                    headline.innerHTML = '${content.heading}';
+                    headline.innerHTML = ${JSON.stringify(content.heading || "")};
 
                     // Subtext
                     const subtext = document.createElement('div');
@@ -202,7 +201,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     subtext.style.fontWeight = 'normal';
                     subtext.style.marginBottom = '2rem';
                     subtext.style.color = '${styles.subheading.color}';
-                    subtext.textContent = '${content.subheading}';
+                    subtext.textContent = ${JSON.stringify(content.subheading || "")};
 
                     // Email Input
                     const emailInput = document.createElement('input');
@@ -219,7 +218,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
                     // CTA Button
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     ctaBtn.style.background = 'linear-gradient(90deg, #00F5FF 0%, #FF2E63 100%)';
                     ctaBtn.style.color = '${styles.buttonText.color}';
                     ctaBtn.style.fontSize = '1.125rem';
@@ -286,7 +285,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
                     // Skip link
                     const skipLink = document.createElement('div');
-                    skipLink.textContent = '${content.linkText}';
+                    skipLink.textContent = ${JSON.stringify(content.linkText || "")};
                     skipLink.style.color = '${styles.linkText.color}';
                     skipLink.style.fontSize = '1rem';
                     skipLink.style.fontWeight = 'normal';

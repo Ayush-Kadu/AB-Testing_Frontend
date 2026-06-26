@@ -61,7 +61,7 @@ const CampaignBuilder: React.FC = () => {
                 console.log('CampaignBuilder - Fetched campaign:', campaign);
                 console.log('CampaignBuilder - Template ID:', campaign?.templateId);
                 console.log('CampaignBuilder - Template slug:', campaign?.templateId?.slug);
-                
+
                 // Check if templateId exists and fetch full template if needed
                 let templateData = campaign?.templateId;
 
@@ -93,7 +93,7 @@ const CampaignBuilder: React.FC = () => {
                 } else if (templateData && typeof templateData === 'object' && Array.isArray(templateData.elements) && templateData.elements.length > 0) {
                     campaign.templateId = templateData;
                 }
-                
+
                 setCurrentTemplate(campaign)
             }
         } catch (error) {
@@ -147,13 +147,13 @@ const CampaignBuilder: React.FC = () => {
             if (data?.whatsappTemplate) {
                 payload['whatsappTemplate'] = data?.whatsappTemplate
             }
-            
+
             // Add filters to payload if they exist
             if (currentTemplate?.filters && currentTemplate.filters.length > 0) {
                 payload['filters'] = currentTemplate.filters;
                 console.log('🔍 Adding filters to payload:', currentTemplate.filters);
             }
-            
+
             const res: any = await apiCall.put('/campaign/script-update/' + currentTemplate._id, payload)
             if (res.success) {
                 toast.success('Campaign saved successfully.')
@@ -168,7 +168,7 @@ const CampaignBuilder: React.FC = () => {
         <>
             <div className="sticky top-16 z-50 h-1rem bg-white border-b border-gray-200 flex items-center justify-between px-4 border-t-1 border-[#ddd]">
                 <span className="text-sm font-medium text-gray-800">
-                    <BackButton/>
+                    <BackButton />
                     {`${currentTemplate.category}/${currentTemplate.subCategory}`}
                 </span>
 

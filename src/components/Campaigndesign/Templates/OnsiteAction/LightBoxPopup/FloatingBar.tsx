@@ -138,7 +138,6 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                         return data;
                     } catch (error) {
                         console.error('❌ API Error:', endpoint, error);
-                        throw error;
                     }
                 }
                 
@@ -211,7 +210,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     headline.style.fontSize = '1rem';
                     headline.style.fontWeight = '600';
                     headline.style.color = '${styles.heading.color}';
-                    headline.innerHTML = '${content.heading}';
+                    headline.innerHTML = ${JSON.stringify(content.heading || "")};
 
                     // Email Input
                     const emailInput = document.createElement('input');
@@ -228,7 +227,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
 
                     // CTA Button
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     ctaBtn.style.backgroundColor = '#3B82F6';
                     ctaBtn.style.color = '${styles.buttonText.color}';
                     ctaBtn.style.fontSize = '0.875rem';
@@ -287,7 +286,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
 
                     // "No thanks" button
                     const noThanksBtn = document.createElement('button');
-                    noThanksBtn.textContent = '${content.linkText}';
+                    noThanksBtn.textContent = ${JSON.stringify(content.linkText || "")};
                     noThanksBtn.style.backgroundColor = 'transparent';
                     noThanksBtn.style.color = '${styles.linkText.color}';
                     noThanksBtn.style.fontSize = '0.875rem';
@@ -369,9 +368,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'floating-bar-mini-btn';
-                    miniBtnContainer.style.cssText = isMobile ? 
-                        'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                        'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+                    miniBtnContainer.style.cssText = 'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 FloatingBar: Checking for existing teasers...');
@@ -379,7 +376,9 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
                         // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                        const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn')).filter(function(t) {
+                            return t !== miniBtnContainer;
+                        });
                         console.log('🔍 FloatingBar: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -412,15 +411,9 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                                 const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                 console.log('🔍 FloatingBar: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 FloatingBar: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 FloatingBar: Desktop teaser', index, 'transform:', transform);
-                                    }
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 FloatingBar: Teaser', index, 'transform:', transform);
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
                                     console.log('🔍 FloatingBar: Teaser', index, 'z-index:', 99999999 + index);
@@ -455,20 +448,14 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = 'Still Interested?';
-                    miniBtn.style.cssText = isMobile ? 
-                        'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
-                        'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+                    miniBtn.style.cssText = 'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
                     
                     const divider = document.createElement('span');
-                    divider.style.cssText = isMobile ? 
-                        'display: none;' : 
-                        'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+                    divider.style.cssText = 'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
 
                     const permanentCloseBtn = document.createElement('button');
                     permanentCloseBtn.innerHTML = '×';
-                    permanentCloseBtn.style.cssText = isMobile ? 
-                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
-                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+                    permanentCloseBtn.style.cssText = 'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
@@ -497,9 +484,7 @@ const NewsletterBar = forwardRef<any, NewsletterBarProps>(({ currentTemplate }, 
                     };
                     
                     miniBtnContainer.appendChild(miniBtn);
-                    if (!isMobile) {
-                        miniBtnContainer.appendChild(divider);
-                    }
+                    miniBtnContainer.appendChild(divider);
                     miniBtnContainer.appendChild(permanentCloseBtn);
                     document.body.appendChild(miniBtnContainer);
                 }

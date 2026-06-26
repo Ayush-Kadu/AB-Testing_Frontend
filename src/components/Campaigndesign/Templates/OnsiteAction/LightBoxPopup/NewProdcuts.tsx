@@ -156,7 +156,9 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
                         // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                        const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn')).filter(function(t) {
+                            return t !== miniBtnContainer;
+                        });
                         console.log('🔍 NewProdcuts: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -189,16 +191,9 @@ const NewProducts = forwardRef<any, OfferProps>(({ currentTemplate }, contentRef
                                 const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                 console.log('🔍 NewProdcuts: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
-                                    const isMobile = window.innerWidth < 600;
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 NewProdcuts: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 NewProdcuts: Desktop teaser', index, 'transform:', transform);
-                                    }
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 NewProdcuts: Teaser', index, 'transform:', transform);
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
                                     console.log('🔍 NewProdcuts: Teaser', index, 'z-index:', 99999999 + index);

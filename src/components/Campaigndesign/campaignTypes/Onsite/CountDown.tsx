@@ -52,7 +52,6 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                 return data;
             } catch (error) {
                 console.error('❌ API Error:', endpoint, error);
-                throw error;
             }
         }
         
@@ -212,6 +211,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
             closeButton.style.top = "10px";
             closeButton.style.right = "10px";
             closeButton.style.cursor = "pointer";
+            closeButton.style.zIndex = "99999999";
 
             closeButton.addEventListener("click", async () => {
                 // Track close event
@@ -256,9 +256,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
             const isMobile = window.innerWidth < 600;
             const miniBtnContainer = document.createElement('div');
             miniBtnContainer.className = 'countdown-mini-btn';
-            miniBtnContainer.style.cssText = isMobile ? 
-                'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+            miniBtnContainer.style.cssText = 'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
             // Check for other teasers and add count badge
             const allTeasers = document.querySelectorAll('[class*="-mini-btn"]');
@@ -278,15 +276,9 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
                     const teasers = document.querySelectorAll('[class*="-mini-btn"]');
                     console.log('🔍 CountDown: Found', teasers.length, 'teasers to spread');
                     teasers.forEach((teaser, index) => {
-                        if (isMobile) {
-                            const transform = 'translateY(' + (-index * 60) + 'px)';
-                            teaser.style.transform = transform;
-                            console.log('🔍 CountDown: Mobile teaser', index, 'transform:', transform);
-                        } else {
-                            const transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
-                            teaser.style.transform = transform;
-                            console.log('🔍 CountDown: Desktop teaser', index, 'transform:', transform);
-                        }
+                        const transform = 'translateX(' + (index * 20) + 'px) translateY(' + (-index * 10) + 'px)';
+                        teaser.style.transform = transform;
+                        console.log('🔍 CountDown: Teaser', index, 'transform:', transform);
                         teaser.style.zIndex = 99999999 - index;
                         console.log('🔍 CountDown: Teaser', index, 'z-index:', 99999999 - index);
                     });
@@ -319,20 +311,14 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
 
             const miniBtn = document.createElement('button');
             miniBtn.textContent = 'Still Interested?';
-            miniBtn.style.cssText = isMobile ? 
-                'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
-                'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+            miniBtn.style.cssText = 'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
             
             const divider = document.createElement('span');
-            divider.style.cssText = isMobile ? 
-                'display: none;' : 
-                'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+            divider.style.cssText = 'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
 
             const permanentCloseBtn = document.createElement('button');
             permanentCloseBtn.innerHTML = '×';
-            permanentCloseBtn.style.cssText = isMobile ? 
-                'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
-                'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+            permanentCloseBtn.style.cssText = 'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
             permanentCloseBtn.title = 'Permanently close';
             
             miniBtn.onclick = () => {
@@ -361,9 +347,7 @@ export const CountDown = (user: any, content: any, triggerData: any, filters: an
             };
             
             miniBtnContainer.appendChild(miniBtn);
-            if (!isMobile) {
-                miniBtnContainer.appendChild(divider);
-            }
+            miniBtnContainer.appendChild(divider);
             miniBtnContainer.appendChild(permanentCloseBtn);
             document.body.appendChild(miniBtnContainer);
         }

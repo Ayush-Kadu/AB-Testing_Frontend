@@ -679,7 +679,8 @@ const CampaignTable = () => {
         if (!selectedCampaign) return null;
 
         const subCategory = selectedCampaign.subCategory || selectedCampaign.templateId?.subCategory || '';
-        const floatPosition = selectedCampaign.styles?.templateContainer?.floatPosition || selectedCampaign.floatPosition || selectedCampaign.templateId?.floatPosition || 'bottom-right';
+        const defaultPosition = subCategory === 'Side Bar' ? 'left' : subCategory === 'Floating Bar' ? 'top' : 'center';
+        const floatPosition = selectedCampaign.styles?.templateContainer?.floatPosition || selectedCampaign.floatPosition || selectedCampaign.templateId?.floatPosition || defaultPosition;
         const isOnsiteAction = selectedCampaign.category === 'Onsite Action';
 
         const getPreviewPositionStyle = (subCat: string, posStr: string): React.CSSProperties => {
@@ -804,6 +805,7 @@ const CampaignTable = () => {
 
         const getMobilePreviewStyle = (subCat: string, posStr: string): React.CSSProperties => {
             const pos = (posStr || 'bottom-right').toLowerCase().trim();
+            const canvasBorderRadius = selectedCampaign?.styles?.templateContainer?.borderRadius || selectedCampaign?.templateId?.canvasBorderRadius || '12px';
             
             if (subCat === 'Full Screen Welcome Mat') {
                 return {
@@ -851,16 +853,61 @@ const CampaignTable = () => {
                 }
             }
             
-            // Popup archetype on mobile -> centered popup
-            return {
+            // Popup archetype on mobile
+            const baseStyle: React.CSSProperties = {
                 position: 'absolute',
-                left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -50%)',
                 width: '240px',
                 maxHeight: '80%',
-                borderRadius: '12px',
+                borderRadius: canvasBorderRadius,
+                boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
             };
+            
+            switch (pos) {
+                case 'top-left':
+                    return { ...baseStyle, top: '12px', left: '12px', transform: 'none' };
+                case 'bottom-left':
+                    return { ...baseStyle, bottom: '12px', left: '12px', transform: 'none' };
+                case 'top-right':
+                    return { ...baseStyle, top: '12px', right: '12px', transform: 'none' };
+                case 'bottom-right':
+                    return { ...baseStyle, bottom: '12px', right: '12px', transform: 'none' };
+                case 'top':
+                    return {
+                        ...baseStyle,
+                        top: '12px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                    };
+                case 'bottom':
+                    return {
+                        ...baseStyle,
+                        bottom: '12px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                    };
+                case 'left':
+                    return {
+                        ...baseStyle,
+                        left: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                    };
+                case 'right':
+                    return {
+                        ...baseStyle,
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                    };
+                case 'center':
+                default:
+                    return {
+                        ...baseStyle,
+                        left: '50%',
+                        top: '50%',
+                        transform: 'translate(-50%, -50%)',
+                    };
+            }
         };
 
         const renderWithMockup = (innerContent: React.ReactNode, mainColor: string) => {

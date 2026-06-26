@@ -621,7 +621,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     const getScript = (): string => {
         const trigger = getTrigger(currentTemplate);
         const floatPosScript = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
-        const isFloatingBar = floatPosScript 
+        const isFloatingBar = floatPosScript
             ? (floatPosScript === "top" || floatPosScript === "bottom")
             : (currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar");
 
@@ -644,150 +644,6 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 var completelyClosed = false;
                 var sessionShown = false;
                 
-                function createMiniButton() {
-                    if (document.querySelector('.dynamic-template-mini-btn')) return;
-                    
-                    const isMobile = window.innerWidth < 600;
-                    const miniBtnContainer = document.createElement('div');
-                    miniBtnContainer.className = 'dynamic-template-mini-btn';
-                    miniBtnContainer.style.cssText = isMobile ? 
-                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
-                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
-                    // Check for other teasers and add count badge - with better debugging and timing
-                    console.log('🔍 DynamicTemplate: Checking for existing teasers...');
-                    
-                    // Add a small delay to ensure DOM is updated
-                    setTimeout(() => {
-                        // Use class-based selector to find all teaser containers
-                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
-                        console.log('🔍 DynamicTemplate: Found', allTeasers.length, 'existing teaser containers');
-                        
-                        // Log details of found elements
-                        allTeasers.forEach((teaser, index) => {
-                            console.log('🔍 DynamicTemplate: Teaser', index, 'style:', teaser.style.cssText.substring(0, 100));
-                        });
-                        
-                        if (allTeasers.length > 0) {
-                            console.log('🔍 DynamicTemplate: Adding count badge and hover effects');
-                            
-                            // Check if a count badge already exists
-                            let existingCountBadge = document.querySelector('.teaser-count-badge');
-                            if (!existingCountBadge) {
-                                // Create count badge only if one doesn't exist
-                                const countBadge = document.createElement('div');
-                                countBadge.className = 'teaser-count-badge';
-                                countBadge.style.cssText = 'position: absolute; top: -8px; right: -8px; background: #FF6B6B; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 99999999; box-shadow: 0 2px 4px rgba(0,0,0,0.3);';
-                                countBadge.textContent = allTeasers.length + 1;
-                                miniBtnContainer.appendChild(countBadge);
-                                console.log('🔍 DynamicTemplate: Created new count badge with number:', allTeasers.length + 1);
-                            } else {
-                                // Update existing count badge
-                                existingCountBadge.textContent = allTeasers.length + 1;
-                                console.log('🔍 DynamicTemplate: Updated existing count badge to:', allTeasers.length + 1);
-                            }
-                            
-                            // Add hover effect to spread teasers
-                            const addHoverEffects = () => {
-                                console.log('🔍 DynamicTemplate: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
-                                console.log('🔍 DynamicTemplate: Found', teasers.length, 'teasers to spread');
-                                teasers.forEach((teaser, index) => {
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 DynamicTemplate: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 DynamicTemplate: Desktop teaser', index, 'transform:', transform);
-                                    }
-                                    // Ensure all teasers are visible by giving them high z-index values
-                                    teaser.style.zIndex = 99999999 + index;
-                                    console.log('🔍 DynamicTemplate: Teaser', index, 'z-index:', 99999999 + index);
-                                });
-                            };
-                            
-                            const removeHoverEffects = () => {
-                                console.log('🔍 DynamicTemplate: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
-                                teasers.forEach((teaser, index) => {
-                                    teaser.style.transform = '';
-                                    teaser.style.zIndex = '99999998';
-                                    console.log('🔍 DynamicTemplate: Reset teaser', index, 'transform and z-index');
-                                });
-                            };
-                            
-                            // Add hover effects to this teaser
-                            miniBtnContainer.addEventListener('mouseenter', addHoverEffects);
-                            miniBtnContainer.addEventListener('mouseleave', removeHoverEffects);
-                            console.log('🔍 DynamicTemplate: Added hover effects to new teaser');
-                            
-                            // Add hover effects to all existing teasers
-                            allTeasers.forEach((teaser, index) => {
-                                teaser.addEventListener('mouseenter', addHoverEffects);
-                                teaser.addEventListener('mouseleave', removeHoverEffects);
-                                console.log('🔍 DynamicTemplate: Added hover effects to existing teaser', index);
-                            });
-                        } else {
-                            console.log('🔍 DynamicTemplate: No existing teasers found, skipping count badge and hover effects');
-                        }
-                    }, 100); // 100ms delay
-
-                    const miniBtn = document.createElement('button');
-                    miniBtn.textContent = '${teaserText}';
-                    miniBtn.style.cssText = isMobile ? 
-                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;\` : 
-                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;\`;
-                    
-                    const divider = document.createElement('span');
-                    divider.style.cssText = isMobile ? 
-                        \`display: none;\` : 
-                        \`width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);\`;
-
-                    const permanentCloseBtn = document.createElement('button');
-                    permanentCloseBtn.innerHTML = '×';
-                    permanentCloseBtn.style.cssText = isMobile ? 
-                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\` : 
-                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\`;
-                    permanentCloseBtn.title = 'Permanently close';
-                    
-                    miniBtn.onclick = () => {
-                        main();
-                        miniBtnContainer.remove();
-                    };
-                    
-                    permanentCloseBtn.onclick = async (e) => {
-                        e.stopPropagation();
-                        
-                        // Track permanent close event
-                        const payload = {
-                            campaignId: '${campaignId || currentTemplate._id}',
-                            buttonValue: '✕',
-                            visitorId, 
-                            visitId
-                        };
-                        
-                        await postData('increase-counter', payload);
-                        completelyClosePopup();
-                        miniBtnContainer.remove();
-                    };
-                    
-                    miniBtnContainer.appendChild(miniBtn);
-                    if (!isMobile) {
-                        miniBtnContainer.appendChild(divider);
-                    }
-                    miniBtnContainer.appendChild(permanentCloseBtn);
-                    document.body.appendChild(miniBtnContainer);
-                }
-                
-                function completelyClosePopup() {
-                    localStorage.setItem('${campaignId || currentTemplate._id}', 'true');
-                    const overlay = document.querySelector('[data-popup="true"]');
-                    if (overlay) overlay.remove();
-                    document.body.style.overflow = '';
-                    popUpShown = false;
-                }
-                
                 async function postData(endpoint, body) {
                     try {
                         const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
@@ -806,12 +662,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 function createMiniButton() {
                     if (document.querySelector('.dynamic-template-mini-btn')) return;
                     
-                    const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
-                    miniBtnContainer.style.cssText = isMobile ? 
-                        \`position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;\` : 
-                        \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
+                    miniBtnContainer.style.cssText = \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 DynamicTemplate2: Checking for existing teasers...');
                     
@@ -851,15 +704,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn');
                                 console.log('🔍 DynamicTemplate2: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 DynamicTemplate2: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 DynamicTemplate2: Desktop teaser', index, 'transform:', transform);
-                                    }
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 DynamicTemplate2: Teaser', index, 'transform:', transform);
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
                                     console.log('🔍 DynamicTemplate2: Teaser', index, 'z-index:', 99999999 + index);
@@ -894,20 +741,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = '${teaserText}';
-                    miniBtn.style.cssText = isMobile ? 
-                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;\` : 
-                        \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;\`;
+                    miniBtn.style.cssText = \`font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;\`;
                     
                     const divider = document.createElement('span');
-                    divider.style.cssText = isMobile ? 
-                        \`display: none;\` : 
-                        \`width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);\`;
+                    divider.style.cssText = \`width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);\`;
 
                     const permanentCloseBtn = document.createElement('button');
                     permanentCloseBtn.innerHTML = '×';
-                    permanentCloseBtn.style.cssText = isMobile ? 
-                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\` : 
-                        \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\`;
+                    permanentCloseBtn.style.cssText = \`font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;\`;
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
@@ -936,9 +777,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     };
                     
                     miniBtnContainer.appendChild(miniBtn);
-                    if (!isMobile) {
-                        miniBtnContainer.appendChild(divider);
-                    }
+                    miniBtnContainer.appendChild(divider);
                     miniBtnContainer.appendChild(permanentCloseBtn);
                     document.body.appendChild(miniBtnContainer);
                 }
@@ -1007,7 +846,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             @media (min-width: 600px) {
                                 .urlpt-split-container {
                                     flex-direction: row !important;
-                                    gap: 24px !important;
+                                
                                     text-align: left !important;
                                 }
                                 .urlpt-split-col-left {
@@ -1148,7 +987,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         }
 
                         container.style.width = '100%';
-                        container.style.padding = '12px 40px 12px 24px';
+                        container.style.padding = '12px 40px 12px 0px';
                         container.style.borderRadius = borderRadius || '12px';
                         container.style.display = 'flex';
                         container.style.flexDirection = 'row';
@@ -1177,7 +1016,6 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (fp === 'top-left') {
                             posWrapper.style.left = gapVal;
                             posWrapper.style.top = gapVal;
-                            posWrapper.style.marginLeft = '24px';
                             posWrapper.style.height = 'auto';
                             posWrapper.style.maxHeight = '100vh';
                             posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
@@ -1188,7 +1026,6 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         } else if (fp === 'bottom-left') {
                             posWrapper.style.left = gapVal;
                             posWrapper.style.bottom = gapVal;
-                            posWrapper.style.marginLeft = '24px';
                             posWrapper.style.height = 'auto';
                             posWrapper.style.maxHeight = '100vh';
                             posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
@@ -1256,7 +1093,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 posWrapper.style.width = '750px';
                                 posWrapper.style.maxWidth = '100vw';
                             } else {
-                                posWrapper.style.width = '400px';
+                            
                                 posWrapper.style.maxWidth = '100vw';
                             }
                             posWrapper.style.maxHeight = '100vh';
@@ -1296,14 +1133,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                     case 'top-left':
                                         posWrapper.style.top = '0px';
                                         posWrapper.style.left = '0px';
-                                        posWrapper.style.marginLeft = '24px';
                                         posWrapper.style.transform = 'none';
                                         posWrapper.style.animation = 'urlpt-slide-down-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'bottom-left':
                                         posWrapper.style.bottom = '0px';
                                         posWrapper.style.left = '0px';
-                                        posWrapper.style.marginLeft = '24px';
+                            
                                         posWrapper.style.transform = 'none';
                                         posWrapper.style.animation = 'urlpt-slide-up-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
@@ -2460,7 +2296,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             const type = def.type;
             const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
             const isSplit = def.element?.splitPosition === 'left';
-            
+
             let appendCode = '';
             if (key === 'heading') appendCode = 'headline';
             else if (key === 'subheading') appendCode = 'subtext';
@@ -2491,7 +2327,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             else if (key === 'emailPlaceholder') appendCode = 'emailContainer';
 
             if (!appendCode) return '';
-            
+
             return `
                             if (hasSplitElement) {
                                 if (${isSplit}) {
@@ -2535,10 +2371,10 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('Email button text in content:', content.emailButtonText);
 
         const floatPosition = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
-        const isFloatingBar = floatPosition 
+        const isFloatingBar = floatPosition
             ? (floatPosition === "top" || floatPosition === "bottom")
             : (currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar");
-        const isSideBar = floatPosition 
+        const isSideBar = floatPosition
             ? (floatPosition === "left" || floatPosition === "right")
             : (currentTemplate?.templateId?.subCategory === "Side Bar" || currentTemplate?.subCategory === "Side Bar");
         const borderRadius = currentTemplate?.templateId?.canvasBorderRadius || '0.5rem';
@@ -2579,7 +2415,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             containerStyles.justifyContent = "center";
             containerStyles.alignItems = "center";
             containerStyles.gap = "16px";
-            containerStyles.padding = "12px 40px 12px 24px";
+            containerStyles.padding = "12px 40px 12px";
             containerClasses += " flex flex-row justify-center items-center gap-4";
         } else if (isSideBar) {
             const fp = normalizePosition(floatPosition) || "left";
@@ -2609,14 +2445,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             } else if (fp === "top-left") {
                 containerStyles.left = gapVal;
                 containerStyles.top = gapVal;
-                containerStyles.marginLeft = "24px";
+
                 containerStyles.height = "auto";
                 containerStyles.maxHeight = "100%";
                 containerStyles.borderRadius = borderRadius;
             } else if (fp === "bottom-left") {
                 containerStyles.left = gapVal;
                 containerStyles.bottom = gapVal;
-                containerStyles.marginLeft = "24px";
+
                 containerStyles.height = "auto";
                 containerStyles.maxHeight = "100%";
                 containerStyles.borderRadius = borderRadius;
@@ -2665,13 +2501,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 containerStyles.width = "750px";
                 containerStyles.maxWidth = "100%";
             } else {
-                containerStyles.width = "400px";
+
                 containerStyles.maxWidth = "100%";
             }
             containerStyles.maxHeight = "100%";
             containerStyles.borderRadius = borderRadius;
             containerStyles.overflowY = "auto";
-            
+
             const fp = normalizePosition(floatPosition) || "center";
             switch (fp) {
                 case "left":
@@ -2697,13 +2533,12 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 case "top-left":
                     containerStyles.top = "0px";
                     containerStyles.left = "0px";
-                    containerStyles.marginLeft = "24px";
+
                     containerStyles.transform = "none";
                     break;
                 case "bottom-left":
                     containerStyles.bottom = "0px";
                     containerStyles.left = "0px";
-                    containerStyles.marginLeft = "24px";
                     containerStyles.transform = "none";
                     break;
                 case "top-right":
@@ -3311,7 +3146,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         @media (min-width: 640px) {
                             .urlpt-preview-split {
                                 flex-direction: row !important;
-                                gap: 24px !important;
+                        
                                 text-align: left !important;
                             }
                             .urlpt-preview-col-left {

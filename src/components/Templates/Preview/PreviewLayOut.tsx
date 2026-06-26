@@ -324,6 +324,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
 
     const getMobilePreviewStyle = (subCat: string, posStr: string): React.CSSProperties => {
         const pos = (posStr || 'bottom-right').toLowerCase().trim();
+        const canvasBorderRadius = selectedTemplate?.canvasBorderRadius || '12px';
         
         if (subCat === 'Full Screen Welcome Mat') {
             return {
@@ -371,21 +372,67 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
             }
         }
         
-        // Popup archetype on mobile -> centered popup
-        return {
+        // Popup archetype on mobile
+        const baseStyle: React.CSSProperties = {
             position: 'absolute',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
             width: '240px',
             maxHeight: '80%',
-            borderRadius: '12px',
+            borderRadius: canvasBorderRadius,
+            boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
         };
+        
+        switch (pos) {
+            case 'top-left':
+                return { ...baseStyle, top: '12px', left: '12px', transform: 'none' };
+            case 'bottom-left':
+                return { ...baseStyle, bottom: '12px', left: '12px', transform: 'none' };
+            case 'top-right':
+                return { ...baseStyle, top: '12px', right: '12px', transform: 'none' };
+            case 'bottom-right':
+                return { ...baseStyle, bottom: '12px', right: '12px', transform: 'none' };
+            case 'top':
+                return {
+                    ...baseStyle,
+                    top: '12px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                };
+            case 'bottom':
+                return {
+                    ...baseStyle,
+                    bottom: '12px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                };
+            case 'left':
+                return {
+                    ...baseStyle,
+                    left: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                };
+            case 'right':
+                return {
+                    ...baseStyle,
+                    right: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                };
+            case 'center':
+            default:
+                return {
+                    ...baseStyle,
+                    left: '50%',
+                    top: '50%',
+                    transform: 'translate(-50%, -50%)',
+                };
+        }
     };
 
     const renderTemplateElements = (elements: any[], isMobile: boolean) => {
         const subCategory = selectedTemplate.subCategory || '';
-        const floatPosition = selectedTemplate.floatPosition || 'bottom-right';
+        const defaultPosition = subCategory === 'Side Bar' ? 'left' : subCategory === 'Floating Bar' ? 'top' : 'center';
+        const floatPosition = selectedTemplate.floatPosition || defaultPosition;
         const mainColor = selectedTemplate.mainColor || '#2596be';
         const pos = (floatPosition || '').toLowerCase().trim();
         const isFloatingBar = pos === 'top' || pos === 'bottom';
@@ -746,6 +793,67 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         }
     };
 
+    const renderTeaserPreview = (isMobile: boolean) => {
+        const mainColor = selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#6B21A8';
+        
+        let teaserText = selectedTemplate?.teaserText || 'Show Offer';
+        if (teaserText === 'Still Interested?' || teaserText === 'Still Interested') {
+            teaserText = 'Show Offer';
+        }
+        
+        const subCat = (selectedTemplate?.subCategory || '').toLowerCase();
+        const name = (selectedTemplate?.name || '').toLowerCase();
+        if ((subCat.includes('black friday') || name.includes('black friday')) && !selectedTemplate?.teaserText) {
+            teaserText = 'Black Friday Deal';
+        }
+
+        return (
+            <div 
+                className="z-10 flex items-center shadow-lg transition-all duration-300 font-sans select-none"
+                style={{
+                    background: mainColor,
+                    color: '#FFFFFF',
+                    borderRadius: '0.5rem',
+                    padding: isMobile ? '4px 10px' : '6px 16px',
+                    marginBottom: isMobile ? '12px' : '16px',
+                    marginLeft: isMobile ? '12px' : '16px',
+                    fontSize: isMobile ? '10px' : '14px',
+                    fontWeight: '600',
+                    boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: isMobile ? '6px' : '10px',
+                }}
+            >
+                {/* Teaser Text */}
+                <span style={{ color: '#FFFFFF', whiteSpace: 'nowrap' }}>{teaserText}</span>
+                
+                {/* Divider */}
+                <span 
+                    style={{ 
+                        width: '1px', 
+                        height: isMobile ? '10px' : '14px', 
+                        backgroundColor: 'rgba(255,255,255,0.3)' 
+                    }} 
+                />
+                
+                {/* Close Button */}
+                <span 
+                    style={{ 
+                        fontWeight: 'bold', 
+                        fontSize: isMobile ? '10px' : '14px',
+                        color: 'rgba(255,255,255,0.8)',
+                        cursor: 'pointer',
+                        paddingRight: isMobile ? '2px' : '4px'
+                    }}
+                >
+                    ✕
+                </span>
+            </div>
+        );
+    };
+
     const hasLiveElements = selectedTemplate?.elements && selectedTemplate.elements.length > 0;
 
     return (
@@ -782,13 +890,15 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         <div className="absolute top-2 left-4 z-10 text-[10px] uppercase tracking-widest text-white/60 font-semibold font-sans">Desktop View</div>
                         
                         <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
-                            {currentPage === 'main-page' && hasLiveElements ? (
+                            {currentPage === 'teaser-page' ? (
+                                renderTeaserPreview(false)
+                            ) : currentPage === 'main-page' && hasLiveElements ? (
                                 renderTemplateElements(selectedTemplate.elements, false)
                             ) : (
                                 <img
                                     src={currentImage}
                                     alt="Preview"
-                                    className={`z-10 rounded-[8px] object-contain transition-all duration-300 ${currentPage === 'teaser-page' ? 'w-[40%] h-[10%] mb-4 ml-4' : 'w-[80%] h-[70%]'}`}
+                                    className="z-10 rounded-[8px] object-contain transition-all duration-300 w-[80%] h-[70%]"
                                 />
                             )}
                         </div>
@@ -811,14 +921,16 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         <div className="absolute inset-0 bg-black/50 z-0" />
                         <div className="absolute top-2 left-4 z-10 text-[9px] uppercase tracking-widest text-white/60 font-semibold font-sans">Mobile View</div>
                         
-                        <div className="relative h-full w-full flex items-center justify-center">
-                            {currentPage === 'main-page' && hasLiveElements ? (
+                        <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
+                            {currentPage === 'teaser-page' ? (
+                                renderTeaserPreview(true)
+                            ) : currentPage === 'main-page' && hasLiveElements ? (
                                 renderTemplateElements(selectedTemplate.elements, true)
                             ) : (
                                 <img
                                     src={currentImage}
                                     alt="Preview"
-                                    className={`z-10 rounded-[8px] object-contain p-2 h-full w-full transition-all duration-300 ${currentPage === 'teaser-page' ? 'object-left-bottom' : 'object-center'}`}
+                                    className="z-10 rounded-[8px] object-contain transition-all duration-300 p-2 h-full w-full"
                                 />
                             )}
                         </div>

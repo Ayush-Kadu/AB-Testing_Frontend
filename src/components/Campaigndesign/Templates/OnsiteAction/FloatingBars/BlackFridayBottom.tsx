@@ -180,30 +180,17 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         return;
                     }
 
-                    function createMiniButton() {
+                     function createMiniButton() {
                         const isMobile = window.innerWidth < 600;
                         const miniBtnContainer = document.createElement('div');
-                        miniBtnContainer.style.cssText = isMobile ? \`
-                            position: fixed;
-                            bottom: 0;
-                            left: 0;
-                            width: 100%;
-                            display: flex;
-                            justify-content: space-between;
-                            align-items: center;
-                            background-color: ${styles.buttonText.buttonColor};
-                            color: ${styles.buttonText.color};
-                            box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
-                            z-index: 99999998;
-                            padding: 0.75rem 1rem;
-                        \` : \`
+                        miniBtnContainer.style.cssText = \`
                             position: fixed;
                             bottom: 20px;
                             left: 20px;
                             display: flex;
                             align-items: center;
-                            background-color: ${styles.buttonText.buttonColor};
-                            color: ${styles.buttonText.color};
+                            background-color: \${styles.buttonText.buttonColor};
+                            color: \${styles.buttonText.color};
                             border-radius: 0.5rem;
                             overflow: hidden;
                             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
@@ -217,7 +204,9 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         // Add a small delay to ensure DOM is updated
                         setTimeout(() => {
                             // Use a more specific selector to find only teaser containers
-                            const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                            const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn')).filter(function(t) {
+                                return t !== miniBtnContainer;
+                            });
                             console.log('🔍 BlackFridayBottom: Found', allTeasers.length, 'existing teaser containers');
                             
                             // Log details of found elements
@@ -245,29 +234,23 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                                 }
                                 
                                 // Add hover effect to spread teasers
-                                                            const addHoverEffects = () => {
-                                console.log('🔍 BlackFridayBottom: Hover ENTER - spreading teasers');
-                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                                const addHoverEffects = () => {
+                                    console.log('🔍 BlackFridayBottom: Hover ENTER - spreading teasers');
+                                    const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                     console.log('🔍 BlackFridayBottom: Found', teasers.length, 'teasers to spread');
                                     teasers.forEach((teaser, index) => {
-                                        if (isMobile) {
-                                            const transform = 'translateY(' + (-index * 60) + 'px)';
-                                            teaser.style.transform = transform;
-                                            console.log('🔍 BlackFridayBottom: Mobile teaser', index, 'transform:', transform);
-                                        } else {
-                                            const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                            teaser.style.transform = transform;
-                                            console.log('🔍 BlackFridayBottom: Desktop teaser', index, 'transform:', transform);
-                                        }
+                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                        teaser.style.transform = transform;
+                                        console.log('🔍 BlackFridayBottom: Teaser', index, 'transform:', transform);
                                         // Ensure all teasers are visible by giving them high z-index values
                                         teaser.style.zIndex = 99999999 + index;
                                         console.log('🔍 BlackFridayBottom: Teaser', index, 'z-index:', 99999999 + index);
                                     });
                                 };
                                 
-                                                            const removeHoverEffects = () => {
-                                console.log('🔍 BlackFridayBottom: Hover LEAVE - resetting teasers');
-                                const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                                const removeHoverEffects = () => {
+                                    console.log('🔍 BlackFridayBottom: Hover LEAVE - resetting teasers');
+                                    const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                     teasers.forEach((teaser, index) => {
                                         teaser.style.transform = '';
                                         teaser.style.zIndex = '99999998';
@@ -293,48 +276,26 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
 
                         const miniBtn = document.createElement('button');
                         miniBtn.textContent = '${escapeString(teaserText || '')}';
-                        miniBtn.style.cssText = isMobile ? \`
-                            font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'};
-                            font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'};
+                        miniBtn.style.cssText = \`
+                            font-size: \${fontSizeMap[styles.buttonText.fontSize] || '1rem'};
+                            font-weight: \${fontWeightMap[styles.buttonText.fontFamily] || '600'};
                             padding: 0.5rem 1rem;
                             border: none;
                             background: transparent;
                             color: inherit;
                             cursor: pointer;
-                            flex: 1;
-                            text-align: left;
-                        \` : \`
-                            font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'};
-                            font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'};
-                            padding: 0.5rem 1rem;
-                            border: none;
-                            background: transparent;
-                            color: inherit;
-                            cursor: pointer;
-                        \`;
+\`;
 
                         const divider = document.createElement('span');
-                        divider.style.cssText = isMobile ? \`
-                            display: none;
-                        \` : \`
+                        divider.style.cssText = \`
                             width: 1px;
                             height: 20px;
                             background-color: rgba(255,255,255,0.3);
-                        \`;
+\`;
 
                         const permanentCloseBtn = document.createElement('button');
                         permanentCloseBtn.innerHTML = '×';
-                        permanentCloseBtn.style.cssText = isMobile ? \`
-                            font-size: 1.5rem;
-                            font-weight: bold;
-                            padding: 0 0.75rem;
-                            border: none;
-                            background: transparent;
-                            color: inherit;
-                            cursor: pointer;
-                            display: flex;
-                            align-items: center;
-                        \` : \`
+                        permanentCloseBtn.style.cssText = \`
                             font-size: 1.5rem;
                             font-weight: bold;
                             padding: 0 0.75rem;
@@ -345,7 +306,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                             cursor: pointer;
                             display: flex;
                             align-items: center;
-                        \`;
+\`;
                         permanentCloseBtn.title = 'Permanently close';
 
                         miniBtn.onclick = () => {
@@ -360,9 +321,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         };
 
                         miniBtnContainer.appendChild(miniBtn);
-                        if (!isMobile) {
-                            miniBtnContainer.appendChild(divider);
-                        }
+                        miniBtnContainer.appendChild(divider);
                         miniBtnContainer.appendChild(permanentCloseBtn);
                         document.body.appendChild(miniBtnContainer);
                     }
@@ -461,7 +420,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         welcomeText.style.cssText = \`
                             display: none;
                         \`;
-                        welcomeText.textContent = '${escapeString(content.welcomeText)}';
+                        welcomeText.textContent = ${JSON.stringify(content.welcomeText || "")};
 
                         const headline = document.createElement('div');
                         headline.style.cssText = isMobile ? \`
@@ -479,7 +438,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                             margin-top: 0.5rem;
                             margin-bottom: 0;
                         \`;
-                        headline.textContent = '${escapeString(content.heading)}';
+                        headline.textContent = ${JSON.stringify(content.heading || "")};
 
                         const contentWrapper = document.createElement('div');
                         contentWrapper.style.cssText = isMobile ? \`
@@ -537,7 +496,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         productName.style.cssText = \`
                             display: none;
                         \`;
-                        productName.textContent = '${escapeString(content.productName)}';
+                        productName.textContent = ${JSON.stringify(content.productName || "")};
 
                         const priceContainer = document.createElement('div');
                         priceContainer.style.cssText = isMobile ? \`
@@ -558,7 +517,7 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                         originalPrice.style.cssText = \`
                             display: none;
                         \`;
-                        originalPrice.textContent = '${escapeString(content.originalPrice)}';
+                        originalPrice.textContent = ${JSON.stringify(content.originalPrice || "")};
 
                         const discountedPrice = document.createElement('span');
                         discountedPrice.style.cssText = \`
@@ -567,10 +526,10 @@ const BlackFridayBottom = forwardRef((props: any, contentRef: ForwardedRef<any>)
                             font-weight: ${fontWeightMap[styles.discountedPrice.fontFamily] || styles.discountedPrice.fontWeight || '400'};
                             font-family: 'Poppins', sans-serif;
                         \`;
-                        discountedPrice.textContent = '${escapeString(content.discountedPrice)}';
+                        discountedPrice.textContent = ${JSON.stringify(content.discountedPrice || "")};
 
                         const ctaBtn = document.createElement('button');
-                        ctaBtn.textContent = '${escapeString(content.buttonText)}';
+                        ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                         ctaBtn.style.cssText = isMobile ? \`
                             background-color: ${styles.buttonText.buttonColor};
                             color: ${styles.buttonText.color};

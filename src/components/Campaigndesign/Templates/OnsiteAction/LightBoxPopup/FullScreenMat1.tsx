@@ -136,7 +136,6 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         return data;
                     } catch (error) {
                         console.error('❌ API Error:', endpoint, error);
-                        throw error;
                     }
                 }
                 
@@ -208,7 +207,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     headline.style.fontWeight = 'bold';
                     headline.style.marginBottom = '1.5rem';
                     headline.style.color = '${styles.heading.color}';
-                    headline.innerHTML = '${content.heading}';
+                    headline.innerHTML = ${JSON.stringify(content.heading || "")};
 
                     // Subtext
                     const subtext = document.createElement('div');
@@ -216,7 +215,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     subtext.style.fontWeight = 'normal';
                     subtext.style.marginBottom = '2rem';
                     subtext.style.color = '${styles.subheading.color}';
-                    subtext.textContent = '${content.subheading}';
+                    subtext.textContent = ${JSON.stringify(content.subheading || "")};
 
                     // Email Input
                     const emailInput = document.createElement('input');
@@ -233,7 +232,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
                     // CTA Button
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText}';
+                    ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     ctaBtn.style.background = 'linear-gradient(90deg, #00F5FF 0%, #FF2E63 100%)';
                     ctaBtn.style.color = '${styles.buttonText.color}';
                     ctaBtn.style.fontSize = '1.125rem';
@@ -298,7 +297,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
                     // Continue Link
                     const continueLink = document.createElement('div');
-                    continueLink.textContent = '${content.linkText}';
+                    continueLink.textContent = ${JSON.stringify(content.linkText || "")};
                     continueLink.style.fontSize = '1rem';
                     continueLink.style.fontWeight = 'normal';
                     continueLink.style.color = '${styles.linkText.color}';
@@ -377,9 +376,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'content-unlock-mini-btn';
-                    miniBtnContainer.style.cssText = isMobile ? 
-                        'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: #6B21A8; color: #FFFFFF; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                        'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+                    miniBtnContainer.style.cssText = 'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: #6B21A8; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 FullScreenMat1: Checking for existing teasers...');
@@ -387,7 +384,9 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
                         // Use class-based selector to find all teaser containers
-                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                        const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn')).filter(function(t) {
+                            return t !== miniBtnContainer;
+                        });
                         console.log('🔍 FullScreenMat1: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -420,15 +419,9 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                                 const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                 console.log('🔍 FullScreenMat1: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 FullScreenMat1: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 FullScreenMat1: Desktop teaser', index, 'transform:', transform);
-                                    }
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 FullScreenMat1: Teaser', index, 'transform:', transform);
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
                                     console.log('🔍 FullScreenMat1: Teaser', index, 'z-index:', 99999999 + index);
@@ -463,20 +456,14 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
 
                     const miniBtn = document.createElement('button');
                     miniBtn.textContent = 'Show Offer';
-                    miniBtn.style.cssText = isMobile ? 
-                        'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
-                        'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+                    miniBtn.style.cssText = 'font-size: 1rem; font-weight: 600; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
                     
                     const divider = document.createElement('span');
-                    divider.style.cssText = isMobile ? 
-                        'display: none;' : 
-                        'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+                    divider.style.cssText = 'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
 
                     const permanentCloseBtn = document.createElement('button');
                     permanentCloseBtn.innerHTML = '×';
-                    permanentCloseBtn.style.cssText = isMobile ? 
-                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
-                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+                    permanentCloseBtn.style.cssText = 'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
                     permanentCloseBtn.title = 'Permanently close';
                     
                     miniBtn.onclick = () => {
@@ -505,9 +492,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                     };
                     
                     miniBtnContainer.appendChild(miniBtn);
-                    if (!isMobile) {
-                        miniBtnContainer.appendChild(divider);
-                    }
+                    miniBtnContainer.appendChild(divider);
                     miniBtnContainer.appendChild(permanentCloseBtn);
                     document.body.appendChild(miniBtnContainer);
                 }

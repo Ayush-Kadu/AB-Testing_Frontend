@@ -412,7 +412,7 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
                     headline.style.fontWeight = 'bold';
                     headline.style.marginBottom = '1rem';
                     headline.style.color = '${styles.heading.color}';
-                    headline.innerHTML = '${content.heading}';
+                    headline.innerHTML = ${JSON.stringify(content.heading || "")};
 
                     // Subtext
                     const subtext = document.createElement('div');
@@ -420,7 +420,7 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
                     subtext.style.fontWeight = 'normal';
                     subtext.style.marginBottom = '1.5rem';
                     subtext.style.color = '${styles.subheading.color}';
-                    subtext.textContent = '${content.subheading}';
+                    subtext.textContent = ${JSON.stringify(content.subheading || "")};
 
                     // Wheel Canvas
                     const canvas = document.createElement('canvas');
@@ -531,7 +531,7 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
 
                     // Spin Button
                     const spinBtn = document.createElement('button');
-                    spinBtn.textContent = '${content.buttonText}';
+                    spinBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     spinBtn.style.backgroundColor = '#FF5733';
                     spinBtn.style.color = '${styles.buttonText.color}';
                     spinBtn.style.fontSize = '1.125rem';

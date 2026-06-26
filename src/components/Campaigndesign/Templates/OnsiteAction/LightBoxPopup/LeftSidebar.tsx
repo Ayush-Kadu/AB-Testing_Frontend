@@ -223,9 +223,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     const isMobile = window.innerWidth < 600;
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'urlpt-teaser-container';
-                    miniBtnContainer.style.cssText = isMobile ? 
-                        'position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); z-index: 99999998; padding: 0.75rem 1rem;' : 
-                        'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
+                    miniBtnContainer.style.cssText = 'position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background-color: \${styles.buttonText.buttonColor}; color: \${styles.buttonText.color}; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;';
 
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 LeftSidebar: Checking for existing teasers...');
@@ -233,7 +231,9 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
                         // Use class-based selector to find all teaser containers
-                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container');
+                        const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container')).filter(function(t) {
+                            return t !== miniBtnContainer;
+                        });
                         console.log('🔍 LeftSidebar: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -266,15 +266,9 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                                 const teasers = document.querySelectorAll('.urlpt-teaser-container');
                                 console.log('🔍 LeftSidebar: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 LeftSidebar: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 LeftSidebar: Desktop teaser', index, 'transform:', transform);
-                                    }
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 LeftSidebar: Teaser', index, 'transform:', transform);
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
                                     console.log('🔍 LeftSidebar: Teaser', index, 'z-index:', 99999999 + index);
@@ -306,40 +300,32 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                             console.log('🔍 LeftSidebar: No existing teasers found, skipping count badge and hover effects');
                         }
                     }, 100); // 100ms delay
-
+ 
                     const miniBtn = document.createElement('button');
-                    miniBtn.textContent = '${escapeString(teaserText || '')}';
-                    miniBtn.style.cssText = isMobile ? 
-                        'font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'}; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer; flex: 1; text-align: left;' : 
-                        'font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'}; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
-
+                    miniBtn.textContent = '\${escapeString(teaserText || '')}';
+                    miniBtn.style.cssText = 'font-size: \${fontSizeMap[styles.buttonText.fontSize] || \'1rem\'}; font-weight: \${fontWeightMap[styles.buttonText.fontFamily] || \'600\'}; padding: 0.5rem 1rem; border: none; background: transparent; color: inherit; cursor: pointer;';
+ 
                     const divider = document.createElement('span');
-                    divider.style.cssText = isMobile ? 
-                        'display: none;' : 
-                        'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
-
+                    divider.style.cssText = 'width: 1px; height: 20px; background-color: rgba(255,255,255,0.3);';
+ 
                     const permanentCloseBtn = document.createElement('button');
                     permanentCloseBtn.innerHTML = '×';
-                    permanentCloseBtn.style.cssText = isMobile ? 
-                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;' : 
-                        'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
+                    permanentCloseBtn.style.cssText = 'font-size: 1.5rem; font-weight: bold; padding: 0 0.75rem; height: 100%; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center;';
                     permanentCloseBtn.title = 'Permanently close';
-
+ 
                     miniBtn.onclick = () => {
                         main();
                         miniBtnContainer.remove();
                     };
-
+ 
                     permanentCloseBtn.onclick = (e) => {
                         e.stopPropagation();
                         completelyClosePopup();
                         miniBtnContainer.remove();
                     };
-
+ 
                     miniBtnContainer.appendChild(miniBtn);
-                    if (!isMobile) {
-                        miniBtnContainer.appendChild(divider);
-                    }
+                    miniBtnContainer.appendChild(divider);
                     miniBtnContainer.appendChild(permanentCloseBtn);
                     document.body.appendChild(miniBtnContainer);
                     ` : ''}
@@ -398,13 +384,13 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     const welcomeText = document.createElement('div');
                     welcomeText.style.cssText = 
                         'background-color: #EDE9FE; border-radius: 0.5rem; padding: 0.25rem 0.75rem; font-size: ${fontSizeMap[styles.welcomeText.fontSize] || '0.9rem'}; font-weight: ${fontWeightMap[styles.welcomeText.fontFamily] || '400'}; color: ${styles.welcomeText.color}; font-family: "Poppins", sans-serif; text-transform: uppercase; margin-bottom: 1rem;';
-                    welcomeText.textContent = '${escapeString(content.welcomeText)}';
+                    welcomeText.textContent = ${JSON.stringify(content.welcomeText || "")};
 
                     const headline = document.createElement('div');
                     headline.style.cssText = isMobile ? 
                         'color: ${styles.heading.color}; font-size: ${fontSizeMap[styles.heading.fontSize] || '1.25rem'}; font-weight: ${fontWeightMap[styles.heading.fontFamily] || styles.heading.fontWeight || '700'}; font-family: "Poppins", sans-serif; margin-top: 0.5rem; margin-bottom: 1rem;' : 
                         'color: ${styles.heading.color}; font-size: ${fontSizeMap[styles.heading.fontSize] || '1.5rem'}; font-weight: ${fontWeightMap[styles.heading.fontFamily] || styles.heading.fontWeight || '700'}; font-family: "Poppins", sans-serif; margin-top: 0.5rem; margin-bottom: 1rem;';
-                    headline.textContent = '${escapeString(content.heading)}';
+                    headline.textContent = ${JSON.stringify(content.heading || "")};
 
                     const contentWrapper = document.createElement('div');
                     contentWrapper.style.cssText = isMobile ? 
@@ -427,7 +413,7 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     productName.style.cssText = isMobile ? 
                         'color: ${styles.productName.color}; font-size: ${fontSizeMap[styles.productName.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.productName.fontFamily] || styles.productName.fontWeight || '400'}; font-family: "Poppins", sans-serif; text-align: center; margin-top: 0.5rem;' : 
                         'color: ${styles.productName.color}; font-size: ${fontSizeMap[styles.productName.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.productName.fontFamily] || styles.productName.fontWeight || '400'}; font-family: "Poppins", sans-serif; text-align: left; margin-top: 0;';
-                    productName.textContent = '${escapeString(content.productName)}';
+                    productName.textContent = ${JSON.stringify(content.productName || "")};
 
                     const priceContainer = document.createElement('div');
                     priceContainer.style.cssText = isMobile ? 
@@ -437,15 +423,15 @@ const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) 
                     const originalPrice = document.createElement('span');
                     originalPrice.style.cssText = 
                         'color: ${styles.originalPrice.color}; font-size: ${fontSizeMap[styles.originalPrice.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.originalPrice.fontFamily] || styles.originalPrice.fontWeight || '600'}; font-family: "Poppins", sans-serif; text-decoration: line-through;';
-                    originalPrice.textContent = '${escapeString(content.originalPrice)}';
+                    originalPrice.textContent = ${JSON.stringify(content.originalPrice || "")};
 
                     const discountedPrice = document.createElement('span');
                     discountedPrice.style.cssText = 
                         'color: ${styles.discountedPrice.color}; font-size: ${fontSizeMap[styles.discountedPrice.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.discountedPrice.fontFamily] || styles.discountedPrice.fontWeight || '600'}; font-family: "Poppins", sans-serif;';
-                    discountedPrice.textContent = '${escapeString(content.discountedPrice)}';
+                    discountedPrice.textContent = ${JSON.stringify(content.discountedPrice || "")};
 
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${escapeString(content.buttonText)}';
+                    ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     ctaBtn.style.cssText = isMobile ? 
                         'background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'}; font-family: "Poppins", sans-serif; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: none; cursor: pointer; width: 100%; transition: background-color 0.2s; margin-top: 0.5rem;' : 
                         'background-color: ${styles.buttonText.buttonColor}; color: ${styles.buttonText.color}; font-size: ${fontSizeMap[styles.buttonText.fontSize] || '1rem'}; font-weight: ${fontWeightMap[styles.buttonText.fontFamily] || '600'}; font-family: "Poppins", sans-serif; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: none; cursor: pointer; width: 100%; transition: background-color 0.2s; margin-top: 0;';

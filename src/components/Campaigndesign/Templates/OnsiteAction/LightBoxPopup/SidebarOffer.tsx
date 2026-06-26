@@ -156,7 +156,7 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           headline.style.fontSize = '1.25rem';
           headline.style.fontWeight = 'bold';
           headline.style.marginBottom = '1rem';
-          headline.innerHTML = '${content.heading}';
+          headline.innerHTML = ${JSON.stringify(content.heading || "")};
 
           // Subtext
           const subtext = document.createElement('div');
@@ -164,11 +164,11 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           subtext.style.fontWeight = 'normal';
           subtext.style.marginBottom = '1.5rem';
           subtext.style.color = '#64748B';
-          subtext.textContent = '${content.subheading}';
+          subtext.textContent = ${JSON.stringify(content.subheading || "")};
 
           // CTA Button
           const ctaBtn = document.createElement('button');
-          ctaBtn.textContent = '${content.buttonText}';
+          ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
           ctaBtn.style.backgroundColor = '#8B5CF6'; // Purple-500
           ctaBtn.style.color = '#FFFFFF';
           ctaBtn.style.fontSize = '0.875rem';
@@ -185,7 +185,7 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
 
           // No Thanks Link
           const noThanks = document.createElement('div');
-          noThanks.textContent = "${content.linkText}";
+          noThanks.textContent = ${JSON.stringify(content.linkText || "")};
           noThanks.style.fontSize = '0.75rem';
           noThanks.style.fontWeight = 'normal';
           noThanks.style.textDecoration = 'underline';
@@ -251,9 +251,8 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           <div className="absolute bottom-5 right-5 w-16 h-16 bg-emerald-500 rounded-full opacity-15"></div>
 
           <div
-            className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-4 leading-tight whitespace-pre-wrap cursor-pointer ${
-              selectedElement === 'heading' ? 'ring-2 ring-blue-500' : ''
-            }`}
+            className={`w-full ${styles.heading.fontSize} ${styles.heading.fontFamily} mb-4 leading-tight whitespace-pre-wrap cursor-pointer ${selectedElement === 'heading' ? 'ring-2 ring-blue-500' : ''
+              }`}
             style={{ color: styles.heading.color }}
             onClick={() => handleSelect('heading')}
           >
@@ -261,9 +260,8 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           </div>
 
           <div
-            className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-6 cursor-pointer ${
-              selectedElement === 'subheading' ? 'ring-2 ring-blue-500' : ''
-            }`}
+            className={`w-full ${styles.subheading.fontSize} ${styles.subheading.fontFamily} mb-6 cursor-pointer ${selectedElement === 'subheading' ? 'ring-2 ring-blue-500' : ''
+              }`}
             style={{ color: styles.subheading.color }}
             onClick={() => handleSelect('subheading')}
           >
@@ -271,9 +269,8 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           </div>
 
           <button
-            className={`w-full bg-purple-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-3 px-6 rounded-lg mb-4 hover:bg-purple-600 transition cursor-pointer ${
-              selectedElement === 'buttonText' ? 'ring-2 ring-blue-500' : ''
-            }`}
+            className={`w-full bg-purple-500 ${styles.buttonText.fontSize} ${styles.buttonText.fontFamily} py-3 px-6 rounded-lg mb-4 hover:bg-purple-600 transition cursor-pointer ${selectedElement === 'buttonText' ? 'ring-2 ring-blue-500' : ''
+              }`}
             style={{ color: styles.buttonText.color }}
             onClick={() => handleSelect('buttonText')}
           >
@@ -281,9 +278,8 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
           </button>
 
           <div
-            className={`w-full ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${
-              selectedElement === 'linkText' ? 'ring-2 ring-blue-500' : ''
-            }`}
+            className={`w-full ${styles.linkText.fontSize} ${styles.linkText.fontFamily} cursor-pointer hover:underline ${selectedElement === 'linkText' ? 'ring-2 ring-blue-500' : ''
+              }`}
             style={{ color: styles.linkText.color }}
             onClick={() => handleSelect('linkText')}
           >
@@ -292,7 +288,7 @@ const SidebarOffer = forwardRef<any, SideBarOfferProps>(({ currentTemplate }, co
 
           <div
             className="absolute top-2 right-3 text-slate-500 text-2xl cursor-pointer"
-            onClick={() => {}}
+            onClick={() => { }}
           >
             ×
           </div>

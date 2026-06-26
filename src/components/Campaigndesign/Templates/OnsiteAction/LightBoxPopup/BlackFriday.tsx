@@ -163,7 +163,9 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     // Add a small delay to ensure DOM is updated
                     setTimeout(() => {
                         // Use a more specific selector to find only teaser containers
-                        const allTeasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
+                        const allTeasers = Array.from(document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn')).filter(function(t) {
+                            return t !== miniBtnContainer;
+                        });
                         console.log('🔍 BlackFriday: Found', allTeasers.length, 'existing teaser containers');
                         
                         // Log details of found elements
@@ -196,16 +198,9 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                                 const teasers = document.querySelectorAll('.urlpt-teaser-container, .dynamic-template-mini-btn, .content-unlock-mini-btn');
                                 console.log('🔍 BlackFriday: Found', teasers.length, 'teasers to spread');
                                 teasers.forEach((teaser, index) => {
-                                    const isMobile = window.innerWidth < 600;
-                                    if (isMobile) {
-                                        const transform = 'translateY(' + (-index * 60) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 BlackFriday: Mobile teaser', index, 'transform:', transform);
-                                    } else {
-                                        const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
-                                        teaser.style.transform = transform;
-                                        console.log('🔍 BlackFriday: Desktop teaser', index, 'transform:', transform);
-                                    }
+                                    const transform = 'translateX(' + (index * 30) + 'px) translateY(' + (-index * 15) + 'px)';
+                                    teaser.style.transform = transform;
+                                    console.log('🔍 BlackFriday: Teaser', index, 'transform:', transform);
                                     // Ensure all teasers are visible by giving them high z-index values
                                     teaser.style.zIndex = 99999999 + index;
                                     console.log('🔍 BlackFriday: Teaser', index, 'z-index:', 99999999 + index);
@@ -366,7 +361,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     paintHeading.style.backgroundRepeat = 'no-repeat';
                     paintHeading.style.backgroundSize = 'cover';
                     paintHeading.style.backgroundPosition = 'center';
-                    paintHeading.innerHTML = '${content.paintHeading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    paintHeading.innerHTML = ${JSON.stringify(content.paintHeading || "")};
     
                     const headline = document.createElement('div');
                     headline.style.whiteSpace = 'pre-wrap';
@@ -374,17 +369,17 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     headline.style.fontSize = '2.5rem';
                     headline.style.fontFamily = '${styles.heading.fontFamily === 'custom-bernard' ? 'Bernard MT Condensed, sans-serif' : 'inherit'}';
                     headline.style.marginBottom = '1rem';
-                    headline.innerHTML = '${content.heading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    headline.innerHTML = ${JSON.stringify(content.heading || "")};
     
                     const subtext = document.createElement('div');
                     subtext.style.color = '${styles.subheading.color}';
                     subtext.style.fontSize = '1rem';
                     subtext.style.fontFamily = 'Poppins, sans-serif';
                     subtext.style.marginBottom = '1.5rem';
-                    subtext.textContent = '${content.subheading.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    subtext.textContent = ${JSON.stringify(content.subheading || "")};
     
                     const secondaryButton = document.createElement('button');
-                    secondaryButton.textContent = '${content.secondaryButtonText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    secondaryButton.textContent = ${JSON.stringify(content.secondaryButtonText || "")};
                     secondaryButton.style.backgroundColor = 'transparent';
                     secondaryButton.style.color = '${styles.secondaryButtonText.color}';
                     secondaryButton.style.fontSize = '1rem';
@@ -397,7 +392,7 @@ const BlackFriday = forwardRef((props: any, contentRef: ForwardedRef<any>) => {
                     secondaryButton.style.marginBottom = '1rem';
     
                     const ctaBtn = document.createElement('button');
-                    ctaBtn.textContent = '${content.buttonText.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
+                    ctaBtn.textContent = ${JSON.stringify(content.buttonText || "")};
                     ctaBtn.style.backgroundColor = '#5CE1E6';
                     ctaBtn.style.color = '${styles.buttonText.color}';
                     ctaBtn.style.fontSize = '1rem';
