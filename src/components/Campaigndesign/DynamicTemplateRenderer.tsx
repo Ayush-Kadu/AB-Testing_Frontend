@@ -3,6 +3,7 @@ import EditorPanel from './Templates/EditorPanel';
 import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
 import SpinWheelPreview from '../Templates/SpinWheel';
+import { Monitor, Smartphone } from 'lucide-react';
 
 const baseURL = typeof window !== 'undefined' && (
     window.location.hostname === 'localhost' ||
@@ -23,6 +24,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     const [styles, setStyles] = useState<any>({});
     const [elementDefs, setElementDefs] = useState<any[]>([]);
     const [showTeaser, setShowTeaser] = useState(false);
+    const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
     const [teaserText, setTeaserText] = useState('Show Offer');
     const [radioLayout, setRadioLayout] = useState<'row' | 'column'>('column');
 
@@ -664,7 +666,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     
                     const miniBtnContainer = document.createElement('div');
                     miniBtnContainer.className = 'dynamic-template-mini-btn';
-                    miniBtnContainer.style.cssText = \`position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;\`;
+                    miniBtnContainer.style.cssText = "position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; background: ${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#6B21A8'}; color: #FFFFFF; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 99999998; transition: all 0.3s ease;";
                     // Check for other teasers and add count badge - with better debugging and timing
                     console.log('🔍 DynamicTemplate2: Checking for existing teasers...');
                     
@@ -1093,19 +1095,15 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 posWrapper.style.width = '750px';
                                 posWrapper.style.maxWidth = '100vw';
                             } else {
-                            
                                 posWrapper.style.maxWidth = '100vw';
+                                if (window.innerWidth < 600) {
+                                    posWrapper.style.width = 'calc(100vw - 32px)';
+                                }
                             }
                             posWrapper.style.maxHeight = '100vh';
                             
                             const fp = floatPosition || 'center';
-                            if (window.innerWidth < 600) {
-                                posWrapper.style.top = '50%';
-                                posWrapper.style.left = '50%';
-                                posWrapper.style.transform = 'translate(-50%, -50%)';
-                                posWrapper.style.animation = 'urlpt-zoom-in-centered 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
-                            } else {
-                                switch (fp) {
+                            switch (fp) {
                                     case 'left':
                                         posWrapper.style.left = '0px';
                                         posWrapper.style.top = '50%';
@@ -1163,7 +1161,6 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                         posWrapper.style.animation = 'urlpt-zoom-in-centered 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
                                         break;
                                 }
-                            }
                         }
 
                         container.style.width = '100%';
@@ -2494,21 +2491,23 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             containerClasses += " w-full h-full";
         } else {
             const hasSplitElement = elementDefs.some((def: any) => def.element?.splitPosition === 'left');
+            const fp = normalizePosition(floatPosition) || "center";
             containerStyles.position = "absolute";
             containerStyles.minHeight = "auto";
             containerStyles.boxSizing = "border-box";
-            if (hasSplitElement) {
+            if (viewMode === 'mobile') {
+                containerStyles.width = fp === 'center' ? "100%" : "auto";
+                containerStyles.maxWidth = "100%";
+            } else if (hasSplitElement) {
                 containerStyles.width = "750px";
                 containerStyles.maxWidth = "100%";
             } else {
-
                 containerStyles.maxWidth = "100%";
             }
             containerStyles.maxHeight = "100%";
             containerStyles.borderRadius = borderRadius;
             containerStyles.overflowY = "auto";
 
-            const fp = normalizePosition(floatPosition) || "center";
             switch (fp) {
                 case "left":
                     containerStyles.left = "0px";
@@ -3183,12 +3182,41 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     };
 
     return (
-        <div className="flex flex-col md:flex-row w-full">
-            <WireFrame>
-                <div className="w-full relative rounded overflow-hidden" style={{ minHeight: '550px', height: '550px' }}>
-                    {renderTemplatePreview()}
+        <div className="flex flex-col md:flex-row w-full h-[calc(100vh-64px)]">
+            <div className="w-full md:w-2/3 flex flex-col bg-gray-100 border-r border-gray-200">
+                <div className="bg-white border-b border-gray-200 p-2">
+                    <div className="flex items-center space-x-4 ml-4">
+
+                        <div className="flex items-center space-x-2">
+                            <button
+                                className={`px-3 py-1 rounded text-sm ${viewMode === "desktop"
+                                    ? "bg-blue-100 text-blue-600"
+                                    : "bg-gray-100 text-gray-600"
+                                    }`}
+                                onClick={() => setViewMode("desktop")}
+                            >
+                                <Monitor size={16} />
+                            </button>
+                            <button
+                                className={`px-3 py-1 rounded text-sm ${viewMode === "mobile"
+                                    ? "bg-blue-100 text-blue-600"
+                                    : "bg-gray-100 text-gray-600"
+                                    }`}
+                                onClick={() => setViewMode("mobile")}
+                            >
+                                <Smartphone size={16} />
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </WireFrame>
+                <div className="flex-1 overflow-auto bg-cover bg-center flex items-center justify-center py-6" style={{ backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`, backgroundRepeat: 'no-repeat' }}>
+                    <div className={`relative ${viewMode === 'mobile' ? 'w-[360px] h-[640px] border-[12px] border-gray-800 rounded-[2.5rem] shadow-2xl bg-white scale-[0.75] transform origin-center' : 'w-full min-h-[550px] h-[550px]'}`}>
+                        <div className="w-full h-full relative rounded-2xl overflow-hidden">
+                            {renderTemplatePreview()}
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div className="w-full md:w-1/3 p-4 bg-white overflow-y-auto">
                 <EditorPanel

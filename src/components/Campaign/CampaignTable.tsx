@@ -676,7 +676,38 @@ const CampaignTable = () => {
 
     // Campaign Preview Modal Component
     const CampaignPreviewModal = () => {
+        const [previewView, setPreviewView] = useState<'main' | 'teaser'>('main');
+
         if (!selectedCampaign) return null;
+
+        const renderTeaserPreview = (isMobile: boolean) => {
+            const mainColor = selectedCampaign?.styles?.templateContainer?.background || selectedCampaign?.templateId?.mainColor || selectedCampaign?.templateId?.backgroundColor || '#6B21A8';
+            let teaserText = selectedCampaign?.teaserText || selectedCampaign?.templateId?.teaserText || 'Show Offer';
+            if (teaserText === 'Still Interested?' || teaserText === 'Still Interested') teaserText = 'Show Offer';
+            const subCat = (selectedCampaign?.subCategory || selectedCampaign?.templateId?.subCategory || '').toLowerCase();
+            const name = (selectedCampaign?.name || selectedCampaign?.templateId?.name || '').toLowerCase();
+            if ((subCat.includes('black friday') || name.includes('black friday')) && !selectedCampaign?.teaserText) {
+                teaserText = 'Black Friday Deal';
+            }
+            return (
+                <div className="absolute z-10 flex items-center shadow-lg transition-all duration-300 font-sans select-none"
+                    style={{
+                        background: mainColor, color: '#FFFFFF', borderRadius: '0.5rem',
+                        padding: isMobile ? '4px 10px' : '6px 16px',
+                        bottom: isMobile ? '12px' : '16px',
+                        left: isMobile ? '12px' : '16px',
+                        fontSize: isMobile ? '10px' : '14px',
+                        fontWeight: '600',
+                        boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+                        border: '1px solid rgba(255,255,255,0.15)',
+                        gap: isMobile ? '6px' : '10px',
+                    }}>
+                    <span style={{ color: '#FFFFFF', whiteSpace: 'nowrap' }}>{teaserText}</span>
+                    <span style={{ width: '1px', height: isMobile ? '10px' : '14px', backgroundColor: 'rgba(255,255,255,0.3)' }} />
+                    <span style={{ fontWeight: 'bold', fontSize: isMobile ? '10px' : '14px', color: 'rgba(255,255,255,0.8)', cursor: 'pointer', paddingRight: isMobile ? '2px' : '4px' }}>×</span>
+                </div>
+            );
+        };
 
         const subCategory = selectedCampaign.subCategory || selectedCampaign.templateId?.subCategory || '';
         const defaultPosition = subCategory === 'Side Bar' ? 'left' : subCategory === 'Floating Bar' ? 'top' : 'center';
@@ -920,6 +951,23 @@ const CampaignTable = () => {
                         <div className="text-center mb-6">
                             <h5 className="text-lg font-semibold text-gray-800 font-sans">Campaign Preview</h5>
                             <p className="text-sm text-gray-500 font-sans">Visual representation of your campaign</p>
+                            
+                            {selectedCampaign?.showTeaser !== false && selectedCampaign?.templateId?.showTeaser !== false && (
+                                <div className="flex justify-center mt-4 border border-gray-200 rounded-lg p-1 w-fit mx-auto bg-gray-50">
+                                    <button 
+                                        className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${previewView === 'main' ? 'bg-white shadow-sm text-gray-800' : 'text-gray-500 hover:text-gray-700'}`}
+                                        onClick={() => setPreviewView('main')}
+                                    >
+                                        Main Page
+                                    </button>
+                                    <button 
+                                        className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${previewView === 'teaser' ? 'bg-white shadow-sm text-gray-800' : 'text-gray-500 hover:text-gray-700'}`}
+                                        onClick={() => setPreviewView('teaser')}
+                                    >
+                                        Teaser
+                                    </button>
+                                </div>
+                            )}
                         </div>
                         
                         <div className="flex flex-col lg:flex-row gap-6 justify-center items-center lg:items-stretch">
@@ -937,22 +985,24 @@ const CampaignTable = () => {
                                         position: 'relative'
                                     }}
                                 >
-                                    <div
-                                        className={
-                                            isFloatingBar 
-                                                ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg" 
-                                                : isSideBar 
-                                                    ? "p-6 flex flex-col justify-start items-stretch shadow-lg border border-black/10 overflow-y-auto"
-                                                    : "p-4 flex flex-col shadow-lg border border-black/10 overflow-y-auto w-[280px] max-h-[85%]"
-                                        }
-                                        style={{ 
-                                            background: mainColor,
-                                            boxSizing: 'border-box',
-                                            ...getPreviewPositionStyle(subCategory, floatPosition)
-                                        }}
-                                    >
-                                        {innerContent}
-                                    </div>
+                                    {previewView === 'teaser' ? renderTeaserPreview(false) : (
+                                        <div
+                                            className={
+                                                isFloatingBar 
+                                                    ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg" 
+                                                    : isSideBar 
+                                                        ? "p-6 flex flex-col justify-start items-stretch shadow-lg border border-black/10 overflow-y-auto"
+                                                        : "p-4 flex flex-col shadow-lg border border-black/10 overflow-y-auto w-[280px] max-h-[85%]"
+                                            }
+                                            style={{ 
+                                                background: mainColor,
+                                                boxSizing: 'border-box',
+                                                ...getPreviewPositionStyle(subCategory, floatPosition)
+                                            }}
+                                        >
+                                            {innerContent}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
@@ -991,20 +1041,22 @@ const CampaignTable = () => {
                                                 left: 0,
                                             }}
                                         >
-                                            <div
-                                                className={
-                                                    isFloatingBar 
-                                                        ? "p-2 flex flex-col justify-center items-center gap-3 overflow-hidden shadow" 
-                                                        : "p-3 flex flex-col shadow border border-black/5 overflow-y-auto"
-                                                }
-                                                style={{ 
-                                                    background: mainColor,
-                                                    boxSizing: 'border-box',
-                                                    ...getMobilePreviewStyle(subCategory, floatPosition)
-                                                }}
-                                            >
-                                                {innerContent}
-                                            </div>
+                                            {previewView === 'teaser' ? renderTeaserPreview(true) : (
+                                                <div
+                                                    className={
+                                                        isFloatingBar 
+                                                            ? "p-2 flex flex-col justify-center items-center gap-3 overflow-hidden shadow" 
+                                                            : "p-3 flex flex-col shadow border border-black/5 overflow-y-auto"
+                                                    }
+                                                    style={{ 
+                                                        background: mainColor,
+                                                        boxSizing: 'border-box',
+                                                        ...getMobilePreviewStyle(subCategory, floatPosition)
+                                                    }}
+                                                >
+                                                    {innerContent}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>

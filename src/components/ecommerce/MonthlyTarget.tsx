@@ -115,7 +115,7 @@ export default function MonthlyTarget() {
               (sum: number, item: any) => sum + Number(item.total),
               0
             );
-            
+
             // Filter devices that have at least 1% of total visits
             const minThreshold = (totalVisits * 1) / 100;
             const significantData = filteredData.filter(

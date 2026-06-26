@@ -1004,12 +1004,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         className="flex flex-col items-center gap-1 h-full cursor-pointer"
                         onClick={showTeaser}
                     >
-                        <div className="relative h-[calc(100%-24px)] w-[166px] bg-[#343a40] rounded flex items-center justify-center overflow-hidden">
-                            <img
-                                src={selectedTemplate?.teaserImage}
-                                alt="Teaser Image"
-                                className="absolute bottom-0 left-2 h-[30px] w-[80px] object-contain"
-                            />
+                        <div className="relative h-[calc(100%-24px)] w-[166px] bg-[#343a40] rounded flex items-end justify-start overflow-hidden">
+                            {renderTeaserPreview(true)}
                         </div>
                         <div className="text-sm font-medium h-6">Teaser</div>
                     </div>
