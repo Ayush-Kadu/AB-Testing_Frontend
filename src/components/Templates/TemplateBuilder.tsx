@@ -194,6 +194,7 @@ interface BaseElement {
   isLink?: boolean;
   url?: string;
   checked?: boolean;
+  splitPosition?: string;
 }
 
 interface HeadingElement extends BaseElement {
@@ -3341,7 +3342,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                         }
                         
                         // 3. Popup style (Corners or Center)
-                        const hasSplit = getDisplayElements().some(el => el.splitPosition === "left");
+                        const hasSplit = getDisplayElements().some((el: any) => el.splitPosition === "left");
                         const widthVal = hasSplit ? "650px" : "320px";
                         
                         if (isMobile) {
@@ -3419,7 +3420,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                     {(() => {
                       const displayElements = getDisplayElements();
                       const splitElement = displayElements.find(
-                        (el) => el.splitPosition === "left"
+                        (el) => (el as any).splitPosition === "left"
                       );
 
                       if (splitElement && viewMode === "desktop") {
