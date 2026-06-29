@@ -3,7 +3,7 @@ import EditorPanel from './Templates/EditorPanel';
 import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
 import SpinWheelPreview from '../Templates/SpinWheel';
-import { Monitor, Smartphone } from 'lucide-react';
+import { Monitor, Smartphone, Eye } from 'lucide-react';
 
 const baseURL = typeof window !== 'undefined' && (
     window.location.hostname === 'localhost' ||
@@ -3205,6 +3205,22 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 onClick={() => setViewMode("mobile")}
                             >
                                 <Smartphone size={16} />
+                            </button>
+                            <button
+                                className="px-3 py-1 rounded text-sm bg-sky-100 text-sky-600 hover:bg-sky-200 transition-colors flex items-center gap-1 ml-2"
+                                onClick={() => {
+                                    localStorage.setItem('previewScript', getScript());
+                                    const previewUrl = `/campaign/${campaignId || currentTemplate?._id}/preview`;
+                                    if (viewMode === 'mobile') {
+                                        window.open(previewUrl, '_blank', 'width=375,height=812');
+                                    } else {
+                                        window.open(previewUrl, '_blank');
+                                    }
+                                }}
+                                title="Live Preview"
+                            >
+                                <Eye size={16} />
+                                <span>Preview</span>
                             </button>
                         </div>
                     </div>

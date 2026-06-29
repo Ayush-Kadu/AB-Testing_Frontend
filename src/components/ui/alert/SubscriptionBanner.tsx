@@ -20,6 +20,11 @@ const SubscriptionBanner: React.FC = () => {
     }
   }, []);
 
+  const location = window.location.pathname;
+  if (location.includes('/preview')) {
+    return null;
+  }
+
   const handleDismiss = () => {
     setDismissed(true);
     sessionStorage.setItem("subscriptionBannerDismissed", "true");

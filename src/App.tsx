@@ -46,6 +46,7 @@ import TemplateDetail from "./pages/Templates/TemplateDetails";
 import Conversion from "./pages/ConversionPages/Conversion";
 import DesignCampaign from "./pages/Campaigns/CampaignBuilder";
 import CampaignDetails from "./components/Campaigndesign/CampaignDetails";
+import CampaignLivePreview from "./components/Campaigndesign/CampaignLivePreview";
 import Contact from "./pages/ContactPage/Contact";
 import AddContact from "./pages/ContactPage/CreateContact";
 import ContactDetails from "./pages/ContactPage/ContactDetails";
@@ -233,6 +234,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         {/* <Route path="/ui-builder" element={<UIBuilder />} /> */}
+        <Route path="/campaign/:id/preview" element={<CampaignLivePreview />} />
 
         {/* Fallback Route */}
         <Route path="*" element={<NotFound />} />

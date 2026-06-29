@@ -6,7 +6,8 @@ import SpinWheelPreview from "../SpinWheel";
 interface TemplatePreviewLayoutProps {
     selectedTemplate?: any;
     setSelectedTemplate: any;
-    campaignId?: any
+    campaignId?: any;
+    mode?: 'dashboard' | 'live';
 }
 
 const CampaignTimerPreview = ({ element }: { element: any }) => {
@@ -156,7 +157,7 @@ const CampaignTimerPreview = ({ element }: { element: any }) => {
     );
 };
 
-export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTemplate, campaignId }: TemplatePreviewLayoutProps) {
+export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTemplate, campaignId, mode = 'dashboard' }: TemplatePreviewLayoutProps) {
     const [currentPage, setCurrentPage] = useState<any>('main-page');
     const [currentImage, setCurrentImage] = useState<any>('');
     const navigate = useNavigate();
@@ -205,7 +206,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
     const getPreviewPositionStyle = (subCat: string, posStr: string): React.CSSProperties => {
         const pos = (posStr || 'bottom-right').toLowerCase().trim();
         const canvasBorderRadius = selectedTemplate?.canvasBorderRadius || '8px';
-        
+
         if (subCat === 'Full Screen Welcome Mat') {
             return {
                 position: 'absolute',
@@ -217,7 +218,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 height: '100%',
             };
         }
-        
+
         if (pos === 'left' || pos === 'right') {
             // Sidebar layout archetype
             switch (pos) {
@@ -243,7 +244,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     };
             }
         }
-        
+
         if (pos === 'top' || pos === 'bottom') {
             // Floating bar layout archetype
             if (pos === 'top') {
@@ -264,7 +265,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 };
             }
         }
-        
+
         // Corners and center (Popup archetype)
         const baseStyle: React.CSSProperties = {
             position: 'absolute',
@@ -273,7 +274,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
             borderRadius: canvasBorderRadius,
             boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
         };
-        
+
         switch (pos) {
             case 'left':
                 return {
@@ -325,7 +326,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
     const getMobilePreviewStyle = (subCat: string, posStr: string): React.CSSProperties => {
         const pos = (posStr || 'bottom-right').toLowerCase().trim();
         const canvasBorderRadius = selectedTemplate?.canvasBorderRadius || '12px';
-        
+
         if (subCat === 'Full Screen Welcome Mat') {
             return {
                 position: 'absolute',
@@ -337,7 +338,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 height: '100%',
             };
         }
-        
+
         if (pos === 'left' || pos === 'right') {
             // Sidebar layout archetype on mobile -> bottom sheet
             return {
@@ -350,7 +351,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 borderRadius: '12px',
             };
         }
-        
+
         if (pos === 'top' || pos === 'bottom') {
             // Floating bar layout archetype on mobile
             if (pos === 'top') {
@@ -371,7 +372,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 };
             }
         }
-        
+
         // Popup archetype on mobile
         const baseStyle: React.CSSProperties = {
             position: 'absolute',
@@ -380,7 +381,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
             borderRadius: canvasBorderRadius,
             boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
         };
-        
+
         switch (pos) {
             case 'top-left':
                 return { ...baseStyle, top: '12px', left: '12px', transform: 'none' };
@@ -744,7 +745,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
 
         if (isMobile) {
             return (
-                <div 
+                <div
                     style={{
                         width: '300px',
                         height: '550px',
@@ -757,11 +758,11 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 >
                     <div
                         className={
-                            isFloatingBar 
-                                ? "p-3 flex flex-col justify-center items-center gap-2 overflow-hidden shadow" 
+                            isFloatingBar
+                                ? "p-3 flex flex-col justify-center items-center gap-2 overflow-hidden shadow"
                                 : "p-4 flex flex-col shadow border border-black/5 overflow-y-auto"
                         }
-                        style={{ 
+                        style={{
                             background: mainColor,
                             boxSizing: 'border-box',
                             ...getMobilePreviewStyle(subCategory, floatPosition)
@@ -775,13 +776,13 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
             return (
                 <div
                     className={
-                        isFloatingBar 
-                            ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg w-[80%] max-h-[85%]" 
-                            : isSideBar 
+                        isFloatingBar
+                            ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg w-[80%] max-h-[85%]"
+                            : isSideBar
                                 ? "p-6 flex flex-col justify-start items-stretch shadow-lg border border-black/10 overflow-y-auto"
                                 : "p-4 flex flex-col shadow-lg border border-black/10 overflow-y-auto w-[280px] max-h-[85%]"
                     }
-                    style={{ 
+                    style={{
                         background: mainColor,
                         boxSizing: 'border-box',
                         ...getPreviewPositionStyle(subCategory, floatPosition)
@@ -795,12 +796,12 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
 
     const renderTeaserPreview = (isMobile: boolean) => {
         const mainColor = selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#6B21A8';
-        
+
         let teaserText = selectedTemplate?.teaserText || 'Show Offer';
         if (teaserText === 'Still Interested?' || teaserText === 'Still Interested') {
             teaserText = 'Show Offer';
         }
-        
+
         const subCat = (selectedTemplate?.subCategory || '').toLowerCase();
         const name = (selectedTemplate?.name || '').toLowerCase();
         if ((subCat.includes('black friday') || name.includes('black friday')) && !selectedTemplate?.teaserText) {
@@ -808,7 +809,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         }
 
         return (
-            <div 
+            <div
                 className="z-10 flex items-center shadow-lg transition-all duration-300 font-sans select-none"
                 style={{
                     background: mainColor,
@@ -828,20 +829,20 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
             >
                 {/* Teaser Text */}
                 <span style={{ color: '#FFFFFF', whiteSpace: 'nowrap' }}>{teaserText}</span>
-                
+
                 {/* Divider */}
-                <span 
-                    style={{ 
-                        width: '1px', 
-                        height: isMobile ? '10px' : '14px', 
-                        backgroundColor: 'rgba(255,255,255,0.3)' 
-                    }} 
+                <span
+                    style={{
+                        width: '1px',
+                        height: isMobile ? '10px' : '14px',
+                        backgroundColor: 'rgba(255,255,255,0.3)'
+                    }}
                 />
-                
+
                 {/* Close Button */}
-                <span 
-                    style={{ 
-                        fontWeight: 'bold', 
+                <span
+                    style={{
+                        fontWeight: 'bold',
                         fontSize: isMobile ? '10px' : '14px',
                         color: 'rgba(255,255,255,0.8)',
                         cursor: 'pointer',
@@ -854,7 +855,42 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         );
     };
 
-    const hasLiveElements = selectedTemplate?.elements && selectedTemplate.elements.length > 0;
+    const elementsToRender = selectedTemplate?.elements?.length > 0 
+        ? selectedTemplate.elements 
+        : selectedTemplate?.templateId?.elements;
+    
+    const hasLiveElements = elementsToRender && elementsToRender.length > 0;
+
+    if (mode === 'live') {
+        return (
+            <div className="fixed inset-0 w-full h-full overflow-hidden" style={{ zIndex: 10 }}>
+                <div className="absolute inset-0 bg-transparent z-0" />
+                <div className="relative w-full h-full z-10">
+                    {currentPage === 'teaser-page' ? (
+                        renderTeaserPreview(false)
+                    ) : currentPage === 'main-page' && hasLiveElements ? (
+                        renderTemplateElements(elementsToRender, false)
+                    ) : null}
+                </div>
+                
+                {/* Float controls to switch between main and teaser */}
+                <div className="absolute bottom-4 left-4 flex gap-2 z-50 bg-white p-2 rounded shadow-lg border">
+                    <button 
+                        onClick={showMain}
+                        className={`px-3 py-1 rounded text-sm ${currentPage === 'main-page' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                    >
+                        Main Popup
+                    </button>
+                    <button 
+                        onClick={showTeaser}
+                        className={`px-3 py-1 rounded text-sm ${currentPage === 'teaser-page' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                    >
+                        Teaser
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="fixed inset-0 flex items-center justify-center z-[2147483647] p-4">
@@ -874,7 +910,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 {/* Middle div: Main content area */}
                 <div className="h-[73%] bg-[#404a52] p-4 flex flex-row items-center justify-center gap-8 overflow-hidden">
                     {/* Desktop Preview */}
-                    <div 
+                    <div
                         className="relative rounded-lg shadow-2xl overflow-hidden"
                         style={{
                             width: '60%',
@@ -888,12 +924,12 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         {/* Overlay */}
                         <div className="absolute inset-0 bg-black/50 z-0" />
                         <div className="absolute top-2 left-4 z-10 text-[10px] uppercase tracking-widest text-white/60 font-semibold font-sans">Desktop View</div>
-                        
+
                         <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
                             {currentPage === 'teaser-page' ? (
                                 renderTeaserPreview(false)
                             ) : currentPage === 'main-page' && hasLiveElements ? (
-                                renderTemplateElements(selectedTemplate.elements, false)
+                                renderTemplateElements(elementsToRender, false)
                             ) : (
                                 <img
                                     src={currentImage}
@@ -905,7 +941,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     </div>
 
                     {/* Mobile Preview */}
-                    <div 
+                    <div
                         className="relative rounded-lg shadow-2xl overflow-hidden"
                         style={{
                             width: '180px',
@@ -920,12 +956,12 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         {/* Overlay */}
                         <div className="absolute inset-0 bg-black/50 z-0" />
                         <div className="absolute top-2 left-4 z-10 text-[9px] uppercase tracking-widest text-white/60 font-semibold font-sans">Mobile View</div>
-                        
+
                         <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
                             {currentPage === 'teaser-page' ? (
                                 renderTeaserPreview(true)
                             ) : currentPage === 'main-page' && hasLiveElements ? (
-                                renderTemplateElements(selectedTemplate.elements, true)
+                                renderTemplateElements(elementsToRender, true)
                             ) : (
                                 <img
                                     src={currentImage}
