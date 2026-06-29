@@ -3211,11 +3211,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 onClick={() => {
                                     localStorage.setItem('previewScript', getScript());
                                     const previewUrl = `/campaign/${campaignId || currentTemplate?._id}/preview`;
-                                    if (viewMode === 'mobile') {
-                                        window.open(previewUrl, '_blank', 'width=375,height=812');
-                                    } else {
-                                        window.open(previewUrl, '_blank');
-                                    }
+                                    window.open(previewUrl, '_blank');
                                 }}
                                 title="Live Preview"
                             >
@@ -3295,3 +3291,4 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 });
 
 export default DynamicTemplateRenderer; 
+

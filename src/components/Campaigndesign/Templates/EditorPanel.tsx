@@ -39,7 +39,7 @@ const ColorPickerWithDropper = ({ label, value, onChange }: { label?: string, va
             className="p-2 bg-gray-100 hover:bg-gray-200 border rounded text-gray-600 flex-shrink-0"
             title="Pick color from screen"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m2 22 1-1h3l9-9" /><path d="M3 21v-3l9-9" /><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" /></svg>
           </button>
         )}
       </div>
@@ -83,7 +83,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   onRadioLayoutChange,
 }) => {
   console.log(selectedElement)
-  
+
   // Helper to get current duration or convert from HH:MM:SS
   const getTimerSettings = () => {
     if (!selectedElement) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -114,7 +114,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                   type="button"
                   disabled={!canMoveUp}
                   onClick={onMoveUp}
-                  className={`px-3 py-2 rounded border text-sm ${canMoveUp ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'}`}
+                  className={`px-3 py-2 rounded border text-sm ${canMoveUp ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' : 'bg-gray-100 text-gray-600 border-gray-200 cursor-not-allowed'}`}
                 >
                   ↑ Move up
                 </button>
@@ -122,7 +122,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                   type="button"
                   disabled={!canMoveDown}
                   onClick={onMoveDown}
-                  className={`px-3 py-2 rounded border text-sm ${canMoveDown ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'}`}
+                  className={`px-3 py-2 rounded border text-sm ${canMoveDown ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' : 'bg-gray-100 text-gray-600 border-gray-200 cursor-not-allowed'}`}
                 >
                   ↓ Move down
                 </button>
@@ -328,7 +328,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                 value={styles[selectedElement]?.color || '#FFFFFF'}
                 onChange={(val) => onStyleChange(selectedElement, "color", val)}
               />
-              
+
               {(elementType === 'timer' || elementType === 'input' || elementType === 'textarea' || elementType === 'button') && (
                 <ColorPickerWithDropper
                   label="Background Color"
@@ -482,37 +482,37 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           <div>
             <label className="block text-gray-700 mb-2 font-medium">Background Type</label>
             <select
-               className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none mb-4"
-               value={styles.templateContainer?.backgroundType || 'solid'}
-               onChange={(e) => {
-                 onStyleChange('templateContainer', 'backgroundType', e.target.value);
-                 if (e.target.value === 'solid') {
-                    onStyleChange('templateContainer', 'background', styles.templateContainer?.solidColor || '#6B21A8');
-                 } else {
-                    onStyleChange('templateContainer', 'background', `linear-gradient(to right, ${styles.templateContainer?.gradientStart || '#6B21A8'}, ${styles.templateContainer?.gradientEnd || '#3B82F6'})`);
-                 }
-               }}
+              className="w-full p-2 border rounded focus:ring focus:ring-blue-300 focus:outline-none mb-4"
+              value={styles.templateContainer?.backgroundType || 'solid'}
+              onChange={(e) => {
+                onStyleChange('templateContainer', 'backgroundType', e.target.value);
+                if (e.target.value === 'solid') {
+                  onStyleChange('templateContainer', 'background', styles.templateContainer?.solidColor || '#6B21A8');
+                } else {
+                  onStyleChange('templateContainer', 'background', `linear-gradient(to right, ${styles.templateContainer?.gradientStart || '#6B21A8'}, ${styles.templateContainer?.gradientEnd || '#3B82F6'})`);
+                }
+              }}
             >
-               <option value="solid">Solid Color</option>
-               <option value="gradient">Gradient</option>
+              <option value="solid">Solid Color</option>
+              <option value="gradient">Gradient</option>
             </select>
-            
+
             {styles.templateContainer?.backgroundType === 'gradient' ? (
               <div className="flex flex-col gap-4">
                 <ColorPickerWithDropper
                   label="Gradient Start"
                   value={styles.templateContainer?.gradientStart || '#6B21A8'}
                   onChange={(val) => {
-                     onStyleChange('templateContainer', 'gradientStart', val);
-                     onStyleChange('templateContainer', 'background', `linear-gradient(to right, ${val}, ${styles.templateContainer?.gradientEnd || '#3B82F6'})`);
+                    onStyleChange('templateContainer', 'gradientStart', val);
+                    onStyleChange('templateContainer', 'background', `linear-gradient(to right, ${val}, ${styles.templateContainer?.gradientEnd || '#3B82F6'})`);
                   }}
                 />
                 <ColorPickerWithDropper
                   label="Gradient End"
                   value={styles.templateContainer?.gradientEnd || '#3B82F6'}
                   onChange={(val) => {
-                     onStyleChange('templateContainer', 'gradientEnd', val);
-                     onStyleChange('templateContainer', 'background', `linear-gradient(to right, ${styles.templateContainer?.gradientStart || '#6B21A8'}, ${val})`);
+                    onStyleChange('templateContainer', 'gradientEnd', val);
+                    onStyleChange('templateContainer', 'background', `linear-gradient(to right, ${styles.templateContainer?.gradientStart || '#6B21A8'}, ${val})`);
                   }}
                 />
               </div>
@@ -521,8 +521,8 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                 label="Solid Color"
                 value={styles.templateContainer?.solidColor || '#6B21A8'}
                 onChange={(val) => {
-                   onStyleChange('templateContainer', 'solidColor', val);
-                   onStyleChange('templateContainer', 'background', val);
+                  onStyleChange('templateContainer', 'solidColor', val);
+                  onStyleChange('templateContainer', 'background', val);
                 }}
               />
             )}
@@ -537,3 +537,6 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
 };
 
 export default EditorPanel;
+
+
+
