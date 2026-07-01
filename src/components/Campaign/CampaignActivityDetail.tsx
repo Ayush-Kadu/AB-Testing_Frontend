@@ -24,6 +24,8 @@ interface Activity {
   message?: string;
   errorMessage?: string;
   subject?: string;
+  campaignAction?: string;
+  feedbackData?: any;
 }
 
 const CampaignActivityDetail: React.FC = () => {
@@ -48,6 +50,12 @@ const CampaignActivityDetail: React.FC = () => {
       color: 'text-blue-500 dark:text-blue-400',
       endpoint: 'clicks'
     },
+    'spin-outcomes': {
+      title: 'Spin Outcomes',
+      icon: <MousePointer className="w-5 h-5" />,
+      color: 'text-yellow-500 dark:text-yellow-400',
+      endpoint: 'clicks'
+    },
     closes: {
       title: 'Campaign Closes',
       icon: <X className="w-5 h-5" />,
@@ -64,6 +72,12 @@ const CampaignActivityDetail: React.FC = () => {
       title: 'Email Submissions',
       icon: <Mail className="w-5 h-5" />,
       color: 'text-orange-500 dark:text-orange-400',
+      endpoint: 'email-submissions'
+    },
+    'feedback-submissions': {
+      title: 'Feedback Submissions',
+      icon: <MessageSquare className="w-5 h-5" />,
+      color: 'text-teal-500 dark:text-teal-400',
       endpoint: 'email-submissions'
     },
     'sms-all': {
@@ -175,8 +189,19 @@ const CampaignActivityDetail: React.FC = () => {
         const responseData = res.data || [];
         const responseTotal = res.total || 0;
 
-        setActivities(responseData);
-        setTotalRecords(responseTotal);
+        let finalData = responseData;
+        if (type === 'spin-outcomes') {
+          finalData = finalData.filter((a: any) => a.buttonValue && a.buttonValue.startsWith('Spin Result:'));
+        } else if (type === 'clicks') {
+          finalData = finalData.filter((a: any) => !(a.buttonValue && a.buttonValue.startsWith('Spin Result:')));
+        } else if (type === 'feedback-submissions') {
+          finalData = finalData.filter((a: any) => a.campaignAction === 'feedback_submission');
+        } else if (type === 'email-submissions') {
+          finalData = finalData.filter((a: any) => a.campaignAction !== 'feedback_submission');
+        }
+        
+        setActivities(finalData);
+        setTotalRecords(type === 'spin-outcomes' || type === 'clicks' ? finalData.length : responseTotal);
       } catch (error) {
         console.error('Error fetching activities:', error);
         setActivities([]);
@@ -278,14 +303,19 @@ const CampaignActivityDetail: React.FC = () => {
                       {type === 'conversions' && (
                         <th className="px-5 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Conversion Date</th>
                       )}
-                      {(type === 'clicks' || type === 'closes') && (
-                        <th className="px-5 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Button Value</th>
+                      {(type === 'clicks' || type === 'closes' || type === 'spin-outcomes') && (
+                        <th scope="col" className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          {type === 'spin-outcomes' ? 'Spin Outcome' : 'Button Value'}
+                        </th>
                       )}
-                      {type === 'email-submissions' && (
-                        <th className="px-5 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Email</th>
+                      {(type === 'email-submissions' || type === 'feedback-submissions') && (
+                        <th className="px-5 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Email</th>
                       )}
-                      {type === 'email-submissions' && (
-                        <th className="px-5 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Name</th>
+                      {(type === 'email-submissions' || type === 'feedback-submissions') && (
+                        <th className="px-5 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Name</th>
+                      )}
+                      {type === 'feedback-submissions' && (
+                        <th className="px-5 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Feedback Info</th>
                       )}
                       {type?.includes('sms-') && (
                         <th className="px-5 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Phone Number</th>
@@ -353,14 +383,27 @@ const CampaignActivityDetail: React.FC = () => {
                           {type === 'conversions' && (
                             <td className="px-5 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">{activity.conversion_date || 'N/A'}</td>
                           )}
-                          {(type === 'clicks' || type === 'closes') && (
-                            <td className="px-5 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-slate-300 font-medium bg-slate-50/50 dark:bg-slate-900/40 rounded px-2 py-1">{activity.buttonValue || 'N/A'}</td>
+                          {(type === 'clicks' || type === 'closes' || type === 'spin-outcomes') && (
+                            <td className="px-5 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-slate-300 font-medium bg-slate-50/50 dark:bg-slate-900/40 rounded px-2 py-1">
+                              {type === 'spin-outcomes' && activity.buttonValue ? activity.buttonValue.replace('Spin Result: ', '') : (activity.buttonValue || 'N/A')}
+                            </td>
                           )}
-                          {type === 'email-submissions' && (
+                          {(type === 'email-submissions' || type === 'feedback-submissions') && (
                             <td className="px-5 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">{activity.email || 'N/A'}</td>
                           )}
-                          {type === 'email-submissions' && (
+                          {(type === 'email-submissions' || type === 'feedback-submissions') && (
                             <td className="px-5 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">{activity.name || 'N/A'}</td>
+                          )}
+                          {type === 'feedback-submissions' && (
+                            <td className="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">
+                              {activity.feedbackData ? (
+                                <div className="space-y-1">
+                                  {Object.entries(activity.feedbackData).map(([k, v]) => (
+                                    <div key={k}><span className="font-semibold">{k}:</span> {v as string}</div>
+                                  ))}
+                                </div>
+                              ) : 'N/A'}
+                            </td>
                           )}
                           {type?.includes('sms-') && (
                             <td className="px-5 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">{activity.to || 'N/A'}</td>
@@ -454,14 +497,15 @@ const CampaignActivityDetail: React.FC = () => {
                       <tr>
                         <td
                           colSpan={
-                            type === 'conversions' ? 8 : 
+                            type === 'conversions' ? 7 : 
+                            type === 'clicks' || type === 'closes' || type === 'spin-outcomes' ? 5 : 
                             type === 'email-submissions' ? 5 : 
-                            (type === 'clicks' || type === 'closes') ? 5 : 
-                            type?.includes('sms-') ? 8 :
-                            type?.includes('whatsapp-') ? 8 :
+                            type === 'feedback-submissions' ? 6 : 
+                            type?.includes('sms-') ? 8 : 
+                            type?.includes('whatsapp-') ? 7 : 
                             type?.includes('email-') && !type?.includes('email-submissions') ? 6 : 4
-                          }
-                          className="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400 font-medium"
+                          } 
+                          className="px-5 py-8 text-center text-slate-500 dark:text-slate-400 font-medium"
                         >
                           No records found
                         </td>

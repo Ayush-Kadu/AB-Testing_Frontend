@@ -1330,9 +1330,27 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 }
                                 const winningIndex = Math.floor(Math.random() * spinOptions.length);
                                 const segmentAngleDeg = 360 / spinOptions.length;
-                                const targetRotation = 360 * 3 + (winningIndex * segmentAngleDeg + segmentAngleDeg / 2);
+                                // The pointer is at the top (270 degrees). We need to rotate the wheel so the winning segment ends up at 270 degrees.
+                                const targetRotation = 360 * 4 + 270 - (winningIndex * segmentAngleDeg + segmentAngleDeg / 2);
                                 let spinStartTime;
                                 const spinDuration = 4000;
+                                
+                                // Track spin outcome immediately on click
+                                const spinPayload = {
+                                    campaignId: '${campaignId || currentTemplate._id}',
+                                    buttonValue: "Spin Result: " + spinOptions[winningIndex],
+                                    visitorId, 
+                                    visitId
+                                };
+                                if (typeof postData === 'function') {
+                                    postData('increase-counter', spinPayload).catch(console.error);
+                                } else if (typeof fetch === 'function') {
+                                    fetch('${baseURL}/api/campaign/increase-counter', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(spinPayload)
+                                    }).catch(console.error);
+                                }
 
                                 function animateSpin(time) {
                                     if (!spinStartTime) spinStartTime = time;
@@ -1352,6 +1370,35 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                         spinResultDiv.style.marginTop = '0.75rem';
                                         spinResultDiv.style.fontWeight = 'bold';
                                         spinWheelContainer.appendChild(spinResultDiv);
+                                        
+                                        // Firecracker animation
+                                        const confettiScript = document.createElement('script');
+                                        confettiScript.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js';
+                                        confettiScript.onload = () => {
+                                            if (window.confetti) {
+                                                const duration = 3000;
+                                                const end = Date.now() + duration;
+                                                const frame = () => {
+                                                    window.confetti({
+                                                        particleCount: 7,
+                                                        angle: 60,
+                                                        spread: 70,
+                                                        origin: { x: 0 },
+                                                        colors: ['#FFC700', '#FF0000', '#2E3192', '#1BFFFF', '#FF007F']
+                                                    });
+                                                    window.confetti({
+                                                        particleCount: 7,
+                                                        angle: 120,
+                                                        spread: 70,
+                                                        origin: { x: 1 },
+                                                        colors: ['#FFC700', '#FF0000', '#2E3192', '#1BFFFF', '#FF007F']
+                                                    });
+                                                    if (Date.now() < end) requestAnimationFrame(frame);
+                                                };
+                                                frame();
+                                            }
+                                        };
+                                        document.body.appendChild(confettiScript);
                                     }
                                 }
                                 requestAnimationFrame(animateSpin);
@@ -1810,9 +1857,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             const feedbackInput_${itemSafeKey} = document.createElement('input');
                             feedbackInput_${itemSafeKey}.type = 'text';
                             feedbackInput_${itemSafeKey}.placeholder = '${(item.placeholder || item.content || '').replace(/'/g, "\\'").replace(/"/g, '\\"')}';
-                            feedbackInput_${itemSafeKey}.style.width = '100%';
+                            feedbackInput_${itemSafeKey}.style.width = isFloatingBar ? 'auto' : '100%';
                             feedbackInput_${itemSafeKey}.style.padding = '0.75rem';
-                            feedbackInput_${itemSafeKey}.style.marginBottom = '0.75rem';
+                            feedbackInput_${itemSafeKey}.style.marginBottom = isFloatingBar ? '0px' : '0.75rem';
                             feedbackInput_${itemSafeKey}.style.borderRadius = '0.5rem';
                             feedbackInput_${itemSafeKey}.style.border = '1px solid rgba(229,231,235,0.8)';
                             feedbackInput_${itemSafeKey}.style.fontSize = '${item.style?.fontSize || '1rem'}';
@@ -1825,9 +1872,9 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             const feedbackTextarea_${itemSafeKey} = document.createElement('textarea');
                             feedbackTextarea_${itemSafeKey}.placeholder = '${(item.placeholder || item.content || '').replace(/'/g, "\\'").replace(/"/g, '\\"')}';
                             feedbackTextarea_${itemSafeKey}.rows = 3;
-                            feedbackTextarea_${itemSafeKey}.style.width = '100%';
+                            feedbackTextarea_${itemSafeKey}.style.width = isFloatingBar ? 'auto' : '100%';
                             feedbackTextarea_${itemSafeKey}.style.padding = '0.75rem';
-                            feedbackTextarea_${itemSafeKey}.style.marginBottom = '0.75rem';
+                            feedbackTextarea_${itemSafeKey}.style.marginBottom = isFloatingBar ? '0px' : '0.75rem';
                             feedbackTextarea_${itemSafeKey}.style.borderRadius = '0.5rem';
                             feedbackTextarea_${itemSafeKey}.style.border = '1px solid rgba(229,231,235,0.8)';
                             feedbackTextarea_${itemSafeKey}.style.fontSize = '${item.style?.fontSize || '1rem'}';
@@ -1839,7 +1886,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         return `
                             const feedbackBtn_${itemSafeKey} = document.createElement('button');
                             feedbackBtn_${itemSafeKey}.textContent = '${(item.content || 'Submit').replace(/'/g, "\\'").replace(/"/g, '\\"')}';
-                            feedbackBtn_${itemSafeKey}.style.width = '100%';
+                            feedbackBtn_${itemSafeKey}.style.width = isFloatingBar ? 'auto' : '100%';
                             feedbackBtn_${itemSafeKey}.style.padding = '0.75rem';
                             feedbackBtn_${itemSafeKey}.style.backgroundColor = '${item.style?.backgroundColor || '#FACC15'}';
                             feedbackBtn_${itemSafeKey}.style.color = '${item.style?.color || '#4C1D95'}';
@@ -1924,10 +1971,14 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                 return `
                             const feedbackContainer_${safeKey} = document.createElement('div');
-                            feedbackContainer_${safeKey}.style.marginBottom = '1rem';
-                            feedbackContainer_${safeKey}.style.padding = '1rem';
-                            feedbackContainer_${safeKey}.style.backgroundColor = 'rgba(255,255,255,0.1)';
+                            feedbackContainer_${safeKey}.style.marginBottom = isFloatingBar ? '0px' : '1rem';
+                            feedbackContainer_${safeKey}.style.padding = isFloatingBar ? '0px' : '1rem';
+                            feedbackContainer_${safeKey}.style.backgroundColor = isFloatingBar ? 'transparent' : 'rgba(255,255,255,0.1)';
                             feedbackContainer_${safeKey}.style.borderRadius = '0.75rem';
+                            feedbackContainer_${safeKey}.style.display = isFloatingBar ? 'flex' : 'block';
+                            feedbackContainer_${safeKey}.style.flexDirection = (isFloatingBar && window.innerWidth >= 600) ? 'row' : 'column';
+                            feedbackContainer_${safeKey}.style.alignItems = isFloatingBar ? 'center' : 'stretch';
+                            feedbackContainer_${safeKey}.style.gap = isFloatingBar ? '8px' : '0px';
                             ${feedbackScript}
                             `;
             }
@@ -1981,6 +2032,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             const key = def.key;
             const type = def.type;
             if (key === 'buttonText') {
+                const isLink = def.element?.isLink;
+                const linkUrl = def.element?.url;
                 return `
                             ctaBtn.addEventListener('click', async() => {
                                 const payload = {
@@ -1991,8 +2044,18 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 };
                                 
                                 await postData('increase-counter', payload);
+                                
+                                ${isLink && linkUrl ? `
+                                // Navigate to the specified URL
+                                let finalUrl = '${linkUrl}';
+                                if (finalUrl && !finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+                                    finalUrl = 'https://' + finalUrl;
+                                }
+                                window.location.href = finalUrl;
+                                ` : `
                                 // Completely close the campaign (no teaser)
                                 completelyClosePopup();
+                                `}
                             });
                             `;
             } else if (type === 'button' && key !== 'buttonText' && key !== 'emailButtonText') {
@@ -2066,6 +2129,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             });
                             `;
                 }
+                const isLink = def.element?.isLink;
+                const linkUrl = def.element?.url;
                 return `
                             button_${safeKey}.addEventListener('click', async () => {
                                 const payload = {
@@ -2075,7 +2140,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                     visitId
                                 };
                                 await postData('increase-counter', payload);
+                                
+                                ${isLink && linkUrl ? `
+                                // Navigate to the specified URL
+                                let finalUrl = '${linkUrl}';
+                                if (finalUrl && !finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+                                    finalUrl = 'https://' + finalUrl;
+                                }
+                                window.location.href = finalUrl;
+                                ` : `
                                 completelyClosePopup();
+                                `}
                             });
                             `;
             } else if (key === 'linkText') {
@@ -2420,12 +2495,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         console.log('Email button text in content:', content.emailButtonText);
 
         const floatPosition = styles.templateContainer?.floatPosition || currentTemplate?.templateId?.floatPosition || "";
-        const isFloatingBar = floatPosition
-            ? (floatPosition === "top" || floatPosition === "bottom")
-            : (currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar");
-        const isSideBar = floatPosition
-            ? (floatPosition === "left" || floatPosition === "right")
-            : (currentTemplate?.templateId?.subCategory === "Side Bar" || currentTemplate?.subCategory === "Side Bar");
+        const isFloatingBar = currentTemplate?.templateId?.subCategory === "Floating Bar" || currentTemplate?.subCategory === "Floating Bar" || floatPosition === "top" || floatPosition === "bottom";
+        const isSideBar = currentTemplate?.templateId?.subCategory === "Side Bar" || currentTemplate?.subCategory === "Side Bar" || floatPosition === "left" || floatPosition === "right";
         const borderRadius = currentTemplate?.templateId?.canvasBorderRadius || '0.5rem';
 
         let containerStyles: React.CSSProperties = {
@@ -2448,23 +2519,22 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
         if (isFloatingBar) {
             const fp = normalizePosition(floatPosition) || "top";
             containerStyles.position = "absolute";
-            containerStyles.left = "50%";
-            containerStyles.transform = "translateX(-50%)";
-            containerStyles.width = "90%";
-            containerStyles.maxWidth = "600px";
-            containerStyles.borderRadius = borderRadius || "12px";
+            containerStyles.left = "0";
+            containerStyles.width = "100%";
+            containerStyles.maxWidth = "100%";
+            containerStyles.borderRadius = "0";
             containerStyles.boxShadow = "0 10px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.15)";
             containerStyles.minHeight = "auto";
             if (fp.includes("top")) {
-                containerStyles.top = "16px";
+                containerStyles.top = "0";
             } else {
-                containerStyles.bottom = "16px";
+                containerStyles.bottom = "0";
             }
             containerStyles.flexDirection = "row";
             containerStyles.justifyContent = "center";
             containerStyles.alignItems = "center";
-            containerStyles.gap = "16px";
-            containerStyles.padding = "12px 40px 12px";
+            containerStyles.gap = "24px";
+            containerStyles.padding = "12px 24px";
             containerClasses += " flex flex-row justify-center items-center gap-4";
         } else if (isSideBar) {
             const fp = normalizePosition(floatPosition) || "left";
@@ -2895,13 +2965,13 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 );
             } else if (elementType === 'input') {
                 return (
-                    <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
+                    <div key={key} className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`} style={{ marginBottom: isFloatingBar ? '0px' : (elementStyles.marginBottom || '1rem'), margin: elementStyles.margin }}>
                         <input
                             type="text"
                             placeholder={elementContent}
-                            className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
+                            className={`${isFloatingBar ? 'w-auto' : 'w-full'} rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70`}
                             style={{
-                                width: elementStyles.width || '100%',
+                                width: isFloatingBar ? 'auto' : (elementStyles.width || '100%'),
                                 backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
                                 color: elementStyles.color || '#FFFFFF',
                                 borderRadius: elementStyles.borderRadius || '16px',
@@ -2916,12 +2986,12 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 );
             } else if (elementType === 'textarea') {
                 return (
-                    <div key={key} className={`w-full mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`}>
+                    <div key={key} className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${selectedElement === key ? 'ring-2 ring-blue-500 rounded-xl' : ''}`} style={{ marginBottom: isFloatingBar ? '0px' : (elementStyles.marginBottom || '1rem'), margin: elementStyles.margin }}>
                         <textarea
                             placeholder={elementContent}
-                            className="w-full rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70"
+                            className={`${isFloatingBar ? 'w-auto' : 'w-full'} rounded-2xl border border-white/40 bg-white/10 p-4 text-white placeholder:text-white/70`}
                             style={{
-                                width: elementStyles.width || '100%',
+                                width: isFloatingBar ? 'auto' : (elementStyles.width || '100%'),
                                 minHeight: elementStyles.minHeight || '140px',
                                 backgroundColor: elementStyles.backgroundColor || 'rgba(255,255,255,0.12)',
                                 color: elementStyles.color || '#FFFFFF',
@@ -3102,34 +3172,36 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 return (
                     <div
                         key={key}
-                        className={`w-full p-4 border border-gray-300 rounded mb-4 ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
+                        className={`${isFloatingBar ? 'w-auto p-0 flex flex-row items-center gap-2' : 'w-full p-4 border border-gray-300 rounded mb-4'} ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
                         onClick={() => handleSelect(key)}
                     >
-                        <h4 className="font-semibold mb-3" style={{ color: elementStyles.color || '#FFFFFF' }}>
-                            Feedback Form
-                        </h4>
-                        <div className="space-y-3">
+                        {!isFloatingBar && (
+                            <h4 className="font-semibold mb-3" style={{ color: elementStyles.color || '#FFFFFF' }}>
+                                Feedback Form
+                            </h4>
+                        )}
+                        <div className={isFloatingBar ? "flex flex-row items-center gap-2" : "space-y-3"}>
                             {Array.isArray(feedbackElement) ? feedbackElement.map((item: any, index: number) => (
                                 <div key={index}>
                                     {item.type === 'input' && (
                                         <input
                                             type="text"
                                             placeholder={item.placeholder || 'Input'}
-                                            className="w-full p-2 rounded border border-gray-300 text-gray-800"
+                                            className={`${isFloatingBar ? 'w-auto' : 'w-full'} p-2 rounded border border-gray-300 text-gray-800`}
                                             disabled
                                         />
                                     )}
                                     {item.type === 'textarea' && (
                                         <textarea
                                             placeholder={item.placeholder || 'Textarea'}
-                                            className="w-full p-2 rounded border border-gray-300 text-gray-800"
-                                            rows={3}
+                                            className={`${isFloatingBar ? 'w-auto' : 'w-full'} p-2 rounded border border-gray-300 text-gray-800`}
+                                            rows={isFloatingBar ? 1 : 3}
                                             disabled
                                         />
                                     )}
                                     {item.type === 'button' && (
                                         <button
-                                            className="w-full p-2 rounded bg-yellow-400 text-purple-900 font-semibold"
+                                            className={`${isFloatingBar ? 'w-auto' : 'w-full'} p-2 rounded bg-yellow-400 text-purple-900 font-semibold`}
                                             disabled
                                         >
                                             {item.content || 'Submit'}

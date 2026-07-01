@@ -276,7 +276,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         // Corners and center (Popup archetype)
         const baseStyle: React.CSSProperties = {
             position: 'absolute',
-            width: '360px',
+            width: subCat === 'Spin and win Coupon wheel' ? '750px' : '360px',
+            maxWidth: '100%',
             maxHeight: '100%',
             borderRadius: canvasBorderRadius,
             boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
@@ -392,7 +393,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         // Popup archetype on mobile
         const baseStyle: React.CSSProperties = {
             position: 'absolute',
-            width: '240px',
+            width: subCat === 'Spin and win Coupon wheel' ? '320px' : '240px',
             maxHeight: '80%',
             borderRadius: canvasBorderRadius,
             boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
@@ -455,7 +456,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         const subCategory = selectedTemplate.subCategory || selectedTemplate?.templateId?.subCategory || '';
         const defaultPosition = subCategory === 'Side Bar' ? 'left' : subCategory === 'Floating Bar' ? 'top' : 'center';
         const floatPosition = selectedTemplate.floatPosition || selectedTemplate?.templateId?.floatPosition || defaultPosition;
-        const mainColor = selectedTemplate?.backgroundColor || selectedTemplate?.templateId?.backgroundColor || selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#2596be';
+        const mainColor = selectedTemplate?.styles?.templateContainer?.background || selectedTemplate?.backgroundColor || selectedTemplate?.templateId?.backgroundColor || selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#2596be';
         const pos = (floatPosition || '').toLowerCase().trim();
         const isFloatingBar = pos === 'top' || pos === 'bottom';
         const isSideBar = pos === 'left' || pos === 'right';
@@ -504,9 +505,27 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         };
 
         const renderSingleElement = (element: any, idx: number) => {
-            const style = element.style || {};
+            const style = selectedTemplate?.styles?.[element.type] || element.style || {};
             const scaledStyle = getMobileScaledStyle(style);
-            const content = element.content || element.placeholder || element.text || '';
+            
+            let content = '';
+            if (selectedTemplate?.content) {
+                if (element.type === 'heading' && selectedTemplate.content.heading !== undefined) {
+                    content = selectedTemplate.content.heading;
+                } else if (element.type === 'subheading' && selectedTemplate.content.subheading !== undefined) {
+                    content = selectedTemplate.content.subheading;
+                } else if (element.type === 'button') {
+                    const buttonKeys = Object.keys(selectedTemplate.content).filter(k => k.startsWith('button'));
+                    if (buttonKeys.length > 0) {
+                        content = selectedTemplate.content[buttonKeys[0]];
+                    } else if (selectedTemplate.content.buttonText !== undefined) {
+                        content = selectedTemplate.content.buttonText;
+                    }
+                }
+            }
+            if (!content) {
+                content = element.content || element.placeholder || element.text || '';
+            }
 
             return (
                 <span key={idx} className={`${isFloatingBar ? "w-auto inline-block" : "w-full block"} urlpt-animate-entrance`} style={{ animationDelay: `${(idx * 0.08) + 0.15}s`, textAlign: isFullScreenMat ? 'center' : undefined }}>

@@ -34,10 +34,9 @@ const templateHasSpinWheel = (template: any) => {
     const subCategory = template?.subCategory?.toString().toLowerCase();
     const slug = template?.templateId?.slug?.toString().toLowerCase();
 
-    // Only treat built-in spin wheel templates as special cases.
-    // Custom dynamic templates with a spinwheel element must still render through DynamicTemplateRenderer.
+    // Only treat built-in spin wheel templates as special cases based on slug.
+    // Custom dynamic templates with a spinwheel element (or subcategory) must still render through DynamicTemplateRenderer.
     return (
-        subCategory === 'spin and win coupon wheel' ||
         slug === 'spinwheel'
     );
 };

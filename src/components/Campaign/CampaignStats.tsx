@@ -83,7 +83,7 @@ const CampaignInsights: React.FC = () => {
           await fetchWhatsAppStats();
         }
       } else {
-        await fetchOnsiteStats();
+        await fetchOnsiteStats(campaign);
       }
     } catch (error) {
       console.error('Error fetching campaign data:', error);
@@ -164,7 +164,7 @@ const CampaignInsights: React.FC = () => {
     }
   };
 
-  const fetchOnsiteStats = async () => {
+  const fetchOnsiteStats = async (campaign: any) => {
     try {
       const [conversionResponse, campaignResponse, emailSubmissionsResponse, closeResponse]: [any, any, any, any] = await Promise.all([
         apiCall.get(`/campaign/total/conversions/${id}`),
@@ -183,11 +183,15 @@ const CampaignInsights: React.FC = () => {
         setTotalAppearances(appearances);
 
         const closeCount = closeResponse?.total || 0;
-        const otherClicks = campaignResponse.data
-          .filter((btn: ButtonStat) => btn._id !== '✕')
+        const spinClicks = campaignResponse.data
+          .filter((btn: ButtonStat) => btn._id && btn._id.startsWith('Spin Result:'))
           .reduce((sum: number, btn: ButtonStat) => sum + btn.clickCount, 0);
 
-        const totalInteractions = closeCount + otherClicks;
+        const otherClicks = campaignResponse.data
+          .filter((btn: ButtonStat) => btn._id !== '✕' && !(btn._id && btn._id.startsWith('Spin Result:')))
+          .reduce((sum: number, btn: ButtonStat) => sum + btn.clickCount, 0);
+
+        const totalInteractions = closeCount + otherClicks + spinClicks;
         const emailSubmissionsCount = emailSubmissionsResponse.total || 0;
         
         const dynamicData: CampaignInsight[] = [
@@ -208,7 +212,22 @@ const CampaignInsights: React.FC = () => {
             icon: <MousePointer className="w-6 h-6" />,
             color: 'bg-blue-500',
             description: 'Users who clicked action buttons'
-          },
+          }
+        ];
+
+        if (campaign?.subCategory === 'Spin and win Coupon wheel') {
+          dynamicData.push({
+            id: 'spin-outcomes',
+            title: 'Spin Outcomes',
+            value: spinClicks,
+            percentage: totalInteractions > 0 ? Math.round((spinClicks / totalInteractions) * 100) : 0,
+            icon: <MousePointer className="w-6 h-6" />,
+            color: 'bg-yellow-500',
+            description: 'Users who spun the wheel and got an offer'
+          });
+        }
+
+        dynamicData.push(
           {
             id: 'closes',
             title: 'Close Clicks',
@@ -234,8 +253,17 @@ const CampaignInsights: React.FC = () => {
             icon: <Mail className="w-6 h-6" />,
             color: 'bg-orange-500',
             description: 'Emails collected from campaigns'
+          },
+          {
+            id: 'feedback-submissions',
+            title: 'Submit Feedback Form',
+            value: emailSubmissionsCount, // Alternatively, you can use the same count or we can add a specific count later
+            percentage: appearances > 0 ? Math.round((emailSubmissionsCount / appearances) * 100) : 0,
+            icon: <MessageSquare className="w-6 h-6" />,
+            color: 'bg-teal-500',
+            description: 'Feedback submitted by users'
           }
-        ];
+        );
 
         setCampaignData(dynamicData);
       }
@@ -602,6 +630,8 @@ const CampaignInsights: React.FC = () => {
                 else if (insight.id === 'closes') navigate(`/campaign/${id}/activity/closes`);
                 else if (insight.id === 'convergence') navigate(`/campaign/${id}/activity/conversions`);
                 else if (insight.id === 'email-submissions') navigate(`/campaign/${id}/activity/email-submissions`);
+                else if (insight.id === 'feedback-submissions') navigate(`/campaign/${id}/activity/feedback-submissions`);
+                else if (insight.id === 'spin-outcomes') navigate(`/campaign/${id}/activity/spin-outcomes`);
               }}
             >
               <div className="flex items-center justify-between mb-4">

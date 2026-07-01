@@ -380,7 +380,7 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
 
                     // Create content container
                     const container = document.createElement('div');
-                    container.style.backgroundColor = '${currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#2A1A36'}';
+                    container.style.background = '${styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#2A1A36'}';
                     container.style.borderRadius = '1rem';
                     container.style.padding = '2rem';
                     container.style.width = '90%';
@@ -577,7 +577,7 @@ const SpinWheel = forwardRef<any, SpinWheelProps>(({ currentTemplate }, wheelRef
             <div className="w-full md:w-1/2 p-4 flex items-center justify-center bg-gray-200">
                 <div
                     className="relative rounded-lg shadow-lg p-8 w-full max-w-sm text-center"
-                    style={{ backgroundColor: currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#2A1A36' }}
+                    style={{ background: styles.templateContainer?.background || currentTemplate?.templateId?.mainColor || currentTemplate?.mainColor || '#2A1A36' }}
                 >
                     <div
                         className="absolute top-4 right-4 text-white text-2xl cursor-pointer"
