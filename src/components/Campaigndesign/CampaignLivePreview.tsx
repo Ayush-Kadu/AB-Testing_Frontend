@@ -55,7 +55,7 @@ export default function CampaignLivePreview() {
                 </div>
                 <div style="position: absolute; bottom: 0; left: 0; height: 3px; background-color: #3b82f6; width: 100%; border-radius: 0 0 12px 12px; animation: shrink 10s linear forwards;"></div>
             `;
-            
+
             const styleEl = document.createElement('style');
             styleEl.innerHTML = `
                 @keyframes slideInRight {
@@ -84,7 +84,7 @@ export default function CampaignLivePreview() {
             toaster.style.animation = 'slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards';
             toaster.style.minWidth = '300px';
             toaster.style.overflow = 'hidden';
-            
+
             document.body.appendChild(toaster);
 
             let timeoutId = setTimeout(() => {
@@ -101,7 +101,7 @@ export default function CampaignLivePreview() {
                 const bar = toaster.querySelector('div:last-child') as HTMLElement;
                 if (bar) bar.style.animationPlayState = 'paused';
             });
-            
+
             toaster.addEventListener('mouseleave', () => {
                 const bar = toaster.querySelector('div:last-child') as HTMLElement;
                 if (bar) bar.style.animationPlayState = 'running';
@@ -171,12 +171,11 @@ export default function CampaignLivePreview() {
             </div>
 
             {/* Preview Frame */}
-            <div className={`transition-all duration-500 ease-in-out ${
-                viewMode === 'mobile' 
-                ? 'w-[375px] h-[812px] shadow-2xl rounded-[3rem] overflow-hidden border-[14px] border-gray-900 mt-16 bg-white relative' 
-                : 'w-full h-full relative'
-            }`}>
-                <iframe 
+            <div className={`transition-all duration-500 ease-in-out ${viewMode === 'mobile'
+                    ? 'w-[375px] h-[812px] shadow-2xl rounded-[3rem] overflow-hidden border-[14px] border-gray-900 mt-16 bg-white relative'
+                    : 'w-full h-full relative'
+                }`}>
+                <iframe
                     srcDoc={srcDoc}
                     className="w-full h-full border-0 bg-white"
                     title="Live Preview Website"

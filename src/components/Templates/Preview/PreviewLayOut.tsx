@@ -40,24 +40,24 @@ const CampaignTimerPreview = ({ element }: { element: any }) => {
             initialSeconds = Number(element.style.duration);
         }
     }
-
     if (
         initialSeconds === 0 &&
         element?.duration === undefined &&
         element?.style?.duration === undefined
     ) {
-        initialSeconds = 0;
+        initialSeconds = 3600; // default for preview if 0
     }
 
     const style = element?.style || {};
     const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+    const [isPaused, setIsPaused] = useState(false);
 
     useEffect(() => {
         setSecondsLeft(initialSeconds);
     }, [initialSeconds]);
 
     useEffect(() => {
-        if (initialSeconds <= 0) return;
+        if (initialSeconds <= 0 || isPaused) return;
 
         const interval = setInterval(() => {
             setSecondsLeft((s) => {
@@ -70,7 +70,7 @@ const CampaignTimerPreview = ({ element }: { element: any }) => {
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [initialSeconds]);
+    }, [initialSeconds, isPaused]);
 
     const d = Math.floor(secondsLeft / (24 * 3600));
     const h = Math.floor((secondsLeft % (24 * 3600)) / 3600);
@@ -81,6 +81,8 @@ const CampaignTimerPreview = ({ element }: { element: any }) => {
         <div
             style={{
                 ...style,
+                background: "transparent",
+                backgroundColor: "transparent",
                 display: "flex",
                 gap: "4px",
                 justifyContent: "center",
@@ -216,6 +218,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 bottom: 0,
                 width: '100%',
                 height: '100%',
+                animation: 'preview-zoom-in-fullscreen 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
             };
         }
 
@@ -231,6 +234,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         width: '260px',
                         height: '100%',
                         borderRadius: 0,
+                        animation: 'preview-slide-in-left 0.5s ease-out forwards'
                     };
                 case 'right':
                     return {
@@ -241,6 +245,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         width: '260px',
                         height: '100%',
                         borderRadius: 0,
+                        animation: 'preview-slide-in-right 0.5s ease-out forwards'
                     };
             }
         }
@@ -254,6 +259,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     right: 0,
                     top: 0,
                     width: '100%',
+                    animation: 'preview-slide-down-bar 0.5s ease-out forwards'
                 };
             } else {
                 return {
@@ -262,6 +268,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     right: 0,
                     bottom: 0,
                     width: '100%',
+                    animation: 'preview-slide-up-bar 0.5s ease-out forwards'
                 };
             }
         }
@@ -269,7 +276,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         // Corners and center (Popup archetype)
         const baseStyle: React.CSSProperties = {
             position: 'absolute',
-            width: '280px',
+            width: '360px',
             maxHeight: '100%',
             borderRadius: canvasBorderRadius,
             boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
@@ -282,6 +289,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     left: '0px',
                     top: '50%',
                     transform: 'translateY(-50%)',
+                    animation: 'preview-slide-in-left 0.5s ease-out forwards'
                 };
             case 'right':
                 return {
@@ -289,6 +297,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     right: '0px',
                     top: '50%',
                     transform: 'translateY(-50%)',
+                    animation: 'preview-slide-in-right 0.5s ease-out forwards'
                 };
             case 'top':
                 return {
@@ -296,6 +305,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     top: '0px',
                     left: '50%',
                     transform: 'translateX(-50%)',
+                    animation: 'preview-slide-down-floating 0.5s ease-out forwards'
                 };
             case 'bottom':
                 return {
@@ -303,6 +313,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     bottom: '0px',
                     left: '50%',
                     transform: 'translateX(-50%)',
+                    animation: 'preview-slide-up-floating 0.5s ease-out forwards'
                 };
             case 'top-left':
                 return { ...baseStyle, top: '0px', left: '0px', transform: 'none' };
@@ -319,6 +330,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     left: '50%',
                     top: '50%',
                     transform: 'translate(-50%, -50%)',
+                    animation: 'preview-zoom-in-centered 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
                 };
         }
     };
@@ -336,6 +348,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 bottom: 0,
                 width: '100%',
                 height: '100%',
+                animation: 'preview-zoom-in-fullscreen 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
             };
         }
 
@@ -349,6 +362,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 width: 'calc(100% - 24px)',
                 maxHeight: '80%',
                 borderRadius: '12px',
+                animation: 'preview-slide-up-floating 0.5s ease-out forwards'
             };
         }
 
@@ -361,6 +375,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     right: 0,
                     top: 0,
                     width: '100%',
+                    animation: 'preview-slide-down-bar 0.5s ease-out forwards'
                 };
             } else {
                 return {
@@ -369,6 +384,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     right: 0,
                     bottom: 0,
                     width: '100%',
+                    animation: 'preview-slide-up-bar 0.5s ease-out forwards'
                 };
             }
         }
@@ -384,19 +400,20 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
 
         switch (pos) {
             case 'top-left':
-                return { ...baseStyle, top: '12px', left: '12px', transform: 'none' };
+                return { ...baseStyle, top: '12px', left: '12px', transform: 'none', animation: 'preview-slide-in-left 0.5s ease-out forwards' };
             case 'bottom-left':
-                return { ...baseStyle, bottom: '12px', left: '12px', transform: 'none' };
+                return { ...baseStyle, bottom: '12px', left: '12px', transform: 'none', animation: 'preview-slide-in-left 0.5s ease-out forwards' };
             case 'top-right':
-                return { ...baseStyle, top: '12px', right: '12px', transform: 'none' };
+                return { ...baseStyle, top: '12px', right: '12px', transform: 'none', animation: 'preview-slide-in-right 0.5s ease-out forwards' };
             case 'bottom-right':
-                return { ...baseStyle, bottom: '12px', right: '12px', transform: 'none' };
+                return { ...baseStyle, bottom: '12px', right: '12px', transform: 'none', animation: 'preview-slide-in-right 0.5s ease-out forwards' };
             case 'top':
                 return {
                     ...baseStyle,
                     top: '12px',
                     left: '50%',
                     transform: 'translateX(-50%)',
+                    animation: 'preview-slide-down-floating 0.5s ease-out forwards'
                 };
             case 'bottom':
                 return {
@@ -404,6 +421,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     bottom: '12px',
                     left: '50%',
                     transform: 'translateX(-50%)',
+                    animation: 'preview-slide-up-floating 0.5s ease-out forwards'
                 };
             case 'left':
                 return {
@@ -411,6 +429,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
+                    animation: 'preview-slide-in-left 0.5s ease-out forwards'
                 };
             case 'right':
                 return {
@@ -418,6 +437,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     right: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
+                    animation: 'preview-slide-in-right 0.5s ease-out forwards'
                 };
             case 'center':
             default:
@@ -426,18 +446,20 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     left: '50%',
                     top: '50%',
                     transform: 'translate(-50%, -50%)',
+                    animation: 'preview-zoom-in-centered 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
                 };
         }
     };
 
     const renderTemplateElements = (elements: any[], isMobile: boolean) => {
-        const subCategory = selectedTemplate.subCategory || '';
+        const subCategory = selectedTemplate.subCategory || selectedTemplate?.templateId?.subCategory || '';
         const defaultPosition = subCategory === 'Side Bar' ? 'left' : subCategory === 'Floating Bar' ? 'top' : 'center';
-        const floatPosition = selectedTemplate.floatPosition || defaultPosition;
-        const mainColor = selectedTemplate.mainColor || '#2596be';
+        const floatPosition = selectedTemplate.floatPosition || selectedTemplate?.templateId?.floatPosition || defaultPosition;
+        const mainColor = selectedTemplate?.backgroundColor || selectedTemplate?.templateId?.backgroundColor || selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#2596be';
         const pos = (floatPosition || '').toLowerCase().trim();
         const isFloatingBar = pos === 'top' || pos === 'bottom';
         const isSideBar = pos === 'left' || pos === 'right';
+        const isFullScreenMat = subCategory === 'Full Screen Welcome Mat';
 
         // Find split element
         const splitElement = elements.find((el: any) => el.splitPosition === 'left');
@@ -487,7 +509,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
             const content = element.content || element.placeholder || element.text || '';
 
             return (
-                <span key={idx} className="w-full block">
+                <span key={idx} className={`${isFloatingBar ? "w-auto inline-block" : "w-full block"} urlpt-animate-entrance`} style={{ animationDelay: `${(idx * 0.08) + 0.15}s`, textAlign: isFullScreenMat ? 'center' : undefined }}>
                     {element.type === 'heading' && (
                         <h3
                             className="text-lg font-bold"
@@ -496,7 +518,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 textAlign: scaledStyle.textAlign || 'center',
                                 fontSize: scaledStyle.fontSize || '1.5rem',
                                 fontWeight: scaledStyle.fontWeight || 'bold',
-                                marginBottom: scaledStyle.marginBottom || '16px'
+                                marginBottom: isFloatingBar ? '0px' : scaledStyle.marginBottom || '16px',
+                                whiteSpace: isFloatingBar ? 'nowrap' : 'normal'
                             }}
                         >
                             {content}
@@ -510,7 +533,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 textAlign: scaledStyle.textAlign || 'center',
                                 fontSize: scaledStyle.fontSize || '1rem',
                                 fontWeight: scaledStyle.fontWeight || 'normal',
-                                marginBottom: scaledStyle.marginBottom || '16px'
+                                marginBottom: isFloatingBar ? '0px' : scaledStyle.marginBottom || '16px',
+                                whiteSpace: isFloatingBar ? 'nowrap' : 'normal'
                             }}
                         >
                             {content}
@@ -524,7 +548,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 textAlign: scaledStyle.textAlign || 'center',
                                 fontSize: scaledStyle.fontSize || '0.875rem',
                                 fontWeight: scaledStyle.fontWeight || 'normal',
-                                marginBottom: scaledStyle.marginBottom || '16px'
+                                marginBottom: isFloatingBar ? '0px' : scaledStyle.marginBottom || '16px',
+                                whiteSpace: isFloatingBar ? 'nowrap' : 'normal'
                             }}
                         >
                             {content}
@@ -540,7 +565,7 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                     )}
                     {element.type === 'button' && (
                         <button
-                            className="px-4 py-2 rounded font-medium text-sm w-full"
+                            className={`px-4 py-2 rounded font-medium text-sm ${(isFloatingBar || isFullScreenMat) ? 'w-auto' : 'w-full'}`}
                             style={{
                                 backgroundColor: scaledStyle.backgroundColor || '#FACC15',
                                 color: scaledStyle.color || '#4C1D95',
@@ -550,7 +575,11 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 fontWeight: scaledStyle.fontWeight || '600',
                                 padding: scaledStyle.padding || '12px 24px',
                                 cursor: 'pointer',
-                                marginBottom: scaledStyle.marginBottom || '16px'
+                                marginBottom: isFloatingBar ? '0px' : scaledStyle.marginBottom || '16px',
+                                whiteSpace: isFloatingBar ? 'nowrap' : 'normal',
+                                textAlign: 'center',
+                                marginLeft: isFullScreenMat ? 'auto' : undefined,
+                                marginRight: isFullScreenMat ? 'auto' : undefined
                             }}
                         >
                             {content || 'Button'}
@@ -566,7 +595,8 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                                 fontSize: scaledStyle.fontSize || '14px',
                                 textDecoration: scaledStyle.textDecoration || 'underline',
                                 cursor: 'pointer',
-                                marginBottom: scaledStyle.marginBottom || '16px'
+                                marginBottom: isFloatingBar ? '0px' : scaledStyle.marginBottom || '16px',
+                                whiteSpace: isFloatingBar ? 'nowrap' : 'normal'
                             }}
                         >
                             {content || 'Link'}
@@ -735,9 +765,9 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 );
             }
 
-            // Normal sequential column view (used always on mobile, or when no split element on desktop)
+            // Normal sequential view
             return (
-                <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: (isFloatingBar && !isMobile) ? 'row' : 'column', width: (isFloatingBar && !isMobile) ? 'auto' : '100%', gap: (isFloatingBar && !isMobile) ? '16px' : '8px', alignItems: 'center' }}>
                     {elements.map((el, i) => renderSingleElement(el, i))}
                 </div>
             );
@@ -760,7 +790,9 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         className={
                             isFloatingBar
                                 ? "p-3 flex flex-col justify-center items-center gap-2 overflow-hidden shadow"
-                                : "p-4 flex flex-col shadow border border-black/5 overflow-y-auto"
+                                : isFullScreenMat
+                                    ? "p-4 flex flex-col justify-center items-center shadow border border-black/5 overflow-y-auto"
+                                    : "p-4 flex flex-col shadow border border-black/5 overflow-y-auto"
                         }
                         style={{
                             background: mainColor,
@@ -769,33 +801,69 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         }}
                     >
                         {renderAllContent()}
+                        <div
+                            className="p-1 text-[8px] text-gray-400 text-left pl-2 flex items-center gap-1"
+                            style={
+                                subCategory === "Full Screen Welcome Mat"
+                                    ? { position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 20 }
+                                    : { marginTop: "auto", width: "100%" }
+                            }
+                        >
+                            Made with <span className="text-red-500">❤️</span> by Mimz
+                        </div>
                     </div>
                 </div>
             );
         } else {
             return (
                 <div
-                    className={
-                        isFloatingBar
-                            ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg w-[80%] max-h-[85%]"
-                            : isSideBar
-                                ? "p-6 flex flex-col justify-start items-stretch shadow-lg border border-black/10 overflow-y-auto"
-                                : "p-4 flex flex-col shadow-lg border border-black/10 overflow-y-auto w-[280px] max-h-[85%]"
-                    }
                     style={{
-                        background: mainColor,
-                        boxSizing: 'border-box',
-                        ...getPreviewPositionStyle(subCategory, floatPosition)
+                        width: '250%',
+                        height: '250%',
+                        transform: 'scale(0.4)',
+                        transformOrigin: 'top left',
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        pointerEvents: 'none'
                     }}
                 >
-                    {renderAllContent()}
+                    <div
+                        className={
+                            isFloatingBar
+                                ? "p-4 flex flex-row justify-center items-center gap-6 overflow-hidden shadow-2xl w-[100%]"
+                                : isSideBar
+                                    ? "p-6 flex flex-col justify-start items-stretch shadow-2xl border border-black/10 overflow-y-auto h-full"
+                                    : isFullScreenMat
+                                        ? "p-6 flex flex-col justify-center items-center shadow-2xl border border-black/10 overflow-y-auto"
+                                        : "p-6 flex flex-col shadow-2xl border border-black/10 overflow-y-auto"
+                        }
+                        style={{
+                            background: mainColor,
+                            boxSizing: 'border-box',
+                            pointerEvents: 'auto',
+                            ...getPreviewPositionStyle(subCategory, floatPosition)
+                        }}
+                    >
+                        {renderAllContent()}
+                        <div
+                            className={`p-1 text-sm text-gray-400 text-left flex items-center gap-1 ${isFloatingBar ? 'w-auto' : 'w-full self-start'}`}
+                            style={
+                                subCategory === "Full Screen Welcome Mat"
+                                    ? { position: "absolute", bottom: "16px", left: "20px", zIndex: 20 }
+                                    : { marginTop: isFloatingBar ? "0px" : "16px", position: "relative" }
+                            }
+                        >
+                            Made with <span className="text-red-500">❤️</span> by Mimz
+                        </div>
+                    </div>
                 </div>
             );
         }
     };
 
     const renderTeaserPreview = (isMobile: boolean) => {
-        const mainColor = selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#6B21A8';
+        const mainColor = selectedTemplate?.backgroundColor || selectedTemplate?.templateId?.backgroundColor || selectedTemplate?.mainColor || selectedTemplate?.templateId?.mainColor || '#6B21A8';
 
         let teaserText = selectedTemplate?.teaserText || 'Show Offer';
         if (teaserText === 'Still Interested?' || teaserText === 'Still Interested') {
@@ -855,10 +923,10 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
         );
     };
 
-    const elementsToRender = selectedTemplate?.elements?.length > 0 
-        ? selectedTemplate.elements 
+    const elementsToRender = selectedTemplate?.elements?.length > 0
+        ? selectedTemplate.elements
         : selectedTemplate?.templateId?.elements;
-    
+
     const hasLiveElements = elementsToRender && elementsToRender.length > 0;
 
     if (mode === 'live') {
@@ -872,16 +940,16 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         renderTemplateElements(elementsToRender, false)
                     ) : null}
                 </div>
-                
+
                 {/* Float controls to switch between main and teaser */}
                 <div className="absolute bottom-4 left-4 flex gap-2 z-50 bg-white p-2 rounded shadow-lg border">
-                    <button 
+                    <button
                         onClick={showMain}
                         className={`px-3 py-1 rounded text-sm ${currentPage === 'main-page' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
                     >
                         Main Popup
                     </button>
-                    <button 
+                    <button
                         onClick={showTeaser}
                         className={`px-3 py-1 rounded text-sm ${currentPage === 'teaser-page' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
                     >
@@ -908,103 +976,116 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                 </div>
 
                 {/* Middle div: Main content area */}
-                <div className="h-[73%] bg-[#404a52] p-4 flex flex-row items-center justify-center gap-8 overflow-hidden">
-                    {/* Desktop Preview */}
-                    <div
-                        className="relative rounded-lg shadow-2xl overflow-hidden"
-                        style={{
-                            width: '60%',
-                            height: '100%',
-                            backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
-                            backgroundRepeat: 'no-repeat',
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                        }}
-                    >
-                        {/* Overlay */}
-                        <div className="absolute inset-0 bg-black/50 z-0" />
-                        <div className="absolute top-2 left-4 z-10 text-[10px] uppercase tracking-widest text-white/60 font-semibold font-sans">Desktop View</div>
-
-                        <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
-                            {currentPage === 'teaser-page' ? (
-                                renderTeaserPreview(false)
-                            ) : currentPage === 'main-page' && hasLiveElements ? (
-                                renderTemplateElements(elementsToRender, false)
-                            ) : (
-                                <img
-                                    src={currentImage}
-                                    alt="Preview"
-                                    className="z-10 rounded-[8px] object-contain transition-all duration-300 w-[80%] h-[70%]"
-                                />
-                            )}
+                <div className="h-[73%] bg-gray-50 p-4 flex flex-row items-center justify-center gap-6 overflow-hidden border-y border-gray-200">
+                    {/* Desktop Preview Container */}
+                    <div className="flex flex-col items-center bg-white p-4 border rounded-lg shadow-sm" style={{ width: '55%', height: '100%' }}>
+                        <span className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wider font-sans">Desktop View</span>
+                        <div
+                            className="relative rounded-lg border overflow-hidden bg-gray-100 w-full flex-1"
+                            style={{
+                                backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                                backgroundRepeat: 'no-repeat',
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                            }}
+                        >
+                            <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
+                                {currentPage === 'teaser-page' ? (
+                                    renderTeaserPreview(false)
+                                ) : currentPage === 'main-page' && hasLiveElements ? (
+                                    renderTemplateElements(elementsToRender, false)
+                                ) : (
+                                    <img
+                                        src={currentImage}
+                                        alt="Preview"
+                                        className="z-10 rounded-[8px] object-contain transition-all duration-300 w-[80%] h-[70%]"
+                                        style={{ 
+                                            ...getPreviewPositionStyle(selectedTemplate?.subCategory || selectedTemplate?.templateId?.subCategory || '', selectedTemplate?.floatPosition || selectedTemplate?.templateId?.floatPosition || '')
+                                        }}
+                                    />
+                                )}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Mobile Preview */}
-                    <div
-                        className="relative rounded-lg shadow-2xl overflow-hidden"
-                        style={{
-                            width: '180px',
-                            height: '320px',
-                            backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
-                            backgroundRepeat: 'no-repeat',
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            border: '4px solid #1f2937'
-                        }}
-                    >
-                        {/* Overlay */}
-                        <div className="absolute inset-0 bg-black/50 z-0" />
-                        <div className="absolute top-2 left-4 z-10 text-[9px] uppercase tracking-widest text-white/60 font-semibold font-sans">Mobile View</div>
+                    {/* Mobile Preview Container */}
+                    <div className="w-[240px] h-full flex flex-col items-center bg-white p-4 border rounded-lg shadow-sm">
+                        <span className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wider font-sans">Mobile View</span>
+                        <div
+                            className="relative rounded-[28px] shadow-md overflow-hidden border-[8px] border-gray-800 bg-white"
+                            style={{
+                                width: '180px',
+                                height: '320px',
+                                flexShrink: 0
+                            }}
+                        >
+                            {/* Camera notch */}
+                            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 h-2.5 w-16 bg-gray-800 rounded-b-md z-20"></div>
 
-                        <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
-                            {currentPage === 'teaser-page' ? (
-                                renderTeaserPreview(true)
-                            ) : currentPage === 'main-page' && hasLiveElements ? (
-                                renderTemplateElements(elementsToRender, true)
-                            ) : (
-                                <img
-                                    src={currentImage}
-                                    alt="Preview"
-                                    className="z-10 rounded-[8px] object-contain transition-all duration-300 p-2 h-full w-full"
-                                />
-                            )}
+                            <div className="w-full h-full relative bg-gray-100 overflow-hidden"
+                                style={{
+                                    backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                                    backgroundRepeat: 'no-repeat',
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                }}
+                            >
+                                <div className={`relative h-full w-full flex ${currentPage === 'teaser-page' ? 'items-end justify-start' : 'items-center justify-center'}`}>
+                                    {currentPage === 'teaser-page' ? (
+                                        renderTeaserPreview(true)
+                                    ) : currentPage === 'main-page' && hasLiveElements ? (
+                                        renderTemplateElements(elementsToRender, true)
+                                    ) : (
+                                        <div style={{ transform: 'scale(0.5466)', transformOrigin: 'top left', width: '300px', height: '550px' }}>
+                                            <img
+                                                src={currentImage}
+                                                alt="Preview"
+                                                className="z-10 rounded-[8px] object-contain transition-all duration-300 p-2 h-full w-full"
+                                                style={{ 
+                                                    ...getMobilePreviewStyle(selectedTemplate?.subCategory || selectedTemplate?.templateId?.subCategory || '', selectedTemplate?.floatPosition || selectedTemplate?.templateId?.floatPosition || '')
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     {/* Button and Description - 15% */}
-                    <div className="w-[15%] h-full flex flex-col justify-between bg-white/5 p-4 rounded-lg border border-white/10">
+                    <div className="w-[20%] h-full flex flex-col justify-between bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
                         <div>
-                            {selectedTemplate.trackingElement && selectedTemplate.trackingElement.length > 0 && (
-                                <>
-                                    <div className="flex items-center gap-2 mb-2"
-                                        style={{
-                                            alignItems: 'flex-start',
-                                            marginTop: '10px'
-                                        }}
-                                    >
-                                        <img
-                                            src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/analytics_6104042.png"
-                                            alt="Tracking Icon"
-                                            className="w-[30px] h-[30px] flex items-start"
-                                        />
+                            <>
+                                <div className="flex items-center gap-2 mb-2"
+                                    style={{
+                                        alignItems: 'flex-start',
+                                        marginTop: '10px'
+                                    }}
+                                >
+                                    <img
+                                        src="https://urlpt-assets.s3.ap-south-1.amazonaws.com/template-assets/analytics_6104042.png"
+                                        alt="Tracking Icon"
+                                        className="w-[30px] h-[30px] flex items-start"
+                                    />
 
-                                        <h2 className="text-[12px] font-semibold text-left flex items-start text-white">
-                                            Following tracking detail will be available
-                                        </h2>
+                                    <h2 className="text-[12px] font-semibold text-left flex items-start text-gray-800">
+                                        Following tracking detail will be available
+                                    </h2>
 
-                                    </div>
-                                    <ul className="list-disc list-inside text-sm text-gray-300">
-                                        {selectedTemplate.trackingElement.map((item: string, index: number) => (
-                                            <li key={index}>{item}</li>
-                                        ))}
-                                    </ul>
-                                </>
-                            )}
+                                </div>
+                                <ul className="list-disc list-inside text-sm text-gray-600">
+                                    {(selectedTemplate.trackingElement && selectedTemplate.trackingElement.length > 0
+                                        ? selectedTemplate.trackingElement
+                                        : ['Close Button', 'Primary Button', 'Teaser']
+                                    ).map((item: string, index: number) => (
+                                        <li key={index}>{item}</li>
+                                    ))}
+                                </ul>
+                            </>
                         </div>
 
                         {campaignId && (
-                            <button className="bg-blue-600 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200 w-full"
+                            <button className="bg-blue-600 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200 w-full shadow-sm"
                                 onClick={handleUse}
                             >
                                 Use Template
@@ -1020,11 +1101,19 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         className="flex flex-col items-center gap-1 h-full cursor-pointer"
                         onClick={showMain}
                     >
-                        <div className="h-[calc(100%-24px)] w-[166px] bg-[#505763] rounded flex items-center justify-center overflow-hidden">
+                        <div
+                            className="h-[calc(100%-24px)] w-[166px] bg-gray-100 rounded flex items-center justify-center overflow-hidden border border-gray-300 shadow-sm"
+                            style={{
+                                backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                                backgroundRepeat: 'no-repeat',
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                            }}
+                        >
                             <img
                                 src={selectedTemplate?.previewImage}
                                 alt="Preview"
-                                className="h-full w-full object-contain"
+                                className="h-[90%] w-[90%] object-contain"
                             />
                         </div>
                         <div className="text-sm font-medium h-6">Main Page</div>
@@ -1040,7 +1129,15 @@ export default function TemplatePreviewLayout({ selectedTemplate, setSelectedTem
                         className="flex flex-col items-center gap-1 h-full cursor-pointer"
                         onClick={showTeaser}
                     >
-                        <div className="relative h-[calc(100%-24px)] w-[166px] bg-[#343a40] rounded flex items-end justify-start overflow-hidden">
+                        <div
+                            className="relative h-[calc(100%-24px)] w-[166px] bg-gray-100 rounded flex items-end justify-start overflow-hidden border border-gray-300 shadow-sm"
+                            style={{
+                                backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                                backgroundRepeat: 'no-repeat',
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                            }}
+                        >
                             {renderTeaserPreview(true)}
                         </div>
                         <div className="text-sm font-medium h-6">Teaser</div>

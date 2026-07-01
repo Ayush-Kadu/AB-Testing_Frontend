@@ -4,6 +4,8 @@ import { getTrigger } from './CampaignUtils/triggers';
 import WireFrame from './Templates/WireFrame';
 import SpinWheelPreview from '../Templates/SpinWheel';
 import { Monitor, Smartphone, Eye } from 'lucide-react';
+import React from "react";
+
 
 const baseURL = typeof window !== 'undefined' && (
     window.location.hostname === 'localhost' ||
@@ -72,7 +74,6 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
             <div
                 className={`w-full flex flex-wrap justify-center gap-3 mb-4 rounded-xl cursor-pointer ${selected ? 'ring-2 ring-blue-500' : ''}`}
                 style={{
-                    backgroundColor: elementStyles.backgroundColor || '#FACC15',
                     padding: elementStyles.padding || '1rem',
                     borderRadius: elementStyles.borderRadius || '1rem',
                     color: elementStyles.color || '#ffffff'
@@ -84,23 +85,46 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     { label: 'HH', value: hours % 24 },
                     { label: 'MM', value: minutes },
                     { label: 'SS', value: seconds }
-                ].map((unit) => (
-                    <div
-                        key={unit.label}
-                        className="flex flex-col items-center justify-center rounded-xl"
-                        style={{
-                            minWidth: '68px',
-                            backgroundColor: elementStyles.color || '#4C1D95',
-                            color: elementStyles.backgroundColor ? elementStyles.backgroundColor : '#FFFFFF',
-                            padding: '0.8rem',
-                            borderRadius: '1rem',
-                            fontWeight: '700'
-                        }}
-                    >
-                        <div style={{ fontSize: '1rem' }}>{unit.value.toString().padStart(2, '0')}</div>
-                        <div style={{ fontSize: '0.75rem', fontWeight: '500' }}>{unit.label}</div>
-                    </div>
-                ))}
+                ].map((unit, index, arr) => {
+                    const strValue = unit.value.toString().padStart(2, '0');
+                    return (
+                        <React.Fragment key={unit.label}>
+                            <div className="flex gap-1">
+                                <div
+                                    className="flex items-center justify-center rounded-lg"
+                                    style={{
+                                        minWidth: '36px',
+                                        minHeight: '48px',
+                                        backgroundColor: elementStyles.backgroundColor || 'transparent',
+                                        color: elementStyles.color || '#FFFFFF',
+                                        fontSize: '1.25rem',
+                                        fontWeight: '700'
+                                    }}
+                                >
+                                    {strValue[0]}
+                                </div>
+                                <div
+                                    className="flex items-center justify-center rounded-lg"
+                                    style={{
+                                        minWidth: '36px',
+                                        minHeight: '48px',
+                                        backgroundColor: elementStyles.backgroundColor || 'transparent',
+                                        color: elementStyles.color || '#FFFFFF',
+                                        fontSize: '1.25rem',
+                                        fontWeight: '700'
+                                    }}
+                                >
+                                    {strValue[1]}
+                                </div>
+                            </div>
+                            {index < arr.length - 1 && (
+                                <div className="flex items-center justify-center font-bold text-xl" style={{ color: elementStyles.color || '#4C1D95' }}>
+                                    :
+                                </div>
+                            )}
+                        </React.Fragment>
+                    );
+                })}
             </div>
         );
     };
@@ -277,7 +301,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                         color: element.style?.color || '#000000',
                         fontSize: element.style?.fontSize || 'text-base',
                         fontFamily: element.style?.fontFamily || 'font-semibold',
-                        backgroundColor: element.style?.backgroundColor || '#FACC15',
+                        backgroundColor: element.style?.backgroundColor || 'transparent',
                         padding: element.style?.padding || '0.75rem',
                         borderRadius: element.style?.borderRadius || '0.5rem',
                         border: element.style?.border || 'none',
@@ -888,11 +912,11 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             }
                             @keyframes urlpt-slide-up-floating {
                                 from { transform: translateX(-50%) translateY(100px); opacity: 0; }
-                                to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                                to {  opacity: 1; }
                             }
                             @keyframes urlpt-slide-down-floating {
                                 from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
-                                to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                                to {opacity: 1; }
                             }
                             @keyframes urlpt-slide-up-corner {
                                 from { transform: translateY(40px); opacity: 0; }
@@ -975,27 +999,26 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
 
                     if (isFloatingBar) {
                         const fp = floatPosition || 'top';
-                        posWrapper.style.width = '90%';
-                        posWrapper.style.maxWidth = '600px';
+                        posWrapper.style.width = '100%';
                         posWrapper.style.position = 'fixed';
-                        posWrapper.style.left = '50%';
-                        posWrapper.style.transform = 'translateX(-50%)';
+                        posWrapper.style.left = '0';
+                        posWrapper.style.right = '0';
                         if (fp === 'top') {
-                            posWrapper.style.top = '20px';
+                            posWrapper.style.top = '0';
                             posWrapper.style.animation = 'urlpt-slide-down-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                         } else {
-                            posWrapper.style.bottom = '20px';
+                            posWrapper.style.bottom = '0';
                             posWrapper.style.animation = 'urlpt-slide-up-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                         }
 
                         container.style.width = '100%';
-                        container.style.padding = '12px 40px 12px 0px';
-                        container.style.borderRadius = borderRadius || '12px';
+                        container.style.padding = window.innerWidth < 600 ? '12px' : '12px 40px 12px 0px';
+                        container.style.borderRadius = '0';
                         container.style.display = 'flex';
-                        container.style.flexDirection = 'row';
+                        container.style.flexDirection = window.innerWidth < 600 ? 'column' : 'row';
                         container.style.justifyContent = 'center';
                         container.style.alignItems = 'center';
-                        container.style.gap = '16px';
+                        container.style.gap = window.innerWidth < 600 ? '8px' : '16px';
                         container.style.animation = 'urlpt-shake-smooth 6s ease-in-out infinite';
                     } else if (isSideBar) {
                         const fp = floatPosition || 'left';
@@ -1097,59 +1120,60 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             } else {
                                 posWrapper.style.maxWidth = '100vw';
                                 if (window.innerWidth < 600) {
-                                    posWrapper.style.width = 'calc(100vw - 32px)';
+                                    posWrapper.style.width = '240px';
                                 }
                             }
                             posWrapper.style.maxHeight = '100vh';
                             
                             const fp = floatPosition || 'center';
+                            const mobileGap = window.innerWidth < 600 ? '12px' : '0px';
                             switch (fp) {
                                     case 'left':
-                                        posWrapper.style.left = '0px';
+                                        posWrapper.style.left = mobileGap;
                                         posWrapper.style.top = '50%';
                                         posWrapper.style.transform = 'translateY(-50%)';
                                         posWrapper.style.animation = 'urlpt-slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'right':
-                                        posWrapper.style.right = '0px';
+                                        posWrapper.style.right = mobileGap;
                                         posWrapper.style.top = '50%';
                                         posWrapper.style.transform = 'translateY(-50%)';
                                         posWrapper.style.animation = 'urlpt-slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'top':
-                                        posWrapper.style.top = '0px';
+                                        posWrapper.style.top = mobileGap;
                                         posWrapper.style.left = '50%';
                                         posWrapper.style.transform = 'translateX(-50%)';
                                         posWrapper.style.animation = 'urlpt-slide-down-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'bottom':
-                                        posWrapper.style.bottom = '0px';
+                                        posWrapper.style.bottom = mobileGap;
                                         posWrapper.style.left = '50%';
                                         posWrapper.style.transform = 'translateX(-50%)';
                                         posWrapper.style.animation = 'urlpt-slide-up-floating 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'top-left':
-                                        posWrapper.style.top = '0px';
-                                        posWrapper.style.left = '0px';
+                                        posWrapper.style.top = mobileGap;
+                                        posWrapper.style.left = mobileGap;
                                         posWrapper.style.transform = 'none';
                                         posWrapper.style.animation = 'urlpt-slide-down-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'bottom-left':
-                                        posWrapper.style.bottom = '0px';
-                                        posWrapper.style.left = '0px';
+                                        posWrapper.style.bottom = mobileGap;
+                                        posWrapper.style.left = mobileGap;
                             
                                         posWrapper.style.transform = 'none';
                                         posWrapper.style.animation = 'urlpt-slide-up-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'top-right':
-                                        posWrapper.style.top = '0px';
-                                        posWrapper.style.right = '0px';
+                                        posWrapper.style.top = mobileGap;
+                                        posWrapper.style.right = mobileGap;
                                         posWrapper.style.transform = 'none';
                                         posWrapper.style.animation = 'urlpt-slide-down-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
                                     case 'bottom-right':
-                                        posWrapper.style.bottom = '0px';
-                                        posWrapper.style.right = '0px';
+                                        posWrapper.style.bottom = mobileGap;
+                                        posWrapper.style.right = mobileGap;
                                         posWrapper.style.transform = 'none';
                                         posWrapper.style.animation = 'urlpt-slide-up-corner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
                                         break;
@@ -1480,36 +1504,45 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             const timerBoxes_${safeKey} = {};
                             const timerStorageKey_${safeKey} = '${campaignId || currentTemplate._id}_timer_${safeKey}';
 
-                            timerUnits_${safeKey}.forEach(function(unit) {
-                                const box = document.createElement('div');
-                                box.style.minWidth = '72px';
-                                box.style.padding = '1rem';
-                                box.style.borderRadius = '1rem';
-                                box.style.backgroundColor = '${elementStyles.color || '#4C1D95'}';
-                                box.style.color = '${elementStyles.backgroundColor || '#FFFFFF'}';
-                                box.style.display = 'flex';
-                                box.style.flexDirection = 'column';
-                                box.style.alignItems = 'center';
-                                box.style.justifyContent = 'center';
-                                box.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
-                                box.style.fontWeight = '${elementStyles.fontWeight || 'bold'}';
-                                box.style.fontSize = '${elementStyles.fontSize || '1rem'}';
+                            timerUnits_${safeKey}.forEach(function(unit, index, arr) {
+                                const unitWrapper = document.createElement('div');
+                                unitWrapper.style.display = 'flex';
+                                unitWrapper.style.gap = '4px';
 
-                                const value = document.createElement('div');
-                                value.textContent = '00';
-                                value.style.fontSize = '1.2rem';
-                                value.style.fontWeight = '700';
-                                value.style.marginBottom = '0.25rem';
+                                const tensBox = document.createElement('div');
+                                tensBox.style.minWidth = '36px';
+                                tensBox.style.minHeight = '48px';
+                                tensBox.style.borderRadius = '0.5rem';
+                                tensBox.style.backgroundColor = '${elementStyles.backgroundColor || 'transparent'}';
+                                tensBox.style.color = '${elementStyles.color || '#FFFFFF'}';
+                                tensBox.style.display = 'flex';
+                                tensBox.style.alignItems = 'center';
+                                tensBox.style.justifyContent = 'center';
+                                tensBox.style.fontFamily = '${elementStyles.fontFamily || 'Arial'}';
+                                tensBox.style.fontWeight = '${elementStyles.fontWeight || 'bold'}';
+                                tensBox.style.fontSize = '1.25rem';
+                                tensBox.textContent = '0';
 
-                                const label = document.createElement('div');
-                                label.textContent = unit;
-                                label.style.fontSize = '0.75rem';
-                                label.style.opacity = '0.85';
+                                const unitsBox = tensBox.cloneNode(true);
+                                unitsBox.textContent = '0';
 
-                                box.appendChild(value);
-                                box.appendChild(label);
-                                timerContainer_${safeKey}.appendChild(box);
-                                timerBoxes_${safeKey}[unit] = value;
+                                unitWrapper.appendChild(tensBox);
+                                unitWrapper.appendChild(unitsBox);
+                                timerContainer_${safeKey}.appendChild(unitWrapper);
+                                
+                                timerBoxes_${safeKey}[unit] = { tens: tensBox, units: unitsBox };
+
+                                if (index < arr.length - 1) {
+                                    const colon = document.createElement('div');
+                                    colon.textContent = ':';
+                                    colon.style.display = 'flex';
+                                    colon.style.alignItems = 'center';
+                                    colon.style.justifyContent = 'center';
+                                    colon.style.fontWeight = 'bold';
+                                    colon.style.fontSize = '1.5rem';
+                                    colon.style.color = '${elementStyles.color || '#4C1D95'}';
+                                    timerContainer_${safeKey}.appendChild(colon);
+                                }
                             });
 
                             let existingEndTime_${safeKey} = parseInt(localStorage.getItem(timerStorageKey_${safeKey}), 10);
@@ -1523,10 +1556,10 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 const now = Date.now();
                                 if (existingEndTime_${safeKey} <= now) {
                                     timerSeconds_${safeKey} = 0;
-                                    timerBoxes_${safeKey}['DD'].textContent = '00';
-                                    timerBoxes_${safeKey}['HH'].textContent = '00';
-                                    timerBoxes_${safeKey}['MM'].textContent = '00';
-                                    timerBoxes_${safeKey}['SS'].textContent = '00';
+                                    ['DD', 'HH', 'MM', 'SS'].forEach(function(u) {
+                                        timerBoxes_${safeKey}[u].tens.textContent = '0';
+                                        timerBoxes_${safeKey}[u].units.textContent = '0';
+                                    });
                                     return;
                                 }
                                 timerSeconds_${safeKey} = Math.max(0, Math.ceil((existingEndTime_${safeKey} - now) / 1000));
@@ -1534,10 +1567,18 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                                 const hours = Math.floor((timerSeconds_${safeKey} % 86400) / 3600);
                                 const minutes = Math.floor((timerSeconds_${safeKey} % 3600) / 60);
                                 const seconds = timerSeconds_${safeKey} % 60;
-                                timerBoxes_${safeKey}['DD'].textContent = days.toString().padStart(2, '0');
-                                timerBoxes_${safeKey}['HH'].textContent = hours.toString().padStart(2, '0');
-                                timerBoxes_${safeKey}['MM'].textContent = minutes.toString().padStart(2, '0');
-                                timerBoxes_${safeKey}['SS'].textContent = seconds.toString().padStart(2, '0');
+                                const dStr = days.toString().padStart(2, '0');
+                                const hStr = hours.toString().padStart(2, '0');
+                                const mStr = minutes.toString().padStart(2, '0');
+                                const sStr = seconds.toString().padStart(2, '0');
+                                timerBoxes_${safeKey}['DD'].tens.textContent = dStr[0];
+                                timerBoxes_${safeKey}['DD'].units.textContent = dStr[1];
+                                timerBoxes_${safeKey}['HH'].tens.textContent = hStr[0];
+                                timerBoxes_${safeKey}['HH'].units.textContent = hStr[1];
+                                timerBoxes_${safeKey}['MM'].tens.textContent = mStr[0];
+                                timerBoxes_${safeKey}['MM'].units.textContent = mStr[1];
+                                timerBoxes_${safeKey}['SS'].tens.textContent = sStr[0];
+                                timerBoxes_${safeKey}['SS'].units.textContent = sStr[1];
                             }
 
                             updateTimer_${safeKey}();
@@ -1563,7 +1604,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             ctaBtn.style.padding = isFloatingBar ? '0.25rem 1rem' : '${buttonStyles.padding || '0.75rem 1.5rem'}';
                             ctaBtn.style.borderRadius = '${buttonStyles.borderRadius || '9999px'}';
                             ctaBtn.style.marginBottom = isFloatingBar ? '0px' : '${buttonStyles.marginBottom || '1rem'}';
-                            ctaBtn.style.width = isFloatingBar ? 'auto' : '100%';
+                            ctaBtn.style.width = (isFloatingBar || isWelcomeMat) ? 'auto' : '100%';
                             ctaBtn.style.border = '${buttonStyles.border || 'none'}';
                             ctaBtn.style.cursor = 'pointer';
                             `;
@@ -1582,7 +1623,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             button_${safeKey}.style.border = '${elementStyles.border || 'none'}';
                             button_${safeKey}.style.cursor = 'pointer';
                             button_${safeKey}.style.marginBottom = isFloatingBar ? '0px' : '${elementStyles.marginBottom || '1rem'}';
-                            button_${safeKey}.style.width = isFloatingBar ? 'auto' : '100%';
+                            button_${safeKey}.style.width = (isFloatingBar || isWelcomeMat) ? 'auto' : '100%';
                             `;
             } else if (key === 'linkText') {
                 return `
@@ -1601,25 +1642,25 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             const emailContainer = document.createElement('div');
                             emailContainer.style.marginBottom = isFloatingBar ? '0px' : '1rem';
                             emailContainer.style.display = isFloatingBar ? 'flex' : 'block';
-                            emailContainer.style.flexDirection = isFloatingBar ? 'row' : 'column';
-                            emailContainer.style.gap = isFloatingBar ? '8px' : '0px';
-                            emailContainer.style.alignItems = isFloatingBar ? 'center' : 'stretch';
+                            emailContainer.style.flexDirection = (isFloatingBar && window.innerWidth >= 600) ? 'row' : 'column';
+                            emailContainer.style.gap = (isFloatingBar && window.innerWidth >= 600) ? '8px' : '4px';
+                            emailContainer.style.alignItems = (isFloatingBar && window.innerWidth >= 600) ? 'center' : 'stretch';
                             
                             const emailInput = document.createElement('input');
                             emailInput.type = 'email';
                             emailInput.placeholder = '${elementContent.replace(/'/g, "\\'").replace(/"/g, '\\"')}';
-                            emailInput.style.width = isFloatingBar ? 'auto' : '100%';
+                            emailInput.style.width = (isFloatingBar && window.innerWidth >= 600) ? 'auto' : '100%';
                             emailInput.style.padding = '0.75rem';
                             emailInput.style.borderRadius = '0.5rem';
                             emailInput.style.border = '1px solid #e5e7eb';
                             emailInput.style.fontSize = '${elementStyles.fontSize || '1rem'}';
                             emailInput.style.fontFamily = '${elementStyles.fontFamily || 'Sans-serif'}';
-                            emailInput.style.marginBottom = isFloatingBar ? '0px' : '0.5rem';
+                            emailInput.style.marginBottom = (isFloatingBar && window.innerWidth >= 600) ? '0px' : '0.5rem';
                             emailInput.style.boxSizing = 'border-box';
                             
                             const emailButton = document.createElement('button');
                             emailButton.textContent = '${content.emailButtonText || 'Subscribe'}';
-                            emailButton.style.width = isFloatingBar ? 'auto' : '100%';
+                            emailButton.style.width = (isFloatingBar && window.innerWidth >= 600) ? 'auto' : '100%';
                             emailButton.style.padding = isFloatingBar ? '0.25rem 1rem' : '0.75rem 1.5rem';
                             emailButton.style.backgroundColor = '#FBBF24';
                             emailButton.style.color = '#4C1D95';
@@ -2337,6 +2378,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             }
             `;
         }).join('\n')}
+        
+                    const watermark = document.createElement('div');
+                    watermark.innerHTML = 'Made with <span style="color: #ef4444;">❤️</span> by Mimz';
+                    const isWelcomeMatType = '${currentTemplate?.templateId?.subCategory || currentTemplate?.subCategory || ""}' === 'Full Screen Welcome Mat';
+                    
+                    watermark.style.cssText = "padding: 4px; font-size: 15px; color: #9ca3af; text-align: left; padding-left: 8px; display: flex; align-items: center; gap: 4px; align-self: flex-start; box-sizing: border-box; " + 
+                    (isWelcomeMatType ? "width: 100%; position: absolute; bottom: 4px; left: 8px; z-index: 20;" : 
+                    isFloatingBar ? "width: auto; margin-top: 0px; position: relative;" : 
+                    "width: 100%; margin-top: auto; position: relative;");
+                    container.appendChild(watermark);
+                    
                     posWrapper.appendChild(container);
                     overlay.appendChild(posWrapper);
                     document.body.appendChild(overlay);
@@ -2690,7 +2742,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     <div
                         key={key}
                         className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-lg'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-6'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                        style={{ color: elementStyles.color || '#FFFFFF' }}
+                        style={{ color: elementStyles.color || '#FFFFFF', whiteSpace: isFloatingBar ? 'nowrap' : 'normal' }}
                         onClick={() => handleSelect(key)}
                     >
                         {elementContent}
@@ -2701,7 +2753,7 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                     <div
                         key={key}
                         className={`${isFloatingBar ? 'w-auto' : 'w-full'} ${elementStyles.fontSize || 'text-base'} ${elementStyles.fontFamily || 'font-normal'} ${isFloatingBar ? 'mb-0' : 'mb-4'} cursor-pointer ${selectedElement === key ? 'ring-2 ring-blue-500' : ''}`}
-                        style={{ color: elementStyles.color || '#FFFFFF' }}
+                        style={{ color: elementStyles.color || '#FFFFFF', whiteSpace: isFloatingBar ? 'nowrap' : 'normal' }}
                         onClick={() => handleSelect(key)}
                     >
                         {elementContent}
@@ -2721,7 +2773,11 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             border: elementStyles.border || 'none',
                             borderRadius: elementStyles.borderRadius || '9999px',
                             padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '0.75rem 1.5rem',
-                            width: isFloatingBar ? 'auto' : elementStyles.width || '100%'
+                            width: (isFloatingBar || isWelcomeMat) ? 'auto' : elementStyles.width || '100%',
+                            whiteSpace: isFloatingBar ? 'nowrap' : 'normal',
+                            textAlign: 'center',
+                            marginLeft: isWelcomeMat ? 'auto' : undefined,
+                            marginRight: isWelcomeMat ? 'auto' : undefined
                         }}
                         onClick={() => handleSelect(key)}
                     >
@@ -2738,7 +2794,8 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             fontSize: elementStyles.fontSize || '0.9rem',
                             fontFamily: elementStyles.fontFamily || 'Arial, sans-serif',
                             fontWeight: elementStyles.fontWeight || '400',
-                            marginBottom: isFloatingBar ? '0px' : '0px'
+                            marginBottom: isFloatingBar ? '0px' : '0px',
+                            whiteSpace: isFloatingBar ? 'nowrap' : 'normal'
                         }}
                         onClick={() => handleSelect(key)}
                     >
@@ -2901,7 +2958,10 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                             border: elementStyles.border || 'none',
                             borderRadius: elementStyles.borderRadius || '9999px',
                             padding: isFloatingBar ? '0.25rem 1rem' : elementStyles.padding || '0.75rem 1.5rem',
-                            width: isFloatingBar ? 'auto' : elementStyles.width || '100%'
+                            width: (isFloatingBar || isWelcomeMat) ? 'auto' : elementStyles.width || '100%',
+                            textAlign: 'center',
+                            marginLeft: isWelcomeMat ? 'auto' : undefined,
+                            marginRight: isWelcomeMat ? 'auto' : undefined
                         }}
                         onClick={() => handleSelect(key)}
                     >
@@ -3177,6 +3237,17 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
                 ) : (
                     elementDefs.map((def: any) => renderSinglePreviewElement(def))
                 )}
+
+                <div
+                    className="p-1 text-[8px] text-gray-400 text-left pl-2 flex items-center gap-1 w-full self-start"
+                    style={
+                        isWelcomeMat
+                            ? { position: "absolute", bottom: "4px", left: "8px", zIndex: 20 }
+                            : { marginTop: "auto", position: "relative" }
+                    }
+                >
+                    Made with <span className="text-red-500">❤️</span> by Mimz
+                </div>
             </div>
         );
     };
@@ -3290,5 +3361,5 @@ const DynamicTemplateRenderer = forwardRef<any, DynamicTemplateRendererProps>(({
     );
 });
 
-export default DynamicTemplateRenderer; 
+export default DynamicTemplateRenderer;
 

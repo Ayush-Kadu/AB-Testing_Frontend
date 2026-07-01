@@ -67,6 +67,7 @@ const TimerCountdown = ({
     (seconds || 0);
 
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     setSecondsLeft(initialSeconds);
@@ -77,12 +78,12 @@ const TimerCountdown = ({
       setSecondsLeft(initialSeconds);
       return;
     }
-    if (!isRunning || secondsLeft <= 0) return;
+    if (!isRunning || secondsLeft <= 0 || isPaused) return;
     const interval = setInterval(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => clearInterval(interval);
-  }, [isRunning, secondsLeft, initialSeconds, preview]);
+  }, [isRunning, secondsLeft, initialSeconds, preview, isPaused]);
 
   const d = Math.floor(secondsLeft / (24 * 3600));
   const h = Math.floor((secondsLeft % (24 * 3600)) / 3600);
@@ -90,70 +91,72 @@ const TimerCountdown = ({
   const s = secondsLeft % 60;
 
   return (
-    <div
-      style={{
-        ...style,
-        display: "flex",
-        gap: "8px",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
       <div
         style={{
-          background: "#fff",
-          color: "#222",
-          borderRadius: "8px",
-          padding: "12px 16px",
-          minWidth: "60px",
-          textAlign: "center",
-          fontWeight: "bold",
+          ...style,
+          display: "flex",
+          gap: "8px",
+          justifyContent: "center",
+          alignItems: "center",
         }}
       >
-        {d}
-        <div style={{ fontSize: "12px", fontWeight: "normal" }}>DD</div>
-      </div>
-      <div
-        style={{
-          background: "#fff",
-          color: "#222",
-          borderRadius: "8px",
-          padding: "12px 16px",
-          minWidth: "60px",
-          textAlign: "center",
-          fontWeight: "bold",
-        }}
-      >
-        {h.toString().padStart(2, "0")}
-        <div style={{ fontSize: "12px", fontWeight: "normal" }}>HH</div>
-      </div>
-      <div
-        style={{
-          background: "#fff",
-          color: "#222",
-          borderRadius: "8px",
-          padding: "12px 16px",
-          minWidth: "60px",
-          textAlign: "center",
-          fontWeight: "bold",
-        }}
-      >
-        {m.toString().padStart(2, "0")}
-        <div style={{ fontSize: "12px", fontWeight: "normal" }}>MM</div>
-      </div>
-      <div
-        style={{
-          background: "#fff",
-          color: "#222",
-          borderRadius: "8px",
-          padding: "12px 16px",
-          minWidth: "60px",
-          textAlign: "center",
-          fontWeight: "bold",
-        }}
-      >
-        {s.toString().padStart(2, "0")}
-        <div style={{ fontSize: "12px", fontWeight: "normal" }}>SS</div>
+        <div
+          style={{
+            background: "#fff",
+            color: "#222",
+            borderRadius: "8px",
+            padding: "12px 16px",
+            minWidth: "60px",
+            textAlign: "center",
+            fontWeight: "bold",
+          }}
+        >
+          {d}
+          <div style={{ fontSize: "12px", fontWeight: "normal" }}>DD</div>
+        </div>
+        <div
+          style={{
+            background: "#fff",
+            color: "#222",
+            borderRadius: "8px",
+            padding: "12px 16px",
+            minWidth: "60px",
+            textAlign: "center",
+            fontWeight: "bold",
+          }}
+        >
+          {h.toString().padStart(2, "0")}
+          <div style={{ fontSize: "12px", fontWeight: "normal" }}>HH</div>
+        </div>
+        <div
+          style={{
+            background: "#fff",
+            color: "#222",
+            borderRadius: "8px",
+            padding: "12px 16px",
+            minWidth: "60px",
+            textAlign: "center",
+            fontWeight: "bold",
+          }}
+        >
+          {m.toString().padStart(2, "0")}
+          <div style={{ fontSize: "12px", fontWeight: "normal" }}>MM</div>
+        </div>
+        <div
+          style={{
+            background: "#fff",
+            color: "#222",
+            borderRadius: "8px",
+            padding: "12px 16px",
+            minWidth: "60px",
+            textAlign: "center",
+            fontWeight: "bold",
+          }}
+        >
+          {s.toString().padStart(2, "0")}
+          <div style={{ fontSize: "12px", fontWeight: "normal" }}>SS</div>
+        </div>
       </div>
     </div>
   );
@@ -194,7 +197,7 @@ interface BaseElement {
   isLink?: boolean;
   url?: string;
   checked?: boolean;
-  splitPosition?: string;
+  splitPosition?: "left" | "right" | "top" | "bottom" | "center";
 }
 
 interface HeadingElement extends BaseElement {
@@ -467,8 +470,65 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [rightOpen, setRightOpen] = useState(true);
   const [centerMaximized, setCenterMaximized] = useState(false);
 
+  const [currentPage, setCurrentPage] = useState<"main-page" | "teaser-page">("main-page");
+  const [teaserText, setTeaserText] = useState<string>("Show Offer");
+
   const [elements, setElements] = useState<Element[]>([]);
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  const renderTeaserPreview = (isMobile: boolean) => {
+    let text = teaserText || 'Show Offer';
+    if (text === 'Still Interested?' || text === 'Still Interested') {
+      text = 'Show Offer';
+    }
+
+    const subCat = (subCategory || '').toLowerCase();
+    const name = (templateName || '').toLowerCase();
+    if ((subCat.includes('black friday') || name.includes('black friday')) && !teaserText) {
+      text = 'Black Friday Deal';
+    }
+
+    return (
+      <div
+        className="z-10 flex items-center shadow-lg transition-all duration-300 font-sans select-none pointer-events-auto"
+        style={{
+          background: mainColor,
+          color: '#FFFFFF',
+          borderRadius: '0.5rem',
+          padding: isMobile ? '4px 10px' : '6px 16px',
+          marginBottom: isMobile ? '12px' : '16px',
+          marginLeft: isMobile ? '12px' : '16px',
+          fontSize: isMobile ? '10px' : '14px',
+          fontWeight: '600',
+          boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+          border: '1px solid rgba(255,255,255,0.15)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: isMobile ? '6px' : '10px',
+        }}
+      >
+        <span style={{ color: '#FFFFFF', whiteSpace: 'nowrap' }}>{text}</span>
+        <span
+          style={{
+            width: '1px',
+            height: isMobile ? '10px' : '14px',
+            backgroundColor: 'rgba(255,255,255,0.3)'
+          }}
+        />
+        <span
+          style={{
+            fontWeight: 'bold',
+            fontSize: isMobile ? '10px' : '14px',
+            color: 'rgba(255,255,255,0.8)',
+            cursor: 'pointer',
+            paddingRight: isMobile ? '2px' : '4px'
+          }}
+        >
+          ✕
+        </span>
+      </div>
+    );
+  };
 
   const getDisplayElements = (): Element[] => {
     if (isFloatingBar) {
@@ -1818,7 +1878,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       formData.append("canvasBorderRadius", canvasBorderRadius);
       formData.append("secondaryFont", secondaryFont);
 
-      if (isFloatingBar || isSideBar || subCategory === "Floating Bar" || subCategory === "Side Bar") {
+      if (floatPosition) {
         formData.append("floatPosition", floatPosition);
       }
 
@@ -1944,7 +2004,7 @@ const ${templateName.replace(/\s+/g, "")}Template = () => {
             backgroundColor: '${mainColor}',
             padding: '2rem',
             borderRadius: '1rem',
-            maxWidth: '400px',
+            maxWidth: '500px',
             margin: '0 auto',
             position: 'relative',
             overflow: 'hidden'
@@ -1990,32 +2050,32 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
 
     // Scale font size
     if (typeof style.fontSize === 'string') {
-        const val = parseInt(style.fontSize, 10);
-        if (!isNaN(val)) {
-            scaled.fontSize = `${Math.max(12, Math.round(val * 0.7))}px`;
-        }
+      const val = parseInt(style.fontSize, 10);
+      if (!isNaN(val)) {
+        scaled.fontSize = `${Math.max(12, Math.round(val * 0.7))}px`;
+      }
     }
 
     // Scale padding
     if (typeof style.padding === 'string') {
-        scaled.padding = style.padding
-            .split(' ')
-            .map(part => {
-                const val = parseInt(part, 10);
-                if (!isNaN(val)) {
-                    return `${Math.max(4, Math.round(val * 0.6))}px`;
-                }
-                return part;
-            })
-            .join(' ');
+      scaled.padding = style.padding
+        .split(' ')
+        .map(part => {
+          const val = parseInt(part, 10);
+          if (!isNaN(val)) {
+            return `${Math.max(4, Math.round(val * 0.6))}px`;
+          }
+          return part;
+        })
+        .join(' ');
     }
 
     // Scale margin / marginBottom
     if (typeof style.marginBottom === 'string') {
-        const val = parseInt(style.marginBottom, 10);
-        if (!isNaN(val)) {
-            scaled.marginBottom = `${Math.max(4, Math.round(val * 0.6))}px`;
-        }
+      const val = parseInt(style.marginBottom, 10);
+      if (!isNaN(val)) {
+        scaled.marginBottom = `${Math.max(4, Math.round(val * 0.6))}px`;
+      }
     }
 
     return scaled;
@@ -2106,6 +2166,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                 width: isFloatingBar ? "auto" : "100%",
                 display: isFloatingBar ? "inline-block" : "block",
                 marginBottom: isFloatingBar ? "0px" : scaledStyle.marginBottom,
+                whiteSpace: isFloatingBar ? "nowrap" : "normal",
               }}
             >
               {element.content}
@@ -2121,6 +2182,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                 width: isFloatingBar ? "auto" : "100%",
                 display: isFloatingBar ? "inline-block" : "block",
                 marginBottom: isFloatingBar ? "0px" : scaledStyle.marginBottom,
+                whiteSpace: isFloatingBar ? "nowrap" : "normal",
               }}
             >
               {element.content}
@@ -2285,6 +2347,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
               ...scaledStyle,
               width: isFloatingBar ? "auto" : element.style.width || "100%",
               marginBottom: isFloatingBar ? "0px" : scaledStyle.marginBottom,
+              whiteSpace: isFloatingBar ? "nowrap" : "normal",
             }}
           >
             {element.content}
@@ -2299,6 +2362,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
               width: isFloatingBar ? "auto" : "100%",
               display: isFloatingBar ? "inline-block" : "block",
               marginBottom: isFloatingBar ? "0px" : scaledStyle.marginBottom,
+              whiteSpace: isFloatingBar ? "nowrap" : "normal",
             }}
             onClick={(e) => e.preventDefault()}
           >
@@ -2390,6 +2454,20 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                     onClick={() => setViewMode("mobile")}
                   >
                     <Smartphone size={16} />
+                  </button>
+                </div>
+                <div className="flex items-center space-x-2 border-l border-gray-300 pl-4">
+                  <button
+                    onClick={() => setCurrentPage('main-page')}
+                    className={`px-3 py-1 rounded text-sm ${currentPage === 'main-page' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                  >
+                    Main Popup
+                  </button>
+                  <button
+                    onClick={() => setCurrentPage('teaser-page')}
+                    className={`px-3 py-1 rounded text-sm ${currentPage === 'teaser-page' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                  >
+                    Teaser
                   </button>
                 </div>
               </div>
@@ -3207,7 +3285,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
               {/* ********************  (Inside Canvas => Rendering Template Elements) ******************** */}
               <div className="flex-1 bg-gray-200 flex justify-center items-start p-2 overflow-auto">
                 <div
-                  className={`${viewMode === "desktop" ? "w-4/4" : "w-64"
+                  className={`${viewMode === "desktop" ? "w-4/4" : "w-[300px]"
                     } max-w-4xl bg-white rounded shadow relative`}
                   ref={canvasRef}
                   style={{
@@ -3216,9 +3294,7 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                     minHeight:
                       subCategory === "Full Screen Welcome Mat"
                         ? "450px"
-                        : ["left", "right", "top-left", "bottom-left", "top-right", "bottom-right", "center"].includes(floatPosition)
-                          ? "500px"
-                          : "200px",
+                        : "500px",
                     padding: "0px",
                     backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
                     backgroundRepeat: "no-repeat",
@@ -3270,474 +3346,495 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                     }
                   }}
                 >
-                  <div
-                    className={(() => {
-                      if (subCategory === "Full Screen Welcome Mat") {
-                        return "p-6 flex flex-col justify-center items-center gap-4 overflow-y-auto";
-                      }
-                      const fp = (floatPosition || "").toLowerCase().trim();
-                      if (fp === "top" || fp === "bottom") {
-                        return `bg-black p-3 flex ${viewMode === "mobile" ? "flex-col gap-2" : "flex-row gap-4"} justify-center items-center overflow-hidden`;
-                      }
-                      if (fp === "left" || fp === "right") {
-                        return "bg-black p-6 flex flex-col justify-start items-stretch";
-                      }
-                      // Corners or Center (Popup style)
-                      return "bg-black p-6 flex flex-col justify-start items-center";
-                    })()}
-                    style={{
-                      background: mainColor,
-                      borderRadius: canvasBorderRadius,
-                      zIndex: 10,
-                      ...(() => {
+
+                  {currentPage === 'teaser-page' ? (
+                    <div className="absolute bottom-16 left-4 flex items-end justify-start h-full w-full pointer-events-none">
+                      {renderTeaserPreview(viewMode === "mobile")}
+                    </div>
+                  ) : (
+                    <div
+                      className={(() => {
                         if (subCategory === "Full Screen Welcome Mat") {
-                          return {
-                            position: "absolute" as const,
-                            left: 0,
-                            right: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: "100%",
-                            height: "100%",
-                            borderRadius: "0",
-                            display: "flex" as const,
-                            flexDirection: "column" as const,
-                            justifyContent: "center" as const,
-                            alignItems: "center" as const,
-                            boxSizing: "border-box" as const
-                          };
+                          return "p-6 flex flex-col justify-center items-center gap-4 overflow-y-auto";
                         }
-                        
                         const fp = (floatPosition || "").toLowerCase().trim();
-                        const isMobile = viewMode === "mobile";
-                        
-                        // 1. Floating Bar style
                         if (fp === "top" || fp === "bottom") {
-                          return {
-                            position: "absolute" as const,
-                            left: 0,
-                            right: 0,
-                            width: "100%",
-                            borderRadius: "0",
-                            ...(fp === "top" ? { top: 0 } : { bottom: 0 }),
-                          };
+                          return `bg-black p-3 flex ${viewMode === "mobile" ? "flex-col gap-2" : "flex-row gap-4"} justify-center items-center overflow-hidden`;
                         }
-                        
-                        // 2. Sidebar style
                         if (fp === "left" || fp === "right") {
-                          if (isMobile) {
+                          return "bg-black p-6 flex flex-col justify-start items-stretch";
+                        }
+                        // Corners or Center (Popup style)
+                        return "bg-black p-6 flex flex-col justify-start items-center";
+                      })()}
+                      style={{
+                        background: mainColor,
+                        borderRadius: canvasBorderRadius,
+                        zIndex: 10,
+                        ...(() => {
+                          if (subCategory === "Full Screen Welcome Mat") {
                             return {
                               position: "absolute" as const,
-                              left: "12px",
-                              right: "12px",
-                              bottom: "12px",
-                              width: "calc(100% - 24px)",
-                              maxHeight: "80%",
-                              borderRadius: "12px",
-                              overflowY: "auto" as const,
-                              boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: "100%",
+                              height: "100%",
+                              borderRadius: "0",
+                              display: "flex" as const,
+                              flexDirection: "column" as const,
+                              justifyContent: "center" as const,
+                              alignItems: "center" as const,
+                              boxSizing: "border-box" as const
                             };
                           }
-                          return getSidebarStyle(fp, canvasBorderRadius, "canvas");
-                        }
-                        
-                        // 3. Popup style (Corners or Center)
-                        const hasSplit = getDisplayElements().some((el: any) => el.splitPosition === "left");
-                        const widthVal = hasSplit ? "650px" : "320px";
-                        
-                        if (isMobile) {
-                          return {
-                            position: "absolute" as const,
-                            left: "50%",
-                            top: "50%",
-                            transform: "translate(-50%, -50%)",
-                            width: "240px",
-                            maxHeight: "80%",
-                            borderRadius: "12px",
+
+                          const fp = (floatPosition || "").toLowerCase().trim();
+                          const isMobile = viewMode === "mobile";
+
+                          // 1. Floating Bar style
+                          if (fp === "top" || fp === "bottom") {
+                            return {
+                              position: "absolute" as const,
+                              left: 0,
+                              right: 0,
+                              width: "100%",
+                              borderRadius: "0",
+                              ...(fp === "top" ? { top: 0 } : { bottom: 0 }),
+                            };
+                          }
+
+                          // 2. Sidebar style
+                          if (fp === "left" || fp === "right") {
+                            if (isMobile) {
+                              return {
+                                position: "absolute" as const,
+                                left: "12px",
+                                right: "12px",
+                                bottom: "12px",
+                                width: "calc(100% - 24px)",
+                                maxHeight: "80%",
+                                borderRadius: "12px",
+                                overflowY: "auto" as const,
+                                boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
+                              };
+                            }
+                            return getSidebarStyle(fp, canvasBorderRadius, "canvas");
+                          }
+
+                          // 3. Popup style (Corners or Center)
+                          const hasSplit = getDisplayElements().some(el => el.splitPosition === "left");
+                          const widthVal = hasSplit ? "650px" : "320px";
+
+                          if (isMobile) {
+                            const baseMobileStyle: React.CSSProperties = {
+                              position: "absolute" as const,
+                              width: "240px",
+                              maxHeight: "80%",
+                              borderRadius: "12px",
+                              boxShadow: "0 10px 25px -5px rgba(0,0,0,0.15)",
+                              overflowY: "auto" as const,
+                            };
+                            switch (fp) {
+                              case "top-left":
+                                return { ...baseMobileStyle, top: "12px", left: "12px", transform: "none" };
+                              case "bottom-left":
+                                return { ...baseMobileStyle, bottom: "12px", left: "12px", transform: "none" };
+                              case "top-right":
+                                return { ...baseMobileStyle, top: "12px", right: "12px", transform: "none" };
+                              case "bottom-right":
+                                return { ...baseMobileStyle, bottom: "12px", right: "12px", transform: "none" };
+                              case "top":
+                                return { ...baseMobileStyle, top: "12px", left: "50%", transform: "translateX(-50%)" };
+                              case "bottom":
+                                return { ...baseMobileStyle, bottom: "12px", left: "50%", transform: "translateX(-50%)" };
+                              case "left":
+                                return { ...baseMobileStyle, left: "12px", top: "50%", transform: "translateY(-50%)" };
+                              case "right":
+                                return { ...baseMobileStyle, right: "12px", top: "50%", transform: "translateY(-50%)" };
+                              case "center":
+                              default:
+                                return { ...baseMobileStyle, left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
+                            }
+                          }
+
+                          // Desktop Popup style
+                          const baseStyle: React.CSSProperties = {
+                            position: "absolute",
+                            width: widthVal,
+                            maxHeight: "100%",
+                            overflowY: "auto",
                             boxShadow: "0 10px 25px -5px rgba(0,0,0,0.15)",
-                            overflowY: "auto" as const,
                           };
-                        }
-                        
-                        // Desktop Popup style
-                        const baseStyle: React.CSSProperties = {
-                          position: "absolute",
-                          width: widthVal,
-                          maxHeight: "100%",
-                          overflowY: "auto",
-                          boxShadow: "0 10px 25px -5px rgba(0,0,0,0.15)",
-                        };
-                        
-                        switch (fp) {
-                          case "left":
-                            return {
-                              ...baseStyle,
-                              left: "0px",
-                              top: "50%",
-                              transform: "translateY(-50%)",
-                            };
-                          case "right":
-                            return {
-                              ...baseStyle,
-                              right: "0px",
-                              top: "50%",
-                              transform: "translateY(-50%)",
-                            };
-                          case "top":
-                            return {
-                              ...baseStyle,
-                              top: "0px",
-                              left: "50%",
-                              transform: "translateX(-50%)",
-                            };
-                          case "bottom":
-                            return {
-                              ...baseStyle,
-                              bottom: "0px",
-                              left: "50%",
-                              transform: "translateX(-50%)",
-                            };
-                          case "top-left":
-                            return { ...baseStyle, top: "0px", left: "0px", marginLeft: "24px", transform: "none" };
-                          case "bottom-left":
-                            return { ...baseStyle, bottom: "0px", left: "0px", marginLeft: "24px", transform: "none" };
-                          case "top-right":
-                            return { ...baseStyle, top: "0px", right: "0px", transform: "none" };
-                          case "bottom-right":
-                            return { ...baseStyle, bottom: "0px", right: "0px", transform: "none" };
-                          case "center":
-                          default:
-                            return {
-                              ...baseStyle,
-                              left: "50%",
-                              top: "50%",
-                              transform: "translate(-50%, -50%)",
-                            };
-                        }
-                      })(),
-                    }}
-                  >
-                    {(() => {
-                      const displayElements = getDisplayElements();
-                      const splitElement = displayElements.find(
-                        (el) => (el as any).splitPosition === "left"
-                      );
 
-                      if (splitElement && viewMode === "desktop") {
-                        const splitOriginalIdx = displayElements.findIndex(
-                          (el) => el.id === splitElement.id
+                          switch (fp) {
+                            case "left":
+                              return {
+                                ...baseStyle,
+                                left: "0px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                              };
+                            case "right":
+                              return {
+                                ...baseStyle,
+                                right: "0px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                              };
+                            case "top":
+                              return {
+                                ...baseStyle,
+                                top: "0px",
+                                left: "50%",
+                                transform: "translateX(-50%)",
+                              };
+                            case "bottom":
+                              return {
+                                ...baseStyle,
+                                bottom: "0px",
+                                left: "50%",
+                                transform: "translateX(-50%)",
+                              };
+                            case "top-left":
+                              return { ...baseStyle, top: "0px", left: "0px", marginLeft: "24px", transform: "none" };
+                            case "bottom-left":
+                              return { ...baseStyle, bottom: "0px", left: "0px", marginLeft: "24px", transform: "none" };
+                            case "top-right":
+                              return { ...baseStyle, top: "0px", right: "0px", transform: "none" };
+                            case "bottom-right":
+                              return { ...baseStyle, bottom: "0px", right: "0px", transform: "none" };
+                            case "center":
+                            default:
+                              return {
+                                ...baseStyle,
+                                left: "50%",
+                                top: "50%",
+                                transform: "translate(-50%, -50%)",
+                              };
+                          }
+                        })(),
+                      }}
+                    >
+                      {(() => {
+                        const displayElements = getDisplayElements();
+                        const splitElement = displayElements.find(
+                          (el) => el.splitPosition === "left"
                         );
-                        return (
-                          <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "24px", width: "100%" }}>
-                            <div style={{ flex: "1", display: "flex", justifyContent: "center", minWidth: "0" }}>
-                              <div
-                                key={splitElement.id}
-                                className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${
-                                  selectedId === splitElement.id ? "ring-2 ring-blue-500" : ""
-                                }`}
-                                data-id={splitElement.id}
-                                draggable
-                                style={{
-                                  opacity: draggedIndex === splitOriginalIdx ? 0.5 : 1,
-                                  width: "100%",
-                                  marginBottom: "0px",
-                                }}
-                                onDragStart={() => setDraggedIndex(splitOriginalIdx)}
-                                onDragOver={(e) => e.preventDefault()}
-                                onDrop={() => {
-                                  if (draggedIndex === null || draggedIndex === splitOriginalIdx)
-                                    return;
-                                  saveState();
-                                  setElements((prev) => {
-                                    const updated = [...prev];
-                                    const [removed] = updated.splice(draggedIndex, 1);
-                                    updated.splice(splitOriginalIdx, 0, removed);
-                                    return updated;
-                                  });
-                                  setDraggedIndex(null);
-                                }}
-                                onDragEnd={() => setDraggedIndex(null)}
-                                onClick={(e) => handleElementClick(splitElement.id, e)}
-                              >
-                                {renderElementContent(splitElement)}
+
+                        if (splitElement && viewMode === "desktop") {
+                          const splitOriginalIdx = displayElements.findIndex(
+                            (el) => el.id === splitElement.id
+                          );
+                          return (
+                            <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "24px", width: "100%" }}>
+                              <div style={{ flex: "1", display: "flex", justifyContent: "center", minWidth: "0" }}>
+                                <div
+                                  key={splitElement.id}
+                                  className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === splitElement.id ? "ring-2 ring-blue-500" : ""
+                                    }`}
+                                  data-id={splitElement.id}
+                                  draggable
+                                  style={{
+                                    opacity: draggedIndex === splitOriginalIdx ? 0.5 : 1,
+                                    width: "100%",
+                                    marginBottom: "0px",
+                                  }}
+                                  onDragStart={() => setDraggedIndex(splitOriginalIdx)}
+                                  onDragOver={(e) => e.preventDefault()}
+                                  onDrop={() => {
+                                    if (draggedIndex === null || draggedIndex === splitOriginalIdx)
+                                      return;
+                                    saveState();
+                                    setElements((prev) => {
+                                      const updated = [...prev];
+                                      const [removed] = updated.splice(draggedIndex, 1);
+                                      updated.splice(splitOriginalIdx, 0, removed);
+                                      return updated;
+                                    });
+                                    setDraggedIndex(null);
+                                  }}
+                                  onDragEnd={() => setDraggedIndex(null)}
+                                  onClick={(e) => handleElementClick(splitElement.id, e)}
+                                >
+                                  {renderElementContent(splitElement)}
+                                </div>
+                              </div>
+                              <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "12px", minWidth: "0" }}>
+                                {displayElements
+                                  .filter((el) => el.id !== splitElement.id)
+                                  .map((element) => {
+                                    const originalIdx = displayElements.findIndex(
+                                      (el) => el.id === element.id
+                                    );
+                                    return (
+                                      <div
+                                        key={element.id}
+                                        className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id ? "ring-2 ring-blue-500" : ""
+                                          }`}
+                                        data-id={element.id}
+                                        draggable
+                                        style={{
+                                          opacity: draggedIndex === originalIdx ? 0.5 : 1,
+                                          width: "100%",
+                                          marginBottom: "0px",
+                                        }}
+                                        onDragStart={() => setDraggedIndex(originalIdx)}
+                                        onDragOver={(e) => e.preventDefault()}
+                                        onDrop={() => {
+                                          if (draggedIndex === null || draggedIndex === originalIdx)
+                                            return;
+                                          saveState();
+                                          setElements((prev) => {
+                                            const updated = [...prev];
+                                            const [removed] = updated.splice(draggedIndex, 1);
+                                            updated.splice(originalIdx, 0, removed);
+                                            return updated;
+                                          });
+                                          setDraggedIndex(null);
+                                        }}
+                                        onDragEnd={() => setDraggedIndex(null)}
+                                        onClick={(e) => handleElementClick(element.id, e)}
+                                      >
+                                        {renderElementContent(element)}
+                                      </div>
+                                    );
+                                  })}
                               </div>
                             </div>
-                            <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "12px", minWidth: "0" }}>
-                              {displayElements
-                                .filter((el) => el.id !== splitElement.id)
-                                .map((element) => {
-                                  const originalIdx = displayElements.findIndex(
-                                    (el) => el.id === element.id
-                                  );
-                                  return (
-                                    <div
-                                      key={element.id}
-                                      className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${
-                                        selectedId === element.id ? "ring-2 ring-blue-500" : ""
-                                      }`}
-                                      data-id={element.id}
-                                      draggable
-                                      style={{
-                                        opacity: draggedIndex === originalIdx ? 0.5 : 1,
-                                        width: "100%",
-                                        marginBottom: "0px",
-                                      }}
-                                      onDragStart={() => setDraggedIndex(originalIdx)}
-                                      onDragOver={(e) => e.preventDefault()}
-                                      onDrop={() => {
-                                        if (draggedIndex === null || draggedIndex === originalIdx)
-                                          return;
-                                        saveState();
-                                        setElements((prev) => {
-                                          const updated = [...prev];
-                                          const [removed] = updated.splice(draggedIndex, 1);
-                                          updated.splice(originalIdx, 0, removed);
-                                          return updated;
-                                        });
-                                        setDraggedIndex(null);
-                                      }}
-                                      onDragEnd={() => setDraggedIndex(null)}
-                                      onClick={(e) => handleElementClick(element.id, e)}
-                                    >
-                                      {renderElementContent(element)}
-                                    </div>
-                                  );
-                                })}
-                            </div>
+                          );
+                        }
+
+                        // Normal render
+                        return displayElements.map((element, idx) => (
+                          <div
+                            key={element.id}
+                            className={`${isFloatingBar ? "mb-0" : "mb-3"
+                              } draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id ? "ring-2 ring-blue-500" : ""
+                              }`}
+                            data-id={element.id}
+                            draggable
+                            style={{
+                              opacity: draggedIndex === idx ? 0.5 : 1,
+                            }}
+                            onDragStart={() => setDraggedIndex(idx)}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={() => {
+                              if (draggedIndex === null || draggedIndex === idx)
+                                return;
+                              saveState();
+                              setElements((prev) => {
+                                const updated = [...prev];
+                                const [removed] = updated.splice(draggedIndex, 1);
+                                updated.splice(idx, 0, removed);
+                                return updated;
+                              });
+                              setDraggedIndex(null);
+                            }}
+                            onDragEnd={() => setDraggedIndex(null)}
+                            onClick={(e) => handleElementClick(element.id, e)}
+                          >
+                            {renderElementContent(element)}
                           </div>
-                        );
-                      }
+                        ));
+                      })()}
 
-                      // Normal render
-                      return displayElements.map((element, idx) => (
-                        <div
-                          key={element.id}
-                          className={`${
-                            isFloatingBar ? "mb-0" : "mb-3"
-                          } draggable dropzone hover:bg-gray-100/10 cursor-move ${
-                            selectedId === element.id ? "ring-2 ring-blue-500" : ""
-                          }`}
-                          data-id={element.id}
-                          draggable
-                          style={{
-                            opacity: draggedIndex === idx ? 0.5 : 1,
-                          }}
-                          onDragStart={() => setDraggedIndex(idx)}
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={() => {
-                            if (draggedIndex === null || draggedIndex === idx)
-                              return;
-                            saveState();
-                            setElements((prev) => {
-                              const updated = [...prev];
-                              const [removed] = updated.splice(draggedIndex, 1);
-                              updated.splice(idx, 0, removed);
-                              return updated;
-                            });
-                            setDraggedIndex(null);
-                          }}
-                          onDragEnd={() => setDraggedIndex(null)}
-                          onClick={(e) => handleElementClick(element.id, e)}
-                        >
-                          {renderElementContent(element)}
-                        </div>
-                      ));
-                    })()}
-
-                    {elements.filter((el) => el.type === "radio").length >
-                      0 && (
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection:
-                              radioLayout === "row" ? "row" : "column",
-                            gap: "8px",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            marginBottom: "16px",
-                          }}
-                        >
-                          {elements
-                            .filter((el) => el.type === "radio")
-                            .map((element) => (
-                              <div
-                                key={element.id}
-                                style={element.style}
-                                className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id
-                                  ? "ring-2 ring-blue-500"
-                                  : ""
-                                  }`}
-                                data-id={element.id}
-                                onClick={(e) => handleElementClick(element.id, e)}
-                              >
-                                <input
-                                  type="radio"
-                                  id={element.id}
-                                  name={element.name}
-                                  checked={element.checked || false}
-                                  onChange={() => {
-                                    saveState();
-                                    setElements((prev) =>
-                                      prev.map((el) =>
-                                        el.type === "radio" &&
-                                          el.name === element.name
-                                          ? {
-                                            ...el,
-                                            checked: el.id === element.id,
-                                          }
-                                          : el
-                                      )
-                                    );
-                                    setSelectedId(element.id);
-                                  }}
-                                // onClick={(e) => handleElementClick(element.id, e)}
-                                />
-                                <label
-                                  htmlFor={element.id}
-                                  style={{
-                                    marginLeft: "8px",
-                                    color: element.style.color,
-                                    cursor: "pointer",
-                                  }}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedId(element.id);
-                                  }}
+                      {elements.filter((el) => el.type === "radio").length >
+                        0 && (
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection:
+                                radioLayout === "row" ? "row" : "column",
+                              gap: "8px",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              marginBottom: "16px",
+                            }}
+                          >
+                            {elements
+                              .filter((el) => el.type === "radio")
+                              .map((element) => (
+                                <div
+                                  key={element.id}
+                                  style={element.style}
+                                  className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id
+                                    ? "ring-2 ring-blue-500"
+                                    : ""
+                                    }`}
+                                  data-id={element.id}
+                                  onClick={(e) => handleElementClick(element.id, e)}
                                 >
-                                  {element.label || element.content}
-                                </label>
-                              </div>
-                            ))}
-                        </div>
-                      )}
+                                  <input
+                                    type="radio"
+                                    id={element.id}
+                                    name={element.name}
+                                    checked={element.checked || false}
+                                    onChange={() => {
+                                      saveState();
+                                      setElements((prev) =>
+                                        prev.map((el) =>
+                                          el.type === "radio" &&
+                                            el.name === element.name
+                                            ? {
+                                              ...el,
+                                              checked: el.id === element.id,
+                                            }
+                                            : el
+                                        )
+                                      );
+                                      setSelectedId(element.id);
+                                    }}
+                                  // onClick={(e) => handleElementClick(element.id, e)}
+                                  />
+                                  <label
+                                    htmlFor={element.id}
+                                    style={{
+                                      marginLeft: "8px",
+                                      color: element.style.color,
+                                      cursor: "pointer",
+                                    }}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedId(element.id);
+                                    }}
+                                  >
+                                    {element.label || element.content}
+                                  </label>
+                                </div>
+                              ))}
+                          </div>
+                        )}
 
-                    {elements.filter((el) => el.type === "checkbox").length >
-                      0 && (
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection:
-                              checkboxLayout === "row" ? "row" : "column",
-                            gap: "8px",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            marginBottom: "16px",
-                          }}
-                        >
-                          {elements
-                            .filter((el) => el.type === "checkbox")
-                            .map((element) => (
-                              <div
-                                key={element.id}
-                                style={element.style}
-                                className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id
-                                  ? "ring-2 ring-blue-500"
-                                  : ""
-                                  }`}
-                                data-id={element.id}
-                                onClick={(e) => handleElementClick(element.id, e)}
-                              >
-                                <input
-                                  type="checkbox"
-                                  id={element.id}
-                                  checked={!!element.checked}
-                                  onChange={() => {
-                                    saveState();
-                                    setElements((prev) =>
-                                      prev.map((el) =>
-                                        el.id === element.id
-                                          ? { ...el, checked: !el.checked }
-                                          : el
-                                      )
-                                    );
-                                  }}
-                                  onClick={(e) =>
-                                    handleElementClick(element.id, e)
-                                  }
-                                />
-                                <label
-                                  htmlFor={element.id}
-                                  style={{
-                                    marginLeft: "8px",
-                                    color: element.style.color,
-                                  }}
+                      {elements.filter((el) => el.type === "checkbox").length >
+                        0 && (
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection:
+                                checkboxLayout === "row" ? "row" : "column",
+                              gap: "8px",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              marginBottom: "16px",
+                            }}
+                          >
+                            {elements
+                              .filter((el) => el.type === "checkbox")
+                              .map((element) => (
+                                <div
+                                  key={element.id}
+                                  style={element.style}
+                                  className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id
+                                    ? "ring-2 ring-blue-500"
+                                    : ""
+                                    }`}
+                                  data-id={element.id}
+                                  onClick={(e) => handleElementClick(element.id, e)}
                                 >
-                                  {element.label || element.content}
-                                </label>
-                              </div>
-                            ))}
-                        </div>
-                      )}
+                                  <input
+                                    type="checkbox"
+                                    id={element.id}
+                                    checked={!!element.checked}
+                                    onChange={() => {
+                                      saveState();
+                                      setElements((prev) =>
+                                        prev.map((el) =>
+                                          el.id === element.id
+                                            ? { ...el, checked: !el.checked }
+                                            : el
+                                        )
+                                      );
+                                    }}
+                                    onClick={(e) =>
+                                      handleElementClick(element.id, e)
+                                    }
+                                  />
+                                  <label
+                                    htmlFor={element.id}
+                                    style={{
+                                      marginLeft: "8px",
+                                      color: element.style.color,
+                                    }}
+                                  >
+                                    {element.label || element.content}
+                                  </label>
+                                </div>
+                              ))}
+                          </div>
+                        )}
 
-                    {elements.filter((el) => el.type === "social").length >
-                      0 && (
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection:
-                              socialLayout === "row" ? "row" : "column",
-                            gap: "8px",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            marginBottom: "16px",
-                          }}
-                        >
-                          {elements
-                            .filter((el) => el.type === "social")
-                            .map((element) => (
-                              <a
-                                key={element.id}
-                                href={element.content || "#"}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                  ...element.style,
-                                  // display: 'inline-flex',
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  padding: "10px",
-                                  borderRadius: "50%",
-                                  backgroundColor:
-                                    element.style.backgroundColor || "#f3f4f6",
-                                  border: element.style.border || "none",
-                                  marginBottom:
-                                    socialLayout === "column" ? "8px" : "0",
-                                  marginRight:
-                                    socialLayout === "row" ? "8px" : "0",
-                                }}
-                                className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id
-                                  ? "ring-2 ring-blue-500"
-                                  : ""
-                                  }`}
-                                data-id={element.id}
-                                onClick={(e) => handleElementClick(element.id, e)}
-                              >
-                                <span
+                      {elements.filter((el) => el.type === "social").length >
+                        0 && (
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection:
+                                socialLayout === "row" ? "row" : "column",
+                              gap: "8px",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              marginBottom: "16px",
+                            }}
+                          >
+                            {elements
+                              .filter((el) => el.type === "social")
+                              .map((element) => (
+                                <a
+                                  key={element.id}
+                                  href={element.content || "#"}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   style={{
-                                    display: "inline-flex",
+                                    ...element.style,
+                                    // display: 'inline-flex',
                                     alignItems: "center",
                                     justifyContent: "center",
-                                    // color: element.style.color || '#222',
-                                    // fontSize: element.style.fontSize || '20px',
+                                    padding: "10px",
+                                    borderRadius: "50%",
+                                    backgroundColor:
+                                      element.style.backgroundColor || "#f3f4f6",
+                                    border: element.style.border || "none",
+                                    marginBottom:
+                                      socialLayout === "column" ? "8px" : "0",
+                                    marginRight:
+                                      socialLayout === "row" ? "8px" : "0",
                                   }}
+                                  className={`draggable dropzone hover:bg-gray-100/10 cursor-move ${selectedId === element.id
+                                    ? "ring-2 ring-blue-500"
+                                    : ""
+                                    }`}
+                                  data-id={element.id}
+                                  onClick={(e) => handleElementClick(element.id, e)}
                                 >
-                                  {iconMap[element.platform]}
-                                </span>
-                              </a>
-                            ))}
-                        </div>
-                      )}
-                    <div
-                      className="bg-gray-800 p-1 text-xs text-gray-400 text-center"
-                      style={
-                        subCategory === "Full Screen Welcome Mat"
-                          ? { position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 20 }
-                          : { marginTop: "auto" }
-                      }
-                    >
-                      Powered by @ Technians
+                                  <span
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      // color: element.style.color || '#222',
+                                      // fontSize: element.style.fontSize || '20px',
+                                    }}
+                                  >
+                                    {iconMap[element.platform]}
+                                  </span>
+                                </a>
+                              ))}
+                          </div>
+                        )}
+                      <div
+                        className="p-1 text-xs text-gray-400 text-left pl-3 flex items-center gap-1"
+                        style={
+                          subCategory === "Full Screen Welcome Mat"
+                            ? { position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 20 }
+                            : { marginTop: "auto", width: "100%" }
+                        }
+                      >
+                        Made with <span className="text-red-500">❤️</span> by Mimz
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
 
@@ -4556,11 +4653,10 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                       <div className="mt-4 pt-4 border-t border-gray-200">
                         <button
                           type="button"
-                          className={`w-full px-4 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition duration-200 shadow-sm border ${
-                            selectedElement.splitPosition === "left"
-                              ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
-                              : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-                          }`}
+                          className={`w-full px-4 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition duration-200 shadow-sm border ${selectedElement.splitPosition === "left"
+                            ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                            : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                            }`}
                           onClick={() => {
                             saveState();
                             const currentIsLeft = selectedElement.splitPosition === "left";
@@ -4945,537 +5041,552 @@ export default ${templateName.replace(/\s+/g, "")}Template;`;
                   <h3 className="text-lg font-semibold mb-4 text-gray-900">
                     Template Preview
                   </h3>
-                  <div className="bg-gray-100 rounded-lg p-4 flex items-center justify-center">
+                  <div className="bg-gray-100 rounded-lg p-4 flex items-center justify-center h-[350px]">
                     <div
-                      className={`relative rounded-lg shadow-lg p-6 sm:p-8 w-full text-center overflow-hidden ${subCategory === "Full Screen Welcome Mat" ? "max-w-2xl" : "max-w-sm"
-                        }`}
-                      style={
-                        isFloatingBar
-                          ? {
-                            background: mainColor,
-                            width: "100%",
-                            borderRadius: "0",
-                            padding: "1rem",
-                            position: "relative",
-                            display: "flex",
-                            flexDirection: "row",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            gap: "16px",
-                          }
-                          : isSideBar
-                            ? {
-                              background: mainColor,
-                              ...getSidebarStyle(floatPosition, canvasBorderRadius, "canvas"),
-                              position: "relative",
-                              left: "auto",
-                              right: "auto",
-                              top: "auto",
-                              bottom: "auto",
-                              height: "auto",
-                              minHeight: ["left", "right"].includes(floatPosition) ? "450px" : "auto",
-                              maxHeight: "none",
-                              width: "100%",
-                              maxWidth: "360px",
-                              display: "flex",
-                              flexDirection: "column",
-                              justifyContent: "flex-start",
-                              alignItems: "stretch",
-                              padding: "2rem 1rem",
-                            }
-                            : subCategory === "Full Screen Welcome Mat"
-                              ? {
-                                background: mainColor,
-                                width: "100%",
-                                minHeight: "400px",
-                                display: "flex",
-                                flexDirection: "column",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                gap: "1.5rem",
-                                padding: "2rem",
-                                position: "relative",
-                                borderRadius: "0",
-                              }
-                              : {
-                                background: mainColor,
-                                borderRadius: canvasBorderRadius,
-                              }
-                      }
+                      className="relative rounded-lg border overflow-hidden bg-gray-100 shadow-inner w-full h-full"
+                      style={{
+                        backgroundImage: `url('https://urlpt-assets.s3.ap-south-1.amazonaws.com/logo/wireframe_new.png')`,
+                        backgroundRepeat: 'no-repeat',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        position: 'relative'
+                      }}
                     >
-                      <div className="absolute top-0 left-0 w-32 h-32 bg-orange-400 rounded-full -translate-x-16 -translate-y-16 opacity-50" />
-                      <div className="absolute bottom-0 right-0 w-40 h-40 bg-pink-400 rounded-bl-full translate-x-12 translate-y-12 opacity-50" />
-                      {getDisplayElements().map((element) => (
+                      <div
+                        style={{
+                          width: '250%',
+                          height: '250%',
+                          transform: 'scale(0.4)',
+                          transformOrigin: 'top left',
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                        }}
+                      >
                         <div
-                          key={element.id}
-                          className={isFloatingBar ? "mb-0" : "mb-3"}
+                          className={
+                            isFloatingBar
+                              ? "p-3 flex flex-row justify-center items-center gap-4 overflow-hidden shadow-lg"
+                              : isSideBar
+                                ? "p-6 flex flex-col justify-start items-stretch shadow-lg border border-black/10 overflow-y-auto"
+                                : "p-4 flex flex-col shadow-lg border border-black/10 overflow-y-auto"
+                          }
+                          style={
+                            (() => {
+                              const pos = (floatPosition || 'bottom-right').toLowerCase().trim();
+                              if (subCategory === 'Full Screen Welcome Mat') {
+                                return {
+                                  background: mainColor,
+                                  position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%',
+                                  display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'
+                                };
+                              }
+                              if (pos === 'left' || pos === 'right') {
+                                return {
+                                  background: mainColor,
+                                  position: 'absolute', left: pos === 'left' ? 0 : 'auto', right: pos === 'right' ? 0 : 'auto', top: 0, bottom: 0,
+                                  width: '260px', height: '100%', borderRadius: 0
+                                };
+                              }
+                              if (pos === 'top' || pos === 'bottom') {
+                                return {
+                                  background: mainColor,
+                                  position: 'absolute', left: 0, right: 0, top: pos === 'top' ? 0 : 'auto', bottom: pos === 'bottom' ? 0 : 'auto',
+                                  width: '100%'
+                                };
+                              }
+                              const baseStyle: React.CSSProperties = {
+                                background: mainColor, position: 'absolute', width: '360px', maxHeight: '100%', borderRadius: canvasBorderRadius, boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)', boxSizing: 'border-box'
+                              };
+                              switch (pos) {
+                                case 'left': return { ...baseStyle, left: '0px', top: '50%', transform: 'translateY(-50%)' };
+                                case 'right': return { ...baseStyle, right: '0px', top: '50%', transform: 'translateY(-50%)' };
+                                case 'top': return { ...baseStyle, top: '0px', left: '50%', transform: 'translateX(-50%)' };
+                                case 'bottom': return { ...baseStyle, bottom: '0px', left: '50%', transform: 'translateX(-50%)' };
+                                case 'top-left': return { ...baseStyle, top: '0px', left: '0px' };
+                                case 'bottom-left': return { ...baseStyle, bottom: '0px', left: '0px' };
+                                case 'top-right': return { ...baseStyle, top: '0px', right: '0px' };
+                                case 'bottom-right': return { ...baseStyle, bottom: '0px', right: '0px' };
+                                case 'center': default: return { ...baseStyle, left: '50%', top: '50%', transform: 'translate(-50%, -50%)' };
+                              }
+                            })()
+                          }
                         >
-                          {element.type === "timer" && (
-                            <TimerCountdown
-                              days={element.days}
-                              hours={element.hours}
-                              minutes={element.minutes}
-                              seconds={element.seconds}
-                              style={element.style}
-                              isRunning={
-                                selectedId === element.id ? timerRunning : true
-                              }
-                              resetKey={
-                                selectedId === element.id ? timerResetKey : 0
-                              }
-                              preview
-                            />
-                          )}
+                          {getDisplayElements().map((element) => (
+                            <div
+                              key={element.id}
+                              className={isFloatingBar ? "mb-0" : "mb-3"}
+                            >
+                              {element.type === "timer" && (
+                                <TimerCountdown
+                                  days={element.days}
+                                  hours={element.hours}
+                                  minutes={element.minutes}
+                                  seconds={element.seconds}
+                                  style={element.style}
+                                  isRunning={
+                                    selectedId === element.id ? timerRunning : true
+                                  }
+                                  resetKey={
+                                    selectedId === element.id ? timerResetKey : 0
+                                  }
+                                  preview
+                                />
+                              )}
 
-                          {element.type === "timer" &&
-                            selectedId === element.id && (
-                              <div className="flex justify-center mt-2 gap-2">
-                                {!timerRunning && (
-                                  <button
+                              {element.type === "timer" &&
+                                selectedId === element.id && (
+                                  <div className="flex justify-center mt-2 gap-2">
+                                    {!timerRunning && (
+                                      <button
+                                        style={{
+                                          padding: "8px 24px",
+                                          borderRadius: "8px",
+                                          background: "#22c55e",
+                                          color: "#fff",
+                                          border: "none",
+                                          cursor: "pointer",
+                                          fontSize: "16px",
+                                        }}
+                                        onClick={() => {
+                                          setTimerResetKey((prev) => prev + 1);
+                                          setTimerRunning(true);
+                                        }}
+                                      >
+                                        Reset
+                                      </button>
+                                    )}
+                                    {timerRunning && (
+                                      <button
+                                        style={{
+                                          padding: "8px 24px",
+                                          borderRadius: "8px",
+                                          background: "#ef4444",
+                                          color: "#fff",
+                                          border: "none",
+                                          cursor: "pointer",
+                                          fontSize: "16px",
+                                        }}
+                                        onClick={() => setTimerRunning(false)}
+                                      >
+                                        Stop
+                                      </button>
+                                    )}
+                                    {!timerRunning && (
+                                      <button
+                                        style={{
+                                          padding: "8px 24px",
+                                          borderRadius: "8px",
+                                          background: "#3b82f6",
+                                          color: "#fff",
+                                          border: "none",
+                                          cursor: "pointer",
+                                          fontSize: "16px",
+                                        }}
+                                        onClick={() => setTimerRunning(true)}
+                                      >
+                                        Continue
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+
+                              {element.type === "spinwheel" && (
+                                <SpinWheel
+                                  options={element.options}
+                                  style={element.style}
+                                />
+                              )}
+
+                              {element.type === "heading" && (
+                                <div style={{ width: isFloatingBar ? "auto" : "100%" }}>
+                                  <h2
                                     style={{
-                                      padding: "8px 24px",
-                                      borderRadius: "8px",
-                                      background: "#22c55e",
-                                      color: "#fff",
-                                      border: "none",
-                                      cursor: "pointer",
-                                      fontSize: "16px",
-                                    }}
-                                    onClick={() => {
-                                      setTimerResetKey((prev) => prev + 1);
-                                      setTimerRunning(true);
+                                      ...element.style,
+                                      width: isFloatingBar ? "auto" : "100%",
+                                      display: isFloatingBar ? "inline-block" : "block",
+                                      marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
                                     }}
                                   >
-                                    Reset
-                                  </button>
-                                )}
-                                {timerRunning && (
-                                  <button
+                                    {element.content}
+                                  </h2>
+                                </div>
+                              )}
+
+                              {element.type === "text" && (
+                                <div style={{ width: isFloatingBar ? "auto" : "100%" }}>
+                                  <p
                                     style={{
-                                      padding: "8px 24px",
-                                      borderRadius: "8px",
-                                      background: "#ef4444",
-                                      color: "#fff",
-                                      border: "none",
-                                      cursor: "pointer",
-                                      fontSize: "16px",
+                                      ...element.style,
+                                      width: isFloatingBar ? "auto" : "100%",
+                                      display: isFloatingBar ? "inline-block" : "block",
+                                      marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
                                     }}
-                                    onClick={() => setTimerRunning(false)}
                                   >
-                                    Stop
-                                  </button>
-                                )}
-                                {!timerRunning && (
-                                  <button
+                                    {element.content}
+                                  </p>
+                                </div>
+                              )}
+
+                              {element.type === "image" && (
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    justifyContent:
+                                      element.style.justifyContent || "flex-start",
+                                    width: "100%",
+                                  }}
+                                >
+                                  <img
+                                    src={element.src}
+                                    alt={element.alt}
                                     style={{
-                                      padding: "8px 24px",
-                                      borderRadius: "8px",
-                                      background: "#3b82f6",
-                                      color: "#fff",
-                                      border: "none",
-                                      cursor: "pointer",
-                                      fontSize: "16px",
+                                      ...element.style,
+                                      width: element.style.width || "100%",
+                                      height: element.style.height || "auto",
                                     }}
-                                    onClick={() => setTimerRunning(true)}
-                                  >
-                                    Continue
-                                  </button>
-                                )}
+                                    onError={(e) =>
+                                      (e.currentTarget.style.display = "none")
+                                    }
+                                  />
+                                </div>
+                              )}
+
+                              {element.type === "input" && (
+                                <input
+                                  type="text"
+                                  placeholder={element.placeholder}
+                                  style={element.style}
+                                  className="outline-none"
+                                  readOnly
+                                />
+                              )}
+
+                              {element.type === "button" && (
+                                <button
+                                  style={{
+                                    ...element.style,
+                                    width: isFloatingBar ? "auto" : element.style.width || "100%",
+                                    marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
+                                  }}
+                                >
+                                  {element.content}
+                                </button>
+                              )}
+
+                              {element.type === "link" && (
+                                <a
+                                  href="#"
+                                  style={{
+                                    ...element.style,
+                                    width: isFloatingBar ? "auto" : "100%",
+                                    display: isFloatingBar ? "inline-block" : "block",
+                                    marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
+                                  }}
+                                  onClick={(e) => e.preventDefault()}
+                                >
+                                  {element.content}
+                                </a>
+                              )}
+
+                              {element.type === "divider" && (
+                                <hr style={element.style} />
+                              )}
+
+                              {element.type === "video" && (
+                                <>
+                                  {element.src &&
+                                    (element.src.includes("youtube.com") ||
+                                      element.src.includes("youtu.be") ||
+                                      element.src.includes("vimeo.com") ||
+                                      element.src.includes("dailymotion.com") ||
+                                      element.src.includes("dai.ly")) ? (
+                                    <iframe
+                                      width="100%"
+                                      height="250"
+                                      src={getEmbedUrl(element.src)}
+                                      title={element.alt || "Embedded video"}
+                                      frameBorder="0"
+                                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                      allowFullScreen
+                                      style={element.style}
+                                    />
+                                  ) : (
+                                    <video
+                                      src={element.src}
+                                      style={element.style}
+                                      controls
+                                      width="100%"
+                                    />
+                                  )}
+                                </>
+                              )}
+
+                              {element.type === "textarea" && (
+                                <textarea
+                                  style={element.style}
+                                  value={element.content || element.value || ""}
+                                  placeholder={element.placeholder}
+                                  readOnly
+                                />
+                              )}
+
+                              {element.type === "productUrl" && (
+                                <div>
+                                  {(element as any).label && (
+                                    <label
+                                      style={{
+                                        display: "block",
+                                        color: element.style.color || "#fff",
+                                        fontSize: "14px",
+                                        marginBottom: "4px",
+                                        fontWeight: "bold",
+                                        textAlign: "left",
+                                      }}
+                                    >
+                                      {(element as any).label}
+                                    </label>
+                                  )}
+                                  <input
+                                    type={(element as any).inputType || "text"}
+                                    style={element.style}
+                                    className="outline-none"
+                                    value={element.content}
+                                    readOnly
+                                  />
+                                </div>
+                              )}
+
+                              {element.type === "price" && (
+                                <div>
+                                  {(element as any).label && (
+                                    <label
+                                      style={{
+                                        display: "block",
+                                        color: "#fff",
+                                        fontSize: "14px",
+                                        marginBottom: "4px",
+                                        fontWeight: "bold",
+                                        textAlign: "left",
+                                      }}
+                                    >
+                                      {(element as any).label}
+                                    </label>
+                                  )}
+                                  <input
+                                    type={(element as any).inputType || "number"}
+                                    style={element.style}
+                                    className="outline-none"
+                                    value={element.content}
+                                    readOnly
+                                  />
+                                </div>
+                              )}
+
+                              {element.type === "discount" && (
+                                <div>
+                                  {(element as any).label && (
+                                    <label
+                                      style={{
+                                        display: "block",
+                                        color: "#fff",
+                                        fontSize: "14px",
+                                        marginBottom: "4px",
+                                        fontWeight: "bold",
+                                        textAlign: "left",
+                                      }}
+                                    >
+                                      {(element as any).label}
+                                    </label>
+                                  )}
+                                  <input
+                                    type={(element as any).inputType || "number"}
+                                    style={element.style}
+                                    className="outline-none"
+                                    value={element.content}
+                                    readOnly
+                                  />
+                                </div>
+                              )}
+
+                              {element.type === "gst" && (
+                                <div>
+                                  {(element as any).label && (
+                                    <label
+                                      style={{
+                                        display: "block",
+                                        color: "#fff",
+                                        fontSize: "14px",
+                                        marginBottom: "4px",
+                                        fontWeight: "bold",
+                                        textAlign: "left",
+                                      }}
+                                    >
+                                      {(element as any).label}
+                                    </label>
+                                  )}
+                                  <input
+                                    type={(element as any).inputType || "number"}
+                                    style={element.style}
+                                    className="outline-none"
+                                    value={element.content}
+                                    readOnly
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          ))}
+
+                          {elements.filter((el) => el.type === "radio").length >
+                            0 && (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  flexDirection:
+                                    radioLayout === "row" ? "row" : "column",
+                                  gap: "8px",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  marginBottom: "16px",
+                                }}
+                              >
+                                {elements
+                                  .filter((el) => el.type === "radio")
+                                  .map((element) => (
+                                    <div key={element.id} style={element.style}>
+                                      <input
+                                        type="radio"
+                                        checked={!!element.checked}
+                                        readOnly
+                                        style={{
+                                          ...element.style,
+                                          marginRight: "8px",
+                                          width: "auto",
+                                          cursor: "default",
+                                        }}
+                                      />
+                                      <label
+                                        style={{
+                                          ...element.style,
+                                          marginLeft: "8px",
+                                          color: element.style.color,
+                                        }}
+                                      >
+                                        {element.label || element.content}
+                                      </label>
+                                    </div>
+                                  ))}
                               </div>
                             )}
 
-                          {element.type === "spinwheel" && (
-                            <SpinWheel
-                              options={element.options}
-                              style={element.style}
-                            />
-                          )}
-
-                          {element.type === "heading" && (
-                            <div style={{ width: isFloatingBar ? "auto" : "100%" }}>
-                              <h2
+                          {elements.filter((el) => el.type === "checkbox").length >
+                            0 && (
+                              <div
                                 style={{
-                                  ...element.style,
-                                  width: isFloatingBar ? "auto" : "100%",
-                                  display: isFloatingBar ? "inline-block" : "block",
-                                  marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
+                                  display: "flex",
+                                  flexDirection:
+                                    checkboxLayout === "row" ? "row" : "column",
+                                  gap: "8px",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  marginBottom: "16px",
                                 }}
                               >
-                                {element.content}
-                              </h2>
-                            </div>
-                          )}
+                                {elements
+                                  .filter((el) => el.type === "checkbox")
+                                  .map((element) => (
+                                    <div key={element.id} style={element.style}>
+                                      <input
+                                        type="checkbox"
+                                        checked={!!element.checked}
+                                        readOnly
+                                        style={{
+                                          ...element.style,
+                                          marginRight: "8px",
+                                          width: "auto",
+                                          cursor: "default",
+                                        }}
+                                      />
+                                      <label
+                                        style={{
+                                          marginLeft: "8px",
+                                          color: element.style.color,
+                                        }}
+                                      >
+                                        {element.label || element.content}
+                                      </label>
+                                    </div>
+                                  ))}
+                              </div>
+                            )}
 
-                          {element.type === "text" && (
-                            <div style={{ width: isFloatingBar ? "auto" : "100%" }}>
-                              <p
+                          {elements.filter((el) => el.type === "social").length >
+                            0 && (
+                              <div
                                 style={{
-                                  ...element.style,
-                                  width: isFloatingBar ? "auto" : "100%",
-                                  display: isFloatingBar ? "inline-block" : "block",
-                                  marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
+                                  display: "flex",
+                                  flexDirection:
+                                    socialLayout === "row" ? "row" : "column",
+                                  gap: "8px",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  marginBottom: "16px",
                                 }}
                               >
-                                {element.content}
-                              </p>
-                            </div>
-                          )}
-
-                          {element.type === "image" && (
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent:
-                                  element.style.justifyContent || "flex-start",
-                                width: "100%",
-                              }}
-                            >
-                              <img
-                                src={element.src}
-                                alt={element.alt}
-                                style={{
-                                  ...element.style,
-                                  width: element.style.width || "100%",
-                                  height: element.style.height || "auto",
-                                }}
-                                onError={(e) =>
-                                  (e.currentTarget.style.display = "none")
-                                }
-                              />
-                            </div>
-                          )}
-
-                          {element.type === "input" && (
-                            <input
-                              type="text"
-                              placeholder={element.placeholder}
-                              style={element.style}
-                              className="outline-none"
-                              readOnly
-                            />
-                          )}
-
-                          {element.type === "button" && (
-                            <button
-                              style={{
-                                ...element.style,
-                                width: isFloatingBar ? "auto" : element.style.width || "100%",
-                                marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
-                              }}
-                            >
-                              {element.content}
-                            </button>
-                          )}
-
-                          {element.type === "link" && (
-                            <a
-                              href="#"
-                              style={{
-                                ...element.style,
-                                width: isFloatingBar ? "auto" : "100%",
-                                display: isFloatingBar ? "inline-block" : "block",
-                                marginBottom: isFloatingBar ? "0px" : element.style.marginBottom,
-                              }}
-                              onClick={(e) => e.preventDefault()}
-                            >
-                              {element.content}
-                            </a>
-                          )}
-
-                          {element.type === "divider" && (
-                            <hr style={element.style} />
-                          )}
-
-                          {element.type === "video" && (
-                            <>
-                              {element.src &&
-                                (element.src.includes("youtube.com") ||
-                                  element.src.includes("youtu.be") ||
-                                  element.src.includes("vimeo.com") ||
-                                  element.src.includes("dailymotion.com") ||
-                                  element.src.includes("dai.ly")) ? (
-                                <iframe
-                                  width="100%"
-                                  height="250"
-                                  src={getEmbedUrl(element.src)}
-                                  title={element.alt || "Embedded video"}
-                                  frameBorder="0"
-                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                  allowFullScreen
-                                  style={element.style}
-                                />
-                              ) : (
-                                <video
-                                  src={element.src}
-                                  style={element.style}
-                                  controls
-                                  width="100%"
-                                />
-                              )}
-                            </>
-                          )}
-
-                          {element.type === "textarea" && (
-                            <textarea
-                              style={element.style}
-                              value={element.content || element.value || ""}
-                              placeholder={element.placeholder}
-                              readOnly
-                            />
-                          )}
-
-                          {element.type === "productUrl" && (
-                            <div>
-                              {(element as any).label && (
-                                <label
-                                  style={{
-                                    display: "block",
-                                    color: element.style.color || "#fff",
-                                    fontSize: "14px",
-                                    marginBottom: "4px",
-                                    fontWeight: "bold",
-                                    textAlign: "left",
-                                  }}
-                                >
-                                  {(element as any).label}
-                                </label>
-                              )}
-                              <input
-                                type={(element as any).inputType || "text"}
-                                style={element.style}
-                                className="outline-none"
-                                value={element.content}
-                                readOnly
-                              />
-                            </div>
-                          )}
-
-                          {element.type === "price" && (
-                            <div>
-                              {(element as any).label && (
-                                <label
-                                  style={{
-                                    display: "block",
-                                    color: "#fff",
-                                    fontSize: "14px",
-                                    marginBottom: "4px",
-                                    fontWeight: "bold",
-                                    textAlign: "left",
-                                  }}
-                                >
-                                  {(element as any).label}
-                                </label>
-                              )}
-                              <input
-                                type={(element as any).inputType || "number"}
-                                style={element.style}
-                                className="outline-none"
-                                value={element.content}
-                                readOnly
-                              />
-                            </div>
-                          )}
-
-                          {element.type === "discount" && (
-                            <div>
-                              {(element as any).label && (
-                                <label
-                                  style={{
-                                    display: "block",
-                                    color: "#fff",
-                                    fontSize: "14px",
-                                    marginBottom: "4px",
-                                    fontWeight: "bold",
-                                    textAlign: "left",
-                                  }}
-                                >
-                                  {(element as any).label}
-                                </label>
-                              )}
-                              <input
-                                type={(element as any).inputType || "number"}
-                                style={element.style}
-                                className="outline-none"
-                                value={element.content}
-                                readOnly
-                              />
-                            </div>
-                          )}
-
-                          {element.type === "gst" && (
-                            <div>
-                              {(element as any).label && (
-                                <label
-                                  style={{
-                                    display: "block",
-                                    color: "#fff",
-                                    fontSize: "14px",
-                                    marginBottom: "4px",
-                                    fontWeight: "bold",
-                                    textAlign: "left",
-                                  }}
-                                >
-                                  {(element as any).label}
-                                </label>
-                              )}
-                              <input
-                                type={(element as any).inputType || "number"}
-                                style={element.style}
-                                className="outline-none"
-                                value={element.content}
-                                readOnly
-                              />
-                            </div>
-                          )}
+                                {elements
+                                  .filter((el) => el.type == "social")
+                                  .map((element) => (
+                                    <a
+                                      key={element.id}
+                                      href={element.content || "#"}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      style={{
+                                        ...element.style,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        padding: element.style.padding || "8px",
+                                        borderRadius:
+                                          element.style.borderRadius || "8px",
+                                        backgroundColor:
+                                          element.style.backgroundColor || "#f3f4f6",
+                                        border: element.style.border || "none",
+                                        marginBottom:
+                                          socialLayout === "column" ? "8px" : "0",
+                                        marginRight:
+                                          socialLayout === "row" ? "8px" : "0",
+                                      }}
+                                    // onClick={e => e.preventDefault()}
+                                    >
+                                      <span
+                                        style={{
+                                          display: "inline-flex",
+                                          alignItems: "center",
+                                          ...element.style,
+                                          color: element.style.color || "#222",
+                                          fontSize: element.style.fontSize || "20px",
+                                        }}
+                                      >
+                                        {iconMap[element.platform]}
+                                      </span>
+                                    </a>
+                                  ))}
+                              </div>
+                            )}
+                          <div
+                            className={`p-1 text-[8px] text-gray-400 text-left pl-2 flex items-center gap-1 ${isFloatingBar ? 'w-auto' : ''}`}
+                            style={
+                              subCategory === "Full Screen Welcome Mat"
+                                ? { position: "absolute", bottom: "4px", left: "8px", zIndex: 20 }
+                                : isFloatingBar
+                                ? { marginTop: 0 }
+                                : { marginTop: "auto" }
+                            }
+                          >
+                            Made with <span className="text-red-500">❤️</span> by Mimz
+                          </div>
                         </div>
-                      ))}
-
-                      {elements.filter((el) => el.type === "radio").length >
-                        0 && (
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection:
-                                radioLayout === "row" ? "row" : "column",
-                              gap: "8px",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              marginBottom: "16px",
-                            }}
-                          >
-                            {elements
-                              .filter((el) => el.type === "radio")
-                              .map((element) => (
-                                <div key={element.id} style={element.style}>
-                                  <input
-                                    type="radio"
-                                    checked={!!element.checked}
-                                    readOnly
-                                    style={{
-                                      ...element.style,
-                                      marginRight: "8px",
-                                      width: "auto",
-                                      cursor: "default",
-                                    }}
-                                  />
-                                  <label
-                                    style={{
-                                      ...element.style,
-                                      marginLeft: "8px",
-                                      color: element.style.color,
-                                    }}
-                                  >
-                                    {element.label || element.content}
-                                  </label>
-                                </div>
-                              ))}
-                          </div>
-                        )}
-
-                      {elements.filter((el) => el.type === "checkbox").length >
-                        0 && (
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection:
-                                checkboxLayout === "row" ? "row" : "column",
-                              gap: "8px",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              marginBottom: "16px",
-                            }}
-                          >
-                            {elements
-                              .filter((el) => el.type === "checkbox")
-                              .map((element) => (
-                                <div key={element.id} style={element.style}>
-                                  <input
-                                    type="checkbox"
-                                    checked={!!element.checked}
-                                    readOnly
-                                    style={{
-                                      ...element.style,
-                                      marginRight: "8px",
-                                      width: "auto",
-                                      cursor: "default",
-                                    }}
-                                  />
-                                  <label
-                                    style={{
-                                      marginLeft: "8px",
-                                      color: element.style.color,
-                                    }}
-                                  >
-                                    {element.label || element.content}
-                                  </label>
-                                </div>
-                              ))}
-                          </div>
-                        )}
-
-                      {elements.filter((el) => el.type === "social").length >
-                        0 && (
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection:
-                                socialLayout === "row" ? "row" : "column",
-                              gap: "8px",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              marginBottom: "16px",
-                            }}
-                          >
-                            {elements
-                              .filter((el) => el.type == "social")
-                              .map((element) => (
-                                <a
-                                  key={element.id}
-                                  href={element.content || "#"}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  style={{
-                                    ...element.style,
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    padding: element.style.padding || "8px",
-                                    borderRadius:
-                                      element.style.borderRadius || "8px",
-                                    backgroundColor:
-                                      element.style.backgroundColor || "#f3f4f6",
-                                    border: element.style.border || "none",
-                                    marginBottom:
-                                      socialLayout === "column" ? "8px" : "0",
-                                    marginRight:
-                                      socialLayout === "row" ? "8px" : "0",
-                                  }}
-                                // onClick={e => e.preventDefault()}
-                                >
-                                  <span
-                                    style={{
-                                      display: "inline-flex",
-                                      alignItems: "center",
-                                      ...element.style,
-                                      color: element.style.color || "#222",
-                                      fontSize: element.style.fontSize || "20px",
-                                    }}
-                                  >
-                                    {iconMap[element.platform]}
-                                  </span>
-                                </a>
-                              ))}
-                          </div>
-                        )}
-                      <div
-                        className="bg-gray-800 p-1 text-xs text-gray-400 text-center"
-                        style={
-                          subCategory === "Full Screen Welcome Mat"
-                            ? { position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 20 }
-                            : { marginTop: "auto" }
-                        }
-                      >
-                        Powered by @ Technians
                       </div>
                     </div>
                   </div>
