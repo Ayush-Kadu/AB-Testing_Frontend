@@ -1,20 +1,20 @@
-export const getFilterScript = (filters: any = [])=>{
+export const getFilterScript = (filters: any = []) => {
     console.log('🔍 Generating filter script with filters:', filters);
 
     // Cookie-based filters - these are stored in browser cookies
     const cookieFilter = [
-        "visitorId", "visitId", "urlpt_landing_page", "urlpt_landing_page_base", 
+        "visitorId", "visitId", "urlpt_landing_page", "urlpt_landing_page_base",
         "_fbc", "_fbp", "urlpt_original_ref", "urlpt_ref", "urlpt_ref_domain",
         "urlpt_url", "urlpt_url_base", "email", "name", "mobile", "gaclientid"
     ]
-    
+
     // URL parameter filters - these come from current URL parameters
     const paramsFilter = [
         'utm_source', 'utm_medium', 'utm_campaign',
         'utm_term', 'utm_content', 'utm_device',
         'utm_devicemodel'
     ]
-    
+
     // First touch UTM filters - these are stored in cookies with 'first_' prefix
     const firstTouchUTM = [
         'first_utm_source', 'first_utm_medium', 'first_utm_campaign',
@@ -26,22 +26,22 @@ export const getFilterScript = (filters: any = [])=>{
     const locationFilter = [
         'country', 'state', 'city'
     ]
-    
+
     // Traffic source filters - these are computed from traffic data
     const trafficSourceFilter = [
         'traffic_source', 'first_traffic_source', 'organic_source', 'organic_source_str'
     ]
-    
+
     // Device info filters - these come from device detection
     const deviceFilter = [
         'utm_device', 'utm_devicemodel', 'user_agent'
     ]
-    
+
     // IP-based filters - these require API calls
     const ipFilter = [
         'urlpt_ip'
     ]
-    
+
     // Cookie name mapping for special cases
     const cookieKey: any = {
         "visitorId": 'visitorId',
@@ -135,7 +135,7 @@ export const getFilterScript = (filters: any = [])=>{
 
 
 
-   
+
     let script = `
         console.log('🚀 Filter script starting execution...');
         console.log('📊 Total filters to evaluate:', ${filters ? filters.length : 0});
@@ -278,22 +278,22 @@ export const getFilterScript = (filters: any = [])=>{
             
             
             `
-            
-            if(filters && filters.length){
-                for(let i = 0; i<filters.length; i++){
-                    const filter: any = filters[i]
-                    
-                    // Add debug logging for filter evaluation
-                    script = `${script} 
+
+    if (filters && filters.length) {
+        for (let i = 0; i < filters.length; i++) {
+            const filter: any = filters[i]
+
+            // Add debug logging for filter evaluation
+            script = `${script} 
                         console.log('🔍 Evaluating filter ${i + 1}/${filters.length}:', { 
                             field: "${filter.field}", 
                             value: "${filter.value}", 
                             condition: "${filter.condition || 'contains'}" 
                         });
                     `
-                    
-                    // Helper function to check filter condition
-                    script = `${script}
+
+            // Helper function to check filter condition
+            script = `${script}
                         function checkFilterCondition(value, filterValue, condition) {
                             if (!value) return false;
                             const val = value.toString().toLowerCase();
@@ -364,11 +364,11 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                         }
                     `
-                    
-                    // Cookie-based filters
-                    if(cookieFilter.includes(filter.field)){
-                        const cookieName = cookieKey[filter.field] || filter.field;
-                        script = `${script} 
+
+            // Cookie-based filters
+            if (cookieFilter.includes(filter.field)) {
+                const cookieName = cookieKey[filter.field] || filter.field;
+                script = `${script} 
                             var ${filter.field} = getCookie("${cookieName}");
                             console.log('🍪 Cookie value for ${filter.field}:', ${filter.field});
                             if (!checkFilterCondition(${filter.field}, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -377,10 +377,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                    // URL parameter filters
-                    else if(paramsFilter.includes(filter.field)){
-                        script = `${script} 
+            }
+            // URL parameter filters
+            else if (paramsFilter.includes(filter.field)) {
+                script = `${script} 
                             var ${filter.field} = getParams("${filter.field}");
                             console.log('🔗 URL param value for ${filter.field}:', ${filter.field});
                             if (!checkFilterCondition(${filter.field}, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -389,10 +389,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                    // First touch UTM filters
-                    else if(firstTouchUTM.includes(filter.field)){
-                        script = `${script} 
+            }
+            // First touch UTM filters
+            else if (firstTouchUTM.includes(filter.field)) {
+                script = `${script} 
                             function getFirstUTM(param) {
                                 const firstTouchKey = param;
                                 let value = getCookie(firstTouchKey);
@@ -416,10 +416,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                    // IP-based filters
-                    else if(ipFilter.includes(filter.field)){
-                        script = `${script} 
+            }
+            // IP-based filters
+            else if (ipFilter.includes(filter.field)) {
+                script = `${script} 
                             const getUserIp = async () => {
                                 try {
                                     const ipData = await fetch('https://api.ipify.org?format=json');
@@ -442,10 +442,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: IP');
                         `
-                    }
-                    // Location-based filters
-                    else if(locationFilter.includes(filter.field)){
-                        script = `${script} 
+            }
+            // Location-based filters
+            else if (locationFilter.includes(filter.field)) {
+                script = `${script} 
                             const getUserLocation = async () => {
                                 try {
                                     const response = await fetch('https://ipapi.co/json/');
@@ -478,10 +478,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                    // Traffic source filters
-                    else if(trafficSourceFilter.includes(filter.field)){
-                        script = `${script} 
+            }
+            // Traffic source filters
+            else if (trafficSourceFilter.includes(filter.field)) {
+                script = `${script} 
                             var trafficValue = trafficData.${filter.field === 'organic_source_str' ? 'organicSourceStr' : filter.field};
                             console.log('🚦 Traffic value for ${filter.field}:', trafficValue);
                             if (!checkFilterCondition(trafficValue, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -490,10 +490,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                    // Device info filters
-                    else if(deviceFilter.includes(filter.field)){
-                        script = `${script} 
+            }
+            // Device info filters
+            else if (deviceFilter.includes(filter.field)) {
+                script = `${script} 
                             ${deviceInfoScript}
                             var deviceInfo = getUserDeviceInfo();
                             var deviceValue = deviceInfo.${filter.field === 'utm_device' ? 'deviceType' : filter.field === 'utm_devicemodel' ? 'deviceModel' : 'userAgent'};
@@ -504,10 +504,10 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                    // Special case filters
-                    else if(filter.field === 'urlpt_ref'){
-                        script = `${script} 
+            }
+            // Special case filters
+            else if (filter.field === 'urlpt_ref') {
+                script = `${script} 
                             var referrer = document.referrer;
                             console.log('🔗 Referrer value:', referrer);
                             if (!checkFilterCondition(referrer, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -516,9 +516,9 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: referrer');
                         `
-                    }
-                    else if(filter.field === 'urlpt_url'){
-                        script = `${script} 
+            }
+            else if (filter.field === 'urlpt_url') {
+                script = `${script} 
                             var fullUrl = window.location.href;
                             console.log('🌐 Full URL:', fullUrl);
                             if (!checkFilterCondition(fullUrl, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -527,9 +527,9 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: URL');
                         `
-                    }
-                    else if(filter.field === 'urlpt_ref_domain'){
-                        script = `${script} 
+            }
+            else if (filter.field === 'urlpt_ref_domain') {
+                script = `${script} 
                             function getReferringDomain() {
                                 const referrer = document.referrer;
                                 if (!referrer) return null;
@@ -549,9 +549,9 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: referrer domain');
                         `
-                    }
-                    else if(filter.field === 'urlpt_url_base'){
-                        script = `${script} 
+            }
+            else if (filter.field === 'urlpt_url_base') {
+                script = `${script} 
                             var urlBase = window.location.hostname + window.location.pathname;
                             console.log('🏠 URL base:', urlBase);
                             if (!checkFilterCondition(urlBase, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -560,9 +560,9 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: URL base');
                         `
-                    }
-                    else if(filter.field === 'urlpt_landing_page_base'){
-                        script = `${script} 
+            }
+            else if (filter.field === 'urlpt_landing_page_base') {
+                script = `${script} 
                             var landingPageBase = getCookie('urlpt_landing_page');
                             console.log('🏠 Landing page base:', landingPageBase);
                             if (landingPageBase) {
@@ -583,10 +583,10 @@ export const getFilterScript = (filters: any = [])=>{
                                 return false;
                             }
                         `
-                    }
-                    // Default case - try to get from cookie
-                    else {
-                        script = `${script} 
+            }
+            // Default case - try to get from cookie
+            else {
+                script = `${script} 
                             var ${filter.field} = getCookie("${filter.field}");
                             console.log('🍪 Default cookie value for ${filter.field}:', ${filter.field});
                             if (!checkFilterCondition(${filter.field}, "${filter.value}", "${filter.condition || 'contains'}")) {
@@ -595,12 +595,12 @@ export const getFilterScript = (filters: any = [])=>{
                             }
                             console.log('✅ Filter passed: ${filter.field}');
                         `
-                    }
-                }
             }
-            
-            // Add final success message
-            script = `${script} 
+        }
+    }
+
+    // Add final success message
+    script = `${script} 
                 console.log('✅ All filters passed - campaign will be shown');
                 return true;
             }
@@ -612,8 +612,7 @@ export const getFilterScript = (filters: any = [])=>{
                 return false;
             }
             console.log('✅ Filter evaluation passed - campaign will be shown');
-            return true;
         `
-    
+
     return script
 }

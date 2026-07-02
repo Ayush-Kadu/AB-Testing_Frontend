@@ -171,20 +171,21 @@ export const generateWidgetScript = (elements: any, currentTemplate: any, user: 
 export const generateMailScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
+    const trigger = getTriggerCode(template);
 
     return `(function () {
         console.log('📧 Email Campaign Script Loaded - Campaign ID: ${template._id}');
         console.log('👤 User ID: ${user?._id}');
         console.log('🔍 Campaign Details:', {
-            name: '${template.name}',
+            name: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}',
             category: '${template.category}',
             subCategory: '${template.subCategory}',
-            isActive: ${template.isActive}
+            isActive: ${template.isActive !== undefined ? template.isActive : (template.status === 'Active' || template.status === 'active')}
         });
-        
-        ${hasFilterScript ? filterScript : ''}
 
         const main = () => {
+            ${hasFilterScript ? filterScript : ''}
+
             console.log('🚀 Email Campaign Script Executing - Main function called!');
             console.log('🚀 Email Campaign Script Executing...');
             
@@ -206,10 +207,10 @@ export const generateMailScript = (template: any, user: any) => {
                     to: emailAddress.substring(0, 3) + '***' + emailAddress.substring(emailAddress.indexOf('@')),
                     templateId: '${template._id}',
                     userId: '${user?._id}',
-                    campaignName: '${template.name}'
+                    campaignName: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}'
                 });
                 
-                fetch('http://localhost:5008/api/script/send-mail', {
+                fetch('http://localhost:5008/api/script/send-email-campaign', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -241,60 +242,68 @@ export const generateMailScript = (template: any, user: any) => {
                 });
             };
             
-            // Check for email address in cookies immediately
-            const emailAddress = getCookie('email');
-            console.log('📧 Email Address Check:', {
-                found: !!emailAddress,
-                value: emailAddress ? emailAddress.substring(0, 3) + '***' + emailAddress.substring(emailAddress.indexOf('@')) : null,
-                cookieName: 'email'
-            });
-            
-            // Check all cookies for debugging
-            console.log('🍪 All Cookies:', document.cookie);
-            
-            if (emailAddress) {
-                // Email address found immediately - send email
-                sendEmail(emailAddress);
-            } else {
-                console.log('⏳ No email address found immediately - setting up form submission listener...');
+            let popUpShown = false;
+            const showPopUp = () => {
+                console.log('🎯 Trigger fired! Running email campaign action...');
                 
-                // Listen for form submissions to catch when email address gets saved
-                const checkForEmailAndSendEmail = () => {
-                    const emailInCookie = getCookie('email');
-                    if (emailInCookie) {
-                        console.log('🎉 Email address detected after form submission!');
-                        sendEmail(emailInCookie);
-                        return true; // Stop checking
-                    }
-                    return false; // Continue checking
-                };
+                // Check for email address in cookies immediately
+                const emailAddress = getCookie('email');
+                console.log('📧 Email Address Check:', {
+                    found: !!emailAddress,
+                    value: emailAddress ? emailAddress.substring(0, 3) + '***' + emailAddress.substring(emailAddress.indexOf('@')) : null,
+                    cookieName: 'email'
+                });
                 
-                // Check every 2 seconds for 30 seconds (15 attempts)
-                let attempts = 0;
-                const maxAttempts = 15;
-                const checkInterval = setInterval(() => {
-                    attempts++;
-                    console.log(\`🔍 Checking for email address (attempt \${attempts}/\${maxAttempts})...\`);
+                // Check all cookies for debugging
+                console.log('🍪 All Cookies:', document.cookie);
+                
+                if (emailAddress) {
+                    // Email address found immediately - send email
+                    sendEmail(emailAddress);
+                } else {
+                    console.log('⏳ No email address found immediately - setting up form submission listener...');
                     
-                    if (checkForEmailAndSendEmail()) {
-                        console.log('✅ Email address found and email sent!');
-                        clearInterval(checkInterval);
-                    } else if (attempts >= maxAttempts) {
-                        console.log('⏰ Timeout: No email address found after 30 seconds');
-                        clearInterval(checkInterval);
-                    }
-                }, 2000);
-                
-                // Also listen for form submission events
-                document.addEventListener('submit', (event) => {
-                    console.log('📝 Form submission detected - checking for email address...');
-                    setTimeout(() => {
+                    // Listen for form submissions to catch when email address gets saved
+                    const checkForEmailAndSendEmail = () => {
+                        const emailInCookie = getCookie('email');
+                        if (emailInCookie) {
+                            console.log('🎉 Email address detected after form submission!');
+                            sendEmail(emailInCookie);
+                            return true; // Stop checking
+                        }
+                        return false; // Continue checking
+                    };
+                    
+                    // Check every 2 seconds for 30 seconds (15 attempts)
+                    let attempts = 0;
+                    const maxAttempts = 15;
+                    const checkInterval = setInterval(() => {
+                        attempts++;
+                        console.log('🔍 Checking for email address (attempt ' + attempts + '/' + maxAttempts + ')...');
+                        
                         if (checkForEmailAndSendEmail()) {
+                            console.log('✅ Email address found and email sent!');
+                            clearInterval(checkInterval);
+                        } else if (attempts >= maxAttempts) {
+                            console.log('⏰ Timeout: No email address found after 30 seconds');
                             clearInterval(checkInterval);
                         }
-                    }, 1000); // Wait 1 second after form submission
-                });
-            }
+                    }, 2000);
+                    
+                    // Also listen for form submission events
+                    document.addEventListener('submit', (event) => {
+                        console.log('📝 Form submission detected - checking for email address...');
+                        setTimeout(() => {
+                            if (checkForEmailAndSendEmail()) {
+                                clearInterval(checkInterval);
+                            }
+                        }, 1000); // Wait 1 second after form submission
+                    });
+                }
+            };
+
+            // Trigger initialization
+            ${trigger}
         };
 
         if (document.readyState === 'loading') {
@@ -307,25 +316,24 @@ export const generateMailScript = (template: any, user: any) => {
     })();`;
 }
 
-
-
 export const generateSMSScript = (template: any, user: any) => {
     const filterScript = getFilterScript(template.filters);
     const hasFilterScript = filterScript && filterScript.trim() !== "";
+    const trigger = getTriggerCode(template);
 
     return `(function () {
         console.log('📱 SMS Campaign Script Loaded - Campaign ID: ${template._id}');
         console.log('👤 User ID: ${user?._id}');
         console.log('🔍 Campaign Details:', {
-            name: '${template.name}',
+            name: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}',
             category: '${template.category}',
             subCategory: '${template.subCategory}',
-            isActive: ${template.isActive}
+            isActive: ${template.isActive !== undefined ? template.isActive : (template.status === 'Active' || template.status === 'active')}
         });
-        
-        ${hasFilterScript ? filterScript : ''}
     
         const main = () => {
+            ${hasFilterScript ? filterScript : ''}
+
             console.log('🚀 SMS Campaign Script Executing - Main function called!');
             console.log('🚀 SMS Campaign Script Executing...');
             
@@ -347,7 +355,7 @@ export const generateSMSScript = (template: any, user: any) => {
                     to: mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4),
                     templateId: '${template._id}',
                     userId: '${user?._id}',
-                    campaignName: '${template.name}'
+                    campaignName: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}'
                 });
                 
                 fetch('http://localhost:5008/api/script/send-sms', {
@@ -382,60 +390,68 @@ export const generateSMSScript = (template: any, user: any) => {
                 });
             };
             
-            // Check for phone number in cookies immediately
-            const mobileNum = getCookie('phone');
-            console.log('📞 Phone Number Check:', {
-                found: !!mobileNum,
-                value: mobileNum ? mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4) : null,
-                cookieName: 'phone'
-            });
-            
-            // Check all cookies for debugging
-            console.log('🍪 All Cookies:', document.cookie);
-            
-            if (mobileNum) {
-                // Phone number found immediately - send SMS
-                sendSMS(mobileNum);
-            } else {
-                console.log('⏳ No phone number found immediately - setting up form submission listener...');
+            let popUpShown = false;
+            const showPopUp = () => {
+                console.log('🎯 Trigger fired! Running SMS campaign action...');
                 
-                // Listen for form submissions to catch when phone number gets saved
-                const checkForPhoneAndSendSMS = () => {
-                    const phoneInCookie = getCookie('phone');
-                    if (phoneInCookie) {
-                        console.log('🎉 Phone number detected after form submission!');
-                        sendSMS(phoneInCookie);
-                        return true; // Stop checking
-                    }
-                    return false; // Continue checking
-                };
+                // Check for phone number in cookies immediately
+                const mobileNum = getCookie('phone');
+                console.log('📞 Phone Number Check:', {
+                    found: !!mobileNum,
+                    value: mobileNum ? mobileNum.substring(0, 4) + '***' + mobileNum.substring(-4) : null,
+                    cookieName: 'phone'
+                });
                 
-                // Check every 2 seconds for 30 seconds (15 attempts)
-                let attempts = 0;
-                const maxAttempts = 15;
-                const checkInterval = setInterval(() => {
-                    attempts++;
-                    console.log(\`🔍 Checking for phone number (attempt \${attempts}/\${maxAttempts})...\`);
+                // Check all cookies for debugging
+                console.log('🍪 All Cookies:', document.cookie);
+                
+                if (mobileNum) {
+                    // Phone number found immediately - send SMS
+                    sendSMS(mobileNum);
+                } else {
+                    console.log('⏳ No phone number found immediately - setting up form submission listener...');
                     
-                    if (checkForPhoneAndSendSMS()) {
-                        console.log('✅ Phone number found and SMS sent!');
-                        clearInterval(checkInterval);
-                    } else if (attempts >= maxAttempts) {
-                        console.log('⏰ Timeout: No phone number found after 30 seconds');
-                        clearInterval(checkInterval);
-                    }
-                }, 2000);
-                
-                // Also listen for form submission events
-                document.addEventListener('submit', (event) => {
-                    console.log('📝 Form submission detected - checking for phone number...');
-                    setTimeout(() => {
+                    // Listen for form submissions to catch when phone number gets saved
+                    const checkForPhoneAndSendSMS = () => {
+                        const phoneInCookie = getCookie('phone');
+                        if (phoneInCookie) {
+                            console.log('🎉 Phone number detected after form submission!');
+                            sendSMS(phoneInCookie);
+                            return true; // Stop checking
+                        }
+                        return false; // Continue checking
+                    };
+                    
+                    // Check every 2 seconds for 30 seconds (15 attempts)
+                    let attempts = 0;
+                    const maxAttempts = 15;
+                    const checkInterval = setInterval(() => {
+                        attempts++;
+                        console.log('🔍 Checking for phone number (attempt ' + attempts + '/' + maxAttempts + ')...');
+                        
                         if (checkForPhoneAndSendSMS()) {
+                            console.log('✅ Phone number found and SMS sent!');
+                            clearInterval(checkInterval);
+                        } else if (attempts >= maxAttempts) {
+                            console.log('⏰ Timeout: No phone number found after 30 seconds');
                             clearInterval(checkInterval);
                         }
-                    }, 1000); // Wait 1 second after form submission
-                });
-            }
+                    }, 2000);
+                    
+                    // Also listen for form submission events
+                    document.addEventListener('submit', (event) => {
+                        console.log('📝 Form submission detected - checking for phone number...');
+                        setTimeout(() => {
+                            if (checkForPhoneAndSendSMS()) {
+                                clearInterval(checkInterval);
+                            }
+                        }, 1000); // Wait 1 second after form submission
+                    });
+                }
+            };
+
+            // Trigger initialization
+            ${trigger}
         };
     
         if (document.readyState === 'loading') {
@@ -446,5 +462,5 @@ export const generateSMSScript = (template: any, user: any) => {
             main();
         }
     })();`;
-
 }
+
