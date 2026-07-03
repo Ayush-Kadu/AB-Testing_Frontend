@@ -218,7 +218,9 @@ export const generateMailScript = (template: any, user: any) => {
                     body: JSON.stringify({ 
                         email: emailAddress, 
                         templateId: "${template._id}", 
-                        userId: "${user?._id}" 
+                        userId: "${user?._id}",
+                        visitorId: window.visitorId || getCookie('visitorId'),
+                        visitId: window.visitId || getCookie('visitId')
                     }),
                 })
                 .then(response => {
@@ -366,7 +368,9 @@ export const generateSMSScript = (template: any, user: any) => {
                     body: JSON.stringify({ 
                         contact: mobileNum, 
                         templateId: "${template._id}", 
-                        userId: "${user?._id}" 
+                        userId: "${user?._id}",
+                        visitorId: window.visitorId || getCookie('visitorId'),
+                        visitId: window.visitId || getCookie('visitId')
                     }),
                 })
                 .then(response => {
