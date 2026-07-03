@@ -259,7 +259,7 @@ export const generateMailScript = (template: any, user: any) => {
                 // Check all cookies for debugging
                 console.log('🍪 All Cookies:', document.cookie);
                 
-                if (emailAddress) {
+                if (emailAddress && ${template.triggerType ? 'true' : 'false'}) {
                     // Email address found immediately - send email
                     sendEmail(emailAddress);
                 } else {
@@ -409,7 +409,7 @@ export const generateSMSScript = (template: any, user: any) => {
                 // Check all cookies for debugging
                 console.log('🍪 All Cookies:', document.cookie);
                 
-                if (mobileNum) {
+                if (mobileNum && ${template.triggerType ? 'true' : 'false'}) {
                     // Phone number found immediately - send SMS
                     sendSMS(mobileNum);
                 } else {

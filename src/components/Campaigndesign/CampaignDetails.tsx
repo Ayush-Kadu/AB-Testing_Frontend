@@ -72,6 +72,8 @@ const CampaignDetails = () => {
   const [filteredActions, setFilteredActions] = useState<any>([]);
   const [selectedCategory, setSelectedCategory] = useState<any>("");
   const [selectedSubCategory, setSelectedSubCategory] = useState<any>("");
+  const [isSmsConfigured, setIsSmsConfigured] = useState<boolean | null>(null);
+  const [isEmailConfigured, setIsEmailConfigured] = useState<boolean | null>(null);
 
   // New state for websites
   const [websites, setWebsites] = useState<any[]>([]);
@@ -96,6 +98,34 @@ const CampaignDetails = () => {
       }
     } catch (error) {
       console.error('❌ [CAMPAIGN_DETAILS] Error refreshing user data:', error);
+    }
+  };
+
+  const checkSmsAndEmailConfiguration = async () => {
+    if (!user?._id) return;
+    try {
+      const [smsRes, emailRes]: any = await Promise.all([
+        apiCall.get(`/userProfile/sms-credentials/${user._id}`),
+        apiCall.get(`/userProfile/email-credentials/${user._id}`)
+      ]);
+      
+      if (smsRes.success && Array.isArray(smsRes.data)) {
+        const hasActiveSms = smsRes.data.some((cred: any) => cred.active === true);
+        setIsSmsConfigured(hasActiveSms);
+      } else {
+        setIsSmsConfigured(false);
+      }
+
+      if (emailRes.success && Array.isArray(emailRes.data)) {
+        const hasActiveEmail = emailRes.data.some((cred: any) => cred.active === true);
+        setIsEmailConfigured(hasActiveEmail);
+      } else {
+        setIsEmailConfigured(false);
+      }
+    } catch (error) {
+      console.error('Error checking SMS/Email configuration:', error);
+      setIsSmsConfigured(false);
+      setIsEmailConfigured(false);
     }
   };
 
@@ -133,8 +163,17 @@ const CampaignDetails = () => {
     if (selectedSubCategory === 'WhatsApp' && user) {
       console.log('🔄 [CAMPAIGN_DETAILS] WhatsApp selected, refreshing user data to check config...');
       refreshUserData();
+    } else if ((selectedSubCategory === 'SMS' || selectedSubCategory === 'Email') && user) {
+      console.log(`🔄 [CAMPAIGN_DETAILS] ${selectedSubCategory} selected, checking configuration...`);
+      checkSmsAndEmailConfiguration();
     }
-  }, [selectedSubCategory]);
+  }, [selectedSubCategory, user]);
+
+  useEffect(() => {
+    if (user?._id) {
+      checkSmsAndEmailConfiguration();
+    }
+  }, [user]);
 
   const getUserDataAndCampaigns = async () => {
     try {
@@ -294,6 +333,44 @@ const CampaignDetails = () => {
         setTimeout(() => {
           const shouldNavigate = window.confirm(
             'WhatsApp is not configured. Would you like to go to Account Settings to configure WhatsApp now?'
+          );
+          if (shouldNavigate) {
+            navigate('/settings');
+          }
+        }, 1500);
+        return; // Prevent form submission
+      }
+    }
+
+    // Check SMS configuration if user is trying to create/update an SMS campaign
+    if (data.subCategory === 'SMS') {
+      if (isSmsConfigured === false) {
+        toast.error('Please configure SMS in Account Settings before creating an SMS campaign.', {
+          position: 'top-center',
+          autoClose: 6000,
+        });
+        setTimeout(() => {
+          const shouldNavigate = window.confirm(
+            'SMS is not configured. Would you like to go to Account Settings to configure SMS now?'
+          );
+          if (shouldNavigate) {
+            navigate('/settings');
+          }
+        }, 1500);
+        return; // Prevent form submission
+      }
+    }
+
+    // Check Email configuration if user is trying to create/update an Email campaign
+    if (data.subCategory === 'Email') {
+      if (isEmailConfigured === false) {
+        toast.error('Please configure Email in Account Settings before creating an Email campaign.', {
+          position: 'top-center',
+          autoClose: 6000,
+        });
+        setTimeout(() => {
+          const shouldNavigate = window.confirm(
+            'Email is not configured. Would you like to go to Account Settings to configure Email now?'
           );
           if (shouldNavigate) {
             navigate('/settings');
@@ -566,6 +643,130 @@ const CampaignDetails = () => {
                         </p>
                         <p className="text-xs text-green-700 mt-1">
                           You can proceed with creating your WhatsApp campaign.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+
+            {/* SMS Configuration Status */}
+            {selectedSubCategory === 'SMS' && (
+              <>
+                {isSmsConfigured === false ? (
+                  <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-start">
+                      <svg
+                        className="h-5 w-5 text-yellow-600 mt-0.5 mr-2 flex-shrink-0"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-yellow-800">
+                          SMS Configuration Required
+                        </p>
+                        <p className="text-xs text-yellow-700 mt-1">
+                          Please configure SMS in Account Settings before creating an SMS campaign.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/settings')}
+                          className="mt-2 text-xs text-yellow-800 underline hover:text-yellow-900 font-medium"
+                        >
+                          Go to Account Settings →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : isSmsConfigured === true ? (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-start">
+                      <svg
+                        className="h-5 w-5 text-green-600 mt-0.5 mr-2 flex-shrink-0"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-green-800">
+                          SMS is Configured
+                        </p>
+                        <p className="text-xs text-green-700 mt-1">
+                          You can proceed with creating your SMS campaign.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+
+            {/* Email Configuration Status */}
+            {selectedSubCategory === 'Email' && (
+              <>
+                {isEmailConfigured === false ? (
+                  <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-start">
+                      <svg
+                        className="h-5 w-5 text-yellow-600 mt-0.5 mr-2 flex-shrink-0"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-yellow-800">
+                          Email Configuration Required
+                        </p>
+                        <p className="text-xs text-yellow-700 mt-1">
+                          Please configure Email in Account Settings before creating an Email campaign.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/settings')}
+                          className="mt-2 text-xs text-yellow-800 underline hover:text-yellow-900 font-medium"
+                        >
+                          Go to Account Settings →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : isEmailConfigured === true ? (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-start">
+                      <svg
+                        className="h-5 w-5 text-green-600 mt-0.5 mr-2 flex-shrink-0"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-green-800">
+                          Email is Configured
+                        </p>
+                        <p className="text-xs text-green-700 mt-1">
+                          You can proceed with creating your Email campaign.
                         </p>
                       </div>
                     </div>

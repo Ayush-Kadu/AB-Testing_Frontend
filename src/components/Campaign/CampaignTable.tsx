@@ -463,8 +463,9 @@ const CampaignTable = () => {
     };
 
     const handleEdit = (campaign: any) => {
-        // send action campaigns don't need to add filters so it will be navigated to builder page
-        if (campaign?.category !== 'Send Action') {
+        // Send Action campaigns (SMS, Email, WhatsApp) go to triggers/second page directly
+        // Other campaigns (PopUp, etc.) go to the popup builder page
+        if (campaign?.category === 'Send Action') {
             navigate(`/campaign/triggers/${campaign._id}`);
         } else {
             navigate(`/campaign/${campaign._id}/builder`);

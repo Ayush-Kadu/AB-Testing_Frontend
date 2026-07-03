@@ -362,10 +362,10 @@ const CampaignTriggers = () => {
             if (res.success) {
                 console.log('✅ Campaign updated successfully');
                 
-                // For Send Action campaigns (Email, SMS, WhatsApp), skip templates and go directly to builder
+                // For Send Action campaigns (Email, SMS, WhatsApp), redirect to builder where they can draft/publish
                 if (res.data?.category === 'Send Action') {
                     console.log('📱 Send Action campaign detected, navigating to builder');
-                    navigate(`/campaign/${res.data?._id}/builder`)
+                    navigate(`/campaign/${res.data?._id}/builder`);
                 } else if (res.data?.hasContent) {
                     // For Onsite Action campaigns that already have content
                     navigate(`/campaign/${res.data?._id}/builder`)
