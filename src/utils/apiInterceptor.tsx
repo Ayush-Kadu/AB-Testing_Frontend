@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // const baseURL = 'http://localhost:5008'        // Production API URL
-const baseURL = 'http://localhost:5008'        // local API URL
+const baseURL = 'https://urlpt-api.onrender.com'        // local API URL
 
 // Create an Axios instance
 const apiCall = axios.create({
