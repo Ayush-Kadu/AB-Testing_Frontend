@@ -1,0 +1,94 @@
+/* Dark-theme overrides for react-datepicker, scoped to the Schedule Campaign modal only
+   (via the .schedule-datepicker class passed as calendarClassName) so the light-themed
+   date pickers used elsewhere, e.g. Contact/Conversion forms, are unaffected. */
+
+.schedule-datepicker.react-datepicker {
+  background-color: #141a33;
+  border: 1px solid #374151; /* gray-700 */
+  border-radius: 1rem;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.schedule-datepicker .react-datepicker__header {
+  background-color: #141a33;
+  border-bottom: 1px solid #374151;
+}
+
+.schedule-datepicker .react-datepicker__current-month,
+.schedule-datepicker .react-datepicker-time__header {
+  color: #ffffff;
+}
+
+.schedule-datepicker .react-datepicker__day-name {
+  color: #9ca3af; /* gray-400 */
+}
+
+.schedule-datepicker .react-datepicker__day {
+  color: #e5e7eb; /* gray-200 */
+}
+
+.schedule-datepicker .react-datepicker__day:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+}
+
+.schedule-datepicker .react-datepicker__day--outside-month {
+  color: #4b5563; /* gray-600 */
+}
+
+.schedule-datepicker .react-datepicker__day--disabled {
+  color: #4b5563;
+}
+
+.schedule-datepicker .react-datepicker__day--today {
+  color: #60a5fa; /* blue-400 */
+  font-weight: 600;
+}
+
+.schedule-datepicker .react-datepicker__day--selected,
+.schedule-datepicker .react-datepicker__day--keyboard-selected {
+  background-color: #2563eb; /* blue-600 */
+  color: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 0 14px rgba(37, 99, 235, 0.6);
+}
+
+.schedule-datepicker .react-datepicker__navigation-icon::before {
+  border-color: #93c5fd; /* blue-300 */
+}
+
+.schedule-datepicker .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+  border-color: #ffffff;
+}
+
+.schedule-datepicker .react-datepicker__month-select,
+.schedule-datepicker .react-datepicker__year-select {
+  background-color: #0d1330;
+  color: #ffffff;
+  border-radius: 0.375rem;
+  border: 1px solid #374151;
+}
+
+.schedule-datepicker .react-datepicker__time-container,
+.schedule-datepicker .react-datepicker__time,
+.schedule-datepicker .react-datepicker__time-box {
+  background-color: #141a33;
+}
+
+.schedule-datepicker .react-datepicker__time-list-item {
+  color: #e5e7eb;
+}
+
+.schedule-datepicker .react-datepicker__time-list-item:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.schedule-datepicker .react-datepicker__time-list-item--selected {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+.schedule-datepicker-popper {
+  z-index: 100000;
+}

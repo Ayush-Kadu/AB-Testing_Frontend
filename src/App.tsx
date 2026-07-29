@@ -69,7 +69,8 @@ import WhatsAppSetup from "./pages/WhatsAppSetup";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
 import PushNotification from "./pages/pushNotification/pushNotification";
-
+import AnalyticsDashboard from "./pages/analyticsdashboard";
+import ABTesting from "./pages/ABTesting/ABTesting";
 
 export default function App() {
   const dispatch = useDispatch()
@@ -180,6 +181,8 @@ export default function App() {
           <Route index path="/campaign/triggers/:id" element={<Auth><CampaignTriggers /></Auth>} />
           <Route index path="/campaign/stat/:id" element={<Auth><CampaignStat /></Auth>} />
           <Route index path="/campaign/:id/activity/:type" element={<Auth><CampaignActivityDetail /></Auth>} />
+          <Route index path="/ab-testing" element={<Auth><ABTesting /></Auth>} />
+          <Route index path="/ab-testing/:experimentId/analytics" element={<Auth><AnalyticsDashboard /></Auth>} />
 
 
           <Route index path="/segment" element={<SegmentPage />} />

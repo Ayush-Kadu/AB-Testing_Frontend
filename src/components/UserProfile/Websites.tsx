@@ -270,8 +270,8 @@ const Websites = () => {
                     {
                         title: "Main Script",
                         desc: "Copy this script for full functionality including campaigns, popups, and form tracking.",
-                        tag: `&lt;script src="http://localhost:5008/api/script?clientId=${user?._id || ''}"&gt;&lt;/script&gt;`,
-                        plainTag: `<script src="http://localhost:5008/api/script?clientId=${user?._id || ''}"></script>`,
+                        tag: `&lt;script src="${baseURL}/api/script?clientId=${user?._id || ''}"&gt;&lt;/script&gt;`,
+                        plainTag: `<script src="${baseURL}/api/script?clientId=${user?._id || ''}"></script>`,
                         success: copySuccess,
                         setSuccess: setCopySuccess,
                         btnLabel: "Copy Main Script"
@@ -279,8 +279,8 @@ const Websites = () => {
                     {
                         title: "Form Tracking Script",
                         desc: "Copy this script for simple form tracking only. Add ?userId=YOUR_USER_ID to your website URL.",
-                        tag: `&lt;script src="http://localhost:5008/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;`,
-                        plainTag: `<script src="http://localhost:5008/api/v2/script?clientId=htmlFormTrackingScript"></script>`,
+                        tag: `&lt;script src="${baseURL}/api/v2/script?clientId=htmlFormTrackingScript"&gt;&lt;/script&gt;`,
+                        plainTag: `<script src="${baseURL}/api/v2/script?clientId=htmlFormTrackingScript"></script>`,
                         success: formCopySuccess,
                         setSuccess: setFormCopySuccess,
                         btnLabel: "Copy Form Script"

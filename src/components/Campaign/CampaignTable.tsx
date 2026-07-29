@@ -17,6 +17,8 @@ import { toast, ToastContainer } from "react-toastify";
 import Me from "../../services/authServices";
 import { useTheme } from "../../context/ThemeContext";
 import SpinWheelPreview from "../Templates/SpinWheel";
+import ScheduleCampaignModal, { utcToZonedWallTime } from "./ScheduleCampaignModal";
+import type { CampaignSchedule, SchedulePayload } from "./ScheduleCampaignModal";
 
 interface Column {
     id: "srNum" | "campaigndesignerName" | "category" | "time" | "subCategory" | "clicks" | "closeClicks" | "sentCount" | "failedCount" | "conversionCount" | "status" | "view";
@@ -47,6 +49,17 @@ interface Campaign {
     popupContent: string;
     createdAt: string;
     isActive: boolean;
+    status?: string;
+    schedule?: {
+        status?: string;
+        mode?: "exact" | "window" | null;
+        timezone?: string | null;
+        startAt?: string | null;
+        endAt?: string | null;
+        repeat?: string;
+        excludeWeekends?: boolean;
+        priority?: string;
+    } | null;
     category: string;
     subCategory: string;
     clicks?: number;
@@ -212,6 +225,9 @@ const CampaignTable = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState<{ [key: string]: null | HTMLElement }>({});
+    // Schedule Campaign modal — frontend only for now (see ScheduleCampaignModal.tsx
+    // header comment for the backend/enforcement work still to be done).
+    const [scheduleCampaign, setScheduleCampaign] = useState<any>(null);
     const [campaignLimit, setCampaignLimit] = useState<number>(0);
     const [subscriptionStartDate, setSubscriptionStartDate] = useState<string>("");
     const [totalCampaignRecords, setTotalCampaignRecords] = useState<number>(0);
@@ -290,6 +306,23 @@ const CampaignTable = () => {
             return () => clearInterval(interval);
         }
     }, [campaignData.length]);
+
+    // Auto-refresh Active/Inactive status every 15 seconds, but only while
+    // something is actually pending — no point polling for accounts with
+    // nothing scheduled.
+    const hasInFlightSchedule = campaignData.some((c) =>
+        ["scheduled", "publishing"].includes(c.schedule?.status || "")
+    );
+    useEffect(() => {
+        if (hasInFlightSchedule) {
+            const interval = setInterval(() => {
+                refreshScheduleStatuses();
+            }, 15000); // 15 seconds
+
+            return () => clearInterval(interval);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hasInFlightSchedule, page, rowsPerPage]);
 
     // Filter data whenever campaignData or filters change
     useEffect(() => {
@@ -469,6 +502,79 @@ const CampaignTable = () => {
             navigate(`/campaign/triggers/${campaign._id}`);
         } else {
             navigate(`/campaign/${campaign._id}/builder`);
+        }
+    };
+
+    const handleScheduleClick = (campaign: any) => {
+        setScheduleCampaign(campaign);
+        handleMenuClose(campaign._id);
+    };
+
+    // A campaign that's ever been scheduled has schedule.mode set (it only
+    // defaults to null before the first schedule is created). Reopening the
+    // modal for one of these should show what's actually saved, not blank
+    // defaults — this converts the backend's UTC startAt/endAt + timezone
+    // back into the wall-clock fields the form edits.
+    const buildInitialScheduleFromCampaign = (campaign: any): Partial<CampaignSchedule> | undefined => {
+        const schedule = campaign?.schedule;
+        if (!schedule?.mode) return undefined;
+
+        const timeZone = schedule.timezone || "UTC";
+        const start = utcToZonedWallTime(new Date(schedule.startAt), timeZone);
+        const hasEnd = schedule.mode === "window" && schedule.endAt;
+        const end = hasEnd ? utcToZonedWallTime(new Date(schedule.endAt), timeZone) : null;
+
+        return {
+            timeZone,
+            startDate: start.date,
+            startTime: start.time,
+            endDateMode: hasEnd ? "custom" : "never",
+            endDate: end?.date ?? null,
+            endTime: end?.time ?? null,
+            repeat: (schedule.repeat as CampaignSchedule["repeat"]) || "none",
+            excludeWeekends: Boolean(schedule.excludeWeekends),
+            priority: (schedule.priority as CampaignSchedule["priority"]) || "medium",
+        };
+    };
+
+    // Maps the modal's CampaignSchedule shape onto the request body
+    // campaignSchedule.service.js#buildScheduleFromInput actually expects —
+    // field names diverge on purpose (timeZone -> timezone, excludeWeekends
+    // -> excludeweekends, endDateMode "never"/"custom" -> mode "exact"/"window").
+    const buildScheduleRequestBody = (schedule: SchedulePayload) => ({
+        mode: schedule.endDateMode === "custom" ? "window" : "exact",
+        timezone: schedule.timeZone,
+        startDate: schedule.startDate,
+        startTime: schedule.startTime,
+        endDate: schedule.endDate,
+        endTime: schedule.endTime,
+        repeat: schedule.repeat,
+        excludeweekends: schedule.excludeWeekends,
+        priority: schedule.priority,
+    });
+
+    const handleScheduleSubmit = async (schedule: SchedulePayload) => {
+        if (!scheduleCampaign?._id) return;
+        const body = buildScheduleRequestBody(schedule);
+        // A fresh POST is rejected (409) once a campaign has ever been
+        // scheduled before — published/failed/cancelled/completed included,
+        // not just "currently scheduled" — so PUT is the right call any
+        // time schedule.mode is already set. POST is only for a campaign
+        // that's never had a schedule at all.
+        const alreadyScheduled = Boolean(scheduleCampaign?.schedule?.mode);
+        try {
+            const res: any = alreadyScheduled
+                ? await apiCall.put(`v2/campaign-schedule/${scheduleCampaign._id}`, body)
+                : await apiCall.post(`v2/campaign-schedule/${scheduleCampaign._id}`, body);
+            if (res.success) {
+                toast.success(res.message || `Campaign "${scheduleCampaign?.campaigndesignerName || 'campaign'}" scheduled.`);
+                setScheduleCampaign(null);
+                await fetchCampaignData(page + 1, rowsPerPage);
+            } else {
+                toast.error(res.message || "Failed to schedule campaign.");
+            }
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Failed to schedule campaign.");
         }
     };
 
@@ -656,6 +762,33 @@ const CampaignTable = () => {
         } catch (error) {
             console.error("Error refreshing click counts:", error);
             toast.error('Failed to refresh click counts');
+        }
+    };
+
+    // Silent background refresh for the Active/Inactive badge. The scheduler
+    // (campaignScheduler.js) flips isActive/status in the background — a
+    // page left open has no other way to learn a scheduled campaign went
+    // live, since fetchCampaignData only runs on mount/page-change/actions.
+    // Deliberately lighter than fetchCampaignData: no setLoading (no
+    // spinner flicker) and no per-campaign stat calls, just the fields the
+    // badge actually needs.
+    const refreshScheduleStatuses = async () => {
+        try {
+            const response: any = await apiCall.get("campaign/get-campaign", {
+                params: { page: page + 1, limit: rowsPerPage, subscriptionStartDate: subscriptionStartDate }
+            });
+            if (response.success) {
+                const byId = new Map(response.data.map((c: any) => [c._id, c]));
+                setCampaignData((prev) =>
+                    prev.map((c) => {
+                        const fresh: any = byId.get(c._id);
+                        if (!fresh) return c;
+                        return { ...c, isActive: fresh.isActive, status: fresh.status, schedule: fresh.schedule };
+                    })
+                );
+            }
+        } catch (error) {
+            console.error("Error refreshing schedule statuses:", error);
         }
     };
 
@@ -2062,6 +2195,14 @@ const CampaignTable = () => {
         <>
             <ToastContainer position="top-right" autoClose={3000} />
             {previewModalOpen && <CampaignPreviewModal />}
+            <ScheduleCampaignModal
+                isOpen={Boolean(scheduleCampaign)}
+                campaignName={scheduleCampaign?.campaigndesignerName}
+                initialSchedule={buildInitialScheduleFromCampaign(scheduleCampaign)}
+                isEdit={Boolean(scheduleCampaign?.schedule?.mode)}
+                onClose={() => setScheduleCampaign(null)}
+                onSchedule={handleScheduleSubmit}
+            />
 
             <Paper sx={{
                 width: "100%",
@@ -2485,6 +2626,16 @@ const CampaignTable = () => {
                                                         },
                                                     }}>
                                                         {row?.isActive ? "Deactivate" : "Activate"}
+                                                    </MenuItem>
+                                                    <MenuItem onClick={() => handleScheduleClick(row)} sx={{
+                                                        color: themeStyles.color,
+                                                        backgroundColor: themeStyles.bg,
+                                                        '&:hover': {
+                                                            backgroundColor: themeStyles.hoverBg,
+                                                            color: themeStyles.color,
+                                                        },
+                                                    }}>
+                                                        {row?.schedule?.mode ? "Edit Schedule" : "Schedule"}
                                                     </MenuItem>
                                                 </Menu>
                                             </TableCell>

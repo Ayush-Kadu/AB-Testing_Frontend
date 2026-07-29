@@ -15,7 +15,7 @@ import { ImProfile } from "react-icons/im";
 import { FaFileInvoice } from "react-icons/fa6";
 import { BiDollar } from "react-icons/bi";
 import { IoChevronDown, IoChevronForward } from "react-icons/io5";
-import { Plus, List, FileText, FormInput, History } from "lucide-react";
+import { Plus, List, FileText, FormInput, History, FlaskConical } from "lucide-react";
 
 // Assume these icons are imported from an icon library
 // import {
@@ -206,7 +206,12 @@ const AppSidebar: React.FC = () => {
       label: "Campaign",
       route: "/campaign",
     },
-    
+    {
+      icon: <FlaskConical className="w-5 h-5" />,
+      label: "A/B Testing",
+      route: "/ab-testing",
+    },
+
     // Only show Invoice for non-admin and non-template-manager users
     ...(!user?.role ||
     (user?.role !== "admin" && user?.role !== "template_manager")
