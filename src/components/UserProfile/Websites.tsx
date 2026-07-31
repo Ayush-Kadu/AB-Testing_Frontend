@@ -5,7 +5,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
 
-const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;
+const baseURL = "https://urlpt-api.onrender.com";
 
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);
