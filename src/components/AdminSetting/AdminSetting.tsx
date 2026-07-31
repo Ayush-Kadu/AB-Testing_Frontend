@@ -321,7 +321,7 @@ const AdminSettingUI: React.FC = () => {
         setSmsStatus(null);
 
         try {
-            const response = await fetch("https://urlpt-api.onrender.comE_BACKEND_URL}/send-message", {
+            const response = await fetch("https://urlpt-api.onrender.com}/send-message", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

@@ -58,7 +58,7 @@ const UserOnboarding: React.FC = () => {
   const hasActiveWebsite = user?.websites?.some((website: any) => website.isActive);
 
   // Generate script
-  const mainScript = `<script src="https://urlpt-api.onrender.comE_BACKEND_URL}/api/script?clientId=${user?._id}"></script>`;
+  const mainScript = `<script src="https://urlpt-api.onrender.com}/api/script?clientId=${user?._id}"></script>`;
 
   const copyToClipboard = async (text: string) => {
     try {

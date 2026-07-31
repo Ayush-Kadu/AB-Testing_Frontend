@@ -17,7 +17,7 @@ const WhatsAppMessageGenerator = () => {
     };
 
     try {
-      const response = await fetch("https://urlpt-api.onrender.comE_BACKEND_URL}//send-whatsapp", {
+      const response = await fetch("https://urlpt-api.onrender.com}//send-whatsapp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

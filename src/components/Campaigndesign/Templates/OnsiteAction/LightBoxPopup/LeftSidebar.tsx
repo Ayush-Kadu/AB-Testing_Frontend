@@ -6,7 +6,7 @@ import apiCall from '../../../../../utils/apiInterceptor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const baseURL = 'https://urlpt-api.onrender.comE_BACKEND_URL}/'
+const baseURL = 'https://urlpt-api.onrender.com}/'
 
 
 const LeftSidebarOffer = forwardRef((props: any, contentRef: ForwardedRef<any>) => {

@@ -1,7 +1,7 @@
 import { getFilterScript } from "./campaignFilters";
 import { getTriggerCode } from "./triggers";
 
-const baseURL = 'https://urlpt-api.onrender.comE_BACKEND_URL}/'
+const baseURL = 'https://urlpt-api.onrender.com}/'
 
 export const commonDetails = (user: any) => {
     return `
@@ -210,7 +210,7 @@ export const generateMailScript = (template: any, user: any) => {
                     campaignName: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}'
                 });
                 
-                fetch('https://urlpt-api.onrender.comE_BACKEND_URL}/api/script/send-email-campaign', {
+                fetch('https://urlpt-api.onrender.com}/api/script/send-email-campaign', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -360,7 +360,7 @@ export const generateSMSScript = (template: any, user: any) => {
                     campaignName: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}'
                 });
                 
-                fetch('https://urlpt-api.onrender.comE_BACKEND_URL}/api/script/send-sms', {
+                fetch('https://urlpt-api.onrender.com}/api/script/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

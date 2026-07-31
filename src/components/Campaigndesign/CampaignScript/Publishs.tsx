@@ -389,7 +389,7 @@ export const PublishCode = async (
               const name = nameInput.value;
               if (!name || !email) return;
               try {
-                  await fetch("https://urlpt-api.onrender.comE_BACKEND_URL}/api/visitors/visitor-data", {
+                  await fetch("https://urlpt-api.onrender.com}/api/visitors/visitor-data", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ email, name })
