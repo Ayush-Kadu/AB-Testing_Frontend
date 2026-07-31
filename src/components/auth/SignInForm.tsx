@@ -8,7 +8,8 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
-const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;type FormValues = {
+const baseURL = "https://urlpt-api.onrender.com";
+type FormValues = {
   email: string;
   password: string;
 };
