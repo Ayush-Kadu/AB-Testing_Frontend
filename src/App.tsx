@@ -69,7 +69,7 @@ import WhatsAppSetup from "./pages/WhatsAppSetup";
 import { ToastContainer } from "react-toastify";
 import SubscriptionBanner from "./components/ui/alert/SubscriptionBanner";
 import PushNotification from "./pages/pushNotification/pushNotification";
-import AnalyticsDashboard from "./pages/analyticsdashboard";
+import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import ABTesting from "./pages/ABTesting/ABTesting";
 
 export default function App() {
