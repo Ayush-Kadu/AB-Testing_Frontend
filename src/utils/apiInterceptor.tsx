@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_BACKEND_URL;
+// const baseURL = 'https://urlpt-api.onrender.com'        // Production API URL
+const baseURL = 'https://urlpt-api.onrender.com'        // local API URL
 
 // Create an Axios instance
 const apiCall = axios.create({
