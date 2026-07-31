@@ -3,7 +3,7 @@ import EditorPanel from '../../EditorPanel';
 import { getTrigger } from '../../../CampaignUtils/triggers';
 import WireFrame from '../../WireFrame';
 
-const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;
+const baseURL = "https://urlpt-api.onrender.com";
 
 type OfferProps = {
     currentTemplate: any;

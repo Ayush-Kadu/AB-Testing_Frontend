@@ -1,7 +1,7 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;
+const baseURL = "https://urlpt-api.onrender.com";
 
 export const ContentUnlock = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);

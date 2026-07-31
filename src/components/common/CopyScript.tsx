@@ -2,7 +2,8 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { toast, ToastContainer } from "react-toastify";
 
-const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;export const ScriptActions: React.FC = () => {
+const baseURL = "https://urlpt-api.onrender.com";
+export const ScriptActions: React.FC = () => {
   const user = useSelector((state: RootState) => state.user.user);
 
   const testScript = () => {
