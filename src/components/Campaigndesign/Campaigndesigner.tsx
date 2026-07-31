@@ -128,7 +128,7 @@ export const Campaigndesigner: React.FC = () => {
       const fetchData = async () => {
         try {
           const response = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/v2/campaign/${id}`
+            `https://urlpt-api.onrender.comE_BACKEND_URL}/api/v2/campaign/${id}`
           );
 
           if (response.ok) {

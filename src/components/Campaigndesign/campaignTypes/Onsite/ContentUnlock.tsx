@@ -1,7 +1,7 @@
 import { getFilterScript } from "../../CampaignUtils/campaignFilters";
 import { commonDetails, DOMContentLoaded, postVisitorData } from "../../CampaignUtils/campaignUtils";
 
-const baseURL = import.meta.env.VITE_BACKEND_URL;
+const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;
 
 export const ContentUnlock = (user: any, content: any, triggerData: any, filters: any) => {
     const commonData = commonDetails(user);
@@ -40,7 +40,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
         async function postData(endpoint, body) {
             try {
                 console.log('📡 API Call:', endpoint, body);
-                const response = await fetch('${baseURL}/api/campaign/' + endpoint, {
+                const response = await fetch('https://urlpt-api.onrender.comgn/' + endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -175,7 +175,7 @@ export const ContentUnlock = (user: any, content: any, triggerData: any, filters
                 // Store email in visitor data
                 try {
                     console.log('📧 Content Unlock: Storing email submission -', email, name ? '(' + name + ')' : '');
-                    await fetch("${baseURL}/api/visitors/email-submission", {
+                    await fetch("https://urlpt-api.onrender.comrs/email-submission", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ 

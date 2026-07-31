@@ -75,7 +75,7 @@ const SignUp: React.FC = () => {
   const [emailVerified, setEmailVerified] = useState<boolean>(false);
   const [isOtpSend, setIsOtpSend] = useState<boolean>(false);
 
-  const baseURL = import.meta.env.VITE_BACKEND_URL;const secretKey = 'OTPHashingBySanjeevTechnians$'; // Use a secure key in production
+  const baseURL = ihttps://urlpt-api.onrender.comACKEND_URL;const secretKey = 'OTPHashingBySanjeevTechnians$'; // Use a secure key in production
 
   const handleEmailOtpSubmit = async (e?: React.MouseEvent<HTMLButtonElement>) => {
     if (e) e.preventDefault();

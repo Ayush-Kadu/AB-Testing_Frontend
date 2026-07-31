@@ -17,7 +17,7 @@ async function testMinify() {
     
     // We need to evaluate the template literal with mock variables
     // Replace ${baseURL}
-    rawScript = rawScript.replace(/\$\{baseURL\}/g, "http://localhost:5008");
+    rawScript = rawScript.replace(/\$\{baseURL\}/g, "https://urlpt-api.onrender.com");
     rawScript = rawScript.replace(/\$\{currentTemplate\._id\}/g, "mock_id");
     
     // For ${JSON.stringify(...)} we need to simulate the execution
