@@ -17,7 +17,7 @@ const WhatsAppMessageGenerator = () => {
     };
 
     try {
-      const response = await fetch("http://localhost:5008//send-whatsapp", {
+      const response = await fetch("${import.meta.env.VITE_BACKEND_URL}//send-whatsapp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

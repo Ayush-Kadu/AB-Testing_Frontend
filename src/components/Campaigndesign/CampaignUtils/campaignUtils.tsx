@@ -1,7 +1,7 @@
 import { getFilterScript } from "./campaignFilters";
 import { getTriggerCode } from "./triggers";
 
-const baseURL = 'http://localhost:5008/'
+const baseURL = '${import.meta.env.VITE_BACKEND_URL}/'
 
 export const commonDetails = (user: any) => {
     return `
@@ -210,7 +210,7 @@ export const generateMailScript = (template: any, user: any) => {
                     campaignName: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}'
                 });
                 
-                fetch('http://localhost:5008/api/script/send-email-campaign', {
+                fetch('${import.meta.env.VITE_BACKEND_URL}/api/script/send-email-campaign', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -360,7 +360,7 @@ export const generateSMSScript = (template: any, user: any) => {
                     campaignName: '${template.name || template.campaignName || template.campaigndesignerName || "Untitled Campaign"}'
                 });
                 
-                fetch('http://localhost:5008/api/script/send-sms', {
+                fetch('${import.meta.env.VITE_BACKEND_URL}/api/script/send-sms', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

@@ -5,7 +5,7 @@ import apiCall from "../../utils/apiInterceptor";
 import { RootState } from "../../store/store";
 import Me from "../../services/authServices";
 
-const baseURL = 'http://localhost:5008';
+const baseURL = import.meta.env.VITE_BACKEND_URL;
 
 const Websites = () => {
     const user = useSelector((state: RootState) => state.user.user);

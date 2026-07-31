@@ -28,9 +28,7 @@ import { FaCreditCard } from 'react-icons/fa';
 import { MdAccountBalanceWallet } from 'react-icons/md';
 import useGoBack from "../../hooks/useGoBack";
 
-const baseURL = 'http://localhost:5008'
-
-// Extend Transacton interface
+const baseURL = import.meta.env.VITE_BACKEND_URL;// Extend Transacton interface
 declare interface Transacton {
     _id: string;
     paymentName: string;

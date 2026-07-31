@@ -78,7 +78,7 @@ const SMSTemplateBuilder: React.FC<{ template: any }> = ({ template }) => {
 
         setIsSendingSMS(true);
         try {
-            const response = await fetch("http://localhost:5008/send-message", {
+            const response = await fetch("${import.meta.env.VITE_BACKEND_URL}/send-message", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

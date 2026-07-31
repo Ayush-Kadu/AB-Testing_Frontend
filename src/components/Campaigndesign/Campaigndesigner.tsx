@@ -128,7 +128,7 @@ export const Campaigndesigner: React.FC = () => {
       const fetchData = async () => {
         try {
           const response = await fetch(
-            `http://localhost:5008/api/v2/campaign/${id}`
+            `${import.meta.env.VITE_BACKEND_URL}/api/v2/campaign/${id}`
           );
 
           if (response.ok) {

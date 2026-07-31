@@ -8,10 +8,7 @@ import apiCall from "../../utils/apiInterceptor";
 import Me from "../../services/authServices";
 import { setUser } from "../../slices/userSlice";
 import { useDispatch } from "react-redux";
-const baseURL = 'http://localhost:5008'
-
-
-type FormValues = {
+const baseURL = import.meta.env.VITE_BACKEND_URL;type FormValues = {
   email: string;
   password: string;
 };

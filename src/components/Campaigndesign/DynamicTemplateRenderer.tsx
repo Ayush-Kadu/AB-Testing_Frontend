@@ -12,7 +12,7 @@ const baseURL = typeof window !== 'undefined' && (
     window.location.hostname === '127.0.0.1' ||
     window.location.host.includes('localhost')
 )
-    ? 'http://localhost:5008'
+    ? '${import.meta.env.VITE_BACKEND_URL}'
     : 'https://api.mimz.com';
 
 interface DynamicTemplateRendererProps {

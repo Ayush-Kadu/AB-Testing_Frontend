@@ -124,7 +124,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                 async function postData(endpoint, body) {
                     try {
                         console.log('📡 API Call:', endpoint, body);
-                        const response = await fetch('http://localhost:5008/api/campaign/' + endpoint, {
+                        const response = await fetch('${import.meta.env.VITE_BACKEND_URL}/api/campaign/' + endpoint, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -274,7 +274,7 @@ const ContentUnlock = forwardRef<any, ContentUnlockProps>(({ currentTemplate }, 
                         // Store email submission
                         try {
                             console.log('📧 Content Unlock (FullScreenMat1): Storing email submission -', email);
-                            await fetch("http://localhost:5008/api/visitors/email-submission", {
+                            await fetch("${import.meta.env.VITE_BACKEND_URL}/api/visitors/email-submission", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ 
