@@ -24,6 +24,7 @@ import { Calendar, Clock, ChevronDown, Check } from "lucide-react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import "./ScheduleCampaignModal.css";
+import { pushNotificationService } from "../../services/pushNotification.service";
 
 export type RepeatCadence = "none" | "daily" | "weekly" | "monthly";
 export type CampaignPriority = "low" | "medium" | "high";
@@ -46,6 +47,9 @@ export interface CampaignSchedule {
 export interface SchedulePayload extends CampaignSchedule {
   startAtUtc: string; // ISO instant
   endAtUtc: string | null; // ISO instant, or null when endDateMode is "never"
+
+  // Whether the user wants a browser reminder before the campaign starts
+  notifyBeforeStart: boolean;
 }
 
 interface ScheduleCampaignModalProps {
@@ -130,13 +134,21 @@ export function utcToZonedWallTime(utcInstant: Date, timeZone: string): { date: 
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 }
 
-function buildSchedulePayload(schedule: CampaignSchedule): SchedulePayload {
+function buildSchedulePayload(
+  schedule: CampaignSchedule,
+  notifyBeforeStart: boolean
+): SchedulePayload {
   const startAtUtc = zonedWallTimeToUtc(schedule.startDate, schedule.startTime, schedule.timeZone).toISOString();
   const endAtUtc =
     schedule.endDateMode === "custom" && schedule.endDate && schedule.endTime
       ? zonedWallTimeToUtc(schedule.endDate, schedule.endTime, schedule.timeZone).toISOString()
       : null;
-  return { ...schedule, startAtUtc, endAtUtc };
+  return {
+  ...schedule,
+  startAtUtc,
+  endAtUtc,
+  notifyBeforeStart,
+};
 }
 
 // Offsets shift with DST, so the label is computed relative to the campaign's own
@@ -270,6 +282,7 @@ const ScheduleCampaignModal: React.FC<ScheduleCampaignModalProps> = ({
   const [repeatOpen, setRepeatOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notifyBeforeStart, setNotifyBeforeStart] = useState(false);
 
   // Offsets shift with DST, so recompute (and re-sort) whenever the campaign's own
   // start date changes rather than showing a fixed offset that can go stale.
@@ -340,10 +353,23 @@ const ScheduleCampaignModal: React.FC<ScheduleCampaignModalProps> = ({
     return Object.keys(next).length === 0;
   };
 
-  const handleSchedule = () => {
-    if (!validate()) return;
-    onSchedule(buildSchedulePayload(schedule));
-  };
+ const handleSchedule = async () => {
+  if (!validate()) return;
+
+  let reminderEnabled = false;
+
+  if (notifyBeforeStart) {
+    reminderEnabled =
+      await pushNotificationService.initialize();
+  }
+
+  const payload = buildSchedulePayload(
+    schedule,
+    reminderEnabled
+  );
+
+ onSchedule(payload);
+};
 
   const selectedRepeatLabel = REPEAT_OPTIONS.find((o) => o.value === schedule.repeat)?.label ?? "Select";
 
@@ -595,6 +621,23 @@ const ScheduleCampaignModal: React.FC<ScheduleCampaignModalProps> = ({
               </div>
             )}
           </div>
+        </div>
+
+        <div className="mt-5 flex items-center gap-3">
+          <input
+            id="notifyBeforeStart"
+            type="checkbox"
+            checked={notifyBeforeStart}
+            onChange={(e) => setNotifyBeforeStart(e.target.checked)}
+            className="h-4 w-4 rounded"
+          />
+
+          <label
+            htmlFor="notifyBeforeStart"
+            className="text-sm text-gray-300"
+          >
+            Notify me 5 minutes before this campaign goes live
+          </label>
         </div>
 
         <div className="mt-8 flex items-center gap-3">

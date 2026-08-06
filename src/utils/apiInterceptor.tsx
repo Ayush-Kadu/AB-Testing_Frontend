@@ -1,7 +1,14 @@
 import axios from "axios";
 
-// const baseURL = 'https://urlpt-api.onrender.com'        // Production API URL
-const baseURL = 'https://urlpt-api.onrender.com'        // local API URL
+// import.meta.env.DEV is true only when running the Vite dev server
+// (npm run dev) — a production build (what Netlify deploys) always gets
+// the Render URL below. No runtime health-check/fallback: retrying failed
+// requests against a second host risks double-submitting POST/PUT calls
+// (e.g. scheduling a campaign, saving a push subscription) if the first
+// one actually succeeded but the response was lost.
+const baseURL = import.meta.env.DEV
+    ? 'http://localhost:5008'                                // local dev API URL
+    : (import.meta.env.VITE_BACKEND_URL || 'https://urlpt-api.onrender.com') // production API URL
 
 // Create an Axios instance
 const apiCall = axios.create({

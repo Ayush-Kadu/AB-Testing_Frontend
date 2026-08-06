@@ -551,6 +551,7 @@ const CampaignTable = () => {
         repeat: schedule.repeat,
         excludeweekends: schedule.excludeWeekends,
         priority: schedule.priority,
+        notifyBeforeStart: schedule.notifyBeforeStart,
     });
 
     const handleScheduleSubmit = async (schedule: SchedulePayload) => {
