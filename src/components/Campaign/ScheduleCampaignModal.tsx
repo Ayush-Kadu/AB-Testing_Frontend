@@ -359,8 +359,16 @@ const ScheduleCampaignModal: React.FC<ScheduleCampaignModalProps> = ({
   let reminderEnabled = false;
 
   if (notifyBeforeStart) {
-    reminderEnabled =
-      await pushNotificationService.initialize();
+    // Scheduling must succeed even if the reminder opt-in fails (missing
+    // VAPID key, permission denied, unsupported browser, network error,
+    // etc.) — reminders are an add-on to scheduling, not a prerequisite.
+    try {
+      reminderEnabled =
+        await pushNotificationService.initialize();
+    } catch (error) {
+      console.error("Failed to enable reminder notifications:", error);
+      reminderEnabled = false;
+    }
   }
 
   const payload = buildSchedulePayload(
